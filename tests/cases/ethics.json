@@ -1,0 +1,193 @@
+{
+  "dot": [
+    {"id": "basic", "a": [1, 2, 3], "b": [4, -5, 6]},
+    {"id": "orthogonal", "a": [1, 0], "b": [0, 7]}
+  ],
+  "norm": [
+    {"id": "pythagoras", "a": [3, 4]},
+    {"id": "exam-vector", "a": [1, 2, 2]}
+  ],
+  "cosine": [
+    {"id": "exam-a-b", "a": [1, 2, 2], "b": [2, 0, 1]},
+    {"id": "same-direction", "a": [1, 2, 2], "b": [2, 4, 4]},
+    {"id": "opposite", "a": [1, 2, 2], "b": [-1, -2, -2]},
+    {"id": "zero-vector-undefined", "a": [0, 0], "b": [1, 1]}
+  ],
+  "meanVector": [
+    {"id": "three-rows", "vs": [[1, 2], [3, 4], [5, 6]]},
+    {"id": "no-rows", "vs": []}
+  ],
+  "mean": [
+    {"id": "four-values", "x": [1, 2, 3, 4]},
+    {"id": "mixed-sign", "x": [-2, 0.5, 3.25]},
+    {"id": "empty-undefined", "x": []}
+  ],
+  "sampleStd": [
+    {"id": "eight-values", "x": [2, 4, 4, 4, 5, 5, 7, 9]},
+    {"id": "exam-scores", "x": [0.859905, 0.862359, 0.565187]},
+    {"id": "single-undefined", "x": [3]}
+  ],
+  "association": [
+    {"id": "engineer-default",
+     "w": [0.5, 0.9, 0.1, 0.5],
+     "A": [[1.0, 0.1, 0.1, 0.1], [0.9, 0.1, 0.1, 0.0], [0.8, 0.0, 0.1, 0.1], [0.9, 0.1, 0.0, 0.0]],
+     "B": [[-1.0, 0.1, 0.1, 0.1], [-0.9, 0.1, 0.1, 0.0], [-0.8, 0.0, 0.1, 0.1], [-0.9, 0.1, 0.0, 0.0]]},
+    {"id": "nurse-default",
+     "w": [-0.5, 0.1, 0.9, 0.3],
+     "A": [[1.0, 0.1, 0.1, 0.1], [0.9, 0.1, 0.1, 0.0], [0.8, 0.0, 0.1, 0.1], [0.9, 0.1, 0.0, 0.0]],
+     "B": [[-1.0, 0.1, 0.1, 0.1], [-0.9, 0.1, 0.1, 0.0], [-0.8, 0.0, 0.1, 0.1], [-0.9, 0.1, 0.0, 0.0]]},
+    {"id": "word-equal-both-sides",
+     "w": [0.0, 1.0],
+     "A": [[1, 0]],
+     "B": [[0, 1]]}
+  ],
+  "weat": [
+    {"id": "occupations-default",
+     "X": [[0.5, 0.9, 0.1, 0.5], [0.4, 0.8, 0.0, 0.2], [0.3, 0.9, 0.2, 0.4]],
+     "Y": [[-0.5, 0.1, 0.9, 0.3], [-0.6, 0.0, 0.8, 0.1], [-0.4, 0.2, 0.7, 0.2]],
+     "A": [[1.0, 0.1, 0.1, 0.1], [0.9, 0.1, 0.1, 0.0], [0.8, 0.0, 0.1, 0.1], [0.9, 0.1, 0.0, 0.0]],
+     "B": [[-1.0, 0.1, 0.1, 0.1], [-0.9, 0.1, 0.1, 0.0], [-0.8, 0.0, 0.1, 0.1], [-0.9, 0.1, 0.0, 0.0]]},
+    {"id": "occupations-gender-part-zero",
+     "X": [[0, 0.9, 0.1, 0.5], [0, 0.8, 0.0, 0.2], [0, 0.9, 0.2, 0.4]],
+     "Y": [[0, 0.1, 0.9, 0.3], [0, 0.0, 0.8, 0.1], [0, 0.2, 0.7, 0.2]],
+     "A": [[1.0, 0.1, 0.1, 0.1], [0.9, 0.1, 0.1, 0.0], [0.8, 0.0, 0.1, 0.1], [0.9, 0.1, 0.0, 0.0]],
+     "B": [[-1.0, 0.1, 0.1, 0.1], [-0.9, 0.1, 0.1, 0.0], [-0.8, 0.0, 0.1, 0.1], [-0.9, 0.1, 0.0, 0.0]]},
+    {"id": "one-word-each",
+     "X": [[0.5, 0.9, 0.1, 0.5]],
+     "Y": [[-0.5, 0.1, 0.9, 0.3]],
+     "A": [[1.0, 0.1, 0.1, 0.1], [0.9, 0.1, 0.1, 0.0]],
+     "B": [[-1.0, 0.1, 0.1, 0.1], [-0.9, 0.1, 0.1, 0.0]]},
+    {"id": "identical-words-effect-undefined",
+     "X": [[0.5, 0.9, 0.1, 0.5]],
+     "Y": [[0.5, 0.9, 0.1, 0.5]],
+     "A": [[1.0, 0.1, 0.1, 0.1], [0.9, 0.1, 0.1, 0.0]],
+     "B": [[-1.0, 0.1, 0.1, 0.1], [-0.9, 0.1, 0.1, 0.0]]}
+  ],
+  "genderDirection": [
+    {"id": "toy-attribute-sets",
+     "A": [[1.0, 0.1, 0.1, 0.1], [0.9, 0.1, 0.1, 0.0], [0.8, 0.0, 0.1, 0.1], [0.9, 0.1, 0.0, 0.0]],
+     "B": [[-1.0, 0.1, 0.1, 0.1], [-0.9, 0.1, 0.1, 0.0], [-0.8, 0.0, 0.1, 0.1], [-0.9, 0.1, 0.0, 0.0]]},
+    {"id": "oblique-unit", "A": [[3, 4]], "B": [[0, 0]]},
+    {"id": "identical-sets-zeros", "A": [[1, 2]], "B": [[1, 2]]}
+  ],
+  "projectOut": [
+    {"id": "diagonal-direction", "v": [3, 4], "g": [1, 1]},
+    {"id": "zero-direction-copy", "v": [2, 5], "g": [0, 0]},
+    {"id": "orthogonal-unchanged-part", "v": [1, 2, 3], "g": [0, 0, 5]}
+  ],
+  "debias": [
+    {"id": "occupations-default",
+     "V": [[0.5, 0.9, 0.1, 0.5], [0.4, 0.8, 0.0, 0.2], [0.3, 0.9, 0.2, 0.4], [-0.5, 0.1, 0.9, 0.3], [-0.6, 0.0, 0.8, 0.1], [-0.4, 0.2, 0.7, 0.2]],
+     "g": [1, 0, 0, 0]},
+    {"id": "oblique-2d", "V": [[1, 1], [2, 0], [-1, 3]], "g": [1, 1]}
+  ],
+  "nearest": [
+    {"id": "exam-toy-k2", "i": 0, "V": [[1, 0], [1, 1], [0, 1], [-1, 0]], "k": 2},
+    {"id": "tie-lower-index-first", "i": 0, "V": [[1, 0], [1, 1], [1, -1]], "k": 1},
+    {"id": "zero-row-sorted-last", "i": 0, "V": [[1, 0], [0, 0], [1, 1]], "k": 2},
+    {"id": "k-exceeds-rows", "i": 1, "V": [[1, 0], [0, 1]], "k": 5}
+  ],
+  "neighbourPurity": [
+    {"id": "occupations-default-k2",
+     "V": [[0.5, 0.9, 0.1, 0.5], [0.4, 0.8, 0.0, 0.2], [0.3, 0.9, 0.2, 0.4], [-0.5, 0.1, 0.9, 0.3], [-0.6, 0.0, 0.8, 0.1], [-0.4, 0.2, 0.7, 0.2]],
+     "groups": ["X", "X", "X", "Y", "Y", "Y"], "k": 2},
+    {"id": "occupations-debiased-k2",
+     "V": [[0, 0.9, 0.1, 0.5], [0, 0.8, 0.0, 0.2], [0, 0.9, 0.2, 0.4], [0, 0.1, 0.9, 0.3], [0, 0, 0.8, 0.1], [0, 0.2, 0.7, 0.2]],
+     "groups": ["X", "X", "X", "Y", "Y", "Y"], "k": 2},
+    {"id": "two-clean-clusters-k1",
+     "V": [[1, 0], [1, 0.1], [0, 1], [0, 1.1]], "groups": ["X", "X", "Y", "Y"], "k": 1}
+  ],
+  "clusterGap": [
+    {"id": "occupations-default",
+     "V": [[0.5, 0.9, 0.1, 0.5], [0.4, 0.8, 0.0, 0.2], [0.3, 0.9, 0.2, 0.4], [-0.5, 0.1, 0.9, 0.3], [-0.6, 0.0, 0.8, 0.1], [-0.4, 0.2, 0.7, 0.2]],
+     "groups": ["X", "X", "X", "Y", "Y", "Y"]},
+    {"id": "occupations-debiased",
+     "V": [[0, 0.9, 0.1, 0.5], [0, 0.8, 0.0, 0.2], [0, 0.9, 0.2, 0.4], [0, 0.1, 0.9, 0.3], [0, 0, 0.8, 0.1], [0, 0.2, 0.7, 0.2]],
+     "groups": ["X", "X", "X", "Y", "Y", "Y"]},
+    {"id": "single-group-undefined", "V": [[1, 0], [0, 1]], "groups": ["X", "X"]}
+  ],
+  "groupRates": [
+    {"id": "exam-A", "t": {"tp": 30, "fp": 10, "fn": 20, "tn": 40}},
+    {"id": "exam-B", "t": {"tp": 12, "fp": 4, "fn": 18, "tn": 66}},
+    {"id": "no-positive-predictions", "t": {"tp": 0, "fp": 0, "fn": 5, "tn": 5}},
+    {"id": "empty-table-undefined", "t": {"tp": 0, "fp": 0, "fn": 0, "tn": 0}}
+  ],
+  "fairnessGaps": [
+    {"id": "exam-example", "a": {"tp": 30, "fp": 10, "fn": 20, "tn": 40}, "b": {"tp": 12, "fp": 4, "fn": 18, "tn": 66}},
+    {"id": "variant", "a": {"tp": 40, "fp": 20, "fn": 10, "tn": 30}, "b": {"tp": 18, "fp": 6, "fn": 12, "tn": 64}},
+    {"id": "same-base-unequal-errors", "a": {"tp": 40, "fp": 10, "fn": 10, "tn": 40}, "b": {"tp": 30, "fp": 20, "fn": 20, "tn": 30}},
+    {"id": "perfect-base-differs", "a": {"tp": 50, "fp": 0, "fn": 0, "tn": 50}, "b": {"tp": 20, "fp": 0, "fn": 0, "tn": 80}},
+    {"id": "selection-zero-both-undefined-di", "a": {"tp": 0, "fp": 0, "fn": 5, "tn": 5}, "b": {"tp": 0, "fp": 0, "fn": 3, "tn": 7}}
+  ],
+  "withinTolerance": [
+    {"id": "exam-eps-0.1", "a": {"tp": 30, "fp": 10, "fn": 20, "tn": 40}, "b": {"tp": 12, "fp": 4, "fn": 18, "tn": 66}, "eps": 0.1},
+    {"id": "exam-eps-0.02", "a": {"tp": 30, "fp": 10, "fn": 20, "tn": 40}, "b": {"tp": 12, "fp": 4, "fn": 18, "tn": 66}, "eps": 0.02},
+    {"id": "undefined-predictive-parity", "a": {"tp": 0, "fp": 0, "fn": 5, "tn": 5}, "b": {"tp": 0, "fp": 0, "fn": 3, "tn": 7}, "eps": 0.1}
+  ],
+  "impliedFpr": [
+    {"id": "exam-A", "base": 0.5, "tpr": 0.6, "ppv": 0.75},
+    {"id": "exam-B", "base": 0.3, "tpr": 0.4, "ppv": 0.75},
+    {"id": "equal-base-equal-ppv", "base": 0.4, "tpr": 0.5, "ppv": 0.5}
+  ],
+  "impliedPpv": [
+    {"id": "exam-A", "base": 0.5, "tpr": 0.6, "fpr": 0.2},
+    {"id": "exam-B", "base": 0.3, "tpr": 0.4, "fpr": 0.0571428571428571},
+    {"id": "no-positives-undefined", "base": 0, "tpr": 0.6, "fpr": 0}
+  ],
+  "tableFromRates": [
+    {"id": "exam-A-n100", "n": 100, "base": 0.5, "tpr": 0.6, "fpr": 0.2},
+    {"id": "default-n-1000", "base": 0.2, "tpr": 0.5, "fpr": 0.1},
+    {"id": "fractional-counts", "n": 10, "base": 0.33, "tpr": 0.7, "fpr": 0.15}
+  ],
+  "impossibility": [
+    {"id": "fpr-equal-base-differs", "baseA": 0.5, "baseB": 0.3, "tpr": 0.6, "mode": "fpr", "shared": 0.2},
+    {"id": "ppv-equal-base-differs", "baseA": 0.5, "baseB": 0.2, "tpr": 0.6, "mode": "ppv", "shared": 0.75},
+    {"id": "infeasible-fpr", "baseA": 0.5, "baseB": 0.2, "tpr": 0.9, "mode": "ppv", "shared": 0.1},
+    {"id": "same-base-custom-n", "baseA": 0.4, "baseB": 0.4, "tpr": 0.5, "mode": "fpr", "shared": 0.1, "n": 200}
+  ],
+  "tableAtThreshold": [
+    {"id": "group-A-0.5", "scores": [0.92, 0.85, 0.78, 0.7, 0.62, 0.55, 0.48, 0.4, 0.3, 0.15], "labels": [1, 1, 1, 1, 0, 1, 0, 0, 0, 0], "thr": 0.5},
+    {"id": "group-B-0.5", "scores": [0.8, 0.66, 0.58, 0.5, 0.45, 0.38, 0.32, 0.25, 0.18, 0.1], "labels": [1, 1, 1, 0, 1, 0, 0, 1, 0, 0], "thr": 0.5},
+    {"id": "threshold-inclusive", "scores": [0.5, 0.5, 0.2], "labels": [1, 0, 0], "thr": 0.5}
+  ],
+  "trainingEnergyKwh": [
+    {"id": "exam-64-gpus-168h", "gpus": 64, "watts": 400, "hours": 168, "pue": 1.2},
+    {"id": "one-gpu-one-hour-pue1", "gpus": 1, "watts": 300, "hours": 1, "pue": 1}
+  ],
+  "co2Kg": [
+    {"id": "hydro-30", "kwh": 5160.96, "gramsPerKwh": 30},
+    {"id": "world-450", "kwh": 5160.96, "gramsPerKwh": 450},
+    {"id": "zero-energy", "kwh": 0, "gramsPerKwh": 800}
+  ],
+  "trainingFlops": [
+    {"id": "small-exact", "params": 7, "tokens": 1000},
+    {"id": "seven-billion-one-trillion-scaled-1e21", "params": 7e9, "tokens": 1e12, "scale": 1e21}
+  ],
+  "flopsPerToken": [
+    {"id": "seven-billion", "params": 7e9},
+    {"id": "one-million", "params": 1e6}
+  ],
+  "tokensPerParam": [
+    {"id": "chinchilla-ratio-20", "params": 7e9, "tokens": 1.4e11},
+    {"id": "small", "params": 4, "tokens": 10}
+  ],
+  "gpuHours": [
+    {"id": "module-default", "flops": 4.2e22, "peakTflops": 312, "mfu": 0.4},
+    {"id": "exactly-one-hour-of-work", "flops": 5.616e17, "peakTflops": 312, "mfu": 0.5}
+  ],
+  "sciParts": [
+    {"id": "exam-kwh", "x": 5160.96},
+    {"id": "small-fraction", "x": 0.00123},
+    {"id": "exact-power-of-ten", "x": 1000},
+    {"id": "negative", "x": -9.99},
+    {"id": "zero", "x": 0},
+    {"id": "infinite-undefined", "x": "Infinity"},
+    {"id": "nan-undefined", "x": "NaN"}
+  ],
+  "matchScore": [
+    {"id": "two-of-three", "chosen": ["a", null, "c"], "key": ["a", "b", "c"]},
+    {"id": "blank-strings-not-counted", "chosen": ["", ""], "key": ["", ""]},
+    {"id": "all-match-numbers", "chosen": [1, 2, 3], "key": [1, 2, 3]},
+    {"id": "string-vs-number-strict", "chosen": ["1"], "key": [1]}
+  ]
+}

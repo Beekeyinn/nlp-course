@@ -1,0 +1,109 @@
+/* Ethics module layout. Tokens only (css/tokens.css). Generic form, lab, problem, choice and code styles live in css/components.css. */
+
+.eth .visual-body > * + * {
+  margin-top: var(--sp-4);
+}
+
+.eth select {
+  max-width: 100%;
+}
+
+.eth .mini-h {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.eth .cs-note {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-s);
+  color: var(--ink-muted);
+}
+
+/* ---- confusion-table editor and wide tables ---- */
+.eth .tbl-ed {
+  display: inline-grid;
+  grid-template-columns: auto repeat(4, calc(var(--tap) * 1.6));
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.eth .tbl-h {
+  font: var(--fs-xs) var(--font-mono);
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.eth .tbl-r {
+  font-size: var(--fs-s);
+  font-weight: 600;
+}
+
+.eth .fair-table,
+.eth .limits-table,
+.eth .risk-table {
+  max-width: none;
+  font-size: var(--fs-s);
+}
+
+.eth .fair-table td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.eth .limits-table,
+.eth .risk-table {
+  min-width: 36rem;
+}
+
+.eth .tr-table th[scope="row"] {
+  font-weight: 600;
+}
+
+/* ---- scenario matching ---- */
+.eth .sc-list {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eth .sc-item {
+  display: grid;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.eth .sc-text {
+  max-width: var(--w-prose);
+  margin: 0;
+}
+
+.eth .sc-item .ck-result {
+  max-width: var(--w-prose);
+}
+
+/* ---- theory lists, notes ---- */
+.eth .facts-list,
+.eth .trends-list,
+.eth .assumptions {
+  max-width: var(--w-prose);
+  margin: var(--sp-3) 0;
+}
+
+.eth .facts-list li,
+.eth .trends-list li,
+.eth .assumptions li {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ---- trainer, bridge ---- */
+.eth .tr-panel > .q-text {
+  margin: var(--sp-3) 0;
+}
+
+.eth .bridge-out code {
+  overflow-wrap: anywhere;
+}

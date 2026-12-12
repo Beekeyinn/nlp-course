@@ -1,0 +1,488 @@
+/* Mock exam layout. Tokens only (css/tokens.css). Chrome stays ink on paper: bars carry numbers, status carries words. */
+
+.mx .visual-body > * + * {
+  margin-top: var(--sp-4);
+}
+
+/* Generic fields, selects, pre and scroll regions live in css/components.css. Only module tweaks here. */
+
+/* seed holds up to 10 digits; shared number width fits ~4 */
+.mx .mx-seed input {
+  width: calc(var(--tap) * 3.5);
+}
+
+/* an essay reads better in the body face than the shared mono */
+.mx-answer textarea {
+  font-family: var(--font-body);
+  resize: vertical;
+}
+
+.mx-lede,
+.mx-hint,
+.mx-note {
+  max-width: var(--w-prose);
+}
+
+.mx-hint {
+  margin: var(--sp-1) 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.mx-note {
+  margin: var(--sp-2) 0;
+  font-size: var(--fs-s);
+}
+
+.mx-note:empty {
+  display: none;
+}
+
+.mx-note.is-bad {
+  font-weight: 600;
+  color: var(--bad);
+}
+
+/* ---- charts strip ---- */
+.mx-charts {
+  margin: 0 0 var(--sp-5);
+}
+
+.mx-charts > summary {
+  min-height: var(--tap);
+  font-weight: 600;
+}
+
+.mx-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--w-pop) * 1.2)), 1fr));
+  gap: var(--sp-4) var(--sp-5);
+  align-items: start;
+}
+
+.mx-strip > .visual {
+  min-width: 0;
+  margin: 0;
+}
+
+.mx-strip > .visual:last-child {
+  grid-column: 1 / -1;
+}
+
+.mx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-s);
+}
+
+.mx-table th,
+.mx-table td {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.mx-table thead th {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.mx-num {
+  display: block;
+  font: var(--fs-s) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-cov td {
+  min-width: calc(var(--tap) * 3.5);
+}
+
+/* bars: width is a share of the cell; the printed number beside it is the real carrier */
+.mx-bar {
+  display: block;
+  width: calc(var(--v, 0) * 100%);
+  height: var(--sp-3);
+  margin-bottom: var(--sp-1);
+  border-radius: var(--r-s);
+}
+
+.mx-bar-weight {
+  border: var(--ring-w) solid var(--ink-muted);
+}
+
+.mx-bar-paper {
+  background: var(--ink);
+}
+
+.mx-bar.mx-bar-lost {
+  width: 100%;
+  min-width: calc(var(--tap) * 2);
+  overflow: hidden;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ink) 35%, transparent) 4px 6px);
+  border: 1px solid var(--rule-strong);
+}
+
+.mx-bar-lost > .mx-bar-earned {
+  height: 100%;
+  margin: 0;
+  background: var(--ink);
+  border-radius: 0;
+}
+
+.mx-res-skipped th,
+.mx-res-skipped td,
+.mx-res-not-counted td {
+  color: var(--ink-muted);
+}
+
+.mx-empty {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  color: var(--ink-muted);
+  background: var(--surface-sunk);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--r-m);
+}
+
+/* pacing track */
+.mx-track {
+  position: relative;
+  min-height: 3rem;
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-s);
+}
+
+.mx-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p, 0) * 100%);
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  border-right: calc(var(--ring-w) * 1.5) solid var(--ink);
+}
+
+.mx-slots {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mx-slot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  border-left: 1px dashed var(--rule-strong);
+}
+
+.mx-slot:first-child {
+  border-left: 0;
+}
+
+.mx-slot-l {
+  font-weight: 600;
+}
+
+.mx-slot-t {
+  font-family: var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.mx-pace-vals {
+  margin-top: var(--sp-3);
+}
+
+/* ---- phase panel ---- */
+.mx-panel h3 {
+  margin-top: 0;
+}
+
+.mx-panel h3:focus {
+  outline: none;
+}
+
+.mx-panel .st-values {
+  margin: var(--sp-3) 0;
+}
+
+.mx-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  margin: var(--sp-3) 0;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-m);
+}
+
+/* Sticky from 40rem up, under the top bar and the sections bar. exam.js publishes the bar's height as --sticky-h. */
+@media (min-width: 40rem) {
+  .mx-statusbar {
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--pagenav-h));
+    z-index: 5;
+  }
+}
+
+/* save status: text only, no live role. "Not saved" carries words as well as colour. */
+.mx-save {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.mx-statusbar .mx-save {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.mx-save:empty {
+  display: none;
+}
+
+.mx-save.is-bad {
+  font-weight: 600;
+  color: var(--bad);
+}
+
+.mx-clock {
+  min-width: 5ch;
+  font: var(--fs-l) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-counts {
+  flex: 1 1 calc(var(--tap) * 5);
+  margin: 0;
+  font-size: var(--fs-s);
+}
+
+.mx-rule {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-s);
+  color: var(--ink-muted);
+}
+
+.mx-timeup {
+  margin: var(--sp-2) 0;
+  font-weight: 700;
+  color: var(--bad);
+}
+
+.mx-timeup:empty {
+  display: none;
+}
+
+.mx-qs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mx-q {
+  padding: var(--sp-4) 0 var(--sp-5);
+  border-top: 1px solid var(--rule);
+}
+
+.mx-q h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+}
+
+.mx-topic {
+  font: var(--fs-s) var(--font-body);
+  color: var(--ink-muted);
+}
+
+.mx-qtext {
+  max-width: var(--w-prose);
+}
+
+.mx-given {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--tap) * 5)), 1fr));
+  gap: var(--sp-2) var(--sp-4);
+  margin: var(--sp-3) 0;
+}
+
+.mx-given dt {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.mx-given dd {
+  margin: 0;
+  font: var(--fs-s) var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* shared pre owns box and colour; here only: no outer gap inside dd, and long given text wraps */
+.mx-given dd pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.mx-answer {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-3) 0;
+}
+
+.mx-q.is-skipped .mx-answer {
+  opacity: 0.55;
+}
+
+.mx-wc {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.mx-end {
+  margin-top: var(--sp-5);
+}
+
+/* ---- results ---- */
+.mx-score {
+  margin: 0;
+  font: var(--fs-l) var(--font-display);
+}
+
+.mx-score-n {
+  font: 700 var(--fs-xl) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  margin: var(--sp-3) 0 var(--sp-5);
+}
+
+.mx-weak {
+  max-width: var(--w-prose);
+  padding-left: var(--sp-5);
+}
+
+.mx-weak li {
+  margin-bottom: var(--sp-2);
+}
+
+.mx-qres {
+  margin: var(--sp-3) 0;
+  padding: 0 var(--sp-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-m);
+}
+
+.mx-qres > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  min-height: var(--tap);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mx-q-marks {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-q-stat {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.mx-qres-body {
+  padding-bottom: var(--sp-4);
+}
+
+.mx-rubric {
+  margin: var(--sp-3) 0;
+  padding: 0;
+  border: 0;
+}
+
+.mx-rubric legend {
+  margin-bottom: var(--sp-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.mx-row {
+  max-width: var(--w-prose);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.mx-row h5,
+.mx-yours h5,
+.mx-mistakes h5 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-1);
+}
+
+.mx-earn,
+.mx-auto {
+  margin: var(--sp-2) 0;
+  font-size: var(--fs-s);
+  color: var(--ink-muted);
+}
+
+.mx-yours-t {
+  max-width: var(--w-prose);
+  padding: var(--sp-3);
+  white-space: pre-wrap;
+  background: var(--surface-sunk);
+  border-radius: var(--r-m);
+}
+
+.mx-mistakes ul {
+  max-width: var(--w-prose);
+  padding-left: var(--sp-5);
+}
+
+/* ---- theory, problems, cyu ---- */
+.mx-variant {
+  max-width: var(--w-prose);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-m);
+}
+
+.mx-pcard {
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-m);
+}
+
+.mx-q-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0 0 var(--sp-2);
+}
+
+.mx .bridge-out code {
+  overflow-wrap: anywhere;
+}

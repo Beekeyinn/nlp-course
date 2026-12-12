@@ -1,0 +1,2406 @@
+{
+  "fixtures": {
+    "syllabus": [
+      {
+        "module": "attention",
+        "weight": 0.1636,
+        "problems_min": 5
+      },
+      {
+        "module": "lstm",
+        "weight": 0.1364,
+        "problems_min": 4
+      },
+      {
+        "module": "embeddings",
+        "weight": 0.0682,
+        "problems_min": 2
+      },
+      {
+        "module": "heatmaps",
+        "weight": 0.0409,
+        "problems_min": 2
+      },
+      {
+        "module": "tfidf-ngrams",
+        "weight": 0.0682,
+        "problems_min": 2
+      },
+      {
+        "module": "preprocessing",
+        "weight": 0.1091,
+        "problems_min": 3
+      },
+      {
+        "module": "evaluation",
+        "weight": 0.0818,
+        "problems_min": 2
+      },
+      {
+        "module": "foundation-rag",
+        "weight": 0.2636,
+        "problems_min": 8
+      },
+      {
+        "module": "ethics",
+        "weight": 0.0682,
+        "problems_min": 2
+      }
+    ],
+    "pools": {
+      "attention": [
+        {
+          "id": "a-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "a-compute-2",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "a-compute-3",
+          "type": "numeric",
+          "marks": 5
+        }
+      ],
+      "lstm": [
+        {
+          "id": "l-essay-1",
+          "type": "theory",
+          "marks": 10
+        },
+        {
+          "id": "l-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "l-compute-2",
+          "type": "numeric",
+          "marks": 5
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "e-compute-1",
+          "type": "numeric",
+          "marks": 5
+        },
+        {
+          "id": "e-essay-1",
+          "type": "theory",
+          "marks": 10
+        }
+      ],
+      "heatmaps": [
+        {
+          "id": "h-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "h-essay-1",
+          "category": "essay",
+          "marks": 10
+        }
+      ],
+      "tfidf-ngrams": [
+        {
+          "id": "t-compute-1",
+          "type": "numeric",
+          "marks": 5
+        },
+        {
+          "id": "t-compute-2",
+          "type": "numeric",
+          "marks": 10
+        }
+      ],
+      "preprocessing": [
+        {
+          "id": "p-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "p-essay-1",
+          "type": "theory",
+          "marks": 10
+        }
+      ],
+      "evaluation": [
+        {
+          "id": "v-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "v-compute-2",
+          "type": "numeric",
+          "marks": 5
+        }
+      ],
+      "foundation-rag": [
+        {
+          "id": "f-compute-1",
+          "type": "numeric",
+          "marks": 5
+        },
+        {
+          "id": "f-essay-1",
+          "type": "theory",
+          "marks": 10
+        },
+        {
+          "id": "f-essay-2",
+          "type": "theory",
+          "marks": 10
+        }
+      ],
+      "ethics": [
+        {
+          "id": "e-essay-2",
+          "type": "theory",
+          "marks": 10
+        },
+        {
+          "id": "e-compute-2",
+          "type": "numeric",
+          "marks": 10
+        }
+      ]
+    },
+    "zeroSyllabus": [
+      {
+        "module": "attention",
+        "weight": 0,
+        "problems_min": 5
+      },
+      {
+        "module": "lstm",
+        "weight": 0,
+        "problems_min": 4
+      },
+      {
+        "module": "embeddings",
+        "weight": 0,
+        "problems_min": 2
+      },
+      {
+        "module": "heatmaps",
+        "weight": 0,
+        "problems_min": 2
+      },
+      {
+        "module": "tfidf-ngrams",
+        "weight": 0,
+        "problems_min": 2
+      },
+      {
+        "module": "preprocessing",
+        "weight": 0,
+        "problems_min": 3
+      },
+      {
+        "module": "evaluation",
+        "weight": 0,
+        "problems_min": 2
+      },
+      {
+        "module": "foundation-rag",
+        "weight": 0,
+        "problems_min": 8
+      },
+      {
+        "module": "ethics",
+        "weight": 0,
+        "problems_min": 2
+      }
+    ],
+    "poolsNoAttention": {
+      "lstm": [
+        {
+          "id": "l-essay-1",
+          "type": "theory",
+          "marks": 10
+        },
+        {
+          "id": "l-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "l-compute-2",
+          "type": "numeric",
+          "marks": 5
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "e-compute-1",
+          "type": "numeric",
+          "marks": 5
+        },
+        {
+          "id": "e-essay-1",
+          "type": "theory",
+          "marks": 10
+        }
+      ],
+      "heatmaps": [
+        {
+          "id": "h-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "h-essay-1",
+          "category": "essay",
+          "marks": 10
+        }
+      ],
+      "tfidf-ngrams": [
+        {
+          "id": "t-compute-1",
+          "type": "numeric",
+          "marks": 5
+        },
+        {
+          "id": "t-compute-2",
+          "type": "numeric",
+          "marks": 10
+        }
+      ],
+      "preprocessing": [
+        {
+          "id": "p-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "p-essay-1",
+          "type": "theory",
+          "marks": 10
+        }
+      ],
+      "evaluation": [
+        {
+          "id": "v-compute-1",
+          "type": "numeric",
+          "marks": 10
+        },
+        {
+          "id": "v-compute-2",
+          "type": "numeric",
+          "marks": 5
+        }
+      ],
+      "foundation-rag": [
+        {
+          "id": "f-compute-1",
+          "type": "numeric",
+          "marks": 5
+        },
+        {
+          "id": "f-essay-1",
+          "type": "theory",
+          "marks": 10
+        },
+        {
+          "id": "f-essay-2",
+          "type": "theory",
+          "marks": 10
+        }
+      ],
+      "ethics": [
+        {
+          "id": "e-essay-2",
+          "type": "theory",
+          "marks": 10
+        },
+        {
+          "id": "e-compute-2",
+          "type": "numeric",
+          "marks": 10
+        }
+      ]
+    }
+  },
+  "categoryOf": [
+    {
+      "id": "theory-type",
+      "p": {
+        "type": "theory"
+      }
+    },
+    {
+      "id": "essay-category",
+      "p": {
+        "category": "essay"
+      }
+    },
+    {
+      "id": "numeric-type",
+      "p": {
+        "type": "numeric"
+      }
+    },
+    {
+      "id": "compute-category",
+      "p": {
+        "category": "compute"
+      }
+    },
+    {
+      "id": "untyped",
+      "p": {}
+    },
+    {
+      "id": "theory-beats-compute-category",
+      "p": {
+        "type": "theory",
+        "category": "compute"
+      }
+    }
+  ],
+  "weightMap": [
+    {
+      "id": "syllabus-rows",
+      "weights": "syllabus"
+    },
+    {
+      "id": "rows-missing-fields",
+      "weights": [
+        {
+          "module": "a"
+        },
+        {
+          "module": "b",
+          "weight": 0.5
+        },
+        {
+          "module": "c",
+          "weight": 0.5,
+          "problems_min": 4
+        }
+      ]
+    },
+    {
+      "id": "object-passthrough",
+      "weights": {
+        "attention": 0.3
+      }
+    }
+  ],
+  "syllabusShares": [
+    {
+      "id": "syllabus-rows",
+      "weights": "syllabus"
+    },
+    {
+      "id": "rows-missing-weight",
+      "weights": [
+        {
+          "module": "a"
+        },
+        {
+          "module": "b",
+          "weight": 0.25,
+          "problems_min": 3
+        }
+      ]
+    },
+    {
+      "id": "object-passthrough",
+      "weights": {
+        "lstm": 0.1364
+      }
+    }
+  ],
+  "normalizeSeed": [
+    {
+      "id": "integer",
+      "x": 42
+    },
+    {
+      "id": "padded-string",
+      "x": "  7 "
+    },
+    {
+      "id": "blank-string",
+      "x": ""
+    },
+    {
+      "id": "spaces-only",
+      "x": "   "
+    },
+    {
+      "id": "null",
+      "x": null
+    },
+    {
+      "id": "negative-takes-abs",
+      "x": -5
+    },
+    {
+      "id": "fraction-floors",
+      "x": 3.9
+    },
+    {
+      "id": "not-a-number",
+      "x": "abc"
+    },
+    {
+      "id": "infinity-string",
+      "x": "Infinity"
+    },
+    {
+      "id": "wraps-at-2-pow-32",
+      "x": 4294967297
+    },
+    {
+      "id": "scientific-string",
+      "x": "1e3"
+    },
+    {
+      "id": "zero",
+      "x": 0
+    },
+    {
+      "id": "largest-uint32",
+      "x": "4294967295"
+    }
+  ],
+  "drawModules": [
+    {
+      "id": "exam-seed-1",
+      "eff": {
+        "attention": 0.818,
+        "lstm": 0.5456,
+        "embeddings": 0.1364,
+        "heatmaps": 0.0818,
+        "tfidf-ngrams": 0.1364,
+        "preprocessing": 0.3273,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "ethics": 0.1364
+      },
+      "order": [
+        "attention",
+        "lstm",
+        "embeddings",
+        "heatmaps",
+        "tfidf-ngrams",
+        "preprocessing",
+        "evaluation",
+        "foundation-rag",
+        "ethics"
+      ],
+      "k": 6,
+      "seed": 1
+    },
+    {
+      "id": "exam-seed-7",
+      "eff": {
+        "attention": 0.818,
+        "lstm": 0.5456,
+        "embeddings": 0.1364,
+        "heatmaps": 0.0818,
+        "tfidf-ngrams": 0.1364,
+        "preprocessing": 0.3273,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "ethics": 0.1364
+      },
+      "order": [
+        "attention",
+        "lstm",
+        "embeddings",
+        "heatmaps",
+        "tfidf-ngrams",
+        "preprocessing",
+        "evaluation",
+        "foundation-rag",
+        "ethics"
+      ],
+      "k": 6,
+      "seed": 7
+    },
+    {
+      "id": "zero-weight-excluded",
+      "eff": {
+        "a": 1,
+        "b": 0,
+        "c": 2,
+        "d": 1
+      },
+      "order": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "k": 3,
+      "seed": 11
+    },
+    {
+      "id": "capacity-exhausts",
+      "eff": {
+        "a": 1,
+        "b": 1,
+        "c": 1
+      },
+      "order": [
+        "a",
+        "b",
+        "c"
+      ],
+      "k": 6,
+      "seed": 3,
+      "capacity": {
+        "a": 1,
+        "b": 1,
+        "c": 1
+      }
+    },
+    {
+      "id": "capacity-two-each-refills",
+      "eff": {
+        "a": 1,
+        "b": 2
+      },
+      "order": [
+        "a",
+        "b"
+      ],
+      "k": 6,
+      "seed": 5,
+      "capacity": {
+        "a": 2,
+        "b": 2
+      }
+    },
+    {
+      "id": "no-eligible-module",
+      "eff": {
+        "a": 0,
+        "b": 0
+      },
+      "order": [
+        "a",
+        "b"
+      ],
+      "k": 6,
+      "seed": 2
+    },
+    {
+      "id": "k-zero",
+      "eff": {
+        "a": 1
+      },
+      "order": [
+        "a"
+      ],
+      "k": 0,
+      "seed": 2
+    },
+    {
+      "id": "seed-zero",
+      "eff": {
+        "a": 1,
+        "b": 3,
+        "c": 2
+      },
+      "order": [
+        "a",
+        "b",
+        "c"
+      ],
+      "k": 4,
+      "seed": 0
+    },
+    {
+      "id": "forced-first-no-rng-then-weighted",
+      "eff": {
+        "a": 1,
+        "b": 2,
+        "c": 3
+      },
+      "order": [
+        "a",
+        "b",
+        "c"
+      ],
+      "k": 3,
+      "seed": 4,
+      "forced": [
+        "c"
+      ]
+    },
+    {
+      "id": "forced-two-in-order-given",
+      "eff": {
+        "a": 1,
+        "b": 1,
+        "c": 1,
+        "d": 1
+      },
+      "order": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "k": 4,
+      "seed": 8,
+      "forced": [
+        "d",
+        "b"
+      ]
+    },
+    {
+      "id": "forced-ineligible-ignored",
+      "eff": {
+        "a": 1,
+        "b": 0,
+        "c": 1
+      },
+      "order": [
+        "a",
+        "b",
+        "c"
+      ],
+      "k": 2,
+      "seed": 5,
+      "forced": [
+        "b",
+        "zzz",
+        "c"
+      ]
+    },
+    {
+      "id": "forced-respects-capacity",
+      "eff": {
+        "a": 1,
+        "b": 1
+      },
+      "order": [
+        "a",
+        "b"
+      ],
+      "k": 2,
+      "seed": 6,
+      "forced": [
+        "a"
+      ],
+      "capacity": {
+        "a": 0,
+        "b": 2
+      }
+    },
+    {
+      "id": "forced-capped-by-k",
+      "eff": {
+        "a": 1,
+        "b": 1,
+        "c": 1
+      },
+      "order": [
+        "a",
+        "b",
+        "c"
+      ],
+      "k": 2,
+      "seed": 7,
+      "forced": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "exam-scale-forced-attention-lstm",
+      "eff": {
+        "attention": 0.818,
+        "lstm": 0.5456,
+        "embeddings": 0.1364,
+        "heatmaps": 0.0818,
+        "tfidf-ngrams": 0.1364,
+        "preprocessing": 0.3273,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "ethics": 0.1364
+      },
+      "order": [
+        "attention",
+        "lstm",
+        "embeddings",
+        "heatmaps",
+        "tfidf-ngrams",
+        "preprocessing",
+        "evaluation",
+        "foundation-rag",
+        "ethics"
+      ],
+      "k": 6,
+      "seed": 12,
+      "forced": [
+        "attention",
+        "lstm"
+      ]
+    }
+  ],
+  "buildPaper": [
+    {
+      "id": "exam-seed-1",
+      "seed": 1,
+      "weights": "syllabus"
+    },
+    {
+      "id": "exam-seed-42",
+      "seed": 42,
+      "weights": "syllabus"
+    },
+    {
+      "id": "string-seed-padded",
+      "seed": "  2026 ",
+      "weights": "syllabus"
+    },
+    {
+      "id": "null-seed-defaults-to-1",
+      "seed": null,
+      "weights": "syllabus"
+    },
+    {
+      "id": "all-weights-zero-falls-back-to-equal",
+      "seed": 3,
+      "weights": "zeroSyllabus"
+    },
+    {
+      "id": "two-modules-only-capacity-bound",
+      "seed": 4,
+      "weights": [
+        {
+          "module": "attention",
+          "weight": 0.5,
+          "problems_min": 1
+        },
+        {
+          "module": "lstm",
+          "weight": 0.5,
+          "problems_min": 1
+        }
+      ]
+    },
+    {
+      "id": "four-questions-two-compute-marks-five",
+      "seed": 8,
+      "weights": "syllabus",
+      "opts": {
+        "questions": 4,
+        "computeCount": 2,
+        "marksEach": 5
+      }
+    },
+    {
+      "id": "five-questions-zero-compute-target",
+      "seed": 9,
+      "weights": "syllabus",
+      "opts": {
+        "questions": 5,
+        "computeCount": 0
+      }
+    },
+    {
+      "id": "forced-explicitly-off",
+      "seed": 1,
+      "weights": "syllabus",
+      "opts": {
+        "forced": []
+      }
+    },
+    {
+      "id": "forced-lstm-only",
+      "seed": 1,
+      "weights": "syllabus",
+      "opts": {
+        "forced": [
+          "lstm"
+        ]
+      }
+    },
+    {
+      "id": "forced-absent-from-pools-ignored",
+      "seed": 2,
+      "pools": "poolsNoAttention",
+      "weights": "syllabus"
+    }
+  ],
+  "retryPaper": [
+    {
+      "id": "three-modules-repeats-allowed",
+      "moduleIds": [
+        "attention",
+        "lstm",
+        "ethics"
+      ],
+      "seed": 9,
+      "weights": "syllabus"
+    },
+    {
+      "id": "single-module-runs-out",
+      "moduleIds": [
+        "embeddings"
+      ],
+      "seed": 3,
+      "weights": "syllabus"
+    },
+    {
+      "id": "unknown-module-filtered",
+      "moduleIds": [
+        "nope",
+        "ethics"
+      ],
+      "seed": 6,
+      "weights": "syllabus"
+    }
+  ],
+  "samplePaper": [
+    {
+      "id": "full-21-11-2025",
+      "pools": {
+        "attention": [
+          {
+            "id": "exam-q1",
+            "type": "numeric",
+            "marks": 10
+          },
+          {
+            "id": "exam-q2",
+            "type": "numeric",
+            "marks": 10
+          },
+          {
+            "id": "exam-q3",
+            "type": "numeric",
+            "marks": 10
+          }
+        ],
+        "lstm": [
+          {
+            "id": "exam-q4",
+            "type": "theory",
+            "marks": 10
+          }
+        ],
+        "embeddings": [
+          {
+            "id": "exam-q5",
+            "category": "essay",
+            "marks": 10
+          }
+        ],
+        "heatmaps": [
+          {
+            "id": "exam-q6",
+            "category": "essay",
+            "marks": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "heatmaps-question-missing",
+      "pools": {
+        "attention": [
+          {
+            "id": "exam-q1",
+            "type": "numeric",
+            "marks": 10
+          },
+          {
+            "id": "exam-q2",
+            "type": "numeric",
+            "marks": 10
+          },
+          {
+            "id": "exam-q3",
+            "type": "numeric",
+            "marks": 10
+          }
+        ],
+        "lstm": [
+          {
+            "id": "exam-q4",
+            "type": "theory",
+            "marks": 10
+          }
+        ],
+        "embeddings": [
+          {
+            "id": "exam-q5",
+            "category": "essay",
+            "marks": 10
+          }
+        ]
+      }
+    }
+  ],
+  "coverageRows": [
+    {
+      "id": "six-question-paper",
+      "paper": {
+        "questions": [
+          {
+            "moduleId": "attention"
+          },
+          {
+            "moduleId": "attention"
+          },
+          {
+            "moduleId": "lstm"
+          },
+          {
+            "moduleId": "embeddings"
+          },
+          {
+            "moduleId": "heatmaps"
+          },
+          {
+            "moduleId": "ethics"
+          }
+        ],
+        "coverage": {
+          "attention": 2,
+          "lstm": 1,
+          "embeddings": 1,
+          "heatmaps": 1,
+          "ethics": 1
+        }
+      },
+      "weights": "syllabus"
+    },
+    {
+      "id": "empty-paper-divides-by-one",
+      "paper": {
+        "questions": [],
+        "coverage": {}
+      },
+      "weights": [
+        {
+          "module": "attention",
+          "weight": 0.5
+        }
+      ],
+      "moduleIds": [
+        "attention"
+      ]
+    },
+    {
+      "id": "subset-of-modules",
+      "paper": {
+        "questions": [
+          {
+            "moduleId": "lstm"
+          }
+        ],
+        "coverage": {
+          "lstm": 1
+        }
+      },
+      "weights": "syllabus",
+      "moduleIds": [
+        "lstm",
+        "ethics"
+      ]
+    }
+  ],
+  "givenRows": [
+    {
+      "id": "exam-given-vectors",
+      "given": {
+        "w": [
+          0.1636,
+          0.1364,
+          0.2636
+        ],
+        "n": [
+          5,
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "id": "matrix-is-multiline",
+      "given": {
+        "K": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "V": [
+          [
+            3,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scalars-booleans-null-and-rounding",
+      "given": {
+        "pos": 2,
+        "d": 4,
+        "ok": true,
+        "flag": false,
+        "none": null,
+        "third": 0.3333333333,
+        "half": 2.5
+      }
+    },
+    {
+      "id": "long-string-is-multiline",
+      "given": {
+        "note": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijk"
+      }
+    },
+    {
+      "id": "object-value",
+      "given": {
+        "attention": {
+          "Q": [
+            2,
+            1
+          ],
+          "scale": 1.4142
+        }
+      }
+    },
+    {
+      "id": "mixed-array",
+      "given": {
+        "items": [
+          {
+            "a": 1
+          },
+          "x"
+        ]
+      }
+    },
+    {
+      "id": "empty-given",
+      "given": {}
+    },
+    {
+      "id": "null-given",
+      "given": null
+    }
+  ],
+  "normalizeProblem": [
+    {
+      "id": "numeric-two-parts",
+      "moduleId": "demo",
+      "p": {
+        "id": "n1",
+        "title": "Two parts",
+        "marks": 5,
+        "given": {
+          "w": [
+            1,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "label": "first",
+            "value": [
+              0.5,
+              0.25
+            ]
+          },
+          {
+            "label": "second",
+            "value": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed-with-auto-row",
+      "moduleId": "demo",
+      "p": {
+        "id": "m1",
+        "type": "theory",
+        "marks": 10,
+        "parts": [
+          {
+            "label": "Value",
+            "value": [
+              1,
+              true
+            ]
+          }
+        ],
+        "modelAnswer": [
+          {
+            "part": "Definition",
+            "marks": 2
+          },
+          {
+            "part": "Worked numeric",
+            "marks": 4
+          },
+          {
+            "part": "Conclusion",
+            "marks": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "auto-row-matches-computation-word",
+      "moduleId": "demo",
+      "p": {
+        "id": "m2",
+        "marks": 10,
+        "parts": [
+          {
+            "label": "Weights",
+            "value": [
+              0.5
+            ]
+          }
+        ],
+        "modelAnswer": [
+          {
+            "part": "Computation of weights",
+            "marks": 5
+          },
+          {
+            "part": "Reason",
+            "marks": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed-without-auto-row",
+      "moduleId": "demo",
+      "p": {
+        "id": "m3",
+        "marks": 10,
+        "parts": [
+          {
+            "label": "Count",
+            "value": [
+              22
+            ]
+          }
+        ],
+        "modelAnswer": [
+          {
+            "part": "Definition",
+            "marks": 5
+          },
+          {
+            "part": "Reason",
+            "marks": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "essay-with-model-answer",
+      "moduleId": "demo",
+      "p": {
+        "id": "e1",
+        "category": "essay",
+        "marks": 10,
+        "modelAnswer": [
+          {
+            "part": "Why",
+            "marks": 3
+          },
+          {
+            "part": "Example",
+            "marks": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "theory-without-model-answer-falls-back",
+      "moduleId": "demo",
+      "p": {
+        "id": "e2",
+        "type": "theory"
+      }
+    },
+    {
+      "id": "single-answer-function-becomes-one-part",
+      "moduleId": "demo",
+      "p": {
+        "id": "s1",
+        "answerValue": [
+          4,
+          5
+        ],
+        "given": {}
+      }
+    },
+    {
+      "id": "own-parts-win-over-answer-for-theory",
+      "moduleId": "demo",
+      "p": {
+        "id": "s2",
+        "type": "theory",
+        "answerValue": [
+          1
+        ],
+        "parts": [
+          {
+            "label": "A",
+            "value": [
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "throwing-part-gives-empty-answer",
+      "moduleId": "demo",
+      "p": {
+        "id": "x1",
+        "marks": 5,
+        "parts": [
+          {
+            "label": "broken",
+            "throws": true
+          },
+          {
+            "label": "ok",
+            "value": [
+              7
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "parseNumbers": [
+    {
+      "id": "comma-list",
+      "text": "0.6698, 0.3302"
+    },
+    {
+      "id": "bracket-list",
+      "text": "[2.34, 2.66]"
+    },
+    {
+      "id": "unicode-minus",
+      "text": "\u22120.4161"
+    },
+    {
+      "id": "en-dash-minus",
+      "text": "\u20130.5"
+    },
+    {
+      "id": "semicolons-and-spaces",
+      "text": "1; 2  3"
+    },
+    {
+      "id": "fractions",
+      "text": "1/2, -3/4"
+    },
+    {
+      "id": "percent-attached",
+      "text": "50%"
+    },
+    {
+      "id": "lone-percent-is-dropped",
+      "text": "12.5 %"
+    },
+    {
+      "id": "bad-token-is-nan",
+      "text": "a 2 b"
+    },
+    {
+      "id": "empty",
+      "text": ""
+    },
+    {
+      "id": "null-text",
+      "text": null
+    },
+    {
+      "id": "scientific",
+      "text": "1e-3, 2.5E2"
+    }
+  ],
+  "matchPart": [
+    {
+      "id": "exact",
+      "text": "0.6698, 0.3302",
+      "want": [
+        0.6698,
+        0.3302
+      ]
+    },
+    {
+      "id": "inside-absolute-tolerance",
+      "text": "0.66985, 0.33025",
+      "want": [
+        0.6698,
+        0.3302
+      ]
+    },
+    {
+      "id": "outside-tolerance",
+      "text": "0.672, 0.3302",
+      "want": [
+        0.6698,
+        0.3302
+      ]
+    },
+    {
+      "id": "relative-tolerance-large-value",
+      "text": "1000000.5",
+      "want": [
+        1000000
+      ]
+    },
+    {
+      "id": "custom-tolerance",
+      "text": "0.67",
+      "want": [
+        0.6698
+      ],
+      "tol": 0.01
+    },
+    {
+      "id": "missing-value",
+      "text": "0.6698",
+      "want": [
+        0.6698,
+        0.3302
+      ]
+    },
+    {
+      "id": "extra-value",
+      "text": "1, 2, 3",
+      "want": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "unicode-minus",
+      "text": "\u22120.4161",
+      "want": [
+        -0.4161
+      ]
+    },
+    {
+      "id": "strings-case-insensitive",
+      "text": "nlp; Python\ncoffee",
+      "want": [
+        "NLP",
+        "python",
+        "coffee"
+      ]
+    },
+    {
+      "id": "strings-order-matters",
+      "text": "python, nlp",
+      "want": [
+        "NLP",
+        "Python"
+      ]
+    },
+    {
+      "id": "empty-want",
+      "text": "1",
+      "want": []
+    },
+    {
+      "id": "empty-text",
+      "text": "",
+      "want": [
+        1
+      ]
+    }
+  ],
+  "roundHalf": [
+    {
+      "id": "below-quarter-rounds-down",
+      "x": 0.24
+    },
+    {
+      "id": "quarter-rounds-up",
+      "x": 0.25
+    },
+    {
+      "id": "three-quarters-rounds-up",
+      "x": 0.74
+    },
+    {
+      "id": "three-quarters-tie",
+      "x": 0.75
+    },
+    {
+      "id": "already-half",
+      "x": 2.5
+    },
+    {
+      "id": "two-point-two-six",
+      "x": 2.26
+    },
+    {
+      "id": "whole",
+      "x": 1
+    },
+    {
+      "id": "three-point-seven",
+      "x": 3.7
+    },
+    {
+      "id": "zero",
+      "x": 0
+    },
+    {
+      "id": "near-ten",
+      "x": 9.99
+    },
+    {
+      "id": "negative-tie-goes-up",
+      "x": -0.75
+    }
+  ],
+  "markQuestion": [
+    {
+      "id": "numeric-all-right",
+      "spec": {
+        "mode": "numeric",
+        "parts": [
+          "Draw weights",
+          "Probability"
+        ],
+        "expected": [
+          [
+            0.6698,
+            0.3302
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "response": {
+        "parts": [
+          "0.6698, 0.3302",
+          "2"
+        ]
+      }
+    },
+    {
+      "id": "numeric-one-of-three-rounds-half",
+      "spec": {
+        "mode": "numeric",
+        "parts": [
+          "Draw weights",
+          "Probability"
+        ],
+        "expected": [
+          [
+            0.6698,
+            0.3302
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "response": {
+        "parts": [
+          "0.6698, 0.9",
+          "3"
+        ]
+      }
+    },
+    {
+      "id": "numeric-skipped",
+      "spec": {
+        "mode": "numeric",
+        "parts": [
+          "Only"
+        ],
+        "expected": [
+          [
+            1
+          ]
+        ]
+      },
+      "response": {
+        "skipped": true,
+        "parts": [
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "numeric-tolerance-half-max",
+      "max": 5,
+      "spec": {
+        "mode": "numeric",
+        "parts": [
+          "Zero"
+        ],
+        "expected": [
+          [
+            0
+          ]
+        ]
+      },
+      "response": {
+        "parts": [
+          "0.0009"
+        ]
+      }
+    },
+    {
+      "id": "mixed-auto-row-right-and-ticks",
+      "spec": {
+        "mode": "mixed",
+        "parts": [
+          "Value"
+        ],
+        "expected": [
+          [
+            2.5
+          ]
+        ],
+        "autoRow": 1,
+        "rubric": [
+          {
+            "part": "Definition",
+            "marks": 2
+          },
+          {
+            "part": "Worked numeric",
+            "marks": 4
+          },
+          {
+            "part": "Conclusion",
+            "marks": 4
+          }
+        ]
+      },
+      "response": {
+        "parts": [
+          "2.5"
+        ],
+        "ticks": [
+          true,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "id": "mixed-auto-row-wrong-number",
+      "spec": {
+        "mode": "mixed",
+        "parts": [
+          "Value"
+        ],
+        "expected": [
+          [
+            2.5
+          ]
+        ],
+        "autoRow": 1,
+        "rubric": [
+          {
+            "part": "Definition",
+            "marks": 2
+          },
+          {
+            "part": "Worked numeric",
+            "marks": 4
+          },
+          {
+            "part": "Conclusion",
+            "marks": 4
+          }
+        ]
+      },
+      "response": {
+        "parts": [
+          "9"
+        ],
+        "ticks": [
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "id": "essay-fallback-ticked",
+      "spec": {
+        "mode": "essay",
+        "parts": [],
+        "expected": [],
+        "autoRow": -1,
+        "rubric": [
+          {
+            "part": "Overall",
+            "marks": 10
+          }
+        ]
+      },
+      "response": {
+        "ticks": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "essay-fallback-unticked",
+      "spec": {
+        "mode": "essay",
+        "parts": [],
+        "expected": [],
+        "autoRow": -1,
+        "rubric": [
+          {
+            "part": "Overall",
+            "marks": 10
+          }
+        ]
+      },
+      "response": {
+        "ticks": []
+      }
+    },
+    {
+      "id": "rubric-scaled-to-max",
+      "max": 5,
+      "spec": {
+        "mode": "essay",
+        "parts": [],
+        "expected": [],
+        "autoRow": -1,
+        "rubric": [
+          {
+            "part": "a",
+            "marks": 2
+          },
+          {
+            "part": "b",
+            "marks": 2
+          },
+          {
+            "part": "c",
+            "marks": 6
+          }
+        ]
+      },
+      "response": {
+        "ticks": [
+          true,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "id": "rubric-sum-zero-uses-one",
+      "spec": {
+        "mode": "essay",
+        "parts": [],
+        "expected": [],
+        "autoRow": -1,
+        "rubric": [
+          {
+            "part": "a",
+            "marks": 0
+          }
+        ]
+      },
+      "response": {
+        "ticks": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "mixed-without-numeric-parts",
+      "spec": {
+        "mode": "mixed",
+        "parts": [],
+        "expected": [],
+        "autoRow": -1,
+        "rubric": [
+          {
+            "part": "Only",
+            "marks": 10
+          }
+        ]
+      },
+      "response": {
+        "ticks": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "foundation-rag-pb-04-numbers-right-no-ticks",
+      "spec": {
+        "mode": "mixed",
+        "parts": [
+          "deadline and days left",
+          "draft the email?"
+        ],
+        "expected": [
+          [
+            22,
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        "autoRow": 4,
+        "rubric": [
+          {
+            "part": "Definition",
+            "marks": 2
+          },
+          {
+            "part": "Trace",
+            "marks": 4
+          },
+          {
+            "part": "Why a gate",
+            "marks": 3
+          },
+          {
+            "part": "Conclusion",
+            "marks": 1
+          },
+          {
+            "part": "Numeric answers (auto-marked)",
+            "marks": 6.67
+          }
+        ]
+      },
+      "response": {
+        "parts": [
+          "22, 2",
+          "1"
+        ],
+        "ticks": []
+      }
+    }
+  ],
+  "scorePaper": [
+    {
+      "id": "all-six-attempted",
+      "paper": {
+        "questions": [
+          {
+            "n": 1,
+            "moduleId": "m1",
+            "marks": 10
+          },
+          {
+            "n": 2,
+            "moduleId": "m2",
+            "marks": 10
+          },
+          {
+            "n": 3,
+            "moduleId": "m3",
+            "marks": 10
+          },
+          {
+            "n": 4,
+            "moduleId": "m4",
+            "marks": 10
+          },
+          {
+            "n": 5,
+            "moduleId": "m5",
+            "marks": 10
+          },
+          {
+            "n": 6,
+            "moduleId": "m6",
+            "marks": 10
+          }
+        ]
+      },
+      "awards": [
+        {
+          "earned": 8
+        },
+        {
+          "earned": 6.5
+        },
+        {
+          "earned": 9
+        },
+        {
+          "earned": 7
+        },
+        {
+          "earned": 5.5
+        },
+        {
+          "earned": 9.5
+        }
+      ]
+    },
+    {
+      "id": "one-skipped-five-counted",
+      "paper": {
+        "questions": [
+          {
+            "n": 1,
+            "moduleId": "m1",
+            "marks": 10
+          },
+          {
+            "n": 2,
+            "moduleId": "m2",
+            "marks": 10
+          },
+          {
+            "n": 3,
+            "moduleId": "m3",
+            "marks": 10
+          },
+          {
+            "n": 4,
+            "moduleId": "m4",
+            "marks": 10
+          },
+          {
+            "n": 5,
+            "moduleId": "m5",
+            "marks": 10
+          },
+          {
+            "n": 6,
+            "moduleId": "m6",
+            "marks": 10
+          }
+        ]
+      },
+      "awards": [
+        {
+          "skipped": true,
+          "earned": 0
+        },
+        {
+          "earned": 6.5
+        },
+        {
+          "earned": 9
+        },
+        {
+          "earned": 7
+        },
+        {
+          "earned": 5.5
+        },
+        {
+          "earned": 9.5
+        }
+      ]
+    },
+    {
+      "id": "two-skipped-four-attempted",
+      "paper": {
+        "questions": [
+          {
+            "n": 1,
+            "moduleId": "m1",
+            "marks": 10
+          },
+          {
+            "n": 2,
+            "moduleId": "m2",
+            "marks": 10
+          },
+          {
+            "n": 3,
+            "moduleId": "m3",
+            "marks": 10
+          },
+          {
+            "n": 4,
+            "moduleId": "m4",
+            "marks": 10
+          },
+          {
+            "n": 5,
+            "moduleId": "m5",
+            "marks": 10
+          },
+          {
+            "n": 6,
+            "moduleId": "m6",
+            "marks": 10
+          }
+        ]
+      },
+      "awards": [
+        {
+          "skipped": true
+        },
+        {
+          "earned": 4
+        },
+        {
+          "earned": 3
+        },
+        {
+          "skipped": true
+        },
+        {
+          "earned": 2.5
+        },
+        {
+          "earned": 10
+        }
+      ]
+    },
+    {
+      "id": "tie-lower-number-counts",
+      "paper": {
+        "questions": [
+          {
+            "n": 1,
+            "moduleId": "m1",
+            "marks": 10
+          },
+          {
+            "n": 2,
+            "moduleId": "m2",
+            "marks": 10
+          },
+          {
+            "n": 3,
+            "moduleId": "m3",
+            "marks": 10
+          },
+          {
+            "n": 4,
+            "moduleId": "m4",
+            "marks": 10
+          },
+          {
+            "n": 5,
+            "moduleId": "m5",
+            "marks": 10
+          },
+          {
+            "n": 6,
+            "moduleId": "m6",
+            "marks": 10
+          }
+        ]
+      },
+      "awards": [
+        {
+          "earned": 5
+        },
+        {
+          "earned": 5
+        },
+        {
+          "earned": 5
+        },
+        {
+          "earned": 5
+        },
+        {
+          "earned": 5
+        },
+        {
+          "earned": 5
+        }
+      ]
+    },
+    {
+      "id": "attempt-three",
+      "attempt": 3,
+      "paper": {
+        "questions": [
+          {
+            "n": 1,
+            "moduleId": "m1",
+            "marks": 10
+          },
+          {
+            "n": 2,
+            "moduleId": "m2",
+            "marks": 10
+          },
+          {
+            "n": 3,
+            "moduleId": "m3",
+            "marks": 10
+          },
+          {
+            "n": 4,
+            "moduleId": "m4",
+            "marks": 10
+          },
+          {
+            "n": 5,
+            "moduleId": "m5",
+            "marks": 10
+          },
+          {
+            "n": 6,
+            "moduleId": "m6",
+            "marks": 10
+          }
+        ]
+      },
+      "awards": [
+        {
+          "earned": 8
+        },
+        {
+          "earned": 6.5
+        },
+        {
+          "earned": 9
+        },
+        {
+          "earned": 7
+        },
+        {
+          "earned": 5.5
+        },
+        {
+          "earned": 9.5
+        }
+      ]
+    },
+    {
+      "id": "short-awards-default-to-zero",
+      "paper": {
+        "questions": [
+          {
+            "n": 1,
+            "moduleId": "m1",
+            "marks": 10
+          },
+          {
+            "n": 2,
+            "moduleId": "m2",
+            "marks": 10
+          },
+          {
+            "n": 3,
+            "moduleId": "m3",
+            "marks": 10
+          },
+          {
+            "n": 4,
+            "moduleId": "m4",
+            "marks": 10
+          },
+          {
+            "n": 5,
+            "moduleId": "m5",
+            "marks": 10
+          },
+          {
+            "n": 6,
+            "moduleId": "m6",
+            "marks": 10
+          }
+        ]
+      },
+      "awards": [
+        {
+          "earned": 9
+        }
+      ]
+    },
+    {
+      "id": "all-skipped",
+      "paper": {
+        "questions": [
+          {
+            "n": 1,
+            "moduleId": "m1",
+            "marks": 10
+          },
+          {
+            "n": 2,
+            "moduleId": "m2",
+            "marks": 10
+          },
+          {
+            "n": 3,
+            "moduleId": "m3",
+            "marks": 10
+          },
+          {
+            "n": 4,
+            "moduleId": "m4",
+            "marks": 10
+          },
+          {
+            "n": 5,
+            "moduleId": "m5",
+            "marks": 10
+          },
+          {
+            "n": 6,
+            "moduleId": "m6",
+            "marks": 10
+          }
+        ]
+      },
+      "awards": [
+        {
+          "skipped": true
+        },
+        {
+          "skipped": true
+        },
+        {
+          "skipped": true
+        },
+        {
+          "skipped": true
+        },
+        {
+          "skipped": true
+        },
+        {
+          "skipped": true
+        }
+      ]
+    }
+  ],
+  "weakTopics": [
+    {
+      "id": "exam-scale-priority-order",
+      "scored": {
+        "perQuestion": [
+          {
+            "n": 1,
+            "moduleId": "attention",
+            "status": "counted",
+            "lost": 4
+          },
+          {
+            "n": 2,
+            "moduleId": "lstm",
+            "status": "counted",
+            "lost": 2.5
+          },
+          {
+            "n": 3,
+            "moduleId": "foundation-rag",
+            "status": "counted",
+            "lost": 1
+          },
+          {
+            "n": 4,
+            "moduleId": "ethics",
+            "status": "not-counted",
+            "lost": 0
+          },
+          {
+            "n": 5,
+            "moduleId": "heatmaps",
+            "status": "skipped",
+            "lost": 0
+          },
+          {
+            "n": 6,
+            "moduleId": "embeddings",
+            "status": "counted",
+            "lost": 0
+          }
+        ]
+      },
+      "weights": "syllabus"
+    },
+    {
+      "id": "ties-broken-by-lost",
+      "scored": {
+        "perQuestion": [
+          {
+            "n": 1,
+            "moduleId": "lstm",
+            "status": "counted",
+            "lost": 1
+          },
+          {
+            "n": 2,
+            "moduleId": "attention",
+            "status": "counted",
+            "lost": 2
+          }
+        ]
+      },
+      "weights": [
+        {
+          "module": "attention",
+          "weight": 0.25
+        },
+        {
+          "module": "lstm",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "id": "same-module-merged",
+      "scored": {
+        "perQuestion": [
+          {
+            "n": 1,
+            "moduleId": "attention",
+            "status": "counted",
+            "lost": 3
+          },
+          {
+            "n": 4,
+            "moduleId": "attention",
+            "status": "counted",
+            "lost": 1.5
+          }
+        ]
+      },
+      "weights": "syllabus"
+    },
+    {
+      "id": "nothing-lost",
+      "scored": {
+        "perQuestion": [
+          {
+            "n": 1,
+            "moduleId": "lstm",
+            "status": "counted",
+            "lost": 0
+          }
+        ]
+      },
+      "weights": "syllabus"
+    }
+  ],
+  "clock": [
+    {
+      "id": "zero",
+      "ms": 0
+    },
+    {
+      "id": "one-ms-rounds-up",
+      "ms": 1
+    },
+    {
+      "id": "just-under-a-second",
+      "ms": 999
+    },
+    {
+      "id": "one-and-a-half-seconds",
+      "ms": 1500
+    },
+    {
+      "id": "59999-ms-rounds-to-one-minute",
+      "ms": 59999
+    },
+    {
+      "id": "one-minute",
+      "ms": 60000
+    },
+    {
+      "id": "one-slot-18-minutes",
+      "ms": 1080000
+    },
+    {
+      "id": "full-paper-90-minutes",
+      "ms": 5400000
+    },
+    {
+      "id": "negative-clamped",
+      "ms": -5
+    }
+  ],
+  "pacing": [
+    {
+      "id": "start-on-pace",
+      "elapsedMs": 0,
+      "answered": 0
+    },
+    {
+      "id": "start-ahead",
+      "elapsedMs": 0,
+      "answered": 1
+    },
+    {
+      "id": "slot-boundary-behind",
+      "elapsedMs": 1080000,
+      "answered": 0
+    },
+    {
+      "id": "slot-boundary-on-pace",
+      "elapsedMs": 1080000,
+      "answered": 1
+    },
+    {
+      "id": "mid-second-slot-ahead",
+      "elapsedMs": 1500000,
+      "answered": 2
+    },
+    {
+      "id": "time-up-exact",
+      "elapsedMs": 5400000,
+      "answered": 5
+    },
+    {
+      "id": "beyond-time-clamped",
+      "elapsedMs": 6000000,
+      "answered": 3
+    },
+    {
+      "id": "negative-elapsed-clamped",
+      "elapsedMs": -1000,
+      "answered": 0
+    },
+    {
+      "id": "custom-60-min-20-slot",
+      "elapsedMs": 2700000,
+      "answered": 1,
+      "opts": {
+        "minutes": 60,
+        "slotMinutes": 20
+      }
+    }
+  ]
+}

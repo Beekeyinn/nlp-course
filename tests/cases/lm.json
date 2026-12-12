@@ -1,0 +1,198 @@
+{
+  "fixtures": {
+    "corpus": [
+      "the cat sat on the mat .",
+      "the dog sat on the rug .",
+      "the cat chased the mouse .",
+      "the dog chased the cat .",
+      "the mouse ate the cheese .",
+      "the cat ate the fish .",
+      "the dog ate the bone .",
+      "a cat sat on a mat .",
+      "the bank approved the loan .",
+      "the bank raised the interest rate .",
+      "the river bank was muddy .",
+      "the farmer sat on the bank .",
+      "the loan has a low rate .",
+      "the cat likes the fish ."
+    ],
+    "presets": {
+      "bert": { "kind": "encoder", "layers": 12, "dModel": 768, "dff": 3072, "vocab": 30522, "ffn": "relu" },
+      "gpt2": { "kind": "decoder", "layers": 12, "dModel": 768, "dff": 3072, "vocab": 50257, "ffn": "relu" },
+      "t5": { "kind": "encdec", "layers": 12, "decLayers": 12, "dModel": 768, "dff": 3072, "vocab": 32128, "ffn": "relu" },
+      "llama7b": { "kind": "decoder", "layers": 32, "dModel": 4096, "dff": 11008, "vocab": 32000, "ffn": "swiglu", "untied": true }
+    }
+  },
+
+  "lmTokens": [
+    { "id": "plain", "text": "The cat sat on the mat." },
+    { "id": "punctuation-runs", "text": "Really?! Yes... fine!" },
+    { "id": "apostrophes", "text": "It's the bank's loan, don't 'quote' me." },
+    { "id": "digits-and-accents", "text": "Café 2024 costs 3.5 euros." },
+    { "id": "curly-apostrophes", "text": "It’s the bank’s loan, don’t stop." },
+    { "id": "curly-and-straight-quotes", "text": "He said ‘hello’ and \"hi\" – 'yes' now." },
+    { "id": "empty", "text": "" }
+  ],
+
+  "trainBigram": [
+    { "id": "default-corpus" },
+    { "id": "tiny-custom", "sentences": ["a b .", "b a ."] },
+    { "id": "apostrophe-words", "sentences": ["it's ok .", "it's late ."] },
+    { "id": "curly-apostrophe-words", "sentences": ["it’s ok .", "it’s late ."] }
+  ],
+
+  "bigramProb": [
+    { "id": "seen-the-cat", "left": "the", "word": "cat" },
+    { "id": "unseen-pair", "left": "cat", "word": "fish" },
+    { "id": "laplace-k1", "left": "the", "word": "cat", "k": 1 },
+    { "id": "unknown-word", "left": "the", "word": "dragon" },
+    { "id": "unknown-left", "left": "zebra", "word": "cat" },
+    { "id": "sentence-end", "left": "fish", "word": "." },
+    { "id": "custom-corpus", "sentences": ["a b .", "a c ."], "left": "a", "word": "b", "k": 0.5 }
+  ],
+
+  "predictAR": [
+    { "id": "after-the", "left": "the" },
+    { "id": "after-start-laplace", "left": "<s>", "k": 1 },
+    { "id": "unseen-left-ties", "left": "zebra" },
+    { "id": "after-bank-half", "left": "bank", "k": 0.5 }
+  ],
+
+  "predictMLM": [
+    { "id": "between-the-and-cat", "left": "the", "right": "cat" },
+    { "id": "mask-last-equals-ar", "left": "the", "right": null },
+    { "id": "right-unknown", "left": "sat", "right": "zebra" },
+    { "id": "bank-rate-laplace", "left": "bank", "right": "rate", "k": 1 }
+  ],
+
+  "maskDemo": [
+    { "id": "mid-bank", "tokens": ["the", "bank", "approved", "the", "loan", "."], "t": 1 },
+    { "id": "first-token", "tokens": ["the", "bank", "approved", "the", "loan", "."], "t": 0 },
+    { "id": "last-token", "tokens": ["the", "bank", "approved", "the", "loan", "."], "t": 5 },
+    { "id": "laplace-cat", "tokens": ["the", "cat", "sat", "on", "the", "mat", "."], "t": 3, "k": 1 }
+  ],
+
+  "contextRow": [
+    { "id": "mlm-middle", "n": 5, "t": 2, "kind": "mlm" },
+    { "id": "ar-middle", "n": 5, "t": 2, "kind": "ar" },
+    { "id": "ar-first", "n": 4, "t": 0, "kind": "ar" },
+    { "id": "mlm-single", "n": 1, "t": 0, "kind": "mlm" }
+  ],
+
+  "cueCounts": [
+    { "id": "mixed", "text": "The setup was effortless, but the fast screen crashed." },
+    { "id": "neutral-only", "text": "It works, but nothing stands out." },
+    { "id": "no-hits", "text": "A tram passed the station." },
+    { "id": "repeated-hits", "text": "Great, great, broken." }
+  ],
+
+  "promptLogits": [
+    { "id": "zero-shot-positive", "query": "I love the fast screen.", "demos": [] },
+    { "id": "zero-shot-neutral", "query": "A tram passed the station.", "demos": [] },
+    { "id": "three-shot-cot", "query": "The case arrived broken.", "demos": [0, 2, 2], "cot": true },
+    { "id": "two-shot-majority", "query": "It works, but nothing stands out.", "demos": [1, 1, 2], "cot": false },
+    { "id": "rambling-one-shot", "query": "The farmer sat on the bank near the river.", "demos": [0] }
+  ],
+
+  "buildPrompt": [
+    { "id": "zero-shot", "query": "The setup was effortless.", "demos": [] },
+    { "id": "two-shot-cot", "query": "The case arrived broken.", "demos": [0, 2], "cot": true }
+  ],
+
+  "loraParams": [
+    { "id": "1024-r4", "d": 1024, "k": 1024, "r": 4 },
+    { "id": "4096-r8", "d": 4096, "k": 4096, "r": 8 },
+    { "id": "rectangular-512x2048-r2", "d": 512, "k": 2048, "r": 2 }
+  ],
+
+  "loraSummary": [
+    { "id": "1024-r4-default-targets", "d": 1024, "k": 1024, "r": 4 },
+    { "id": "4096-r8-default-targets", "d": 4096, "k": 4096, "r": 8 },
+    { "id": "768-r8-four-targets-12-layers", "d": 768, "k": 768, "r": 8, "targets": 4, "layers": 12 },
+    { "id": "rectangular-512x2048-r2", "d": 512, "k": 2048, "r": 2 }
+  ],
+
+  "loraDelta": [
+    { "id": "alpha-over-r", "B": [[1, 0], [2, 1], [0, 3]], "A": [[1, 2, 0], [0, 1, 1]], "alpha": 8, "r": 2 },
+    { "id": "zero-B-init", "B": [[0, 0], [0, 0]], "A": [[1, 2], [3, 4]], "alpha": 16, "r": 4 },
+    { "id": "alpha-equals-r", "B": [[1], [2]], "A": [[3, 4]], "alpha": 1, "r": 1 }
+  ],
+
+  "matrixRank": [
+    { "id": "full-2x2", "M": [[1, 2], [3, 4]] },
+    { "id": "rank-one", "M": [[1, 2], [2, 4]] },
+    { "id": "zero-first-column", "M": [[0, 1], [0, 2]] },
+    { "id": "product-rank-2", "M": [[1, 0, 2, 1], [0, 1, 1, 3], [1, 1, 3, 4], [2, -1, 3, -1]] },
+    { "id": "3x3-dependent", "M": [[1, 2, 3], [4, 5, 6], [7, 8, 9]] },
+    { "id": "identity-3", "M": [[1, 0, 0], [0, 1, 0], [0, 0, 1]] },
+    { "id": "zeros-2x3", "M": [[0, 0, 0], [0, 0, 0]] }
+  ],
+
+  "modelParams": [
+    { "id": "bert-base", "kind": "encoder", "layers": 12, "dModel": 768, "dff": 3072, "vocab": 30522 },
+    { "id": "gpt2-small", "kind": "decoder", "layers": 12, "dModel": 768, "dff": 3072, "vocab": 50257 },
+    { "id": "t5-base", "kind": "encdec", "layers": 12, "decLayers": 12, "dModel": 768, "dff": 3072, "vocab": 32128 },
+    { "id": "llama-7b", "kind": "decoder", "layers": 32, "dModel": 4096, "dff": 11008, "vocab": 32000, "ffn": "swiglu", "untied": true },
+    { "id": "toy-two-layer", "kind": "decoder", "layers": 2, "dModel": 4, "dff": 8, "vocab": 7 },
+    { "id": "toy-encdec-decoder-depth", "kind": "encdec", "layers": 2, "decLayers": 3, "dModel": 4, "dff": 8, "vocab": 7 }
+  ],
+
+  "rms": [
+    { "id": "three-four", "x": [3, 4] },
+    { "id": "eps-zero-signs", "x": [1, -1, 1, -1], "eps": 0 },
+    { "id": "zeros-with-eps", "x": [0, 0, 0], "eps": 0.01 }
+  ],
+
+  "rmsNorm": [
+    { "id": "three-four", "x": [3, 4] },
+    { "id": "with-eps", "x": [1, 2, 3, 4], "eps": 0.00001 },
+    { "id": "mixed-signs-eps-zero", "x": [6, -8, 0, 2], "eps": 0 },
+    { "id": "zeros", "x": [0, 0, 0] }
+  ],
+
+  "silu": [
+    { "id": "zero", "z": 0 },
+    { "id": "one", "z": 1 },
+    { "id": "minus-two", "z": -2 },
+    { "id": "large", "z": 8 }
+  ],
+
+  "swiGLU": [
+    {
+      "id": "small-2-3-2",
+      "x": [1, 2],
+      "Wg": [[1, 0, -1], [0.5, 1, 0]],
+      "Wu": [[0, 1, 2], [1, -1, 0.5]],
+      "Wd": [[1, 0], [0, 1], [1, 1]]
+    },
+    {
+      "id": "negative-gate",
+      "x": [-1, 0.5],
+      "Wg": [[2, -1, 0], [0, 1, 1]],
+      "Wu": [[1, 1, 1], [-1, 0, 2]],
+      "Wd": [[0.5, 1], [1, 0], [0, -1]]
+    }
+  ],
+
+  "rope": [
+    { "id": "pos-zero-identity", "x": [0.5, -1, 2, 0.25], "pos": 0 },
+    { "id": "pos-one-2d-pair", "x": [1, 0, 0, 1], "pos": 1 },
+    { "id": "six-dims-pos-7", "x": [1, 2, 3, 4, 5, 6], "pos": 7 },
+    { "id": "base-100", "x": [1, 2, 3, 4], "pos": 3, "base": 100 }
+  ],
+
+  "ropeScore": [
+    { "id": "offset-3", "q": [1, 0.5, -1, 2], "k": [0.3, 1, 2, -0.7], "m": 5, "n": 2 },
+    { "id": "offset-0", "q": [1, 0.5, -1, 2], "k": [0.3, 1, 2, -0.7], "m": 4, "n": 4 },
+    { "id": "negative-offset", "q": [1, 0.5, -1, 2], "k": [0.3, 1, 2, -0.7], "m": 1, "n": 6 }
+  ],
+
+  "famForward": [
+    { "id": "gpt-six-tokens", "kind": "gpt", "tokens": ["the", "cat", "sat", "on", "the", "mat"] },
+    { "id": "bert-masks-last", "kind": "bert", "tokens": ["the", "cat", "sat", "on", "the", "mat"] },
+    { "id": "t5-decoder-reads-bos", "kind": "t5", "tokens": ["the", "cat", "sat", "on", "the", "mat"] },
+    { "id": "llama-six-tokens", "kind": "llama", "tokens": ["the", "cat", "sat", "on", "the", "mat"] },
+    { "id": "llama-two-tokens", "kind": "llama", "tokens": ["the", "dog"] },
+    { "id": "gpt-unknown-word", "kind": "gpt", "tokens": ["the", "zebra", "sat"] }
+  ]
+}

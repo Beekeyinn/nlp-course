@@ -1,0 +1,163 @@
+/* Single token source. DESIGN.md s2 documents roles + contrast.
+   Text-use colour pairs hand-checked >= 4.5:1 on every surface of their theme. */
+
+:root {
+  color-scheme: light;
+
+  /* surfaces + ink */
+  --surface: #fbfaf6;
+  --surface-raised: #f3f1ea;
+  --surface-sunk: #ebe8de;
+  --surface-pop: #ffffff;
+  --ink: #1d2024;
+  --ink-muted: #4a4f57;
+  --rule: #d9d5c9;
+  --rule-strong: #8a877c; /* 3:1 control borders */
+  --focus: #1d2024;
+
+  /* colour code: one concept, one colour, site-wide */
+  --c-q: #1f5fbf;
+  --c-k: #a64a07;
+  --c-v: #1b6b3a;
+  --c-attn: #6a3fb0;
+  --c-gate-lo: #b3261e;
+  --c-gate-hi: #3a6e12;
+  --c-pos: #0b6b73;
+  --c-emb: #a3246b;
+  --c-cell: #756000;
+  --c-hidden: #475a73;
+  --c-grad: #9a2b17;
+  --c-mask: #5f636b;
+
+  /* diverging scales: below zero --c-scale-neg, above zero --c-scale-pos, zero = blank surface */
+  --c-scale-neg: #1c6a9a;
+  --c-scale-pos: #b4400f;
+  /* categorical group labels (always printed with a letter) */
+  --c-cat-1: #3f4fb0;
+  --c-cat-2: #9a3fa6;
+  --c-cat-3: #566b0a;
+  --c-cat-4: #0d7059;
+  /* per-module concepts */
+  --c-cand: #4a4aa8; /* evaluation: candidate text */
+  --c-ref: #7d5a12; /* evaluation: reference text */
+  --c-match: #0f6e46; /* evaluation: counted n-gram, matched word */
+  --c-prob: #a53a58; /* probabilities that add up to one whole */
+  --c-ctx: #8e3a9b; /* embeddings: context vectors */
+
+  /* feedback (always paired with text/icon) */
+  --ok: #1b6b3a;
+  --bad: #b3261e;
+
+  --shadow-pop: 0 0.5rem 1.5rem rgb(30 28 20 / 0.14), 0 0.125rem 0.375rem rgb(30 28 20 / 0.1);
+  --selection: color-mix(in srgb, var(--c-attn) 24%, var(--surface));
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --surface: #14171c;
+  --surface-raised: #1d2128;
+  --surface-sunk: #0f1216;
+  --surface-pop: #262b33;
+  --ink: #e9e7e0;
+  --ink-muted: #a8adb5;
+  --rule: #2e343d;
+  --rule-strong: #6b717c;
+  --focus: #e9e7e0;
+
+  --c-q: #6ea2f2;
+  --c-k: #f0913f;
+  --c-v: #5cc47e;
+  --c-attn: #a98bf0;
+  --c-gate-lo: #f2766a;
+  --c-gate-hi: #8fd14f;
+  --c-pos: #4fc3d0;
+  --c-emb: #ec7fb4;
+  --c-cell: #d9b43c;
+  --c-hidden: #94a3b8;
+  --c-grad: #d98a73;
+  --c-mask: #9aa0aa;
+
+  --c-scale-neg: #54aee3;
+  --c-scale-pos: #f2845a;
+  --c-cat-1: #8d9bf0;
+  --c-cat-2: #d58be0;
+  --c-cat-3: #b6cf5a;
+  --c-cat-4: #4cc9a4;
+  --c-cand: #a2a2f0;
+  --c-ref: #dcae55;
+  --c-match: #4fcf8a;
+  --c-prob: #f09ab0;
+  --c-ctx: #dc92e6;
+
+  --ok: #5cc47e;
+  --bad: #f2766a;
+
+  --shadow-pop: 0 0.5rem 1.5rem rgb(0 0 0 / 0.5), 0 0.125rem 0.375rem rgb(0 0 0 / 0.4);
+}
+
+:root {
+  /* type */
+  --font-display: KaTeX_Main, "Latin Modern Roman", "Iowan Old Style", Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-xs: 0.8125rem;
+  --fs-s: 0.9375rem;
+  --fs-m: 1.0625rem;
+  --fs-l: 1.375rem;
+  --fs-xl: 1.875rem;
+  --fs-2xl: 2.5rem;
+  --lh-tight: 1.2;
+  --lh-body: 1.6;
+
+  /* space */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4.5rem;
+
+  /* shape */
+  --r-s: 0.25rem;
+  --r-m: 0.5rem;
+  --r-pill: 999px;
+  --ring-w: 2px;
+
+  /* sizes */
+  --tap: 2.75rem;
+  --tap-min: 1.5rem;
+  --topbar-h: 3.5rem;
+  /* sticky bars below the topbar: JS sets --pagenav-h (page nav) and --sticky-h (module bar) on <html>; scroll-padding-top adds both */
+  --pagenav-h: 0px;
+  --sticky-h: 0px;
+  --w-sidebar: 17rem;
+  --w-content: 66rem;
+  --w-prose: 68ch;
+  --w-pop: 24rem;
+  --df-font: 15; /* svg units; scales with viewBox */
+
+  /* layers */
+  --z-topbar: 20;
+  --z-scrim: 30;
+  --z-drawer: 40;
+  --z-pop: 50;
+  --z-nav: 15; /* page nav bar: under the topbar, over content */
+
+  /* motion: product UI, L0-L1. Packet/step timings are functional (read by JS). */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-packet: 1100ms;
+  --dur-hold: 600ms;
+  --dur-step-hold: 1800ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+  }
+}

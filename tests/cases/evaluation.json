@@ -1,0 +1,127 @@
+{
+  "evalTokens": [
+    {"id": "pptx-ref-case-blind", "text": "I love India very much"},
+    {"id": "punct-dropped", "text": "The cat sat, on the MAT!"},
+    {"id": "apostrophe-hyphen-digits", "text": "Don't stop-now; 42 times."},
+    {"id": "unicode-letters", "text": "Café naïve"},
+    {"id": "empty", "text": ""}
+  ],
+  "fBeta": [
+    {"id": "f1", "p": 0.8, "r": 0.6, "beta": 1},
+    {"id": "f2-recall-weighted", "p": 0.8, "r": 0.6, "beta": 2},
+    {"id": "f05-precision-weighted", "p": 0.8, "r": 0.6, "beta": 0.5},
+    {"id": "zero-zero", "p": 0, "r": 0, "beta": 1},
+    {"id": "zero-precision", "p": 0, "r": 0.5, "beta": 1},
+    {"id": "perfect-beta3", "p": 1, "r": 1, "beta": 3}
+  ],
+  "prf": [
+    {"id": "tp6-fp2-fn4", "tp": 6, "fp": 2, "fn": 4, "beta": 1},
+    {"id": "tp6-fp2-fn4-beta2", "tp": 6, "fp": 2, "fn": 4, "beta": 2},
+    {"id": "no-predictions", "tp": 0, "fp": 0, "fn": 5, "beta": 1},
+    {"id": "no-positives", "tp": 0, "fp": 3, "fn": 0, "beta": 1},
+    {"id": "all-zero", "tp": 0, "fp": 0, "fn": 0, "beta": 1}
+  ],
+  "confusionStats": [
+    {"id": "three-class-f1", "M": [[5, 1, 0], [2, 3, 1], [0, 2, 6]], "beta": 1},
+    {"id": "three-class-beta2", "M": [[5, 1, 0], [2, 3, 1], [0, 2, 6]], "beta": 2},
+    {"id": "zero-support-class", "M": [[3, 1], [0, 0]], "beta": 1},
+    {"id": "perfect-diagonal", "M": [[2, 0], [0, 4]], "beta": 1}
+  ],
+  "arithmeticMean": [
+    {"id": "three-values", "values": [0.8, 0.5, 0.2]},
+    {"id": "empty-is-nan", "values": []}
+  ],
+  "geometricMean": [
+    {"id": "two-values", "values": [2, 8]},
+    {"id": "pptx-p1-p2", "values": [0.8, 0.5]},
+    {"id": "contains-zero", "values": [1, 0, 3]},
+    {"id": "contains-negative", "values": [4, -1]}
+  ],
+  "clipTable": [
+    {"id": "the-7-vs-the-cat", "cand": ["the", "the", "the", "the", "the", "the", "the"], "refs": [["the", "cat", "is", "on", "the", "mat"]], "n": 1},
+    {"id": "multi-ref-max-not-sum", "cand": ["the", "the", "the", "cat"], "refs": [["the", "cat", "sat", "on", "the", "mat"], ["the", "the", "cat"]], "n": 1},
+    {"id": "bigram-repeats", "cand": ["the", "cat", "the", "cat", "on"], "refs": [["the", "cat", "sat", "on", "the", "cat"]], "n": 2},
+    {"id": "n-exceeds-candidate", "cand": ["a", "b"], "refs": [["a", "b", "c"]], "n": 3},
+    {"id": "empty-candidate", "cand": [], "refs": [["a"]], "n": 1},
+    {"id": "no-overlap", "cand": ["x", "y"], "refs": [["a", "b"]], "n": 1},
+    {"id": "no-references", "cand": ["a"], "refs": [], "n": 1}
+  ],
+  "modifiedPrecision": [
+    {"id": "the-7-vs-the-cat", "cand": ["the", "the", "the", "the", "the", "the", "the"], "refs": [["the", "cat", "is", "on", "the", "mat"]], "n": 1},
+    {"id": "pb02-the-6", "cand": ["the", "the", "the", "the", "the", "the"], "refs": [["the", "cat", "is", "on", "the", "mat"]], "n": 1},
+    {"id": "var2-the-the-the-cat", "cand": ["the", "the", "the", "cat"], "refs": [["the", "cat", "sat", "on", "the", "mat"]], "n": 1},
+    {"id": "bigram-repeats", "cand": ["the", "cat", "the", "cat", "on"], "refs": [["the", "cat", "sat", "on", "the", "cat"]], "n": 2},
+    {"id": "mixed-two-of-three", "cand": ["the", "cat", "dog"], "refs": [["the", "cat"]], "n": 1},
+    {"id": "empty-candidate", "cand": [], "refs": [["a"]], "n": 1}
+  ],
+  "naivePrecision": [
+    {"id": "the-7-vs-the-cat", "cand": ["the", "the", "the", "the", "the", "the", "the"], "refs": [["the", "cat", "is", "on", "the", "mat"]], "n": 1},
+    {"id": "pb02-the-6", "cand": ["the", "the", "the", "the", "the", "the"], "refs": [["the", "cat", "is", "on", "the", "mat"]], "n": 1},
+    {"id": "var2-the-the-the-cat", "cand": ["the", "the", "the", "cat"], "refs": [["the", "cat", "sat", "on", "the", "mat"]], "n": 1},
+    {"id": "mixed-two-of-three", "cand": ["the", "cat", "dog"], "refs": [["the", "cat"]], "n": 1},
+    {"id": "no-overlap", "cand": ["x", "y"], "refs": [["a", "b"]], "n": 1},
+    {"id": "empty-candidate", "cand": [], "refs": [["a"]], "n": 1}
+  ],
+  "closestRefLength": [
+    {"id": "tie-goes-to-shorter", "c": 5, "refLens": [6, 4]},
+    {"id": "tie-order-independent", "c": 5, "refLens": [4, 6]},
+    {"id": "nearest-is-short", "c": 3, "refLens": [6, 4]},
+    {"id": "nearest-of-three", "c": 7, "refLens": [6, 9, 20]},
+    {"id": "no-references", "c": 5, "refLens": []},
+    {"id": "candidate-empty", "c": 0, "refLens": [3, 1]}
+  ],
+  "brevityPenalty": [
+    {"id": "equal-lengths", "c": 4, "r": 4},
+    {"id": "longer-candidate", "c": 5, "r": 4},
+    {"id": "pb04-c3", "c": 3, "r": 4},
+    {"id": "pb04-c2", "c": 2, "r": 4},
+    {"id": "pb04-c1", "c": 1, "r": 4},
+    {"id": "candidate-empty", "c": 0, "r": 4}
+  ],
+  "bleu": [
+    {"id": "pb01-pptx-bleu2", "cand": ["i", "love", "nepal", "very", "much"], "refs": [["i", "love", "india", "very", "much"]], "maxN": 2, "smooth": "none"},
+    {"id": "pb01-docx-bleu4-none", "cand": ["i", "love", "nepal", "a", "lot"], "refs": [["i", "love", "nepal", "very", "much"]], "maxN": 4, "smooth": "none"},
+    {"id": "pb01-docx-bleu4-add1", "cand": ["i", "love", "nepal", "a", "lot"], "refs": [["i", "love", "nepal", "very", "much"]], "maxN": 4, "smooth": "add1"},
+    {"id": "pb01-docx-bleu3-none", "cand": ["i", "love", "nepal", "a", "lot"], "refs": [["i", "love", "nepal", "very", "much"]], "maxN": 3, "smooth": "none"},
+    {"id": "pb03b-bleu2-short", "cand": ["i", "love", "beautiful", "nepal"], "refs": [["i", "really", "love", "beautiful", "nepal"]], "maxN": 2, "smooth": "none"},
+    {"id": "pb01-pptx-bleu2-add1", "cand": ["i", "love", "nepal", "very", "much"], "refs": [["i", "love", "india", "very", "much"]], "maxN": 2, "smooth": "add1"},
+    {"id": "pb01-pptx-bleu1", "cand": ["i", "love", "nepal", "very", "much"], "refs": [["i", "love", "india", "very", "much"]], "maxN": 1, "smooth": "none"},
+    {"id": "var1-cat-sat-on-mat-bleu2", "cand": ["the", "cat", "sat", "on", "mat"], "refs": [["the", "cat", "sat", "on", "the", "mat"]], "maxN": 2, "smooth": "none"},
+    {"id": "clip-the-7-bleu1", "cand": ["the", "the", "the", "the", "the", "the", "the"], "refs": [["the", "cat", "is", "on", "the", "mat"]], "maxN": 1, "smooth": "none"},
+    {"id": "bp-short-candidate", "cand": ["a", "b", "c"], "refs": [["a", "b", "c", "d"]], "maxN": 2, "smooth": "none"},
+    {"id": "closest-tie-to-shorter", "cand": ["a", "b", "c", "d", "e"], "refs": [["a", "b", "c", "d", "e", "f"], ["a", "b", "c", "d"]], "maxN": 1, "smooth": "none"},
+    {"id": "multi-ref-closest-short", "cand": ["a", "b", "c"], "refs": [["a", "b", "c", "d", "e", "f"], ["a", "b", "c", "d"]], "maxN": 1, "smooth": "none"},
+    {"id": "multi-ref-clip-max", "cand": ["the", "the", "the", "cat"], "refs": [["the", "cat", "sat", "on", "the", "mat"], ["the", "the", "cat"]], "maxN": 1, "smooth": "none"},
+    {"id": "identical-sentence", "cand": ["the", "cat", "sat", "on", "the", "mat"], "refs": [["the", "cat", "sat", "on", "the", "mat"]], "maxN": 4, "smooth": "none"},
+    {"id": "empty-candidate", "cand": [], "refs": [["a", "b"]], "maxN": 4, "smooth": "none"},
+    {"id": "add1-unigram-still-zero", "cand": ["x", "y"], "refs": [["a", "b", "c"]], "maxN": 2, "smooth": "add1"},
+    {"id": "no-references", "cand": ["a", "b"], "refs": [], "maxN": 2, "smooth": "none"}
+  ],
+  "rougeN": [
+    {"id": "unigram-basic", "cand": ["the", "cat", "sat", "on", "the", "mat"], "ref": ["the", "cat", "is", "on", "the", "mat"], "n": 1},
+    {"id": "unigram-repeat-clip", "cand": ["the", "the", "the", "cat"], "ref": ["the", "cat", "sat"], "n": 1},
+    {"id": "bigram", "cand": ["the", "cat", "sat", "on", "the", "mat"], "ref": ["the", "cat", "is", "on", "the", "mat"], "n": 2},
+    {"id": "n-exceeds-both", "cand": ["a"], "ref": ["a", "b"], "n": 3},
+    {"id": "no-overlap", "cand": ["x", "y"], "ref": ["a", "b"], "n": 1},
+    {"id": "identical-trigram", "cand": ["a", "b", "c", "d"], "ref": ["a", "b", "c", "d"], "n": 3}
+  ],
+  "lcsTable": [
+    {"id": "clrs-abcbdab-bdcaba", "x": ["A", "B", "C", "B", "D", "A", "B"], "y": ["B", "D", "C", "A", "B", "A"]},
+    {"id": "tie-moves-up-ab-ba", "x": ["a", "b"], "y": ["b", "a"]},
+    {"id": "empty-candidate", "x": ["a"], "y": []},
+    {"id": "identical", "x": ["the", "cat", "sat"], "y": ["the", "cat", "sat"]}
+  ],
+  "lcsSteps": [
+    {"id": "clrs-abcbdab-bdcaba", "x": ["A", "B", "C", "B", "D", "A", "B"], "y": ["B", "D", "C", "A", "B", "A"]},
+    {"id": "tie-moves-up-ab-ba", "x": ["a", "b"], "y": ["b", "a"]},
+    {"id": "empty-reference", "x": [], "y": ["a"]}
+  ],
+  "rougeL": [
+    {"id": "cat-sat-on-mat-f1", "cand": ["the", "cat", "on", "the", "mat"], "ref": ["the", "cat", "sat", "on", "the", "mat"], "beta": 1},
+    {"id": "cat-sat-on-mat-beta2", "cand": ["the", "cat", "on", "the", "mat"], "ref": ["the", "cat", "sat", "on", "the", "mat"], "beta": 2},
+    {"id": "cat-sat-on-mat-beta05", "cand": ["the", "cat", "on", "the", "mat"], "ref": ["the", "cat", "sat", "on", "the", "mat"], "beta": 0.5},
+    {"id": "reversed-order", "cand": ["d", "c", "b", "a"], "ref": ["a", "b", "c", "d"], "beta": 1},
+    {"id": "empty-candidate", "cand": [], "ref": ["a", "b"], "beta": 1},
+    {"id": "empty-reference", "cand": ["a"], "ref": [], "beta": 1}
+  ]
+}

@@ -1,0 +1,140 @@
+/* TF-IDF, n-grams, perplexity module layout. Tokens only (css/tokens.css). Scoped to .tfng. */
+
+.tfng .visual-body > * + * {
+  margin-top: var(--sp-4);
+}
+
+.tfng .fld-grow {
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+/* ---- document and sentence lists ---- */
+.tfng .doc-editor {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.tfng .doc-list {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.tfng .doc-row label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.tfng .given-texts {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: min(100%, calc(var(--w-pop) * 0.8));
+}
+
+.tfng .undo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+}
+
+.tfng .undo-msg {
+  font-size: var(--fs-s);
+  color: var(--ink-muted);
+}
+
+.tfng ul.plain {
+  display: grid;
+  gap: var(--sp-3);
+  max-width: var(--w-prose);
+  padding-left: var(--sp-5);
+}
+
+/* ---- matrices ---- */
+.tfng .mat-stack {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.tfng .mat-block {
+  min-width: 0;
+}
+
+.tfng .mini-h {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.tfng .empty-note {
+  padding: var(--sp-3) var(--sp-4);
+  color: var(--ink-muted);
+  background: var(--surface-sunk);
+  border-radius: var(--r-m);
+}
+
+/* ---- problems and trainer ---- */
+.tfng .q-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.tfng .q-src {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.tfng .q-text {
+  max-width: var(--w-prose);
+}
+
+.tfng .q-note {
+  max-width: var(--w-prose);
+  padding-left: var(--sp-3);
+  font-size: var(--fs-s);
+  border-left: 3px solid var(--rule-strong);
+}
+
+.tfng .given {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-5);
+  margin: var(--sp-3) 0;
+}
+
+.tfng .tr-panel {
+  margin-top: var(--sp-4);
+}
+
+.tfng .tr-question {
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-sunk);
+  border-radius: var(--r-m);
+}
+
+/* ---- code ---- */
+.tfng .bridge-out code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .tfng .given {
+    gap: var(--sp-3);
+  }
+}
+
+.tfng .fld-grow input[type="text"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.tfng .fld-note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}

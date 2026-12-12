@@ -1,0 +1,130 @@
+{
+  "sentenceTokens": [
+    { "id": "boundary-true", "text": "I like NLP", "boundary": true },
+    { "id": "boundary-false", "text": "I like NLP", "boundary": false },
+    { "id": "default-boundary-is-true", "text": "I like NLP" },
+    { "id": "punctuation-dropped", "text": "Hello, world!", "boundary": true },
+    { "id": "empty-text-boundary", "text": "", "boundary": true },
+    { "id": "empty-text-no-boundary", "text": "", "boundary": false }
+  ],
+  "ngrams": [
+    { "id": "bigrams-of-PB13", "tokens": ["i", "love", "studying", "nlp"], "n": 2 },
+    { "id": "trigrams-of-PB13", "tokens": ["i", "love", "studying", "nlp"], "n": 3 },
+    { "id": "fourgram-equals-length", "tokens": ["i", "love", "studying", "nlp"], "n": 4 },
+    { "id": "n-longer-than-sentence", "tokens": ["a", "b"], "n": 3 },
+    { "id": "unigrams-keep-repeats", "tokens": ["a", "b", "a"], "n": 1 },
+    { "id": "boundary-bigrams", "tokens": ["<s>", "i", "like", "nlp", "</s>"], "n": 2 }
+  ],
+  "countNgrams": [
+    { "id": "pb13-bigrams-no-boundary", "sents": ["I love studying NLP"], "boundary": false, "n": 2 },
+    { "id": "ex11-bigrams-boundary", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "n": 2 },
+    { "id": "ex10-unigrams", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "n": 1 },
+    { "id": "ex11-trigrams-boundary", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "n": 3 }
+  ],
+  "buildModel": [
+    { "id": "ex11-boundary", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true },
+    { "id": "ex10-no-boundary", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false },
+    { "id": "exampp-boundary", "sents": ["I like NLP", "I like AI", "I love NLP"], "boundary": true }
+  ],
+  "unigramProb": [
+    { "id": "mle-love-ex10", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "w": "love", "k": 0 },
+    { "id": "laplace-i-ex10-PB08", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "w": "i", "k": 1 },
+    { "id": "laplace-nlp-ex10-PB08", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "w": "nlp", "k": 1 },
+    { "id": "laplace-unseen-word", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "w": "zebra", "k": 1 },
+    { "id": "boundary-eos-mle", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "w": "</s>", "k": 0 }
+  ],
+  "bigramProb": [
+    { "id": "mle-like-coffee-PB09", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prev": "like", "next": "coffee", "k": 0 },
+    { "id": "mle-like-python-PB09", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prev": "like", "next": "python", "k": 0 },
+    { "id": "mle-i-like-PB09", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prev": "i", "next": "like", "k": 0 },
+    { "id": "mle-like-nlp-ex6", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP"], "boundary": false, "prev": "like", "next": "nlp", "k": 0 },
+    { "id": "laplace-like-coffee-boundary", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prev": "like", "next": "coffee", "k": 1 },
+    { "id": "laplace-love-ai-ex10", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "prev": "love", "next": "ai", "k": 1 },
+    { "id": "mle-unseen-context-is-nan", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "prev": "zebra", "next": "love", "k": 0 },
+    { "id": "laplace-unseen-context", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "prev": "zebra", "next": "love", "k": 1 },
+    { "id": "mle-unseen-successor-zero", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "prev": "love", "next": "coffee", "k": 0 }
+  ],
+  "bigramRow": [
+    { "id": "ex6-like-mle", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP"], "boundary": false, "prev": "like", "k": 0 },
+    { "id": "ex11-like-laplace-boundary", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prev": "like", "k": 1 },
+    { "id": "ex10-love-laplace", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "prev": "love", "k": 1 },
+    { "id": "unseen-context-mle-nan", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "prev": "zebra", "k": 0 }
+  ],
+  "bigramMatrix": [
+    { "id": "ex11-start-and-like-mle", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prevs": ["<s>", "i", "like"], "k": 0 },
+    { "id": "ex10-laplace", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "prevs": ["i", "love", "ai"], "k": 1 }
+  ],
+  "unseenMass": [
+    { "id": "ex11-like-laplace", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prev": "like", "k": 1 },
+    { "id": "ex11-like-mle-zero", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prev": "like", "k": 0 },
+    { "id": "unseen-context-mle-nan", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "prev": "zebra", "k": 0 }
+  ],
+  "addK": [
+    { "id": "ex5-laplace-PB05", "counts": [4, 3, 1], "k": 1 },
+    { "id": "ex5-default-k-is-1", "counts": [4, 3, 1] },
+    { "id": "ex5-mle-k0", "counts": [4, 3, 1], "k": 0 },
+    { "id": "add-half", "counts": [4, 3, 1], "k": 0.5 },
+    { "id": "all-zero-laplace", "counts": [0, 0], "k": 1 }
+  ],
+  "sentenceProb": [
+    { "id": "pb09-i-like-nlp-mle", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "test": "I like NLP", "k": 0 },
+    { "id": "exampp-mle", "sents": ["I like NLP", "I like AI", "I love NLP"], "boundary": true, "test": "I like NLP", "k": 0 },
+    { "id": "exampp-laplace", "sents": ["I like NLP", "I like AI", "I love NLP"], "boundary": true, "test": "I like NLP", "k": 1 },
+    { "id": "zero-factor-beats-nan", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "test": "I love Robotics", "k": 0 },
+    { "id": "zero-factor-laplace-nonzero", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "test": "I love Robotics", "k": 1 },
+    { "id": "unseen-context-nan-only", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "tokens": ["zebra", "i", "like"], "k": 0 }
+  ],
+  "unknownTokens": [
+    { "id": "robotics-unknown", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "tokens": ["<s>", "i", "love", "robotics", "</s>"] },
+    { "id": "eos-unknown-without-boundary-model", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "tokens": ["<s>", "i", "love", "ai", "</s>"] },
+    { "id": "all-known", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "tokens": ["i", "love", "ai"] }
+  ],
+  "perplexity": [
+    { "id": "three-token-example", "probs": [0.5, 0.25, 0.25] },
+    { "id": "uniform-four", "probs": [0.25, 0.25, 0.25, 0.25] },
+    { "id": "single-probability", "probs": [0.2] },
+    { "id": "zero-gives-infinity", "probs": [0.5, 0] },
+    { "id": "empty-is-nan", "probs": [] }
+  ],
+  "crossEntropy": [
+    { "id": "uniform-four-bits", "probs": [0.25, 0.25, 0.25, 0.25], "base": 2 },
+    { "id": "default-base-is-2", "probs": [0.5, 0.25, 0.25] },
+    { "id": "nats-base-e", "probs": [0.5, 0.25, 0.25], "base": 2.718281828459045 },
+    { "id": "zero-gives-infinity", "probs": [0.5, 0], "base": 2 },
+    { "id": "empty-is-nan", "probs": [] }
+  ],
+  "sentencePerplexity": [
+    { "id": "exampp-mle", "sents": ["I like NLP", "I like AI", "I love NLP"], "boundary": true, "test": "I like NLP", "k": 0 },
+    { "id": "exampp-laplace-PB-exam", "sents": ["I like NLP", "I like AI", "I love NLP"], "boundary": true, "test": "I like NLP", "k": 1 },
+    { "id": "pb09-i-like-nlp", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "test": "I like NLP", "k": 0 },
+    { "id": "zero-prob-infinite", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "test": "I love Robotics", "k": 0 },
+    { "id": "ex10-no-boundary-laplace", "sents": ["I love NLP", "I love AI", "AI loves Python", "Python loves data"], "boundary": false, "test": "I love AI", "k": 1 }
+  ],
+  "perplexityCurve": [
+    { "id": "exampp-curve-k0-1-2", "sents": ["I like NLP", "I like AI", "I love NLP"], "boundary": true, "test": "I like NLP", "ks": [0, 1, 2] },
+    { "id": "pb09-curve", "sents": ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], "boundary": true, "test": "I like NLP", "ks": [0, 0.5, 1] }
+  ],
+  "entropy": [
+    { "id": "fair-coin-bits", "probs": [0.5, 0.5], "base": 2 },
+    { "id": "fair-die-bits", "probs": [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666], "base": 2 },
+    { "id": "zero-term-is-zero", "probs": [1, 0, 0], "base": 2 },
+    { "id": "nats-base-e", "probs": [0.5, 0.5], "base": 2.718281828459045 },
+    { "id": "default-base-is-2", "probs": [0.25, 0.75] }
+  ],
+  "effectiveBranching": [
+    { "id": "fair-die-is-six", "probs": [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666] },
+    { "id": "loaded-die-half", "probs": [0.5, 0.1, 0.1, 0.1, 0.1, 0.1] },
+    { "id": "certain-outcome-is-one", "probs": [1, 0] }
+  ],
+  "loadedDie": [
+    { "id": "half-six-sides", "sides": 6, "pFirst": 0.5 },
+    { "id": "fair-six-sides", "sides": 6, "pFirst": 0.16666666666666666 },
+    { "id": "two-sides", "sides": 2, "pFirst": 0.9 },
+    { "id": "one-side", "sides": 1, "pFirst": 1 }
+  ],
+  "possibleNgrams": [
+    { "id": "trigrams-V10", "V": 10, "n": 3 },
+    { "id": "bigrams-V7", "V": 7, "n": 2 },
+    { "id": "unigrams-V5", "V": 5, "n": 1 }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "session": "tasks",
+  "updated": "2026-12-12",
+  "notes": [
+    "Executing PROMPT.md end to end; resume point is PROGRESS.md."
+  ],
+  "tasks": [
+    {
+      "id": "T-1",
+      "title": "Extract materials",
+      "task": "Extract text of every class_materials file into notes/raw/",
+      "status": "done",
+      "depends_on": [],
+      "blast_radius": "notes/raw only (gitignored)",
+      "verification": "53 files, 0 failures; notes/raw/INDEX.md"
+    },
+    {
+      "id": "T-2",
+      "title": "Syllabus map",
+      "task": "Write notes/syllabus-map.md",
+      "status": "done",
+      "depends_on": [
+        "T-1"
+      ],
+      "blast_radius": "drives module depth and mock-exam weights",
+      "verification": "JSON weights sum 1.0; 45 h over 9 units matches syllabus table"
+    },
+    {
+      "id": "T-3",
+      "title": "Slide index + notation",
+      "task": "Write notes/slide-index.md and notes/notation.md",
+      "status": "done",
+      "depends_on": [
+        "T-1"
+      ],
+      "blast_radius": "notation errors propagate to every module",
+      "verification": "TF-IDF base-10 claim verified (log10(5/3)=0.2218); 18 variant notes"
+    },
+    {
+      "id": "T-4",
+      "title": "Problem bank",
+      "task": "Write notes/problem-bank.md",
+      "status": "done",
+      "depends_on": [
+        "T-1"
+      ],
+      "blast_radius": "exam-style problems in every module",
+      "verification": "82 items; Laplace Ex5 correction re-verified by hand"
+    },
+    {
+      "id": "T-5",
+      "title": "Foundations",
+      "task": "Tooling, DESIGN.md, shell, js/ui engines, test harness",
+      "status": "done",
+      "depends_on": [
+        "T-2",
+        "T-3"
+      ],
+      "blast_radius": "every module depends on it",
+      "verification": "harness proven on fake pass/fail modules; shell smoke clean"
+    },
+    {
+      "id": "T-6",
+      "title": "Module 1",
+      "task": "Build module 1 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 1",
+      "verification": "135 core tests vs NumPy, golden, smoke/dynamic/pedagogy e2e pass"
+    },
+    {
+      "id": "T-7",
+      "title": "Module 2",
+      "task": "Build module 2 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 2",
+      "verification": "97 core vs NumPy, NumpyRandomState matches numpy for 5 seeds, e2e 3/3 (one flake seen)"
+    },
+    {
+      "id": "T-8",
+      "title": "Module 3",
+      "task": "Build module 3 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 3",
+      "verification": "169 core vs NumPy, 5 bridges incl seeded SGNS, e2e 3/3"
+    },
+    {
+      "id": "T-9",
+      "title": "Module 4",
+      "task": "Build module 4 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 4",
+      "verification": "137 core vs NumPy, 6 bridges, smoke/dynamic/pedagogy pass"
+    },
+    {
+      "id": "T-10",
+      "title": "Module 5",
+      "task": "Build module 5 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 5",
+      "verification": "tfidf 91 + ngram 102 vs NumPy, 5 bridges, e2e 3/3; golden idf-cat 0.2218, idf-the 0.0969"
+    },
+    {
+      "id": "T-11",
+      "title": "Module 6",
+      "task": "Build module 6 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 6",
+      "verification": "280 core vs independent Python (Viterbi = brute force), bridges, e2e 3/3"
+    },
+    {
+      "id": "T-12",
+      "title": "Module 7",
+      "task": "Build module 7 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 7",
+      "verification": "116 core vs reference, 4 bridges, e2e 3/3; lecturer BLEU 0.6325/0.6359 reproduced"
+    },
+    {
+      "id": "T-13",
+      "title": "Module 8",
+      "task": "Build module 8 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 8",
+      "verification": "lm 113 + rag (updated contracts) vs NumPy, 4 bridges, e2e 3/3 incl 149-input dynamic"
+    },
+    {
+      "id": "T-14",
+      "title": "Module 9",
+      "task": "Build module 9 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 9",
+      "verification": "101 core vs NumPy, 3 bridges, e2e 3/3; debias demo S 5.31->0.108, purity 1->1"
+    },
+    {
+      "id": "T-15",
+      "title": "Module 10",
+      "task": "Build module 10 per PROMPT.md template",
+      "status": "done",
+      "depends_on": [
+        "T-5"
+      ],
+      "blast_radius": "js/modules, js/core for module 10",
+      "verification": "170 core vs Python reference, 200-seed invariants (attention+LSTM forced), bridge, e2e 3/3"
+    },
+    {
+      "id": "T-16",
+      "title": "Review and report",
+      "task": "Code+UX review, fixes, README, REPORT",
+      "status": "done",
+      "depends_on": [
+        "T-6",
+        "T-7",
+        "T-8",
+        "T-9",
+        "T-10",
+        "T-11",
+        "T-12",
+        "T-13",
+        "T-14",
+        "T-15"
+      ],
+      "blast_radius": "final deliverable",
+      "notes": "2026-12-12 resume: Phase A done; Phase B done for 9 modules bar small items; mock-exam unmigrated and crashing (lab.js:23 vs store.loadAttempt shape). Baseline: unit 1758/1758, e2e 25/30."
+    },
+    {
+      "id": "T-16a",
+      "title": "Phase B: mock-exam",
+      "task": "Fix lab.js loadAttempt crash; migrate mock-exam to shared forms/sections/dialog/ctx.track; F4, F5, F15, F17, F20; aria-disabled; weak-topic links; CSS dedupe",
+      "status": "done",
+      "depends_on": [],
+      "blast_radius": "js/modules/mock-exam*, css/modules/mock-exam.css; stored attempts in localStorage must stay readable",
+      "notes": "All 15 items done, node --check clean, no browser run. dialog.js deleted, createStore removed (uses dom.store). No confirm on start() by design (setup only reachable from results via the 3 confirmed actions). Essay cap 6000 chars. Unverified: mount in 3 phases, sticky offset, dialog focus return, save-failure path, SR names. DESIGN.md s11 row held by session."
+    },
+    {
+      "id": "T-16b",
+      "title": "Phase B: failing e2e in attention and tfidf-ngrams",
+      "task": "Diagnose and fix dynamic.spec failures (attention never mounts in dynamic test; tfidf-ngrams exam inputs change no data-output); tfidf total corpus cap; CSS dupes",
+      "status": "done",
+      "depends_on": [],
+      "blast_radius": "js/modules/attention*, js/modules/tfidf-ngrams*, their CSS",
+      "notes": "attention: http.server backlog-5 connection resets (reproduced at 8 concurrent pages, 0 fails at backlog 128); playwright.config webServer now sets request_queue_size=128. tfidf: probability inputs step 0.05 (step any made harness nudge out of range). ngram-lab total cap 80 words. Focused e2e 6/6 x3, unit 1758/1758."
+    },
+    {
+      "id": "T-16c",
+      "title": "Phase B: leftovers in five modules",
+      "task": "embeddings, heatmaps, evaluation, ethics, foundation-rag: setText, colour tokens, word caps, tracked subscriptions, delete orphan foundation-rag/ui.js",
+      "status": "done",
+      "depends_on": [],
+      "blast_radius": "those five modules' js and css only",
+      "notes": "All 12 items done, node --check clean, no browser run. Similarity/visibility now neutral --ink (no fitting Section 2 token). evaluation fields.syncedText gained env arg (5 callers updated). 5 DESIGN.md s11 rows held by session for append. Regression: heatmaps/exam.js dropped the `h` import (module failed to mount, 3 e2e fails); session restored it, heatmaps e2e 3/3. Full run otherwise 27/30 with mock-exam passing. Not done: embeddings vectors.js:98 and limits.js:65 still use --c-emb for distance/feature heatmaps (out of list)."
+    },
+    {
+      "id": "T-16d",
+      "title": "Phase C + review + docs",
+      "task": "New e2e checks, full yarn test, code and UX review of fixes, DESIGN.md section 11 rows, README.md, REPORT.md, tick PROGRESS.md, baseline commit",
+      "status": "done",
+      "notes": "Code review APPROVE (1 medium, 6 low); all 7 fixed (focused e2e 12/12, unit 1758). DESIGN.md s11 rows appended. Phase C navigation.spec.js being written. Axe scan skipped: needs a new dependency, ask user. Remaining: full yarn test, README, REPORT, PROGRESS tick, commit.",
+      "depends_on": [
+        "T-16a",
+        "T-16b",
+        "T-16c"
+      ],
+      "blast_radius": "tests/, docs",
+      "verification": "yarn test: unit 1758/1758, e2e 59 pass/1 skip/0 fail; REPORT.md, README.md written; PROGRESS ticked. Commit pending user decision."
+    }
+  ]
+}

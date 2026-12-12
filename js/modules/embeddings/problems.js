@@ -1,0 +1,182 @@
+// Mock-exam shape: id, tag, type, marks, prompt, ask, given, parts[{label, answer(g)}], answer(), modelAnswer. Node-safe.
+// given holds vectors, numbers or strings; exam.js makes one editor each.
+import { analogyVector, buildVocab, charNgrams, cooccurrence, cosine, dot, dotOps, euclidOps, euclidean, norm, oneHotMatrix, sgnsUpdate, subVec, tableEntries, tokenize, unigramProbs, windowSize } from "../../core/embeddings.js";
+import { q5Answer } from "./answers.js";
+import { GLOVE_TEXT, PETS, ROYAL, SGNS_HAND, SLIDE_WORDS } from "./data.js";
+
+const item = (def) => ({ type: "numeric", ...def, answer: () => def.parts.flatMap((p) => [].concat(p.answer(def.given))) });
+
+export const problems = [
+  item({
+    id: "exam-q5",
+    tag: "Exam Q5",
+    type: "theory",
+    title: "Embeddings and cosine similarity",
+    source: "class_materials/sample questions.jpg (Q5)",
+    marks: 10,
+    prompt: "Define embeddings in ML/NLP and explain how cosine similarity reflects semantic similarity between vectors.",
+    ask: "Support your answer with a worked example. Compute the cosine similarities, given:",
+    given: { cat: PETS.cat, dog: PETS.dog, car: PETS.car },
+    parts: [{ label: "cos(cat, dog) and cos(cat, car)", answer: (g) => [cosine(g.cat, g.dog), cosine(g.cat, g.car)] }],
+    modelAnswer: q5Answer().modelAnswer,
+    mistakes: q5Answer().mistakes,
+  }),
+  item({
+    id: "pb-embeddings-01",
+    tag: "PB-embeddings-01",
+    title: "Cosine of two dense vectors",
+    source: "class_materials/2_exercises.pdf p.5 (Exercise 8)",
+    marks: 5,
+    ask: "Compute the cosine similarity of the two word vectors, given:",
+    given: { cat: PETS.cat, dog: PETS.dog },
+    parts: [
+      { label: "cat·dog, |cat|, |dog|", answer: (g) => [dot(g.cat, g.dog), norm(g.cat), norm(g.dog)] },
+      { label: "cosine similarity", answer: (g) => cosine(g.cat, g.dog) },
+    ],
+  }),
+  item({
+    id: "pb-embeddings-02",
+    tag: "PB-embeddings-02",
+    title: "Which word is most similar to cat?",
+    source: "class_materials/2_exercises.pdf p.6 (Exercise 9)",
+    marks: 5,
+    ask: "Find the cosine similarity of cat with each other word and name the most similar one, given:",
+    given: { cat: PETS.cat, dog: PETS.dog, car: PETS.car, lion: PETS.lion },
+    parts: [{ label: "cos(cat, dog), cos(cat, car), cos(cat, lion)", answer: (g) => [cosine(g.cat, g.dog), cosine(g.cat, g.car), cosine(g.cat, g.lion)] }],
+  }),
+  item({
+    id: "pb-embeddings-04",
+    tag: "PB-embeddings-04",
+    title: "Euclidean distance in three features",
+    source: "class_materials/Word EmbeddingTutorial_carlemelon.pdf p.3",
+    marks: 5,
+    ask: "Words have three features (Gender, Age, Royalty). Compute the Euclidean distance from boy to girl and from boy to queen, given:",
+    given: { boy: ROYAL.boy, girl: ROYAL.girl, queen: ROYAL.queen },
+    parts: [{ label: "d(boy, girl) and d(boy, queen)", answer: (g) => [euclidean(g.boy, g.girl), euclidean(g.boy, g.queen)] }],
+  }),
+  item({
+    id: "pb-embeddings-05",
+    tag: "PB-embeddings-05",
+    title: "Analogy: man is to king as woman is to ?",
+    source: "class_materials/Word EmbeddingTutorial_carlemelon.pdf p.3; 2.1_word_embedding.pptx slide 13",
+    marks: 5,
+    ask: "Compute king − man + woman, then the Euclidean distance from the result to queen and to princess, given:",
+    given: { man: ROYAL.man, king: ROYAL.king, woman: ROYAL.woman, queen: ROYAL.queen, princess: ROYAL.princess },
+    parts: [
+      { label: "king − man + woman", answer: (g) => analogyVector(g.man, g.king, g.woman) },
+      { label: "distance to queen, distance to princess", answer: (g) => { const v = analogyVector(g.man, g.king, g.woman); return [euclidean(v, g.queen), euclidean(v, g.princess)]; } },
+    ],
+  }),
+  item({
+    id: "pb-embeddings-07",
+    tag: "PB-embeddings-07",
+    title: "Centre the vectors, then compare angles",
+    source: "class_materials/Word EmbeddingTutorial_carlemelon.pdf pp.6-9; 2.1_word_embedding.pptx slides 23-28",
+    marks: 10,
+    ask: "Eight words sit on the Gender-Age plane; the mean of all eight points is given. Compute the cosine of boy with child and with infant, first as they are and then after subtracting the mean, given:",
+    given: { boy: SLIDE_WORDS.boy, child: SLIDE_WORDS.child, infant: SLIDE_WORDS.infant, mean: [4.5, 4.625] },
+    parts: [
+      { label: "before centring: cos(boy, child), cos(boy, infant)", answer: (g) => [cosine(g.boy, g.child), cosine(g.boy, g.infant)] },
+      { label: "after centring: cos(boy, child), cos(boy, infant)", answer: (g) => [cosine(subVec(g.boy, g.mean), subVec(g.child, g.mean)), cosine(subVec(g.boy, g.mean), subVec(g.infant, g.mean))] },
+    ],
+  }),
+  item({
+    id: "pb-embeddings-08",
+    tag: "PB-embeddings-08",
+    title: "Cost of a dot product versus a distance",
+    source: "class_materials/2.1_word_embedding.pptx slide 29",
+    marks: 5,
+    ask: "Count the arithmetic operations (multiplications, subtractions, squarings, additions) for vectors with n numbers, given n:",
+    given: { n: 300 },
+    parts: [{ label: "dot product, Euclidean distance", answer: (g) => [dotOps(g.n), euclidOps(g.n)] }],
+  }),
+  item({
+    id: "pb-embeddings-09",
+    tag: "PB-embeddings-09",
+    title: "Size of the Word2Vec tables",
+    source: "class_materials/2.1_word_embedding.pptx slides 31-32",
+    marks: 5,
+    ask: "Word2Vec keeps two tables E and U, each with M rows and N columns, and a window of C words on each side. Compute the entries in one table, in both tables, and the window length, given:",
+    given: { M: 50000, N: 300, C: 2 },
+    parts: [{ label: "one table, both tables, window", answer: (g) => [tableEntries(g.M, g.N), 2 * tableEntries(g.M, g.N), windowSize(g.C)] }],
+  }),
+  item({
+    id: "pb-embeddings-11",
+    tag: "PB-embeddings-11",
+    title: "GloVe co-occurrence weights",
+    source: "class_materials/Word Embeddings in NLP.pdf pp.13-14",
+    marks: 10,
+    ask: `Sentences: ${GLOVE_TEXT.split("\n").join(" / ")}. A pair of words at distance d adds 1/d to its entry. Compute X for the pairs (is, it), (a, it), (nice, it), (evening, it), given the window:`,
+    given: { window: 4 },
+    limits: { window: { min: 1, max: 4 } },
+    parts: [
+      {
+        label: "X(is,it), X(a,it), X(nice,it), X(evening,it)",
+        answer: (g) => {
+          const { words, X } = cooccurrence(tokenize(GLOVE_TEXT), g.window);
+          return [["is", "it"], ["a", "it"], ["nice", "it"], ["evening", "it"]].map(([a, b]) => X[words.indexOf(a)][words.indexOf(b)]);
+        },
+      },
+    ],
+  }),
+  item({
+    id: "pb-embeddings-14",
+    tag: "PB-embeddings-14",
+    title: "One-hot encoding",
+    source: "class_materials/Word Embeddings in NLP.pdf p.4",
+    marks: 5,
+    ask: "One-hot encode the text. Count the tokens and the distinct words V, then give the cosine of the one-hot vectors of the first two different words, given:",
+    given: { text: "cat in the hat dog on the mat bird in the tree" },
+    parts: [
+      { label: "tokens, distinct words V", answer: (g) => [tokenize(g.text).flat().length, buildVocab(tokenize(g.text)).words.length] },
+      { label: "cosine of two different one-hot vectors", answer: (g) => { const V = buildVocab(tokenize(g.text)).words.length; return V < 2 ? 1 : cosine(oneHotMatrix(V)[0], oneHotMatrix(V)[1]); } },
+    ],
+  }),
+  item({
+    id: "var-embeddings-1",
+    tag: "Practice 1",
+    title: "Cosine of small integer vectors",
+    source: "notes/problem-bank.md VAR-embeddings-1 (generated variant)",
+    marks: 5,
+    ask: "Compute the dot product and the cosine similarity of the two vectors, given:",
+    given: { a: [1, 2, 3], b: [2, 0, 1] },
+    parts: [
+      { label: "dot product a·b", answer: (g) => dot(g.a, g.b) },
+      { label: "cosine similarity", answer: (g) => cosine(g.a, g.b) },
+    ],
+  }),
+  item({
+    id: "var-embeddings-2",
+    tag: "Practice 2",
+    title: "One skip-gram update",
+    source: "notes/problem-bank.md VAR-embeddings-2 (generated variant)",
+    marks: 10,
+    ask: "Skip-gram with one negative and learning rate η. Compute the two scores, the loss J = −ln σ(e·u⁺) − ln σ(−e·u⁻) and the updated centre vector e′ = e − η ∂J/∂e, given:",
+    given: { e: SGNS_HAND.e, up: SGNS_HAND.up, un: SGNS_HAND.un, lr: SGNS_HAND.lr },
+    parts: [
+      { label: "scores e·u⁺, e·u⁻", answer: (g) => sgnsUpdate(g.e, g.up, [g.un], g.lr).scores },
+      { label: "loss J", answer: (g) => sgnsUpdate(g.e, g.up, [g.un], g.lr).loss },
+      { label: "updated e′", answer: (g) => sgnsUpdate(g.e, g.up, [g.un], g.lr).e },
+    ],
+  }),
+  item({
+    id: "var-embeddings-3",
+    tag: "Practice 3",
+    title: "FastText n-grams",
+    source: "notes/problem-bank.md VAR-embeddings-3 (generated variant)",
+    marks: 5,
+    ask: "FastText cuts a word into character n-grams of length n_min to n_max. Count them, given the word and the settings (boundary: 1 adds < and >, 0 does not):",
+    given: { word: "where", nMin: 3, nMax: 3, boundary: 1 },
+    parts: [{ label: "number of n-grams", answer: (g) => charNgrams(g.word, g.nMin, g.nMax, { boundary: g.boundary === 1 }).length }],
+  }),
+  item({
+    id: "var-embeddings-4",
+    tag: "Practice 4",
+    title: "Sampling negatives: unigram to the 0.75",
+    source: "notes/problem-bank.md VAR-embeddings-4 (generated variant)",
+    marks: 5,
+    ask: "Three words have counts as given. Compute the probability of drawing each as a negative sample, P(w) ∝ count^0.75:",
+    given: { counts: [8, 1, 1] },
+    parts: [{ label: "P(w) for the three words", answer: (g) => unigramProbs(g.counts) }],
+  }),
+];

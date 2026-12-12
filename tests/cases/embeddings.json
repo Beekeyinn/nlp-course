@@ -1,0 +1,264 @@
+{
+  "makeRng": [
+    {"id": "seed1-8", "seed": 1, "n": 8},
+    {"id": "seed7-6", "seed": 7, "n": 6},
+    {"id": "seed42-8", "seed": 42, "n": 8},
+    {"id": "seed0-4", "seed": 0, "n": 4},
+    {"id": "seed-minus1-wraps-to-max", "seed": -1, "n": 4},
+    {"id": "seed5-4", "seed": 5, "n": 4},
+    {"id": "seed-2pow32-plus5-same-as-5", "seed": 4294967301, "n": 4}
+  ],
+  "dot": [
+    {"id": "exam-scale", "a": [1, 2, 3], "b": [4, 5, 6]},
+    {"id": "orthogonal", "a": [1, 0], "b": [0, 1]},
+    {"id": "mixed-signs", "a": [-1.5, 2, 0.25], "b": [4, -3, 8]},
+    {"id": "pets-cat-dog", "a": [0.4, 0.2, 0.8], "b": [0.5, 0.1, 0.7]},
+    {"id": "empty", "a": [], "b": []}
+  ],
+  "norm": [
+    {"id": "three-four", "a": [3, 4]},
+    {"id": "exam-1-2-2", "a": [1, 2, 2]},
+    {"id": "zero", "a": [0, 0, 0]}
+  ],
+  "euclidean": [
+    {"id": "boy-girl-pdf", "a": [1, 2, 1], "b": [9, 2, 1]},
+    {"id": "boy-queen-pdf", "a": [1, 2, 1], "b": [9, 7, 8]},
+    {"id": "boy-infant-2d", "a": [1, 2], "b": [5, 1]},
+    {"id": "same-point", "a": [2, 2], "b": [2, 2]}
+  ],
+  "cosine": [
+    {"id": "pdf-ex8-cat-dog", "a": [0.4, 0.2, 0.8], "b": [0.5, 0.1, 0.7]},
+    {"id": "pdf-ex9-cat-lion", "a": [0.4, 0.2, 0.8], "b": [0.45, 0.25, 0.82]},
+    {"id": "pdf-ex9-cat-car", "a": [0.4, 0.2, 0.8], "b": [-0.7, 0.8, -0.2]},
+    {"id": "var-embeddings-1", "a": [1, 2, 2], "b": [2, 0, 1]},
+    {"id": "scale-invariant", "a": [1, 2, 2], "b": [2, 4, 4]},
+    {"id": "opposite", "a": [1, 2, 2], "b": [-1, -2, -2]},
+    {"id": "orthogonal", "a": [1, 0], "b": [0, 3]},
+    {"id": "zero-vector-nan", "a": [0, 0], "b": [1, 2]}
+  ],
+  "angleDeg": [
+    {"id": "cat-dog", "a": [0.4, 0.2, 0.8], "b": [0.5, 0.1, 0.7]},
+    {"id": "orthogonal-90", "a": [1, 0], "b": [0, 1]},
+    {"id": "opposite-180", "a": [1, 0], "b": [-1, 0]},
+    {"id": "parallel-0", "a": [1, 2, 2], "b": [2, 4, 4]},
+    {"id": "zero-vector-nan", "a": [0, 0], "b": [1, 0]}
+  ],
+  "normalize": [
+    {"id": "three-four", "v": [3, 4]},
+    {"id": "exam-1-2-2", "v": [1, 2, 2]},
+    {"id": "zero", "v": [0, 0]}
+  ],
+  "addVec": [
+    {"id": "simple", "a": [1, 2], "b": [3, 4]},
+    {"id": "man-plus-woman", "a": [1, 7, 1], "b": [9, 7, 1]}
+  ],
+  "subVec": [
+    {"id": "girl-minus-boy", "a": [9, 2, 1], "b": [1, 2, 1]},
+    {"id": "negative-result", "a": [1, 2], "b": [3, 5]}
+  ],
+  "scaleVec": [
+    {"id": "neg-two", "v": [1, -2, 0.5], "s": -2},
+    {"id": "zero-scale", "v": [3, 4], "s": 0}
+  ],
+  "sumVec": [
+    {"id": "three-vectors", "vs": [[1, 2], [3, 4], [5, 6]]},
+    {"id": "single", "vs": [[7, -1]]}
+  ],
+  "meanVec": [
+    {"id": "slide-8-points", "vs": [[1, 9], [1, 7], [5, 7], [9, 7], [1, 2], [5, 2], [9, 2], [5, 1]]},
+    {"id": "two-vectors", "vs": [[1, 2], [3, 6]]}
+  ],
+  "centerRows": [
+    {"id": "slide-8-points", "M": [[1, 9], [1, 7], [5, 7], [9, 7], [1, 2], [5, 2], [9, 2], [5, 1]]},
+    {"id": "three-rows-3d", "M": [[1, 2, 3], [3, 2, 1], [2, 2, 2], [6, 6, 6]]}
+  ],
+  "unitRows": [
+    {"id": "zero-row-kept-zero", "M": [[3, 4], [0, 0], [0, -2]]},
+    {"id": "boy-infant-2d", "M": [[1, 2], [5, 1]]}
+  ],
+  "similarity": [
+    {"id": "cosine-default", "a": [1, 2, 2], "b": [2, 0, 1]},
+    {"id": "dot", "a": [1, 2, 2], "b": [2, 0, 1], "metric": "dot"},
+    {"id": "euclidean", "a": [1, 2, 2], "b": [2, 0, 1], "metric": "euclidean"}
+  ],
+  "similarityMatrix": [
+    {"id": "pets-cosine", "M": [[0.4, 0.2, 0.8], [0.5, 0.1, 0.7], [-0.7, 0.8, -0.2], [0.45, 0.25, 0.82]]},
+    {"id": "pets-euclidean", "M": [[0.4, 0.2, 0.8], [0.5, 0.1, 0.7], [-0.7, 0.8, -0.2], [0.45, 0.25, 0.82]], "metric": "euclidean"},
+    {"id": "pets-dot", "M": [[0.4, 0.2, 0.8], [0.5, 0.1, 0.7], [-0.7, 0.8, -0.2], [0.45, 0.25, 0.82]], "metric": "dot"}
+  ],
+  "rankBy": [
+    {"id": "pb-embeddings-02-top1", "query": [0.4, 0.2, 0.8], "words": ["cat", "dog", "car", "lion"], "vecs": [[0.4, 0.2, 0.8], [0.5, 0.1, 0.7], [-0.7, 0.8, -0.2], [0.45, 0.25, 0.82]], "exclude": ["cat"], "k": 1},
+    {"id": "cosine-exclude-self", "query": [0.4, 0.2, 0.8], "words": ["cat", "dog", "car", "lion"], "vecs": [[0.4, 0.2, 0.8], [0.5, 0.1, 0.7], [-0.7, 0.8, -0.2], [0.45, 0.25, 0.82]], "exclude": ["cat"]},
+    {"id": "euclidean-k2", "query": [0.4, 0.2, 0.8], "words": ["cat", "dog", "car", "lion"], "vecs": [[0.4, 0.2, 0.8], [0.5, 0.1, 0.7], [-0.7, 0.8, -0.2], [0.45, 0.25, 0.82]], "metric": "euclidean", "exclude": ["cat"], "k": 2},
+    {"id": "tie-keeps-order", "query": [1, 0], "words": ["x", "y", "z"], "vecs": [[1, 0], [2, 0], [0, 1]]},
+    {"id": "dot-metric", "query": [1, 2, 2], "words": ["a", "b"], "vecs": [[2, 0, 1], [1, 1, 1]], "metric": "dot"},
+    {"id": "zero-query-nan-last-index-order", "query": [0, 0], "words": ["p", "q"], "vecs": [[1, 0], [0, 1]]}
+  ],
+  "oneHot": [
+    {"id": "middle", "i": 2, "n": 4},
+    {"id": "out-of-range-all-zero", "i": 5, "n": 3}
+  ],
+  "oneHotMatrix": [
+    {"id": "n3", "n": 3},
+    {"id": "n1", "n": 1}
+  ],
+  "analogyVector": [
+    {"id": "man-king-woman", "a": [1, 7, 1], "b": [1, 8, 8], "c": [9, 7, 1]},
+    {"id": "boy-girl-man", "a": [1, 2, 1], "b": [9, 2, 1], "c": [1, 7, 1]}
+  ],
+  "dotOps": [
+    {"id": "n300-pb-09", "n": 300},
+    {"id": "n100", "n": 100},
+    {"id": "n1", "n": 1}
+  ],
+  "euclidOps": [
+    {"id": "n300-pb-08", "n": 300},
+    {"id": "n100", "n": 100}
+  ],
+  "tableEntries": [
+    {"id": "pb-embeddings-09", "M": 50000, "N": 300}
+  ],
+  "windowSize": [
+    {"id": "C2", "C": 2},
+    {"id": "C0", "C": 0}
+  ],
+  "sgnsCost": [
+    {"id": "V50000-d300-k5", "V": 50000, "d": 300, "k": 5},
+    {"id": "k0", "V": 10, "d": 4, "k": 0}
+  ],
+  "sigmoid": [
+    {"id": "zero", "x": 0},
+    {"id": "one", "x": 1},
+    {"id": "minus-one", "x": -1},
+    {"id": "half", "x": 0.5},
+    {"id": "large-positive", "x": 800},
+    {"id": "large-negative", "x": -800}
+  ],
+  "softplus": [
+    {"id": "zero", "x": 0},
+    {"id": "one", "x": 1},
+    {"id": "minus-40", "x": -40},
+    {"id": "plus-40", "x": 40},
+    {"id": "minus-800", "x": -800}
+  ],
+  "initialLoss": [
+    {"id": "k0", "k": 0},
+    {"id": "k3", "k": 3},
+    {"id": "k5", "k": 5}
+  ],
+  "sgnsGrad": [
+    {"id": "exam-scale-one-neg", "e": [1, 0.5], "uPos": [0.5, 1], "uNegs": [[-1, 0.5]]},
+    {"id": "var-embeddings-3", "e": [1, 2], "uPos": [0.5, 0.25], "uNegs": [[-0.5, -1]]},
+    {"id": "two-negs", "e": [1, 2], "uPos": [0.5, 0.25], "uNegs": [[-0.5, -1], [0.3, 0.1]]},
+    {"id": "no-negs", "e": [1, 1], "uPos": [0, 0], "uNegs": []},
+    {"id": "all-zero-initial-loss", "e": [0, 0], "uPos": [0, 0], "uNegs": [[0, 0], [0, 0]]}
+  ],
+  "sgnsUpdate": [
+    {"id": "exam-scale-one-neg-lr0.5", "e": [1, 0.5], "uPos": [0.5, 1], "uNegs": [[-1, 0.5]], "lr": 0.5},
+    {"id": "two-negs-lr0.1", "e": [1, 2], "uPos": [0.5, 0.25], "uNegs": [[-0.5, -1], [0.3, 0.1]], "lr": 0.1},
+    {"id": "zero-lr-unchanged", "e": [1, 2], "uPos": [0.5, 0.25], "uNegs": [[-0.5, -1]], "lr": 0}
+  ],
+  "unigramProbs": [
+    {"id": "exam-8-1-1", "counts": [8, 1, 1]},
+    {"id": "power-1", "counts": [8, 1, 1], "power": 1},
+    {"id": "uniform-4", "counts": [1, 1, 1, 1]},
+    {"id": "zero-count", "counts": [0, 4]}
+  ],
+  "sampleIndex": [
+    {"id": "seed1-probs-3", "probs": [0.2, 0.3, 0.5], "seed": 1, "n": 12},
+    {"id": "mass-short-last-index", "probs": [0.1, 0.2], "seed": 3, "n": 12}
+  ],
+  "sampleNegatives": [
+    {"id": "seed7-k3-exclude0", "probs": [0.4, 0.3, 0.2, 0.1], "k": 3, "seed": 7, "exclude": 0},
+    {"id": "exclude-saturated-1001-draws", "probs": [1, 0], "k": 2, "seed": 1, "exclude": 0},
+    {"id": "exclude-absent", "probs": [0.5, 0.5], "k": 4, "seed": 2, "exclude": -1}
+  ],
+  "tokenize": [
+    {"id": "punct-and-blank-lines", "text": "The cat's Sat!\n\n  Dog-friend 42  \n"},
+    {"id": "devanagari", "text": "नेपाली भाषा, राम!"},
+    {"id": "tabs-and-blank", "text": "\tA\tb\n   \n"},
+    {"id": "curly-and-straight-quotes", "text": "‘Hi’ he said, \"don’t\" 'cat's' toys.\n"}
+  ],
+  "buildVocab": [
+    {"id": "first-appearance", "sentences": [["b", "a"], ["a", "c", "b"]]},
+    {"id": "empty", "sentences": []}
+  ],
+  "skipgramPairs": [
+    {"id": "window1-two-sentences", "idSentences": [[0, 1, 2], [1, 2, 3]], "window": 1},
+    {"id": "window2-one-sentence", "idSentences": [[0, 1, 2, 3, 4]], "window": 2},
+    {"id": "window-wider-than-sentence", "idSentences": [[0, 1]], "window": 5},
+    {"id": "empty-sentence-skipped", "idSentences": [[], [7]], "window": 2}
+  ],
+  "createSgns": [
+    {"id": "bridge-seed7-3ep", "text": "a b c\nb c d", "opts": {"dim": 2, "window": 1, "k": 2, "lr": 0.2, "seed": 7}, "epochs": 3},
+    {"id": "defaults-sgns-text-3ep", "text": "the cat drinks milk\nthe dog drinks water\nthe cat chases the mouse\nthe dog chases the cat\nthe man drinks tea\nthe woman drinks coffee\nthe man likes the dog\nthe woman likes the cat", "opts": {}, "epochs": 3},
+    {"id": "no-shuffle-dim3-2ep", "text": "a b c\nb c d", "opts": {"dim": 3, "window": 1, "k": 2, "seed": 11, "shuffle": false}, "epochs": 2},
+    {"id": "empty-text", "text": "", "opts": {}, "epochs": 1}
+  ],
+  "sgnsStep": [
+    {"id": "seed7-rollover-10-steps", "text": "a b c\nb c d", "opts": {"dim": 2, "window": 1, "k": 2, "lr": 0.2, "seed": 7}, "steps": 10},
+    {"id": "no-negatives-k0", "text": "a b c\nb c d", "opts": {"dim": 2, "window": 1, "k": 0, "seed": 3}, "steps": 3},
+    {"id": "empty-text-null", "text": "", "opts": {}, "steps": 1}
+  ],
+  "sgnsEpoch": [
+    {"id": "defaults-3-epochs", "text": "the cat drinks milk\nthe dog drinks water\nthe cat chases the mouse\nthe dog chases the cat\nthe man drinks tea\nthe woman drinks coffee\nthe man likes the dog\nthe woman likes the cat", "opts": {}, "epochs": 3},
+    {"id": "empty-text-nan", "text": "", "opts": {}, "epochs": 1}
+  ],
+  "sgnsTrain": [
+    {"id": "bridge-seed7-3ep", "text": "a b c\nb c d", "opts": {"dim": 2, "window": 1, "k": 2, "lr": 0.2, "seed": 7}, "epochs": 3},
+    {"id": "empty-text", "text": "", "opts": {}, "epochs": 2}
+  ],
+  "cooccurrence": [
+    {"id": "pb-embeddings-11-decay-window4", "sentences": [["it", "is", "a", "nice", "evening"], ["good", "evening"], ["is", "it", "a", "nice", "evening"]], "window": 4, "decay": true},
+    {"id": "no-decay-window1", "sentences": [["it", "is", "a", "nice", "evening"], ["good", "evening"], ["is", "it", "a", "nice", "evening"]], "window": 1, "decay": false},
+    {"id": "repeated-word-self-pair", "sentences": [["a", "a", "b"]], "window": 2, "decay": true}
+  ],
+  "gloveWeight": [
+    {"id": "zero", "x": 0},
+    {"id": "half-of-xmax", "x": 50},
+    {"id": "at-xmax", "x": 100},
+    {"id": "above-xmax", "x": 150},
+    {"id": "alpha-half-x25-xmax100", "x": 25, "xMax": 100, "alpha": 0.5}
+  ],
+  "gloveTerm": [
+    {"id": "x4", "wi": [0.5, 0.25], "wj": [1, 2], "bi": 0.1, "bj": -0.2, "x": 4},
+    {"id": "x-zero", "wi": [1, 1], "wj": [1, 1], "bi": 0, "bj": 0, "x": 0},
+    {"id": "above-xmax", "wi": [0.5, 0.25], "wj": [1, 2], "bi": 0.1, "bj": -0.2, "x": 150},
+    {"id": "custom-xmax-alpha", "wi": [0.5, 0.25], "wj": [1, 2], "bi": 0.1, "bj": -0.2, "x": 4, "xMax": 10, "alpha": 0.5}
+  ],
+  "charNgrams": [
+    {"id": "playing-3", "word": "playing", "nMin": 3, "nMax": 3},
+    {"id": "boundary-2-3", "word": "ab", "nMin": 2, "nMax": 3, "boundary": true},
+    {"id": "no-boundary-short-word", "word": "ab", "nMin": 2, "nMax": 3},
+    {"id": "nepali-2-3", "word": "नेपाली", "nMin": 2, "nMax": 3},
+    {"id": "nmin0-skips-empty-gram", "word": "ab", "nMin": 0, "nMax": 1}
+  ],
+  "hashString": [
+    {"id": "empty-offset-basis", "s": ""},
+    {"id": "a", "s": "a"},
+    {"id": "pla", "s": "pla"},
+    {"id": "nepali-utf8", "s": "नेपाली"}
+  ],
+  "ngramVector": [
+    {"id": "pla-dim3", "gram": "pla", "dim": 3},
+    {"id": "boundary-pl-dim5", "gram": "<pl", "dim": 5}
+  ],
+  "fastTextVector": [
+    {"id": "playing-3grams", "word": "playing", "dim": 4},
+    {"id": "boundary-ab-3grams", "word": "ab", "dim": 3, "nMin": 3, "nMax": 3, "boundary": true},
+    {"id": "too-short-zeros", "word": "a", "dim": 3, "nMin": 3, "nMax": 3}
+  ],
+  "ngramOverlap": [
+    {"id": "playing-played-3", "a": "playing", "b": "played", "nMin": 3, "nMax": 3},
+    {"id": "cat-cot-boundary-2-3", "a": "cat", "b": "cot", "nMin": 2, "nMax": 3, "boundary": true},
+    {"id": "both-empty-jaccard-nan", "a": "", "b": "", "nMin": 3, "nMax": 3}
+  ],
+  "composeVectors": [
+    {"id": "mean-two-words", "vecs": [[1, 2], [3, 6]]},
+    {"id": "sum-mode", "vecs": [[1, 2], [3, 6], [0, 1]], "mode": "sum"}
+  ],
+  "mixVectors": [
+    {"id": "p-0.7", "a": [1, 0], "b": [0, 1], "p": 0.7},
+    {"id": "p-1-identity", "a": [2, 3], "b": [5, 7], "p": 1}
+  ]
+}

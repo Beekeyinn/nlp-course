@@ -1,0 +1,194 @@
+{
+  "dataDomain": [
+    {"id": "mixed-signs", "M": [[3, -1.5], [0.25, 7]]},
+    {"id": "single-row", "M": [[2, 2, 2]]},
+    {"id": "non-finite-ignored", "M": [[1, "Infinity"], [-3, "NaN"], ["-Infinity", 4]]},
+    {"id": "all-non-finite", "M": [["NaN"]]},
+    {"id": "empty", "M": []}
+  ],
+  "valueToT": [
+    {"id": "seq-mid", "v": 5, "domain": [0, 10]},
+    {"id": "seq-clamp-high", "v": 12, "domain": [0, 10]},
+    {"id": "seq-clamp-low", "v": -4, "domain": [0, 10]},
+    {"id": "seq-flat-domain", "v": 3, "domain": [3, 3]},
+    {"id": "div-neg", "v": -2, "domain": [-4, 1], "diverging": true},
+    {"id": "div-pos-clamp", "v": 9, "domain": [-4, 1], "diverging": true},
+    {"id": "div-zero-domain", "v": 0, "domain": [0, 0], "diverging": true},
+    {"id": "non-finite", "v": "NaN", "domain": [0, 1]}
+  ],
+  "legendStops": [
+    {"id": "seq-five", "domain": [0, 10], "n": 5},
+    {"id": "seq-default-n", "domain": [0, 1]},
+    {"id": "div-five", "domain": [-2, 6], "n": 5, "diverging": true},
+    {"id": "seq-flat-three", "domain": [4, 4], "n": 3},
+    {"id": "div-zero-domain-three", "domain": [0, 0], "n": 3, "diverging": true},
+    {"id": "seq-single-stop", "domain": [0, 10], "n": 1}
+  ],
+  "normalise": [
+    {"id": "minmax", "M": [[1, 2], [3, 5]], "kind": "minmax"},
+    {"id": "minmax-constant", "M": [[4, 4], [4, 4]], "kind": "minmax"},
+    {"id": "rowsoftmax-tau1", "M": [[0, 1, 2], [-1, 0, 1]], "kind": "rowsoftmax"},
+    {"id": "rowsoftmax-tau2", "M": [[0, 1, 2], [-1, 0, 1]], "kind": "rowsoftmax", "tau": 2},
+    {"id": "log-signed", "M": [[0, -1, 9], [-0.5, 2.718281828459045, 99]], "kind": "log"},
+    {"id": "rowshare-zero-row", "M": [[1, 3], [0, 0], [2, 2]], "kind": "rowshare"},
+    {"id": "rowshare-pb-heatmaps-01", "M": [[0.05, 0.07, 0.84, 0.04, 0]], "kind": "rowshare"},
+    {"id": "none-copy", "M": [[1, 2], [3, 4]], "kind": "none"},
+    {"id": "unknown-kind-copy", "M": [[1, 2], [3, 4]], "kind": "bogus"}
+  ],
+  "confusionMatrix": [
+    {"id": "three-class", "truth": ["a", "a", "b", "c", "c", "c"], "pred": ["a", "b", "b", "c", "a", "c"], "classes": ["a", "b", "c"]},
+    {"id": "unknown-labels-skipped", "truth": ["a", "x", "b"], "pred": ["a", "a", "z"], "classes": ["a", "b"]},
+    {"id": "length-mismatch-uses-min", "truth": ["a", "b", "c"], "pred": ["a", "b"], "classes": ["a", "b", "c"]}
+  ],
+  "rowNormalise": [
+    {"id": "with-zero-row", "C": [[2, 2], [0, 0], [1, 3]]}
+  ],
+  "colNormalise": [
+    {"id": "general", "C": [[2, 2], [0, 0], [1, 3]]},
+    {"id": "with-zero-column", "C": [[1, 0], [2, 0]]}
+  ],
+  "confusionStats": [
+    {"id": "binary", "C": [[8, 2], [1, 9]]},
+    {"id": "zero-row-and-column", "C": [[0, 0, 0], [0, 2, 1], [0, 0, 0]]},
+    {"id": "all-zero", "C": [[0, 0], [0, 0]]}
+  ],
+  "pearson": [
+    {"id": "perfect-positive", "x": [1, 2, 3, 4], "y": [2, 4, 6, 8]},
+    {"id": "perfect-negative", "x": [1, 2, 3], "y": [3, 2, 1]},
+    {"id": "known-0.8", "x": [1, 2, 3, 4, 5], "y": [2, 1, 4, 3, 5]},
+    {"id": "too-short", "x": [1], "y": [2]},
+    {"id": "constant-vector", "x": [2, 2, 2], "y": [1, 2, 3]}
+  ],
+  "correlationMatrix": [
+    {"id": "two-columns", "X": [[1, 2], [2, 4], [3, 7]]},
+    {"id": "constant-column", "X": [[1, 5], [2, 5], [3, 5]]},
+    {"id": "three-columns", "X": [[1, 0, 3], [2, 1, 2], [3, 0, 1], [4, 2, 2]]}
+  ],
+  "cosine": [
+    {"id": "parallel", "a": [1, 2], "b": [2, 4]},
+    {"id": "orthogonal", "a": [1, 0], "b": [0, 3]},
+    {"id": "opposite", "a": [1, 2, 2], "b": [-1, -2, -2]},
+    {"id": "zero-vector", "a": [0, 0], "b": [1, 2]},
+    {"id": "exam-embeddings-cosine", "a": [1, 2, 2], "b": [2, 0, 1]}
+  ],
+  "cosineMatrix": [
+    {"id": "var-heatmaps-1", "V": [[1, 0], [1, 1], [0, 2]]},
+    {"id": "zero-row", "V": [[1, 2], [2, 4], [0, 0]]}
+  ],
+  "tokenize": [
+    {"id": "sentence", "text": "I like NLP, I like Python!"},
+    {"id": "apostrophes-digits", "text": "Don't stop at 2 o'clock; it's 3pm."},
+    {"id": "punctuation-only", "text": "!!! ... ?"},
+    {"id": "accented-letters", "text": "Café Ünïcode"},
+    {"id": "whitespace-mix", "text": "a\tb\nc  d"},
+    {"id": "empty", "text": ""},
+    {"id": "nepali-word-kept-whole", "text": "नेपाललाई"},
+    {"id": "curly-and-straight-apostrophes", "text": "Don’t don't ’tis 'quoted' ‘hi’ rock’n’roll"},
+    {"id": "apostrophe-at-run-edge-dropped", "text": "dogs' bowls ''double'' end’"}
+  ],
+  "vocabOrder": [
+    {"id": "first-appearance", "tokens": ["to", "be", "or", "not", "to", "be"]},
+    {"id": "empty", "tokens": []}
+  ],
+  "cooccurrence": [
+    {"id": "var-heatmaps-2-window1", "tokens": ["to", "be", "or", "not", "to", "be"], "window": 1},
+    {"id": "window2", "tokens": ["to", "be", "or", "not", "to", "be"], "window": 2},
+    {"id": "same-word-adjacent", "tokens": ["a", "a", "b"]},
+    {"id": "custom-order-with-absent-word", "tokens": ["x", "y", "x"], "order": ["x", "z", "y"]},
+    {"id": "token-outside-order-skipped", "tokens": ["a", "b", "c"], "order": ["a", "b"], "window": 2},
+    {"id": "window-zero", "tokens": ["a", "b", "a"], "window": 0},
+    {"id": "empty", "tokens": []}
+  ],
+  "termDocMatrix": [
+    {"id": "three-docs-top6", "docs": ["the cat sat on the mat", "the dog sat", "a cat and a dog"]},
+    {"id": "three-docs-top3", "docs": ["the cat sat on the mat", "the dog sat", "a cat and a dog"], "topN": 3},
+    {"id": "top-n-above-vocab", "docs": ["x y", "y"], "topN": 10},
+    {"id": "no-docs", "docs": []}
+  ],
+  "readRow": [
+    {"id": "pb-heatmaps-01-row", "row": [0.05, 0.07, 0.84, 0.04, 0]},
+    {"id": "unnormalised", "row": [2, 1, 3]},
+    {"id": "tie-first-index", "row": [1, 3, 3, 0]},
+    {"id": "negative-values", "row": [-1, -2]}
+  ],
+  "argmaxRows": [
+    {"id": "ties-and-rows", "M": [[0.1, 0.9, 0], [0.5, 0.5, 0], [-3, -1, -2]]},
+    {"id": "var-heatmaps-3-weights", "M": [[0.4011, 0.1978, 0.4011], [0.1978, 0.4011, 0.4011], [0.2483, 0.2483, 0.5035]]}
+  ],
+  "strongestPair": [
+    {"id": "largest-positive", "M": [[1, 0.2, -0.9], [0.2, 1, 0.4], [-0.9, 0.4, 1]]},
+    {"id": "largest-by-abs", "M": [[1, 0.2, -0.9], [0.2, 1, 0.4], [-0.9, 0.4, 1]], "byAbs": true},
+    {"id": "single-cell-null", "M": [[9]]},
+    {"id": "nan-skipped", "M": [[0, "NaN", 0.3], ["NaN", 0, 0.1], [0.3, 0.1, 0]]},
+    {"id": "tie-first-pair", "M": [[0, 2, 2], [2, 0, 2], [2, 2, 0]]},
+    {"id": "all-nan-null", "M": [[0, "NaN"], ["NaN", 0]]}
+  ],
+  "selfAttentionMap": [
+    {"id": "var-heatmaps-3", "X": [[1, 0], [0, 1], [1, 1]]},
+    {"id": "causal-3", "X": [[1, 0], [0, 1], [1, 1]], "mask": {"causal": 3}},
+    {"id": "no-scale", "X": [[1, 2], [3, -1]], "scale": false},
+    {"id": "temperature-half", "X": [[1, 2], [3, -1], [0, 0.5]], "temperature": 0.5}
+  ],
+  "nullVector": [
+    {"id": "rank-one-1x3", "A": [[1, 1, 1]]},
+    {"id": "rank-one-2x3", "A": [[1, 2, 3], [2, 4, 6]]},
+    {"id": "rank-two-2x3", "A": [[1, 2, 0], [0, 1, 1]]},
+    {"id": "zero-matrix", "A": [[0, 0, 0]]},
+    {"id": "full-column-rank-null", "A": [[1, 0], [0, 1], [1, 1]]}
+  ],
+  "equivalentRange": [
+    {"id": "d1-three-tokens", "W": [[0.2, 0.5, 0.3], [0, 1, 0]], "V": [[1], [2], [3]]},
+    {"id": "full-rank-no-alternative", "W": [[0.5, 0.25, 0.25], [0.2, 0.3, 0.5]], "V": [[1, 0], [0, 1], [1, 1]]}
+  ],
+  "alternativeWeights": [
+    {"id": "d1-f1", "W": [[0.2, 0.5, 0.3], [0, 1, 0]], "V": [[1], [2], [3]]},
+    {"id": "d1-f0.5", "W": [[0.2, 0.5, 0.3], [0, 1, 0]], "V": [[1], [2], [3]], "f": 0.5},
+    {"id": "d1-f0", "W": [[0.2, 0.5, 0.3], [0, 1, 0]], "V": [[1], [2], [3]], "f": 0},
+    {"id": "full-rank-no-alternative", "W": [[0.5, 0.25, 0.25]], "V": [[1, 0], [0, 1], [1, 1]]}
+  ],
+  "maxAbsDiff": [
+    {"id": "identical", "A": [[1, 2], [3, 4]], "B": [[1, 2], [3, 4]]},
+    {"id": "one-entry-differs", "A": [[1, 2], [3, 4]], "B": [[1, 2.5], [2, 4]]},
+    {"id": "negative-entries", "A": [[-1]], "B": [[2]]}
+  ],
+  "weightDistance": [
+    {"id": "identical", "W1": [[0.5, 0.5]], "W2": [[0.5, 0.5]]},
+    {"id": "disjoint-one-hot", "W1": [[1, 0], [0, 1]], "W2": [[0, 1], [1, 0]]},
+    {"id": "partial-row", "W1": [[0.5, 0.5]], "W2": [[0.25, 0.75]]},
+    {"id": "two-rows-mixed", "W1": [[0.2, 0.8], [1, 0]], "W2": [[0.6, 0.4], [0.5, 0.5]]}
+  ],
+  "parseRgb": [
+    {"id": "rgb", "str": "rgb(255, 0, 128)"},
+    {"id": "rgba-alpha-dropped", "str": "rgba(10, 20, 30, 0.5)"},
+    {"id": "decimals", "str": "rgb(1.5, 2, 3)"},
+    {"id": "hex-rejected", "str": "#ff0000"},
+    {"id": "too-few-numbers", "str": "rgb(1, 2)"},
+    {"id": "keyword-rejected", "str": "red"}
+  ],
+  "cvdSimulate": [
+    {"id": "deuteranopia-red", "rgb": [255, 0, 0], "kind": "deuteranopia"},
+    {"id": "protanopia-white", "rgb": [255, 255, 255], "kind": "protanopia"},
+    {"id": "tritanopia-mixed", "rgb": [30, 120, 200], "kind": "tritanopia"},
+    {"id": "greyscale", "rgb": [100, 150, 200], "kind": "greyscale"},
+    {"id": "none-copy", "rgb": [10, 20, 30], "kind": "none"},
+    {"id": "unknown-copy", "rgb": [10, 20, 30], "kind": "bogus"}
+  ],
+  "relativeLuminance": [
+    {"id": "black", "rgb": [0, 0, 0]},
+    {"id": "white", "rgb": [255, 255, 255]},
+    {"id": "pure-red", "rgb": [255, 0, 0]},
+    {"id": "mid-grey", "rgb": [128, 128, 128]},
+    {"id": "linear-branch", "rgb": [10, 10, 10]}
+  ],
+  "contrastRatio": [
+    {"id": "black-white", "l1": 1, "l2": 0},
+    {"id": "identical", "l1": 0.2, "l2": 0.2},
+    {"id": "order-independent", "l1": 0.05, "l2": 0.5}
+  ],
+  "colourDistance": [
+    {"id": "black-white", "a": [0, 0, 0], "b": [255, 255, 255]},
+    {"id": "identical", "a": [10, 20, 30], "b": [10, 20, 30]},
+    {"id": "one-channel", "a": [0, 0, 0], "b": [255, 0, 0]},
+    {"id": "mixed", "a": [10, 20, 30], "b": [40, 60, 90]}
+  ]
+}

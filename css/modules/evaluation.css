@@ -1,0 +1,169 @@
+/* Evaluation module layout. Tokens only (css/tokens.css). Generic form, lab, problem, choice and code styles live in css/components.css. */
+
+.evalm .visual-body > * + * {
+  margin-top: var(--sp-4);
+}
+
+.evalm .text-fields {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.evalm .mini-h {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+/* ---- tables ---- */
+.evalm .eval-table {
+  border-collapse: collapse;
+  font: var(--fs-s) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.evalm .eval-table caption {
+  padding-bottom: var(--sp-2);
+  font: 600 var(--fs-xs) var(--font-body);
+  color: var(--ink-muted);
+  text-align: left;
+}
+
+.evalm .eval-table th,
+.evalm .eval-table td {
+  padding: var(--sp-1) var(--sp-3);
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+}
+
+.evalm .eval-table thead th {
+  font: 600 var(--fs-xs) var(--font-body);
+  color: var(--ink-muted);
+}
+
+.evalm .eval-table th[scope="row"] {
+  text-align: left;
+}
+
+.evalm .eval-table tfoot th,
+.evalm .eval-table tfoot td {
+  font-weight: 700;
+  border-top: 2px solid var(--rule-strong);
+}
+
+.evalm .eval-table td.is-key {
+  font-weight: 700;
+}
+
+.evalm .conf td {
+  padding: var(--sp-1);
+}
+
+/* Diagonal = predicted class equals true class: a match. The thicker border carries it too. */
+.evalm .conf td.is-diag {
+  background: color-mix(in srgb, var(--c-match) 18%, var(--surface));
+}
+
+.evalm .conf td.is-diag input {
+  border-width: 2px;
+}
+
+/* ---- n-gram chips: the status word carries the meaning; the left bar says candidate or reference; hue is a third cue ---- */
+.evalm .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.evalm .chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--sp-1) var(--sp-3);
+  color: var(--ink);
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-m);
+}
+
+.evalm .chips.is-cand .chip {
+  border-left: 4px solid var(--c-cand);
+}
+
+.evalm .chips.is-ref .chip {
+  border-left: 4px solid var(--c-ref);
+}
+
+.evalm .chip-t {
+  font: var(--fs-s) var(--font-mono);
+}
+
+.evalm .chip-s {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.evalm .chip.is-counted {
+  background: color-mix(in srgb, var(--c-match) 22%, var(--surface));
+}
+
+/* Clipped: dashed border, hatch and a struck-through gram, so it never depends on hue. The hatch is neutral ink, not the mask colour. */
+.evalm .chip.is-clipped {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ink-muted) 30%, transparent) 4px 6px), var(--surface-sunk);
+}
+
+.evalm .chip.is-clipped .chip-t {
+  text-decoration: line-through;
+}
+
+/* ---- LCS table ---- */
+.evalm .lcs th,
+.evalm .lcs td {
+  min-width: calc(var(--tap) * 1.2);
+  text-align: center;
+}
+
+.evalm .lcs-cell {
+  height: var(--tap);
+  border: 1px solid var(--rule);
+}
+
+.evalm .lcs-cell.is-now {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.evalm .lcs-cell.is-from {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  outline: 1px dashed var(--ink);
+  outline-offset: -4px;
+}
+
+.evalm .lcs-cell.is-path {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.evalm .lcs-cell.is-match {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--c-match) 24%, var(--surface));
+}
+
+.evalm .lcs-cell[data-how]::after {
+  display: block;
+  content: attr(data-how);
+  font: 400 var(--fs-xs) var(--font-body);
+  color: var(--ink-muted);
+}
+
+/* ---- trainer, bridge ---- */
+.evalm .tr-panel {
+  margin-top: var(--sp-4);
+}
+
+.evalm .bridge-out code {
+  overflow-wrap: anywhere;
+}

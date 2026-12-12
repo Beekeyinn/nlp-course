@@ -1,0 +1,298 @@
+/* Foundation models, prompting, RAG: module-specific rules only. Tokens only (css/tokens.css).
+   Fields, .lab-grid, .problem, .answer-key, .choice, .seg-btn and pre come from css/components.css. */
+
+.frag .visual-body > * + * {
+  margin-top: var(--sp-4);
+}
+
+.frag h4 {
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+
+/* three columns for the LoRA demo matrices */
+.frag .lab-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--w-pop) * 0.6)), 1fr));
+}
+
+.frag .plot-slot,
+.frag .vs-plot {
+  min-width: 0;
+}
+
+.frag .mini-h {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+/* ---- data-flow: read-only copy of lab inputs, with a link back to the lab ---- */
+.frag .flow-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-5);
+  margin-bottom: var(--sp-3);
+}
+
+.frag .flow-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* pill, hairline, no fill: reads as a label, never as an editable box */
+.frag .flow-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+  max-width: 100%;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+}
+
+.frag .fs-l {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.frag .fs-v {
+  font: var(--fs-s) var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* ---- masked vs autoregressive lab ---- */
+.frag .sentence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-m);
+}
+
+.frag .ctx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.frag .tok {
+  padding: var(--sp-1) var(--sp-2);
+  font: var(--fs-s) var(--font-mono);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-s);
+}
+
+.frag .tok.is-seen {
+  background: color-mix(in srgb, var(--ink) 12%, var(--surface));
+  border-color: var(--ink-muted);
+}
+
+.frag .tok.is-hidden {
+  color: var(--ink-muted);
+  border-style: dashed;
+  background: transparent;
+}
+
+.frag .tok.is-mask {
+  font-weight: 700;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  background: var(--surface-raised);
+}
+
+/* ---- RAG lab ---- */
+.frag .chunks {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frag .chunk {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-m);
+}
+
+.frag .chunk p {
+  margin: 0;
+}
+
+.frag .chunk-h {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.frag .chunk-w .w.is-overlap {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.frag .answer {
+  max-width: var(--w-prose);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-m);
+}
+
+.frag pre.prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- tables ---- */
+.frag table.mt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-s);
+}
+
+.frag table.mt th,
+.frag table.mt td {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.frag table.mt thead th {
+  font: 600 var(--fs-xs) var(--font-body);
+  color: var(--ink-muted);
+}
+
+.frag table.mt td[data-output] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.frag table.mt tr.is-out {
+  color: var(--ink-muted);
+}
+
+.frag table.mt td.is-ok {
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.frag table.mt td.is-bad {
+  font-weight: 600;
+  color: var(--bad);
+}
+
+.frag table.mt td input[type="number"] {
+  width: calc(var(--tap) * 1.3);
+}
+
+/* ---- vector search scatter ---- */
+.frag .vs-svg {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--w-pop) * 1.1);
+  height: auto;
+  cursor: crosshair;
+}
+
+.frag .vs-frame {
+  fill: var(--surface-sunk);
+  stroke: var(--rule-strong);
+}
+
+.frag .vs-pt {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+
+.frag .vs-pt.is-scanned {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.frag .vs-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.frag .vs-ring.is-missed {
+  stroke: var(--bad);
+  stroke-dasharray: 3 2;
+}
+
+.frag .vs-cell {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.frag .vs-cell.is-probed {
+  fill: var(--ink);
+}
+
+/* the query point: a search query is the Query concept, so it keeps the Q colour */
+.frag .vs-q {
+  fill: none;
+  stroke: var(--c-q);
+  stroke-width: 3;
+}
+
+.frag .vs-qt {
+  font: 700 var(--fs-s) var(--font-body);
+  fill: var(--c-q);
+}
+
+.frag .legend-list {
+  margin: 0;
+  padding-left: var(--sp-5);
+  font-size: var(--fs-s);
+  color: var(--ink-muted);
+}
+
+/* ---- notes ---- */
+.frag .note {
+  max-width: var(--w-prose);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-m);
+}
+
+/* ---- exam problems, trainer ---- */
+.frag .q-src {
+  overflow-wrap: anywhere;
+}
+
+.frag .earn {
+  max-width: var(--w-prose);
+  font-size: var(--fs-s);
+  color: var(--ink-muted);
+}
+
+.frag .given .ctl-row {
+  flex: 1 1 100%;
+}
+
+.frag .tr-panel {
+  margin-top: var(--sp-4);
+}
+
+.frag .bridge-out code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .frag .given {
+    gap: var(--sp-3);
+  }
+}

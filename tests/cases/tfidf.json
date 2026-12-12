@@ -1,0 +1,120 @@
+{
+  "logBase": [
+    { "id": "base10-cat", "x": 1.6666666666666667, "base": 10 },
+    { "id": "base10-the", "x": 1.25, "base": 10 },
+    { "id": "default-base-is-10", "x": 1000 },
+    { "id": "base2-eight", "x": 8, "base": 2 },
+    { "id": "base-e-of-e", "x": 2.718281828459045, "base": 2.718281828459045 },
+    { "id": "general-base3-nine", "x": 9, "base": 3 },
+    { "id": "one-is-zero", "x": 1, "base": 10 },
+    { "id": "fraction-base10", "x": 0.001, "base": 10 }
+  ],
+  "tokenize": [
+    { "id": "lecturer-words", "text": "The cat sat.", "minLen": 1, "punct": false },
+    { "id": "punct-kept", "text": "The cat sat.", "minLen": 1, "punct": true },
+    { "id": "exam-7-tokens-with-stop", "text": "The cat sat on the mat.", "minLen": 1, "punct": true },
+    { "id": "exam-6-words-only", "text": "The cat sat on the mat.", "minLen": 1, "punct": false },
+    { "id": "sklearn-minlen2", "text": "A journey of a thousand miles begins with a single step.", "minLen": 2, "punct": false },
+    { "id": "inner-apostrophe", "text": "Don't stop: NLP's model works!", "minLen": 1, "punct": true },
+    { "id": "digits-and-hyphen", "text": "GPT-4 has 175 billion parameters", "minLen": 1, "punct": false },
+    { "id": "accents-lowercased", "text": "Café Naïve RÉSUMÉ", "minLen": 1, "punct": false },
+    { "id": "curly-apostrophe-and-quotes", "text": "‘Don’t’ stop, 'NLP's' rock’n’roll!", "minLen": 1, "punct": true },
+    { "id": "empty-text", "text": "", "minLen": 1, "punct": false },
+    { "id": "punct-only-without-punct", "text": "?!", "minLen": 1, "punct": false },
+    { "id": "punct-only-with-punct", "text": "?!", "minLen": 1, "punct": true },
+    { "id": "minlen-keeps-punct", "text": "a . b", "minLen": 2, "punct": true },
+    { "id": "curly-apostrophe-kept", "text": "Don’t stop", "minLen": 1, "punct": false }
+  ],
+  "vocabulary": [
+    { "id": "first-appearance", "tokenLists": [["the", "cat", "sat"], ["dog", "the", "cat"]], "sort": false },
+    { "id": "code-unit-sorted", "tokenLists": [["the", "cat", "sat"], ["dog", "the", "cat"]], "sort": true },
+    { "id": "empty-corpus", "tokenLists": [], "sort": false },
+    { "id": "empty-document", "tokenLists": [[]], "sort": false }
+  ],
+  "countMatrix": [
+    { "id": "exam-ex7", "tokenLists": [["i", "like", "nlp"], ["i", "like", "ai"], ["ai", "is", "amazing"]], "vocab": ["i", "like", "nlp", "ai", "is", "amazing"] },
+    { "id": "out-of-vocab-ignored", "tokenLists": [["a", "b", "zzz", "a"]], "vocab": ["a", "b"] },
+    { "id": "empty-vocab", "tokenLists": [["a"]], "vocab": [] }
+  ],
+  "termFrequency": [
+    { "id": "ratio-with-empty-row", "counts": [[1, 2, 0], [0, 0, 0], [3, 1, 0]], "mode": "ratio" },
+    { "id": "default-mode-is-ratio", "counts": [[2, 2]] },
+    { "id": "count-mode-raw", "counts": [[1, 2, 0], [0, 4, 0]], "mode": "count" }
+  ],
+  "documentFrequency": [
+    {
+      "id": "lecturer-5-docs",
+      "counts": [
+        [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0],
+        [1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+        [1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0],
+        [1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1]
+      ]
+    },
+    { "id": "zero-column", "counts": [[0, 1], [0, 2]] },
+    { "id": "empty-corpus", "counts": [] }
+  ],
+  "idf": [
+    { "id": "lecturer-df-5-docs", "df": [4, 3, 1, 1, 1, 1, 1, 2, 1, 1, 1], "N": 5 },
+    { "id": "base2", "df": [2, 1], "N": 3, "base": 2 },
+    { "id": "natural-log", "df": [2, 1], "N": 3, "base": 2.718281828459045 },
+    { "id": "smoothed-3-docs", "df": [1, 2, 2, 1, 1, 1, 1, 3], "N": 3, "smooth": true },
+    { "id": "smooth-ignores-base", "df": [1], "N": 3, "smooth": true, "base": 2 },
+    { "id": "term-in-every-doc-is-zero", "df": [3], "N": 3 },
+    { "id": "empty-df", "df": [], "N": 0 }
+  ],
+  "l2Normalize": [
+    { "id": "unit-rows", "rows": [[3, 4, 0], [0, 0, 0], [1, 1, 1]] },
+    { "id": "single-entry", "rows": [[-2]] }
+  ],
+  "tfidf": [
+    { "id": "lecturer-5-docs", "docs": ["The cat sat.", "Dogs are great.", "The cat and dog.", "The dog barked.", "The cat is playful."], "opts": {} },
+    { "id": "lecturer-with-punct", "docs": ["The cat sat.", "Dogs are great.", "The cat and dog.", "The dog barked.", "The cat is playful."], "opts": { "punct": true } },
+    { "id": "lecturer-sorted-vocab", "docs": ["The cat sat.", "Dogs are great.", "The cat and dog.", "The dog barked.", "The cat is playful."], "opts": { "sort": true } },
+    { "id": "lecturer-log2", "docs": ["The cat sat.", "Dogs are great.", "The cat and dog.", "The dog barked.", "The cat is playful."], "opts": { "base": 2 } },
+    { "id": "lecturer-natural-log", "docs": ["The cat sat.", "Dogs are great.", "The cat and dog.", "The dog barked.", "The cat is playful."], "opts": { "base": 2.718281828459045 } },
+    { "id": "exam-ex7", "docs": ["I like NLP", "I like AI", "AI is amazing"], "opts": {} },
+    { "id": "sklearn-pb12-3-docs", "docs": ["The quick brown fox jumped over the lazy dog.", "The dog.", "The fox"], "opts": { "variant": "sklearn" } },
+    { "id": "sklearn-slide28-2-docs", "docs": ["The quick brown fox jumps over the lazy dog.", "A journey of a thousand miles begins with a single step."], "opts": { "variant": "sklearn" } },
+    { "id": "sklearn-empty-document-row-stays-zero", "docs": ["", "cat dog"], "opts": { "variant": "sklearn" } },
+    { "id": "edge-empty-document", "docs": ["", "cat"], "opts": {} },
+    { "id": "edge-zero-idf", "docs": ["the cat", "the dog"], "opts": {} },
+    { "id": "edge-empty-corpus", "docs": [], "opts": {} }
+  ],
+  "cosine": [
+    { "id": "pb10-e-orthogonal-halves", "a": [1, 1, 0], "b": [1, 0, 1] },
+    { "id": "parallel", "a": [1, 2, 3], "b": [2, 4, 6] },
+    { "id": "opposite", "a": [1, 0], "b": [-1, 0] },
+    { "id": "zero-vector-is-nan", "a": [0, 0], "b": [1, 2] }
+  ],
+  "cosineMatrix": [
+    { "id": "ex7-tfidf-rows", "docs": ["I like NLP", "I like AI", "AI is amazing"], "opts": {} },
+    { "id": "zero-row-gives-nan", "rows": [[0, 0], [1, 0], [1, 1]] }
+  ],
+  "vectorizeQuery": [
+    { "id": "lecturer-cat-playful", "docs": ["The cat sat.", "Dogs are great.", "The cat and dog.", "The dog barked.", "The cat is playful."], "model": {}, "query": "cat playful" },
+    { "id": "unknown-word-in-denominator", "docs": ["The cat sat.", "Dogs are great.", "The cat and dog.", "The dog barked.", "The cat is playful."], "model": {}, "query": "cat zebra" },
+    { "id": "sklearn-drops-one-letter", "docs": ["The quick brown fox jumps over the lazy dog.", "A journey of a thousand miles begins with a single step."], "model": { "variant": "sklearn" }, "query": "quick fox a" },
+    { "id": "punct-query-tokens", "docs": ["I like NLP", "I like AI", "AI is amazing"], "model": {}, "query": "I like NLP.", "punct": true },
+    { "id": "empty-query", "docs": ["The cat sat.", "Dogs are great."], "model": {}, "query": "" }
+  ],
+  "rankDocuments": [
+    { "id": "lecturer-cat-playful", "docs": ["The cat sat.", "Dogs are great.", "The cat and dog.", "The dog barked.", "The cat is playful."], "model": {}, "query": "cat playful" },
+    { "id": "ex7-ai-amazing", "docs": ["I like NLP", "I like AI", "AI is amazing"], "model": {}, "query": "AI amazing" },
+    { "id": "ties-by-index", "docs": ["a cat", "a cat"], "model": {}, "query": "cat" },
+    { "id": "nan-doc-sorts-last", "docs": ["cat sat", "", "cat"], "model": {}, "query": "cat" },
+    { "id": "no-known-query-words-all-nan", "docs": ["cat", "dog"], "model": {}, "query": "zebra" },
+    { "id": "sklearn-quick-fox", "docs": ["The quick brown fox jumps over the lazy dog.", "A journey of a thousand miles begins with a single step."], "model": { "variant": "sklearn" }, "query": "quick fox" }
+  ],
+  "cooccurrence": [
+    { "id": "exam-the-cat-sat-on-the-mat-w1", "sentences": [["the", "cat", "sat", "on", "the", "mat"]], "vocab": ["the", "cat", "sat", "on", "mat"], "window": 1 },
+    { "id": "window-2", "sentences": [["the", "cat", "sat", "on", "the", "mat"]], "vocab": ["the", "cat", "sat", "on", "mat"], "window": 2 },
+    { "id": "no-crossing-sentences", "sentences": [["a", "b"], ["c", "d"]], "vocab": ["a", "b", "c", "d"], "window": 5 },
+    { "id": "repeated-word-symmetric", "sentences": [["a", "a", "a"]], "vocab": ["a"], "window": 1 },
+    { "id": "oov-occupies-a-slot", "sentences": [["a", "x", "b"]], "vocab": ["a", "b"], "window": 1 },
+    { "id": "oov-slot-window-2", "sentences": [["a", "x", "b"]], "vocab": ["a", "b"], "window": 2 },
+    { "id": "window-zero", "sentences": [["a", "b"]], "vocab": ["a", "b"], "window": 0 },
+    { "id": "default-window-is-1", "sentences": [["a", "b", "c"]], "vocab": ["a", "b", "c"] }
+  ]
+}

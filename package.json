@@ -1,0 +1,19 @@
+{
+  "name": "learning",
+  "version": "1.0.0",
+  "main": "index.js",
+  "author": "Bikin Shrestha <razzshrz07@gmail.com>",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "katex": "0.19.1"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/vendor.mjs",
+    "test": "yarn test:unit && yarn test:e2e",
+    "test:unit": "node --test \"tests/**/*.test.js\"",
+    "test:e2e": "playwright test"
+  }
+}

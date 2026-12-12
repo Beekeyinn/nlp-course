@@ -1,0 +1,326 @@
+{
+  "isVirama": [
+    { "id": "devanagari-virama", "ch": "्" },
+    { "id": "bengali-virama", "ch": "্" },
+    { "id": "malayalam-virama", "ch": "്" },
+    { "id": "letter-ka", "ch": "क" },
+    { "id": "aa-matra-not-virama", "ch": "ा" },
+    { "id": "empty-string", "ch": "" }
+  ],
+  "codePointKind": [
+    { "id": "virama", "ch": "्" },
+    { "id": "spacing-mark-mc", "ch": "ा" },
+    { "id": "nonspacing-mark-mn", "ch": "́" },
+    { "id": "devanagari-letter", "ch": "न" },
+    { "id": "devanagari-digit-nd", "ch": "१" },
+    { "id": "ascii-space", "ch": " " },
+    { "id": "nbsp-space", "ch": " " },
+    { "id": "danda-punct", "ch": "।" },
+    { "id": "dollar-symbol", "ch": "$" },
+    { "id": "ascii-letter", "ch": "a" },
+    { "id": "zwj-other", "ch": "‍" },
+    { "id": "unassigned-other", "ch": "͸" },
+    { "id": "emoji-symbol-so", "ch": "😀" }
+  ],
+  "utf8Length": [
+    { "id": "ascii-7f", "cp": 127 },
+    { "id": "two-byte-start", "cp": 128 },
+    { "id": "two-byte-end", "cp": 2047 },
+    { "id": "three-byte-start", "cp": 2048 },
+    { "id": "devanagari-na", "cp": 2344 },
+    { "id": "bmp-end", "cp": 65535 },
+    { "id": "four-byte-start", "cp": 65536 },
+    { "id": "max-code-point", "cp": 1114111 },
+    { "id": "lone-surrogate-as-fffd", "cp": 55296 }
+  ],
+  "utf8Bytes": [
+    { "id": "exam-nepali-sentence", "text": "नेपाल सुन्दर देश हो" },
+    { "id": "mixed-one-two-three-four", "text": "a€𝄞" },
+    { "id": "empty", "text": "" },
+    { "id": "lone-surrogate", "text": "\ud800" }
+  ],
+  "codePoints": [
+    { "id": "exam-nepali-sentence", "text": "नेपाल सुन्दर देश हो" },
+    { "id": "combining-and-emoji", "text": "á€😀" },
+    { "id": "empty", "text": "" }
+  ],
+  "graphemeFallback": [
+    { "id": "nepal-word", "text": "नेपाल" },
+    { "id": "conjunct-word", "text": "सुन्दर" },
+    { "id": "exam-nepali-sentence", "text": "नेपाल सुन्दर देश हो" },
+    { "id": "zwj-after-virama-conjunct", "text": "क्‍ष" },
+    { "id": "latin-combining-mark", "text": "éx" },
+    { "id": "crlf-one-cluster", "text": "a\r\nb" },
+    { "id": "leading-mark-own-cluster", "text": "́a" },
+    { "id": "letter-after-virama-joins", "text": "क्a" },
+    { "id": "zwj-then-plain-letter", "text": "a‍b" },
+    { "id": "empty", "text": "" }
+  ],
+  "graphemeClusters": [
+    { "id": "fallback-nepal", "text": "नेपाल", "segmenter": null },
+    { "id": "fallback-sentence", "text": "नेपाल सुन्दर देश हो", "segmenter": null },
+    { "id": "stub-segmenter-codepoints", "text": "नेपाल", "segmenter": "codepoint" }
+  ],
+  "textUnits": [
+    { "id": "exam-nepali-sentence-fallback", "text": "नेपाल सुन्दर देश हो", "segmenter": null },
+    { "id": "english-tabs-and-double-space", "text": "The cats  were\trunning.", "segmenter": null },
+    { "id": "stub-segmenter-codepoints", "text": "नेपाल सुन्दर", "segmenter": "codepoint" },
+    { "id": "empty", "text": "", "segmenter": null }
+  ],
+  "parseCorpus": [
+    { "id": "default-corpus", "text": "low*5 lower*2 newest*6 widest*3" },
+    { "id": "repeats-merge-counts", "text": "a b a*2 b*3" },
+    { "id": "zero-count-skipped", "text": "keep drop*0 keep*1" },
+    { "id": "negative-count-skipped-by-header", "text": "a*-1 b" },
+    { "id": "no-digits-is-literal", "text": "w* x*y" },
+    { "id": "empty", "text": "" }
+  ],
+  "splitWord": [
+    { "id": "char-default-end-marker", "word": "नेपाल", "opts": {} },
+    { "id": "grapheme-unit", "word": "नेपाल", "opts": { "unit": "grapheme" } },
+    { "id": "byte-unit", "word": "é", "opts": { "unit": "byte" } },
+    { "id": "no-end-marker", "word": "ab", "opts": { "endMarker": false } },
+    { "id": "empty-word-only-marker", "word": "", "opts": {} }
+  ],
+  "initWords": [
+    { "id": "default-corpus-chars", "text": "low*5 lower*2 newest*6 widest*3", "opts": {} },
+    { "id": "grapheme-repeats", "text": "नेपाल*2 नेपाल*1 क", "opts": { "unit": "grapheme" } }
+  ],
+  "pairCounts": [
+    { "id": "default-corpus-initial", "text": "low*5 lower*2 newest*6 widest*3", "opts": {} },
+    { "id": "tie-keeps-first-occurrence", "text": "ab*2 cd*2 ab*0", "opts": {} }
+  ],
+  "mergeSymbols": [
+    { "id": "left-to-right-overlap", "symbols": ["a", "a", "a"], "pair": ["a", "a"] },
+    { "id": "two-matches", "symbols": ["a", "b", "a", "b"], "pair": ["a", "b"] },
+    { "id": "no-match", "symbols": ["x"], "pair": ["x", "y"] },
+    { "id": "inner-matches", "symbols": ["b", "a", "n", "a", "n", "a"], "pair": ["a", "n"] }
+  ],
+  "bpeTrain": [
+    { "id": "default-corpus-ten-merges", "corpus": "low*5 lower*2 newest*6 widest*3", "unit": "char", "numMerges": 10, "minCount": 1 },
+    { "id": "default-corpus-until-no-pairs", "corpus": "low*5 lower*2 newest*6 widest*3", "unit": "char", "numMerges": 100, "minCount": 1 },
+    { "id": "default-corpus-min-count-six", "corpus": "low*5 lower*2 newest*6 widest*3", "unit": "char", "numMerges": 100, "minCount": 6 },
+    { "id": "byte-unit-devanagari", "corpus": "नेपाल*2 सुन्दर*1", "unit": "byte", "numMerges": 6, "minCount": 1 },
+    { "id": "zero-merges", "corpus": "low*5", "unit": "char", "numMerges": 0, "minCount": 1 },
+    { "id": "empty-corpus", "corpus": "", "unit": "char", "numMerges": 5, "minCount": 1 }
+  ],
+  "bpeEncode": [
+    { "id": "unseen-lowest-default", "corpus": "low*5 lower*2 newest*6 widest*3", "unit": "char", "numMerges": 100, "word": "lowest", "endMarker": true },
+    { "id": "unseen-with-unknown-char", "corpus": "low*5 lower*2 newest*6 widest*3", "unit": "char", "numMerges": 100, "word": "xyz", "endMarker": true },
+    { "id": "seen-newest", "corpus": "low*5 lower*2 newest*6 widest*3", "unit": "char", "numMerges": 100, "word": "newest", "endMarker": true },
+    { "id": "byte-unit-devanagari", "corpus": "नेपाल*2 सुन्दर*1", "unit": "byte", "numMerges": 6, "word": "नेपाल", "endMarker": true }
+  ],
+  "bpeTokens": [
+    { "id": "default-corpus-three-tokens", "corpus": "low*5 lower*2 newest*6 widest*3", "unit": "char", "numMerges": 100, "tokens": ["lowest", "newer", "low"] }
+  ],
+  "tokenCount": [
+    { "id": "default-corpus-three-tokens", "corpus": "low*5 lower*2 newest*6 widest*3", "unit": "char", "numMerges": 100, "tokens": ["lowest", "newer", "low"] },
+    { "id": "empty-token-list", "corpus": "low*5", "unit": "char", "numMerges": 100, "tokens": [] }
+  ],
+  "obsIndex": [
+    { "id": "default-hmm-with-unknown", "hmm": "DEFAULT", "words": ["They", "CAN", "fish", "swim"] }
+  ],
+  "viterbi": [
+    { "id": "default-they-can-fish", "hmm": "DEFAULT", "words": ["they", "can", "fish"] },
+    { "id": "default-long-six", "hmm": "DEFAULT", "words": ["they", "can", "fish", "run", "they", "run"] },
+    { "id": "default-unknown-word", "hmm": "DEFAULT", "words": ["they", "swim"] },
+    { "id": "default-empty", "hmm": "DEFAULT", "words": [] },
+    { "id": "default-log-space", "hmm": "DEFAULT", "words": ["they", "can", "fish"], "log": true },
+    { "id": "second-dog-barks-fast", "hmm": { "states": ["DT", "NN", "VB"], "vocab": ["the", "dog", "barks", "fast"], "pi": [0.7, 0.2, 0.1], "A": [[0.05, 0.85, 0.10], [0.10, 0.20, 0.70], [0.45, 0.35, 0.20]], "B": [[0.90, 0.05, 0.00, 0.05], [0.05, 0.60, 0.20, 0.15], [0.02, 0.10, 0.50, 0.38]] }, "words": ["the", "dog", "barks", "fast"] },
+    { "id": "second-log-space", "hmm": { "states": ["DT", "NN", "VB"], "vocab": ["the", "dog", "barks", "fast"], "pi": [0.7, 0.2, 0.1], "A": [[0.05, 0.85, 0.10], [0.10, 0.20, 0.70], [0.45, 0.35, 0.20]], "B": [[0.90, 0.05, 0.00, 0.05], [0.05, 0.60, 0.20, 0.15], [0.02, 0.10, 0.50, 0.38]] }, "words": ["the", "dog", "barks", "fast"], "log": true },
+    { "id": "second-unknown-word", "hmm": { "states": ["DT", "NN", "VB"], "vocab": ["the", "dog", "barks", "fast"], "pi": [0.7, 0.2, 0.1], "A": [[0.05, 0.85, 0.10], [0.10, 0.20, 0.70], [0.45, 0.35, 0.20]], "B": [[0.90, 0.05, 0.00, 0.05], [0.05, 0.60, 0.20, 0.15], [0.02, 0.10, 0.50, 0.38]] }, "words": ["the", "cat", "barks"] }
+  ],
+  "jointProb": [
+    { "id": "default-pronoun-modal-noun", "hmm": "DEFAULT", "words": ["they", "can", "fish"], "tags": ["PRP", "VB", "NN"] },
+    { "id": "second-dog-barks", "hmm": { "states": ["DT", "NN", "VB"], "vocab": ["the", "dog", "barks", "fast"], "pi": [0.7, 0.2, 0.1], "A": [[0.05, 0.85, 0.10], [0.10, 0.20, 0.70], [0.45, 0.35, 0.20]], "B": [[0.90, 0.05, 0.00, 0.05], [0.05, 0.60, 0.20, 0.15], [0.02, 0.10, 0.50, 0.38]] }, "words": ["the", "dog", "barks"], "tags": ["DT", "NN", "VB"] },
+    { "id": "zero-for-unknown-word", "hmm": "DEFAULT", "words": ["they", "swim"], "tags": ["PRP", "NN"] }
+  ],
+  "allPaths": [
+    { "id": "default-they-can-fish", "hmm": "DEFAULT", "words": ["they", "can", "fish"] },
+    { "id": "second-the-dog-barks", "hmm": { "states": ["DT", "NN", "VB"], "vocab": ["the", "dog", "barks", "fast"], "pi": [0.7, 0.2, 0.1], "A": [[0.05, 0.85, 0.10], [0.10, 0.20, 0.70], [0.45, 0.35, 0.20]], "B": [[0.90, 0.05, 0.00, 0.05], [0.05, 0.60, 0.20, 0.15], [0.02, 0.10, 0.50, 0.38]] }, "words": ["the", "dog", "barks"] },
+    { "id": "default-unknown-word", "hmm": "DEFAULT", "words": ["they", "swim"] },
+    { "id": "default-empty", "hmm": "DEFAULT", "words": [] }
+  ],
+  "forwardProb": [
+    { "id": "default-they-can-fish", "hmm": "DEFAULT", "words": ["they", "can", "fish"] },
+    { "id": "default-long-six", "hmm": "DEFAULT", "words": ["they", "can", "fish", "run", "they", "run"] },
+    { "id": "default-unknown-word", "hmm": "DEFAULT", "words": ["they", "swim"] },
+    { "id": "default-empty", "hmm": "DEFAULT", "words": [] },
+    { "id": "second-dog-barks-fast", "hmm": { "states": ["DT", "NN", "VB"], "vocab": ["the", "dog", "barks", "fast"], "pi": [0.7, 0.2, 0.1], "A": [[0.05, 0.85, 0.10], [0.10, 0.20, 0.70], [0.45, 0.35, 0.20]], "B": [[0.90, 0.05, 0.00, 0.05], [0.05, 0.60, 0.20, 0.15], [0.02, 0.10, 0.50, 0.38]] }, "words": ["the", "dog", "barks", "fast"] }
+  ],
+  "rowSums": [
+    { "id": "default-A", "M": [[0.05, 0.7, 0.25], [0.2, 0.5, 0.3], [0.1, 0.6, 0.3]] },
+    { "id": "default-B", "M": [[1, 0, 0, 0], [0, 0.4, 0.35, 0.25], [0, 0.2, 0.5, 0.3]] },
+    { "id": "not-stochastic", "M": [[0.2, 0.3], [1, 2]] }
+  ],
+  "isDistribution": [
+    { "id": "half-half", "row": [0.5, 0.5] },
+    { "id": "three-thirds-within-1e-9", "row": [0.333333333, 0.333333333, 0.333333334] },
+    { "id": "sums-to-0.9", "row": [0.4, 0.5] },
+    { "id": "loose-tol-accepts", "row": [0.5, 0.5000001], "tol": 0.000001 },
+    { "id": "default-A-row0", "row": [0.05, 0.7, 0.25] }
+  ],
+  "underflow": [
+    { "id": "half-to-2000", "p": 0.5, "n": 2000 },
+    { "id": "tenth-cubed", "p": 0.1, "n": 3 },
+    { "id": "nine-tenths-ten", "p": 0.9, "n": 10 }
+  ],
+  "lnProb": [
+    { "id": "one", "x": 1 },
+    { "id": "e", "x": 2.718281828459045 },
+    { "id": "half", "x": 0.5 },
+    { "id": "zero-is-minus-inf", "x": 0 },
+    { "id": "negative-is-minus-inf", "x": -3 },
+    { "id": "tiny", "x": 1e-300 }
+  ],
+  "isWord": [
+    { "id": "latin-word", "token": "they" },
+    { "id": "proper-noun", "token": "Nepal" },
+    { "id": "devanagari-word", "token": "नेपाल" },
+    { "id": "digits", "token": "2026" },
+    { "id": "ellipsis-punct", "token": "..." },
+    { "id": "apostrophe-alone", "token": "'" },
+    { "id": "contraction", "token": "don't" },
+    { "id": "hyphenated", "token": "well-known" },
+    { "id": "hyphen-alone", "token": "-" },
+    { "id": "devanagari-digits", "token": "१२" },
+    { "id": "em-dash", "token": "—" }
+  ],
+  "whitespaceTokenize": [
+    { "id": "punct-attached", "text": "widest, and the narrowest." },
+    { "id": "runs-of-spaces-tabs-newlines", "text": "  widest,  and\tnarrowest \n" },
+    { "id": "empty", "text": "" }
+  ],
+  "ruleTokenize": [
+    { "id": "contraction-and-possessive", "text": "Don't stop: NLP's model works!" },
+    { "id": "hyphen-and-digits", "text": "well-known GPT-4 has 175 billion" },
+    { "id": "abbreviations-split", "text": "e.g. U.S. (2026) 3.14 — done" },
+    { "id": "dollar-and-trailing-apostrophe", "text": "$5 cats' toys" },
+    { "id": "nepali-with-danda", "text": "नेपाल सुन्दर देश हो।" },
+    { "id": "empty", "text": "" }
+  ],
+  "tokenStats": [
+    { "id": "exam-dog-sentence-keep-punct", "tokens": ["The", "dog", "saw", "the", "cat", "and", "the", "bird", "."], "opts": {} },
+    { "id": "exam-dog-sentence-drop-punct", "tokens": ["The", "dog", "saw", "the", "cat", "and", "the", "bird", "."], "opts": { "dropPunct": true } },
+    { "id": "case-kept", "tokens": ["The", "the", "THE"], "opts": { "lowercase": false } },
+    { "id": "single-token", "tokens": ["x"], "opts": {} },
+    { "id": "empty", "tokens": [], "opts": {} }
+  ],
+  "parseTagged": [
+    { "id": "exam-tagged-sentence", "text": "I/PRP love/VBP NLP/NNP ./." },
+    { "id": "last-slash-splits", "text": "a/b/NN c/" },
+    { "id": "leading-slash-no-tag", "text": "/NN" },
+    { "id": "untagged-words", "text": "plain words" },
+    { "id": "empty", "text": "" }
+  ],
+  "extractByTag": [
+    { "id": "nn-prefix", "tagged": [["I", "PRP"], ["love", "VBP"], ["NLP", "NNP"], [".", "."]], "prefix": "NN" },
+    { "id": "vb-prefix", "tagged": [["I", "PRP"], ["love", "VBP"], ["learn", "VB"], ["will", "MD"]], "prefix": "VB" },
+    { "id": "empty-prefix-keeps-all", "tagged": [["I", "PRP"], ["will", "MD"]], "prefix": "" }
+  ],
+  "nounsVerbs": [
+    { "id": "assignment-style-she-reads", "tagged": [["She", "PRP"], ["reads", "VBZ"], ["long", "JJ"], ["reports", "NNS"], ["quickly", "RB"]] },
+    { "id": "modal-is-not-a-verb", "tagged": [["I", "PRP"], ["love", "VBP"], ["NLP", "NNP"], ["and", "CC"], ["I", "PRP"], ["will", "MD"], ["learn", "VB"], ["NLP", "NNP"], ["in", "IN"], ["2", "CD"], ["month", "NN"], [".", "."]] }
+  ],
+  "fertility": [
+    { "id": "nine-over-four", "tokens": 9, "words": 4 },
+    { "id": "no-words", "tokens": 7, "words": 0 },
+    { "id": "empty", "tokens": 0, "words": 0 }
+  ],
+  "ratio": [
+    { "id": "eight-over-five", "a": 8, "b": 5 },
+    { "id": "zero-denominator", "a": 3, "b": 0 }
+  ],
+  "measure": [
+    { "id": "tr", "stem": "tr" },
+    { "id": "ee", "stem": "ee" },
+    { "id": "tree", "stem": "tree" },
+    { "id": "y", "stem": "y" },
+    { "id": "by", "stem": "by" },
+    { "id": "trouble", "stem": "trouble" },
+    { "id": "oats", "stem": "oats" },
+    { "id": "trees", "stem": "trees" },
+    { "id": "ivy", "stem": "ivy" },
+    { "id": "troubles", "stem": "troubles" },
+    { "id": "private", "stem": "private" },
+    { "id": "oaten", "stem": "oaten" },
+    { "id": "orrery", "stem": "orrery" },
+    { "id": "empty", "stem": "" }
+  ],
+  "porterStem": [
+    { "id": "running", "word": "running" },
+    { "id": "flies", "word": "flies" },
+    { "id": "happily", "word": "happily" },
+    { "id": "relational", "word": "relational" },
+    { "id": "conditional", "word": "conditional" },
+    { "id": "caresses", "word": "caresses" },
+    { "id": "ponies", "word": "ponies" },
+    { "id": "cats", "word": "cats" },
+    { "id": "agreed", "word": "agreed" },
+    { "id": "hopping", "word": "hopping" },
+    { "id": "motoring", "word": "motoring" },
+    { "id": "sized", "word": "sized" },
+    { "id": "meeting", "word": "meeting" },
+    { "id": "formality", "word": "formality" },
+    { "id": "hopefulness", "word": "hopefulness" },
+    { "id": "electrical", "word": "electrical" },
+    { "id": "adjustable", "word": "adjustable" },
+    { "id": "controlling", "word": "controlling" },
+    { "id": "rolling", "word": "rolling" },
+    { "id": "generalization", "word": "generalization" },
+    { "id": "studies", "word": "studies" },
+    { "id": "flying", "word": "flying" },
+    { "id": "organization", "word": "organization" },
+    { "id": "hoping", "word": "hoping" },
+    { "id": "was-misfire", "word": "was" },
+    { "id": "goes-misfire", "word": "goes" },
+    { "id": "upper-case-lowered", "word": "Running" },
+    { "id": "two-letter-unchanged", "word": "I" },
+    { "id": "not-a-z-unchanged", "word": "naïve" },
+    { "id": "digits-unchanged", "word": "Running123" },
+    { "id": "empty", "word": "" }
+  ],
+  "lemmatize": [
+    { "id": "studies-noun-to-study", "word": "studies", "pos": "n" },
+    { "id": "goes-noun-detach-es", "word": "goes", "pos": "n" },
+    { "id": "better-adj-irregular", "word": "better", "pos": "a" },
+    { "id": "were-verb-irregular", "word": "were", "pos": "v" },
+    { "id": "flies-verb-to-fly", "word": "flies", "pos": "v" },
+    { "id": "running-verb-irregular-table", "word": "running", "pos": "v" },
+    { "id": "running-noun-unchanged", "word": "running", "pos": "n" },
+    { "id": "organization-already-lemma", "word": "organization", "pos": "n" },
+    { "id": "troubling-verb-add-e", "word": "troubling", "pos": "v" },
+    { "id": "singing-verb-drop-ing", "word": "singing", "pos": "v" },
+    { "id": "men-noun-irregular", "word": "men", "pos": "n" },
+    { "id": "cats-capital-lowered", "word": "Cats", "pos": "n" },
+    { "id": "constructor-not-in-lexicon", "word": "constructor", "pos": "n" }
+  ],
+  "ruleTag": [
+    { "id": "lexicon-the-first", "token": "The", "first": true },
+    { "id": "digits-cd", "token": "2", "first": false },
+    { "id": "comma", "token": ",", "first": false },
+    { "id": "exclamation-to-period", "token": "!", "first": false },
+    { "id": "ly-rb", "token": "quickly", "first": false },
+    { "id": "ly-trap-fly", "token": "fly", "first": false },
+    { "id": "ing-vbg", "token": "running", "first": false },
+    { "id": "ing-short-stays-nn", "token": "sing", "first": false },
+    { "id": "ed-vbd", "token": "walked", "first": false },
+    { "id": "capital-inside-nnp", "token": "Nepal", "first": false },
+    { "id": "capital-first-not-nnp", "token": "Nepal", "first": true },
+    { "id": "plural-nns", "token": "cats", "first": false },
+    { "id": "ss-not-plural", "token": "class", "first": false },
+    { "id": "lexicon-prototype-name", "token": "constructor", "first": false }
+  ],
+  "posOfTag": [
+    { "id": "vbd-verb", "tag": "VBD" },
+    { "id": "jjr-adjective", "tag": "JJR" },
+    { "id": "nns-noun", "tag": "NNS" },
+    { "id": "cd-noun", "tag": "CD" },
+    { "id": "md-noun", "tag": "MD" }
+  ],
+  "pipelineRun": [
+    { "id": "exam-sentence-the-cats", "text": "The cats were running faster than the other animals." },
+    { "id": "nlp-two-sentences", "text": "I love NLP and I will learn NLP in 2 month. I am learning NLP" },
+    { "id": "nepali-sentence", "text": "नेपाल सुन्दर देश हो" }
+  ]
+}

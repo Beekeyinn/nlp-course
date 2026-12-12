@@ -1,0 +1,46 @@
+# Progress
+
+Resume rule: after a context reset, re-read `CLAUDE.md` and this file, then continue at the first unticked item. Run `yarn test` and commit after every module.
+
+## Phase 0: ingest
+- [x] Read sample exam image; write `notes/exam-analysis.md`
+- [x] Extract text from every file in `class_materials/` into `notes/raw/`
+- [x] `notes/syllabus-map.md` (units, hours, weights, uncovered topics)
+- [x] `notes/slide-index.md` and `notes/notation.md`
+- [x] `notes/problem-bank.md`
+
+## Foundations
+- [x] Tooling: `package.json` (yarn), `pyproject.toml` (uv), KaTeX vendored
+- [x] `DESIGN.md` (colour code, layout, components)
+- [x] Site shell: `index.html`, sidebar, theme, glossary, router
+- [x] `js/ui`: Stepper, DataFlow engine, plots, KaTeX helpers
+- [x] Test harness: `tests/reference.py`, `tests/core.test.js`, Playwright smoke, dynamic-input, pedagogy lint, Python Bridge runner; `yarn test` runs all
+
+## Modules (each: 11 template sections, >=3 visuals, tests green, commit)
+- [x] 1 Attention core (QKV, sqrt(d_k), heatmaps, multi-head, PE, masking, cross-attention, encoder/decoder flow, model families)
+- [x] 2 LSTM
+- [x] 3 Embeddings and similarity
+- [x] 4 Heatmaps and attention visualisation
+- [x] 5 TF-IDF, N-grams, perplexity
+- [x] 6 Preprocessing (tokenization/BPE, stemming/lemmatization, POS/Viterbi)
+- [x] 7 Evaluation (P/R/F1, BLEU, ROUGE, perplexity)
+- [x] 8 Foundation models, prompting, RAG
+- [x] 9 Ethics, fairness, safety, environmental cost
+- [x] 10 Mock exam
+
+## Finish
+- [x] Independent code review and UX review; fixes applied (2026-12-12: final code review approved; 1 medium + 6 low fixed)
+- [x] `README.md`, `REPORT.md` (test results, coverage matrix, data-flow list, simplifications, gaps)
+- [ ] First git commit (waiting on the user: commits deferred per DECISIONS.md D8; also whether `class_materials/`, 39 MB of course slides, goes into git)
+
+## Consolidation backlog (do in the finish phase)
+- Hoist the duplicated form helpers (`js/modules/attention/ui.js`, `js/modules/heatmaps/ui.js`, and any later copies) into one `js/ui` module; repoint the modules.
+- Add dedicated heatmap scale tokens (sequential, diverging, categorical) to `css/tokens.css` instead of borrowing the Q/K/V colours.
+- Absorb the generic field and input styles from `css/modules/*.css` into `css/components.css`.
+- Add a `scatter2D` primitive (embeddings has a local SVG scatter) and a `--c-ctx` token for context vectors.
+- Attention page is ~25k px tall: add in-module sub-navigation or group the sub-labs.
+- Watch for a flaky `toHaveCount` in e2e (seen once on lstm, then 2 clean runs); harden the wait in `tests/lib/e2e.js` if it recurs.
+- `brevityPenalty(0, 0)` returns 1 but the header says c = 0 gives 0 (no visible effect, because BLEU is 0 via p_n). Align the header or code during code review.
+- Transient 'Failed to fetch dynamically imported module' was seen once under parallel load (python http.server listen backlog). Watch for it in the full `yarn test`; if it recurs, add Playwright `retries: 1` for e2e only.
+- Baseline before review fixes (2026-12-12): yarn test = 1690/1690 unit (node:test) + 30/30 Playwright (1.4 min).
+- After review fixes (2026-12-12): 1758/1758 unit + 60 Playwright (59 pass, 1 skipped by precondition, 0 fail; 1.9 min). Done: form-helper hoist, scale tokens, field CSS absorption, --c-ctx, import-burst fix (server queue 128). Still open: scatter2D primitive, attention sub-pages, brevityPenalty(0,0) header, axe scan (needs approval for @axe-core/playwright).

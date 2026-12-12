@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Primitives (dev) · AIAC 536 NLP</title>
+    <link rel="stylesheet" href="../vendor/katex/katex.min.css" />
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+  </head>
+  <body>
+    <main class="dev-page" id="main" tabindex="-1">
+      <div class="dev-bar">
+        <h1>Primitives, toy data</h1>
+        <button type="button" class="btn" id="theme">Toggle theme</button>
+      </div>
+      <p>Hidden page for builders. Every shared <code>js/ui</code> primitive with toy numbers. Not linked from the site.</p>
+      <div id="demo"></div>
+    </main>
+
+    <script type="module">
+      import { initTheme, theme } from "../js/ui/env.js";
+      import { scaffold, intuition, prose, source, visual, collapsible, checker, answerTrainer } from "../js/ui/sections.js";
+      import { formula, tex, texMat } from "../js/ui/katex.js";
+      import { registerGlossary, attachGlossary } from "../js/ui/glossary.js";
+      import { createStepper } from "../js/ui/stepper.js";
+      import { createDataFlow } from "../js/ui/dataflow.js";
+      import { heatmap, matrixView, barChart, linePlot, vectorPlot2D } from "../js/ui/plots.js";
+      import { fmt, fmtVec } from "../js/ui/format.js";
+      import { h } from "../js/ui/dom.js";
+
+      initTheme();
+      document.getElementById("theme").onclick = () => theme.toggle();
+
+      registerGlossary({
+        softmax: "Turns a list of scores into positive weights that add up to 1.",
+        packet: "A small coloured chip that stands for data moving through the diagram.",
+      });
+
+      const softmax = (v) => {
+        const m = Math.max(...v);
+        const e = v.map((x) => Math.exp(x - m));
+        const s = e.reduce((a, b) => a + b, 0);
+        return e.map((x) => x / s);
+      };
+
+      const demo = document.getElementById("demo");
+      const sec = scaffold(demo, { skip: ["trainer", "pitfalls", "cyu", "python", "research"] });
+
+      // idea + theory helpers
+      intuition(sec.idea, "A <dfn data-term=\"softmax\">softmax</dfn> turns raw scores into a fair share of attention.");
+      prose(sec.idea, "Move the arrows below and the numbers follow. Press Tab to reach a <dfn data-term=\"packet\">packet</dfn> term; Escape closes the note.");
+      source(sec.idea, "not covered in slides");
+
+      // lab: vectors + heatmap + matrices + charts
+      const vp = visual(sec.lab, "vectors", { title: "Vectors", caption: "Drag a tip, click the plot, or focus a tip and use arrow keys." });
+      const readout = h("p", { "data-output": "" });
+      const plot = h("div");
+      vp.append(plot, readout);
+      const cos = (a, b) => (a.x * b.x + a.y * b.y) / (Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y) || 1);
+      const showCos = (vs) => (readout.textContent = `cosine similarity = ${fmt(cos(vs[0], vs[1]), 4)}`);
+      const vecs = [
+        { id: "q", label: "q", x: 2, y: 1, colorVar: "--c-q" },
+        { id: "k", label: "k", x: 1, y: 2, colorVar: "--c-k" },
+      ];
+      vectorPlot2D(plot, vecs, { onChange: (_id, _p, all) => showCos(all) });
+      showCos(vecs);
+
+      const hm = visual(sec.lab, "heatmap", { title: "Heatmap with a masked cell" });
+      const hoverOut = h("p", { "data-output": "" }, "Hover or arrow-key over a cell.");
+      const hmEl = h("div");
+      hm.append(hmEl, hoverOut);
+      const W = [softmax([2, 1, 0]), softmax([0.5, 1.5, 0]), [0.2, 0.3, 0.5]];
+      W[0][2] = -Infinity;
+      heatmap(hmEl, W, {
+        rowLabels: ["the", "cat", "sat"],
+        colLabels: ["the", "cat", "sat"],
+        caption: "Toy attention weights",
+        onHover: (i, j, v) => (hoverOut.textContent = i === null ? "Hover or arrow-key over a cell." : `row ${i}, col ${j} = ${fmt(v, 4)}`),
+      });
+
+      const mv = visual(sec.lab, "matrices", { title: "Coloured matrices" });
+      const row = h("div", { style: "display:flex;gap:1.5rem;flex-wrap:wrap" }, h("div"), h("div"), h("div"));
+      mv.append(row);
+      matrixView(row.children[0], [[2, 1]], { colorVar: "--c-q", decimals: 1 });
+      matrixView(row.children[1], [[1, 0], [0, 1]], { colorVar: "--c-k", decimals: 1 });
+      matrixView(row.children[2], [[3, 2], [1, 4]], { colorVar: "--c-v", decimals: 1 });
+
+      const bc = visual(sec.lab, "bars", { title: "Bar chart" });
+      const bars = h("div");
+      bc.append(bars);
+      barChart(bars, softmax([2, 1, 0.1]), { labels: ["a", "b", "c"], colorVar: "--c-attn", title: "Softmax weights" });
+
+      const lp = visual(sec.lab, "line", { title: "Line plot" });
+      const lines = h("div");
+      lp.append(lines);
+      const xs = Array.from({ length: 41 }, (_, i) => i / 4);
+      linePlot(
+        lines,
+        [
+          { name: "sin", colorVar: "--c-pos", points: xs.map((x) => [x, Math.sin(x)]) },
+          { name: "cos", colorVar: "--c-emb", points: xs.map((x) => [x, Math.cos(x)]), dash: true },
+        ],
+        { xLabel: "position", yLabel: "value", title: "Sine and cosine", marks: [{ x: 2, y: Math.sin(2), label: "sin 2", colorVar: "--c-pos" }] },
+      );
+
+      // dataflow: 3 boxes, live shape labels
+      const dfWrap = visual(sec.dataflow, "dataflow", { title: "Toy attention path" });
+      const control = h("label", {}, "Tokens n ", h("input", { type: "range", min: "1", max: "6", value: "3", "data-live": "" }), " ", h("output", { "data-output": "" }, "3"));
+      const dfRoot = h("div");
+      dfWrap.append(control, dfRoot);
+      const state = { n: 3, d: 4 };
+      const df = createDataFlow(dfRoot, {
+        state,
+        boxes: [
+          { id: "x", label: "Tokens X", x: 0, y: 40, w: 150, h: 64, colorVar: "--c-emb", math: (s) => ({ tex: "X \\in \\mathbb{R}^{n \\times d}", inWords: "one row of numbers per token.", values: { n: s.n, d: s.d } }) },
+          { id: "proj", label: "Project to Q, K", x: 300, y: 40, w: 150, h: 64, math: (s) => ({ tex: "\\q{Q} = X W_Q,\\; \\k{K} = X W_K", inWords: "two linear maps give each token a query and a key.", values: { shape: `[${s.n}, ${s.d}]` } }) },
+          { id: "soft", label: "Softmax", x: 600, y: 40, w: 150, h: 64, colorVar: "--c-attn", math: (s) => ({ tex: "\\attn{A} = \\mathrm{softmax}(\\q{Q}\\k{K}^T / \\sqrt{d})", inWords: "scores become weights that sum to 1 per row.", values: { rows: s.n, "row sum": 1 } }) },
+        ],
+        edges: [
+          { from: "x", to: "proj", shape: (s) => `[${s.n}, ${s.d}]` },
+          { from: "proj", to: "soft", shape: (s) => `[${s.n}, ${s.n}]` },
+        ],
+        steps: (s) => [
+          { caption: `${s.n} tokens enter as one matrix.`, active: ["x"], packets: [{ edge: "x>proj", label: "X", colorVar: "--c-emb" }], values: { n: s.n, d: s.d } },
+          { caption: "Projection gives every token a query and a key.", active: ["proj"], packets: [{ edge: "proj>soft", label: "Q", colorVar: "--c-q", shape: `[${s.n}, ${s.d}]` }, { edge: "proj>soft", label: "K", colorVar: "--c-k", shape: `[${s.n}, ${s.d}]` }] },
+          { caption: "Softmax turns scores into attention weights.", active: ["soft"], packets: [{ edge: "proj>soft", label: "A", colorVar: "--c-attn" }], values: { "row sum": 1 } },
+        ],
+      });
+      control.querySelector("input").addEventListener("input", (e) => {
+        state.n = Number(e.target.value);
+        control.querySelector("output").textContent = String(state.n);
+        df.update({ ...state });
+      });
+
+      // stepper: 3 steps
+      const stSlot = visual(sec.stepper, "stepper", { title: "Three-step stepper" });
+      const stRoot = h("div");
+      stSlot.append(stRoot);
+      const scores = [2, 1];
+      createStepper(stRoot, [
+        { label: "Scores", caption: "Dot each query with each key.", latex: "\\q{q}\\cdot\\k{k}_i", values: { scores: fmtVec(scores, 4) }, highlight: "scores" },
+        { label: "Scale", caption: "Divide by the square root of d.", latex: "s_i / \\sqrt{2}", values: { scaled: scores.map((x) => x / Math.SQRT2) }, highlight: ["scaled"] },
+        { label: "Softmax", caption: "Turn the scaled scores into weights.", latex: "\\attn{w} = \\mathrm{softmax}(s)", values: { weights: softmax(scores.map((x) => x / Math.SQRT2)) }, highlight: "weights" },
+      ]);
+
+      // theory: formula + collapsible + katex helpers
+      formula(sec.theory, "\\attn{\\mathrm{softmax}}\\!\\left(\\frac{\\q{Q}\\k{K}^{T}}{\\sqrt{d_k}}\\right)\\v{V}", "attention mixes the values, weighted by how well each query matches each key.");
+      tex(sec.theory.appendChild(h("div")), `\\q{Q} = ${texMat([[2, 1]], 4, "c-q")}`, { display: true });
+      const dv = collapsible(sec.theory, "Show derivation");
+      dv.append(h("p", {}, "Collapsed content goes here."));
+
+      // exam
+      checker(sec.exam, { label: "Weights for scores [2, 1] after scaling by sqrt(2)", expected: () => softmax([2 / Math.SQRT2, 1 / Math.SQRT2]), steps: ["Scale: divide by 1.4142.", { text: "Then softmax:", tex: "\\mathrm{softmax}(1.4142,\\,0.7071)" }] });
+
+      // trainer in the exam section too (toy)
+      answerTrainer(sec.exam, {
+        modelAnswer: [
+          { part: "Definition", marks: 2, text: "Attention weights values by query-key match.", earn: "Correct definition" },
+          { part: "Formula", marks: 2, text: "Scaled dot product.", tex: "\\mathrm{softmax}(QK^T/\\sqrt{d_k})V", inWords: "score, scale, normalise, mix." },
+          { part: "Why", marks: 3, text: "Scaling keeps softmax out of saturation." },
+          { part: "Worked numeric", marks: 2, text: "Weights [0.6698, 0.3302]." },
+          { part: "Conclusion", marks: 1, text: "Stable gradients." },
+        ],
+        mistakes: ["Forgetting the square root.", "Degrees instead of radians."],
+        minutes: 1,
+      });
+
+      attachGlossary(demo);
+    </script>
+  </body>
+</html>
