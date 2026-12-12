@@ -160,7 +160,7 @@ Each entry below is recorded in `DECISIONS.md`.
 
 ### 6.1 Build and process
 
-- No per-module commits. Per-module git commits were blocked by the user's permission settings (`DECISIONS.md` D8), so the git history is empty. The spec's "one commit per module" item is not met.
+- No per-module commits. Per-module git commits were blocked by the user's permission settings during the build (`DECISIONS.md` D8). The user made one baseline commit of the finished work on 2026-12-12, so the spec's "one commit per module" item is not met. The course slides in `class_materials/` are git-ignored and are not in the history.
 - No automated accessibility scan. An axe scan (`@axe-core/playwright`) needs a new dev dependency, which has not been approved.
 
 ### 6.2 Accessibility and behaviour not covered by automated tests

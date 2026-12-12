@@ -31,7 +31,7 @@ Resume rule: after a context reset, re-read `CLAUDE.md` and this file, then cont
 ## Finish
 - [x] Independent code review and UX review; fixes applied (2026-12-12: final code review approved; 1 medium + 6 low fixed)
 - [x] `README.md`, `REPORT.md` (test results, coverage matrix, data-flow list, simplifications, gaps)
-- [ ] First git commit (waiting on the user: commits deferred per DECISIONS.md D8; also whether `class_materials/`, 39 MB of course slides, goes into git)
+- [x] First git commit (2026-12-12, made by the user: one baseline commit, not one per module, because commits were deferred per DECISIONS.md D8; `class_materials/` is git-ignored and kept out of history)
 
 ## Consolidation backlog (do in the finish phase)
 - Hoist the duplicated form helpers (`js/modules/attention/ui.js`, `js/modules/heatmaps/ui.js`, and any later copies) into one `js/ui` module; repoint the modules.
