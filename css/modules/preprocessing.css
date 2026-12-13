@@ -281,11 +281,6 @@
   gap: var(--sp-2) var(--sp-3);
 }
 
-.prep .q-src {
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-}
-
 .prep .q-text {
   max-width: var(--w-prose);
 }

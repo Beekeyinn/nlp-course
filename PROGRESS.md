@@ -44,3 +44,19 @@ Resume rule: after a context reset, re-read `CLAUDE.md` and this file, then cont
 - Transient 'Failed to fetch dynamically imported module' was seen once under parallel load (python http.server listen backlog). Watch for it in the full `yarn test`; if it recurs, add Playwright `retries: 1` for e2e only.
 - Baseline before review fixes (2026-12-12): yarn test = 1690/1690 unit (node:test) + 30/30 Playwright (1.4 min).
 - After review fixes (2026-12-12): 1758/1758 unit + 60 Playwright (59 pass, 1 skipped by precondition, 0 fail; 1.9 min). Done: form-helper hoist, scale tokens, field CSS absorption, --c-ctx, import-burst fix (server queue 128). Still open: scatter2D primitive, attention sub-pages, brevityPenalty(0,0) header, axe scan (needs approval for @axe-core/playwright).
+
+## Rebuild 2026-12-13: units, content, inline maths
+Source of truth for task state: `.claude/task-queue/tasks.json` (not edited here). Items below are what the code shows on 2026-12-13.
+
+- [x] All nine units built: `built: true` for u1 to u9 in `js/curriculum.js`. Counts from the manifest: 9 units, 32 topics, 94 subjects, 32 Check pages. (Earlier 89 and 90 are superseded.)
+- [x] R-7 Pages for Units 2 to 9: `js/pages/u<N>-*.js` for every subject and Check page; `css/pages/u<N>.css` per unit. Queue status still `in_progress`.
+- [x] R-10 renderer: bullet theory (`points`), item-level pitfalls, no Source line, no empty step beats.
+- [x] R-11 content pass u1 to u9: bullets, per-item pitfalls, slide references scrubbed, procedural step captions. Legacy paths gone: no `pitfallsPart`, `foldLegacyPitfalls` or `pitfallBeats` in `js/`.
+- [x] R-12 docs and lint: DECISIONS D12 (amended), DESIGN Sections 1.3, 3, 7, 11, `notes/page-brief.md` rewritten to the current contract.
+- [x] R-13 inline maths: `$...$` through `js/ui/mathtext.js` in bullets, pitfalls, Check questions, exam and trainer parts, focus pages (DECISIONS D13).
+- [x] Clean-up (R-9 scope, checked in code): `watchMath` lives in `js/ui/mathtext.js`; no dead `.q-src`, `.source`, `.u3-prob*`, `.u8-prob-h` or `.u6-item*` CSS left under `css/`; no local `tableRow` copy in `js/units`; one `examItem` definition, in `js/units/u1/parts.js`.
+- [ ] Open, R-8 Exam focus and sample papers: pages exist (`focus-overview`, topic pages, `focus-paper-1` to `-3` from `js/units/focus/text/papers.js`). Queue status is `pending`; it needs a verification run and sign-off.
+- [ ] Open, verification: last recorded test run is unit 1793 of 1793 (after R-13) and e2e 327 of 328 before the final clean-up agent. No run is recorded after that clean-up. Run `yarn test` before sign-off.
+- [ ] Open, visible class-material wording: `js/units/focus/topic-page.js:16` and `js/units/focus/text/topics.js:79`, `:93` still cite the sample paper (DECISIONS D12 amendment).
+- [ ] Open, consolidation: `pitfalls: "Pitfalls"` title entries in `js/ui/sections.js` (lines 15 and 33) are unused; `trainerPart` is defined in `js/units/u1/parts.js` and `js/units/u5/kit.js`; `js/units/u3/bind.js` and `js/units/u4/bind.js` are copies; `--beat-min-h` token is stale and unused.
+- [ ] Open, browser check of the rebuilt behaviour: data-flow centring and swipe cue, formula edge fade, beat heights, at 375px and 1440px in both themes. R-9 notes record a data-flow check at three viewports and one stacked-formula check; the rest is not recorded.

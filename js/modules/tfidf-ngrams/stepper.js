@@ -33,8 +33,8 @@ function cellSteps(s, sel) {
       label: "7. Compare variants",
       caption: "Other books and libraries change the formula. The same cell under three conventions:",
       values: {
-        "lecturer, log base 10": tfidf(s.docs).tfidf[d][j],
-        "lecturer, natural log": tfidf(s.docs, { base: Math.E }).tfidf[d][j],
+        "textbook, log base 10": tfidf(s.docs).tfidf[d][j],
+        "textbook, natural log": tfidf(s.docs, { base: Math.E }).tfidf[d][j],
         "scikit-learn (smoothed IDF, row scaled to length 1)": kj < 0 ? NaN : sk.tfidf[d][kj],
       },
     },
@@ -42,7 +42,7 @@ function cellSteps(s, sel) {
 }
 
 export function buildCellStepper(body, env, st) {
-  const fig = env.visual(body, "stepper-tfidf", { title: "One TF-IDF cell, step by step", caption: "Uses the documents from the first lab, always in the lecturer's form. Pick a word and a document." });
+  const fig = env.visual(body, "stepper-tfidf", { title: "One TF-IDF cell, step by step", caption: "Uses the documents from the first lab, always in the textbook form. Pick a word and a document." });
   const sel = store({ term: "cat", doc: 4 });
   const wordF = selectField("Word", [], "", (v) => sel.set({ term: v }));
   const docF = selectField("Document", [], "", (v) => sel.set({ doc: Number(v) }));

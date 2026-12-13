@@ -11,11 +11,11 @@ export function buildIdea(body, env) {
     body,
     `A translation or summary has no single right answer, so we score it against a trusted ${dfn("reference")}, like a marker with a model answer. ${dfn("precision", "Precision")} asks how much of what the system said was right. ${dfn("recall", "Recall")} asks how much of what it should have said it covered. ${dfn("bleu", "BLEU")} leans on precision, so it punishes repeats and short outputs. ${dfn("rouge", "ROUGE")} leans on recall. ${dfn("perplexity", "Perplexity")} needs no reference at all.`,
   );
-  prose(body, "Start with the labs: they hold the lecturer's own sentences. Change any word or count and every number below follows.");
+  prose(body, "Start with the labs: they hold its own worked sentences. Change any word or count and every number below follows.");
 }
 
 export function buildTheory(body, env) {
-  const { prose, source, collapsible } = env.ctx.sections;
+  const { prose, collapsible } = env.ctx.sections;
   const { formula } = env.ctx.katex;
   const e = prf(ENTITY.correct, ENTITY.found - ENTITY.correct, ENTITY.missed);
   const ct = clipTable(evalTokens(CLIP.cand), refTokens(CLIP.refs), 1).rows[0];
@@ -52,25 +52,20 @@ export function buildTheory(body, env) {
   prose(body, `${dfn("perplexity", "Perplexity")} scores a language model by how surprised it is by held-out text. Lower is better. It is built in the <a href="#/tfidf-ngrams">TF-IDF, n-grams, perplexity</a> module.`);
   formula(body, T`\mathrm{PP}(W)=P(w_1,\dots,w_N)^{-1/N}=2^{H},\quad H=-\tfrac1N\sum_{i=1}^{N}\log_2P(w_i\mid w_{<i})`, "the inverse probability of the text, per word: a model that is as unsure as a fair 4-sided die has perplexity 4.");
 
-  source(
-    body,
-    "class_materials/BLEU_Complete_Tutorial.pptx p.3-9 (n-grams, clipping, geometric mean, brevity penalty, BLEU-N); class_materials/BLEU_Score_Detailed_Tutorial.docx sections 2-10, 15. Not covered in slides: precision, recall, F1 and micro/macro averaging, ROUGE-N and ROUGE-L, perplexity, BLEU smoothing (standard forms used). Recall@K, MRR and nDCG belong to the foundation-rag module.",
-  );
-
   const dv = collapsible(body, "Show derivation: harmonic mean, micro averaging, geometric mean");
   formula(dv, T`\dfrac1{F_\beta}=\dfrac1{1+\beta^2}\cdot\dfrac1P+\dfrac{\beta^2}{1+\beta^2}\cdot\dfrac1R`, "F-beta is a weighted harmonic mean: the average of the reciprocals, flipped back. With β = 1 the weights are equal, and the smaller of P and R dominates.");
   const cs = confusionStats(CONF);
   const pooled = (k) => cs.classes.reduce((a, c) => a + c[k], 0);
   formula(dv, T`\sum_kFP_k=\sum_kFN_k\ \Rightarrow\ P_{micro}=R_{micro}=\dfrac{\sum_kTP_k}{N}=\text{accuracy}`, `with one label per item, every error is a false positive for one class and a false negative for another. In the lab matrix both sums are ${pooled("fp")} and ${pooled("fn")}, so micro P = R = F1 = accuracy = ${fmt(cs.accuracy, 4)}.`);
-  formula(dv, T`\dfrac{P_1+P_2}{2}\ \ge\ \sqrt{P_1P_2}`, `for the slide's P_1 = 0.8 and P_2 = 0.5 the arithmetic mean is ${fmt(arithmeticMean([0.8, 0.5]), 4)} and the geometric mean ${fmt(geometricMean([0.8, 0.5]), 4)}. For the docx example with P_4 = 0 the geometric mean is ${fmt(geometricMean(lotP), 4)} while the arithmetic mean stays ${fmt(arithmeticMean(lotP), 4)}.`);
+  formula(dv, T`\dfrac{P_1+P_2}{2}\ \ge\ \sqrt{P_1P_2}`, `for the worked P_1 = 0.8 and P_2 = 0.5 the arithmetic mean is ${fmt(arithmeticMean([0.8, 0.5]), 4)} and the geometric mean ${fmt(geometricMean([0.8, 0.5]), 4)}. For the worked example with P_4 = 0 the geometric mean is ${fmt(geometricMean(lotP), 4)} while the arithmetic mean stays ${fmt(arithmeticMean(lotP), 4)}.`);
 
   const vn = collapsible(body, "Variant notes: other conventions");
   vn.append(
-    h("p", { html: "<strong>Variant note A.</strong> The slides define BLEU for one sentence with natural logs and no smoothing. Corpus BLEU (sacreBLEU, NLTK) sums clipped counts over all sentences first. The slides' multiple-reference rule is to take the best matching count, which is what clipping against the largest reference count does." }),
-    h("p", { html: "<strong>Variant note B.</strong> The brevity penalty needs a reference length r. With several references, r is the reference length closest to c (ties to the shorter). The docx calls it the effective reference length." }),
+    h("p", { html: "<strong>Variant note A.</strong> The standard form defines BLEU for one sentence with natural logs and no smoothing. Corpus BLEU (sacreBLEU, NLTK) sums clipped counts over all sentences first. The standard multiple-reference rule is to take the best matching count, which is what clipping against the largest reference count does." }),
+    h("p", { html: "<strong>Variant note B.</strong> The brevity penalty needs a reference length r. With several references, r is the reference length closest to c (ties to the shorter). Some texts call it the effective reference length." }),
     h("p", { html: "<strong>Variant note C.</strong> Macro-F1 is the mean of the per-class F1 scores here. Some texts instead compute F1 from the macro precision and macro recall. The two differ slightly." }),
     h("p", { html: "<strong>Variant note D.</strong> The original ROUGE-L paper weights recall heavily (a large β). This module uses β = 1, so F is the plain harmonic mean. ROUGE-L here is sentence-level." }),
-    h("p", { html: `<strong>Rounding note.</strong> The slide prints BLEU-2 = 0.632 for P_1 = 0.8 and P_2 = 0.5. The exact value is ${fmt(runBleu(SLIDE5).bleu, 4)}; the slide truncates.` }),
+    h("p", { html: `<strong>Rounding note.</strong> A common printout gives BLEU-2 = 0.632 for P_1 = 0.8 and P_2 = 0.5. The exact value is ${fmt(runBleu(SLIDE5).bleu, 4)}; that printout truncates.` }),
   );
 }
 

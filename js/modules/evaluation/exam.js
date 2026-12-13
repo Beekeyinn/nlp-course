@@ -33,10 +33,10 @@ const KINDS = {
       return [
         { label: "lengths c and r", value: `c = ${r.c}, r = ${r.r}` },
         { label: "clipped / candidate n-grams, for n = 1 to N", value: r.orders.map((o) => `${o.clipped}/${o.total}`).join(", ") },
-        { label: "precisions P_n", value: r.orders.map((o) => o.p) },
+        { label: "precisions $P_n$", value: r.orders.map((o) => o.p) },
         { label: "naive unigram precision (no clipping)", value: naivePrecision(evalTokens(g.cand), refTokens(g.refs), 1) },
         { label: "brevity penalty BP", value: r.bp },
-        { label: "geometric mean of the P_n", value: r.geoMean },
+        { label: "geometric mean of the $P_n$", value: r.geoMean },
         { label: "BLEU", value: r.bleu },
       ];
     },
@@ -55,7 +55,7 @@ const KINDS = {
       if (stage === "bp")
         return [
           () => ({ text: `<strong>Lengths.</strong> The candidate has c = ${r().c} words, the reference r = ${r().r}.` }),
-          () => ({ text: r().c >= r().r ? "<strong>No penalty.</strong> c is at least r, so BP = 1." : "<strong>Penalty.</strong> c is below r, so BP = e^(1 − r/c).", tex: r().c >= r().r ? T`\mathrm{BP}=1` : T`\mathrm{BP}=e^{1-${r().r}/${r().c}}=${fmt(r().bp)}` }),
+          () => ({ text: r().c >= r().r ? "<strong>No penalty.</strong> c is at least r, so BP = 1." : "<strong>Penalty.</strong> c is below r, so BP = $e^{1 - r/c}$.", tex: r().c >= r().r ? T`\mathrm{BP}=1` : T`\mathrm{BP}=e^{1-${r().r}/${r().c}}=${fmt(r().bp)}` }),
         ];
       return [
         () => ({ text: "<strong>Geometric mean.</strong> Average the logs of the precisions, then undo the log. A zero precision gives 0.", tex: T`\exp\Big(\tfrac1{${g.N}}\textstyle\sum\log P_n\Big)=${fmt(r().geoMean)}` }),
@@ -95,7 +95,7 @@ const KINDS = {
     key: (g) => [{ label: "BP for each c", value: g.cs.map((c) => brevityPenalty(c, g.r)) }],
     steps: (g) =>
       g.cs.map((c) => () => ({
-        text: c >= g.r ? `<strong>c = ${c}.</strong> The candidate is at least as long as the reference, so BP = 1.` : `<strong>c = ${c}.</strong> The candidate is shorter, so BP = e^(1 − r/c).`,
+        text: c >= g.r ? `<strong>c = ${c}.</strong> The candidate is at least as long as the reference, so BP = 1.` : `<strong>c = ${c}.</strong> The candidate is shorter, so BP = $e^{1 - r/c}$.`,
         tex: c >= g.r ? T`\mathrm{BP}=1` : T`\mathrm{BP}=e^{1-${g.r}/${c}}=${fmt(brevityPenalty(c, g.r))}`,
       })),
   },
@@ -112,7 +112,7 @@ const KINDS = {
     },
     steps: (g) => [
       () => ({ text: `<strong>Count.</strong> A text of L = ${evalTokens(g.text).length} words has L − n + 1 n-grams of length n.`, tex: T`${Array.from({ length: g.maxN }, (_, i) => `L-${i}=${ngrams(evalTokens(g.text), i + 1).length}`).join(",\\ ")}` }),
-      () => ({ text: "<strong>Against itself.</strong> Nothing is clipped, so every P_n = 1, BP = 1 and BLEU = 1." }),
+      () => ({ text: "<strong>Against itself.</strong> Nothing is clipped, so every $P_n$ = 1, BP = 1 and BLEU = 1." }),
     ],
   },
   conf: {
@@ -161,11 +161,12 @@ const KINDS = {
   },
 };
 
-function card(parent, env, p) {
+export function card(parent, env, p) {
   const { ctx } = env;
   const kind = KINDS[p.kind];
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
 
   const dl = h("dl", { class: "st-values" });
@@ -192,8 +193,8 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
-    p.prompt ? h("p", { class: "q-text" }, p.prompt) : null,
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
+    ...(p.prompt ? [h("p", { class: "q-text" }, p.prompt)] : []),
     h("p", { class: "q-text" }, p.ask),
     h("div", { class: "given" }, ...kind.editors(g, change)),
     restated,

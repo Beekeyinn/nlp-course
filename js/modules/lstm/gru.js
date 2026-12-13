@@ -11,7 +11,7 @@ export function buildGru(body, env, model) {
   const st = store({ p: { ...GRU_P }, nh: 64, nx: 10 });
   const fig = env.visual(body, "gru-compare", {
     title: "GRU against LSTM",
-    caption: `A ${dfn("gru", "GRU")} merges the cell and hidden states into one and uses two gates. It takes the lab's x(t) and h(t−1). Variant note: the GRU is not in the lecturer's slides; the form below follows the course-supplied article Understanding LSTM Networks.`,
+    caption: `A ${dfn("gru", "GRU")} merges the cell and hidden states into one and uses two gates. It takes the lab's x(t) and h(t−1).`,
   });
   formula(
     fig,
@@ -29,7 +29,7 @@ export function buildGru(body, env, model) {
     (p) => st.set({ p }),
     { bias: false },
   );
-  const sizes = controls(field("Hidden size n_h", st.get().nh, (v) => st.set({ nh: Math.max(1, Math.round(v)) })), field("Input size n_x", st.get().nx, (v) => st.set({ nx: Math.max(1, Math.round(v)) })));
+  const sizes = controls(field("Hidden size nₕ", st.get().nh, (v) => st.set({ nh: Math.max(1, Math.round(v)) })), field("Input size nₓ", st.get().nx, (v) => st.set({ nx: Math.max(1, Math.round(v)) })));
   const dl = h("dl", { class: "st-values" });
   const dc = h("dl", { class: "st-values" });
   fig.append(table.el, dl, h("p", { class: "mini-h" }, "Parameters of one layer (one bias per gate): the GRU has 3 weight blocks, the LSTM 4."), sizes, dc);

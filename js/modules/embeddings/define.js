@@ -6,7 +6,7 @@ import { controls, selectField } from "../../ui/forms.js";
 import { renderValues } from "../../ui/stepper.js";
 import { PETS } from "./data.js";
 
-const DENSE_N = 300; // slide figure for a real embedding size
+const DENSE_N = 300; // typical figure for a real embedding size
 
 export function buildDefine(body, env) {
   const words = Object.keys(PETS);
@@ -20,7 +20,7 @@ export function buildDefine(body, env) {
   const opts = words.map((w, i) => [i, w]);
   const sa = selectField("Word A", opts, 0, (v) => st.set({ a: Number(v) }));
   const sb = selectField("Word B", opts, 1, (v) => st.set({ b: Number(v) }));
-  const sv = selectField("Vocabulary size V", [[1000, "1,000"], [50000, "50,000 (slides)"], [1000000, "1,000,000"]], 50000, (v) => st.set({ V: Number(v) }));
+  const sv = selectField("Vocabulary size V", [[1000, "1,000"], [50000, "50,000 "], [1000000, "1,000,000"]], 50000, (v) => st.set({ V: Number(v) }));
   const hotEl = h("div", { class: "plot-slot" });
   const denseEl = h("div", { class: "plot-slot" });
   const dl = h("dl", { class: "st-values" });

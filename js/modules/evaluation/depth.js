@@ -21,7 +21,7 @@ export function buildResearch(body, env) {
   const a = collapsible(body, "What n-gram metrics miss");
   a.append(
     list([
-      "BLEU and ROUGE count surface words. A correct paraphrase with different words scores low, and a fluent sentence with the wrong meaning can score high. Not covered in slides.",
+      "BLEU and ROUGE count surface words. A correct paraphrase with different words scores low, and a fluent sentence with the wrong meaning can score high.",
       "Learned metrics such as BERTScore (embedding similarity of tokens) and COMET (a model trained on human ratings) correlate better with human judgement, at the cost of needing a model.",
       "BLEU is not differentiable, so it is not used as a training loss directly. It appears in reinforcement-learning and minimum-risk training, where the metric is a reward.",
     ]),
@@ -45,7 +45,7 @@ export function buildResearch(body, env) {
   d.append(
     list([
       "Every example here has 4 to 8 words and one or two references. Real systems are judged on thousands of sentences with several references each.",
-      "With so few words, one missing n-gram moves BLEU a lot. Smoothing is shown as an option and is not in the slides.",
+      "With so few words, one missing n-gram moves BLEU a lot. Smoothing is shown as an option.",
       "The default confusion matrix is tiny and unbalanced. Micro and macro averages differ clearly here, but with balanced classes they are close.",
       "ROUGE here is sentence-level with one reference. Summary-level ROUGE-L and multi-reference ROUGE exist and are not shown.",
     ]),

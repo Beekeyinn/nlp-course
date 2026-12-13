@@ -82,7 +82,7 @@ export const SCENARIOS = [
   { id: "A", text: "An AI tool used to screen scholarship applications consistently scores applicants from one ethnic group lower than others, even when their qualifications are similar.", risk: 0, why: "It inherits unfair patterns from its training data." },
   { id: "B", text: "A staff member pastes a confidential internal report into a public AI chatbot to summarise it.", risk: 1, why: "Public tools may store, learn from or expose prompts." },
   { id: "C", text: "A Generative AI tool produces a smooth summary of a research paper, with three citations that turn out not to exist.", risk: 2, why: "It predicts plausible language, not verified facts." },
-  { id: "D", text: "A polished social media post shared by a colleague includes plausible but fabricated statistics about NTU.", risk: 3, why: "It is false content that looks convincing and spreads." },
+  { id: "D", text: "A polished social media post shared by a colleague includes plausible but fabricated statistics about the university.", risk: 3, why: "It is false content that looks convincing and spreads." },
 ];
 
 // Practice variant (problem bank VAR-ethics-1), shuffled order.

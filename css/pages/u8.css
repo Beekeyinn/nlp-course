@@ -1,0 +1,226 @@
+/* Unit 8 subject pages. Tokens only (css/tokens.css). Figure engine: js/units/u8/figures/stage.js.
+   Colour carries meaning through --h (candidate, reference, match, miss, clip) and is never alone: border style, weight and
+   a printed word stay. Text on a tint stays --ink or --ink-muted; the pigment is only border, fill or a short label. */
+
+/* ---- stage and rows ---- */
+.prep .u8-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* an implicit auto column grew to the widest table and broke 320px reflow (WCAG 1.4.10) */
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.prep .u8-row {
+  min-width: 0;
+}
+
+.prep .u8-row > * + * {
+  margin-top: var(--sp-1);
+}
+
+.prep .u8-rl,
+.prep .u8-hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.prep .u8-rl {
+  font-weight: 600;
+}
+
+.prep .u8-note {
+  margin: 0;
+  max-width: var(--w-prose);
+  padding-left: var(--sp-3);
+  font-size: var(--fs-s);
+  border-left: 3px solid var(--accent);
+  overflow-wrap: anywhere;
+}
+
+/* ---- chips: top line the text, small line the label ---- */
+.prep .u8-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.prep .u8-chip {
+  --h: var(--rule-strong);
+  max-inline-size: 100%;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--sp-1) var(--sp-2);
+  line-height: var(--lh-tight);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--h) 12%, var(--surface-pop));
+  border: 2px solid var(--h);
+  border-radius: var(--r-s);
+  overflow-wrap: anywhere;
+}
+
+.prep .u8-sub {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+/* meaning: status classes set --h; shape (dashed, double, dotted, bold) repeats the colour */
+.prep :is(.u8-chip, .u8-sw, .u8-cell).is-cand { --h: var(--c-cand); }
+.prep :is(.u8-chip, .u8-sw, .u8-cell).is-ref { --h: var(--c-ref); }
+.prep :is(.u8-chip, .u8-sw, .u8-cell).is-match { --h: var(--c-match); }
+.prep :is(.u8-chip, .u8-sw, .u8-cell).is-clip { --h: var(--p-amber); border-style: dashed; }
+.prep :is(.u8-chip, .u8-sw, .u8-cell).is-miss { --h: var(--bad); border-style: double; border-width: 3px; }
+.prep .u8-chip.is-new { outline: 2px solid var(--accent); outline-offset: 1px; }
+.prep .u8-chip.is-off { color: var(--ink-muted); border-style: dotted; }
+.prep .u8-chip.is-win { font-weight: 700; }
+.prep .u8-chip.is-miss .u8-t { text-decoration: underline wavy; text-underline-offset: 3px; }
+
+/* ---- bars ---- */
+.prep .u8-bars {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.prep .u8-bar {
+  display: grid;
+  grid-template-columns: minmax(7rem, 14rem) minmax(4rem, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-s);
+}
+
+.prep .u8-bt {
+  position: relative;
+  display: block;
+  block-size: 0.875rem;
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-s);
+  overflow: hidden;
+}
+
+.prep .u8-bf {
+  display: block;
+  block-size: 100%;
+  background: var(--ink-muted);
+  transform-origin: left center; /* a bar grows from its left edge (motion.js) */
+}
+
+.prep .u8-bar.is-out .u8-bf { background: var(--accent); }
+.prep .u8-bar.is-match .u8-bf { background: var(--c-match); }
+.prep .u8-bar.is-miss .u8-bf { background: var(--bad); }
+
+.prep .u8-tick {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 2px;
+  background: var(--ink);
+}
+
+.prep .u8-bv {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 30rem) {
+  .prep .u8-bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .prep .u8-bt {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ---- grids: tables with tinted cells; the printed value stays ---- */
+.prep .u8-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-s);
+}
+
+.prep .u8-grid caption {
+  padding-block-end: var(--sp-1);
+  text-align: start;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.prep .u8-cell {
+  --h: var(--rule-strong);
+  padding: var(--sp-1) var(--sp-2);
+  text-align: start;
+  vertical-align: top;
+  border: 1px solid var(--rule-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.prep th.u8-cell {
+  font-weight: 600;
+  background: var(--surface-raised);
+}
+
+.prep td.u8-cell.is-match,
+.prep td.u8-cell.is-miss,
+.prep td.u8-cell.is-clip {
+  background: color-mix(in srgb, var(--h) 14%, var(--surface-pop));
+  border-color: var(--h);
+}
+
+.prep td.u8-cell.is-miss { border-style: double; border-width: 3px; }
+.prep td.u8-cell.is-clip { border-style: dashed; }
+.prep td.u8-cell.is-out { font-weight: 700; border: 2px solid var(--accent); }
+.prep td.u8-cell.is-zero { color: var(--ink-muted); }
+.prep td.u8-cell.is-blank { background: var(--surface-sunk); }
+.prep td.u8-cell.is-now { outline: 2px solid var(--accent); outline-offset: -2px; }
+.prep td.u8-cell.is-path { font-weight: 700; border: 2px solid var(--accent); }
+
+.prep .u8-cell .u8-t,
+.prep .u8-cell .u8-sub {
+  display: block;
+}
+
+/* ---- legend ---- */
+.prep .u8-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+}
+
+.prep .u8-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.prep .u8-sw {
+  --h: var(--rule-strong);
+  flex: none;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  background: color-mix(in srgb, var(--h) 30%, var(--surface-pop));
+  border: 2px solid var(--h);
+  border-radius: 3px;
+}
+
+/* ---- exam blocks (same markup as the Unit 1 pages) ---- */
+.prep .u1-exam {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.prep .u1-q {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--rule);
+}
+
+.prep .u1-q > * + * {
+  margin-top: var(--sp-2);
+}
+

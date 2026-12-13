@@ -14,19 +14,19 @@ function q1() {
   const dk = g.q.length;
   return {
     modelAnswer: [
-      { part: "Definition", marks: 2, text: `${dfn("attention")} lets each token take a weighted blend of value vectors, with weights set by how well its ${dfn("query")} matches each ${dfn("key")}. In ${dfn("scaled dot-product attention")} the match score is the ${dfn("dot product", "dot product")} q·k divided by √d_k.`, earn: "1 mark for the weighted-blend idea. 1 mark for dot-product scores divided by √d_k." },
-      { part: "Formula", marks: 2, text: "", tex: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}\right)\v{V}`, inWords: "score, scale by √d_k, softmax each row, blend the values.", earn: "1 mark for softmax of the scaled scores. 1 mark for multiplying by V and naming d_k." },
+      { part: "Definition", marks: 2, text: `${dfn("attention")} lets each token take a weighted blend of value vectors, with weights set by how well its ${dfn("query")} matches each ${dfn("key")}. In ${dfn("scaled dot-product attention")} the match score is the ${dfn("dot product", "dot product")} q·k divided by $\\sqrt{d_k}$.`, earn: "1 mark for the weighted-blend idea. 1 mark for dot-product scores divided by $\\sqrt{d_k}$." },
+      { part: "Formula", marks: 2, text: "", tex: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}\right)\v{V}`, inWords: "score, scale by $\\sqrt{d_k}$, softmax each row, blend the values.", earn: "1 mark for softmax of the scaled scores. 1 mark for multiplying by V and naming $d_k$." },
       {
-        part: "Why √d_k",
+        part: "Why √dₖ",
         marks: 3,
-        text: `If the entries of q and k are independent with mean 0 and ${dfn("variance")} 1, then Var(q·k) = d_k, so scores grow like √d_k. Large scores push ${dfn("softmax")} into ${dfn("saturation")}: one weight near 1, the rest near 0. The softmax slope a<sub>i</sub>(δ<sub>ij</sub> − a<sub>j</sub>) is then near 0, so the ${dfn("gradient")} vanishes and learning stalls. Dividing by √d_k brings the variance back to 1, keeps softmax sensitive and gradients usable. Here, without scaling, the weights would be ${fmtVec(plain.weights, 4)} instead of ${fmtVec(e.weights, 4)}.`,
-        earn: "1 mark for Var(q·k) = d_k. 1 mark for saturation and vanishing gradient. 1 mark for √d_k restoring unit variance and stable gradients.",
+        text: `If the entries of q and k are independent with mean 0 and ${dfn("variance")} 1, then Var(q·k) = $d_k$, so scores grow like $\\sqrt{d_k}$. Large scores push ${dfn("softmax")} into ${dfn("saturation")}: one weight near 1, the rest near 0. The softmax slope a<sub>i</sub>(δ<sub>ij</sub> − a<sub>j</sub>) is then near 0, so the ${dfn("gradient")} vanishes and learning stalls. Dividing by $\\sqrt{d_k}$ brings the variance back to 1, keeps softmax sensitive and gradients usable. Here, without scaling, the weights would be ${fmtVec(plain.weights, 4)} instead of ${fmtVec(e.weights, 4)}.`,
+        earn: "1 mark for Var(q·k) = $d_k$. 1 mark for saturation and vanishing gradient. 1 mark for $\\sqrt{d_k}$ restoring unit variance and stable gradients.",
       },
-      { part: "Worked numeric", marks: 2, text: `d_k = ${dk}. Scores q·K<sup>T</sup> = ${fmtVec(e.scores, 4)}. Scaled by √${dk} = ${fmt(Math.sqrt(dk), 4)}: ${fmtVec(e.scaled, 4)}. Softmax: ${fmtVec(e.weights, 4)}. Output = weights·V = ${fmtVec(hand.output, 4)} (exact value ${fmtVec(e.output, 4)}).`, earn: "1 mark for the weights. 1 mark for the output within ±0.001." },
-      { part: "Conclusion", marks: 1, text: "Scaling by √d_k keeps scores at unit scale, so softmax stays out of saturation and training gradients stay stable.", earn: "1 mark for linking √d_k to gradient stability." },
+      { part: "Worked numeric", marks: 2, text: `$d_k$ = ${dk}. Scores q·K<sup>T</sup> = ${fmtVec(e.scores, 4)}. Scaled by √${dk} = ${fmt(Math.sqrt(dk), 4)}: ${fmtVec(e.scaled, 4)}. Softmax: ${fmtVec(e.weights, 4)}. Output = weights·V = ${fmtVec(hand.output, 4)} (exact value ${fmtVec(e.output, 4)}).`, earn: "1 mark for the weights. 1 mark for the output within ±0.001." },
+      { part: "Conclusion", marks: 1, text: "Scaling by $\\sqrt{d_k}$ keeps scores at unit scale, so softmax stays out of saturation and training gradients stay stable.", earn: "1 mark for linking $\\sqrt{d_k}$ to gradient stability." },
     ],
     mistakes: [
-      "Dividing by d_k instead of √d_k.",
+      "Dividing by $d_k$ instead of $\\sqrt{d_k}$.",
       "Writing the formula but not saying why: 'for stability' alone earns nothing without the variance argument.",
       "Forgetting that the rows of K are the keys, so the scores are QKᵀ.",
       "Leaving softmax out, or not normalising so the weights add up to 1.",
@@ -42,7 +42,7 @@ function q2() {
   return {
     modelAnswer: [
       { part: "Definition", marks: 2, text: `${dfn("attention")} treats a sentence as a set: shuffle the words and each word's output stays the same. ${dfn("positional encoding")} adds a position-dependent vector to every ${dfn("embedding")} so the model can use word order.`, earn: "1 mark for attention being order-blind. 1 mark for PE being added to the embeddings." },
-      { part: "Formula", marks: 2, text: "", tex: T`\pos{PE}_{(pos,2i)}=\sin\!\left(\dfrac{pos}{10000^{2i/d}}\right),\quad \pos{PE}_{(pos,2i+1)}=\cos\!\left(\dfrac{pos}{10000^{2i/d}}\right)`, inWords: "even dimensions take the sine, odd ones the cosine, of an angle that shrinks as i grows.", earn: "1 mark for sine on even and cosine on odd dimensions. 1 mark for the 10000^(2i/d) term." },
+      { part: "Formula", marks: 2, text: "", tex: T`\pos{PE}_{(pos,2i)}=\sin\!\left(\dfrac{pos}{10000^{2i/d}}\right),\quad \pos{PE}_{(pos,2i+1)}=\cos\!\left(\dfrac{pos}{10000^{2i/d}}\right)`, inWords: "even dimensions take the sine, odd ones the cosine, of an angle that shrinks as i grows.", earn: "1 mark for sine on even and cosine on odd dimensions. 1 mark for the $10000^{2i/d}$ term." },
       {
         part: "Why sinusoids",
         marks: 3,
@@ -54,7 +54,7 @@ function q2() {
     ],
     mistakes: [
       "Using degrees instead of radians. Switch the calculator to radian mode.",
-      "Using 10000 as the divisor for the second pair when d = 4; it is 10000^(2/4) = 100.",
+      "Using 10000 as the divisor for the second pair when d = 4; it is $10000^{2/4}$ = 100.",
       "Starting positions or pair indices at 1.",
       "Writing all sines first, then all cosines. The layout is interleaved.",
       "Saying the encoding is concatenated to the embedding. It is added.",
@@ -68,8 +68,8 @@ function q3() {
   const [a, b] = r.heads;
   return {
     modelAnswer: [
-      { part: "Definition", marks: 2, text: `${dfn("multi-head attention")} runs several attentions (${dfn("head", "heads")}) in parallel. Each has its own projection matrices W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>. Their outputs are ${dfn("concatenation", "concatenated")} and mixed by ${dfn("w_o", "W_O")}.`, earn: "1 mark for parallel heads with separate projections. 1 mark for concatenation and W_O." },
-      { part: "Formula", marks: 2, text: "", tex: T`\mathrm{head}_i=\mathrm{Attention}(QW_Q^{(i)},KW_K^{(i)},VW_V^{(i)}),\quad \mathrm{MultiHead}=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)W_O`, inWords: "each head attends in its own subspace, then the results are joined and mixed.", earn: "1 mark for head_i. 1 mark for Concat and W_O." },
+      { part: "Definition", marks: 2, text: `${dfn("multi-head attention")} runs several attentions (${dfn("head", "heads")}) in parallel. Each has its own projection matrices W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>. Their outputs are ${dfn("concatenation", "concatenated")} and mixed by ${dfn("w_o", "W_O")}.`, earn: "1 mark for parallel heads with separate projections. 1 mark for concatenation and $W_O$." },
+      { part: "Formula", marks: 2, text: "", tex: T`\mathrm{head}_i=\mathrm{Attention}(QW_Q^{(i)},KW_K^{(i)},VW_V^{(i)}),\quad \mathrm{MultiHead}=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)W_O`, inWords: "each head attends in its own subspace, then the results are joined and mixed.", earn: "1 mark for $\\mathrm{head}_i$. 1 mark for Concat and $W_O$." },
       {
         part: "Why several heads",
         marks: 3,
@@ -88,7 +88,7 @@ function q3() {
       `Treating the scores ${fmt(a.score, 0)} and ${fmt(b.score, 0)} as the answer. With one token, the weight is ${fmt(a.weight, 0)} and the output is v.`,
       "Taking a softmax across the two heads. Each head has its own softmax.",
       `Adding the head outputs (${fmt(r.concat[0] + r.concat[1], 0)}) instead of concatenating them (${fmtVec(r.concat, 0)}).`,
-      "Applying a W_O that the question does not give.",
+      "Applying a $W_O$ that the question does not give.",
       "Giving only 'different heads learn different things' with no reason such as separate projections.",
     ],
   };

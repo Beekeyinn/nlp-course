@@ -7,11 +7,11 @@ import { DOC_PRESETS } from "./data.js";
 import { listEditor, pairs } from "./lists.js";
 
 const VARIANT_OPTS = [
-  ["lecturer", "Lecturer: TF = count / words, IDF = log(N / DF)"],
+  ["lecturer", "Textbook: TF = count / words, IDF = log(N / DF)"],
   ["sklearn", "scikit-learn: raw counts, smoothed IDF, rows scaled to length 1"],
 ];
 const BASE_OPTS = [
-  ["10", "log base 10 (the lecturer's numbers)"],
+  ["10", "log base 10 (the base-10 numbers)"],
   [String(Math.E), "natural log (ln)"],
   ["2", "log base 2"],
 ];

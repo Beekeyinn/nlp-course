@@ -19,9 +19,9 @@ export const EX6_SENTS = ["I like NLP", "I like Python", "I like coffee", "I lov
 export const EX10_SENTS = ["I love NLP", "I love AI", "AI loves Python", "Python loves data"];
 
 export const DOC_PRESETS = [
-  { id: "lecturer", label: "Lecturer's 5 documents", docs: LECTURER_DOCS, variant: "lecturer", query: "cat playful" },
+  { id: "lecturer", label: "Five-document corpus", docs: LECTURER_DOCS, variant: "lecturer", query: "cat playful" },
   { id: "ex7", label: "Exercise 7 (I like NLP)", docs: EX7_DOCS, variant: "lecturer", query: "AI amazing" },
-  { id: "slide28", label: "Slide p.28, scikit-learn output", docs: SLIDE28_DOCS, variant: "sklearn", query: "quick fox" },
+  { id: "slide28", label: "scikit-learn output (quick fox)", docs: SLIDE28_DOCS, variant: "sklearn", query: "quick fox" },
 ];
 
 export const SENT_PRESETS = [

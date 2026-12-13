@@ -1,7 +1,8 @@
 // Navigation per module: sections bar resolves, deep link keeps the mounted module and typed values, tab-stop budget.
 import { expect, test } from "@playwright/test";
+import { pages } from "../../js/curriculum.js";
 import { listModules } from "../lib/modules.js";
-import { openModule } from "../lib/e2e.js";
+import { openModule, waitForPage } from "../lib/e2e.js";
 
 // Runaway guard, not control cap. 2026-12-12 counts 65 (mock-exam) to 400 (attention); ceiling 1.5x max.
 const TAB_STOP_CEILING = 600;
@@ -152,3 +153,87 @@ for (const m of listModules()) {
     expect(count, `${m.id}: ${count} tab stops in #module-${m.id}, ceiling ${TAB_STOP_CEILING}`).toBeLessThan(TAB_STOP_CEILING);
   });
 }
+
+// Unit pages (Unit > Topic > Subject): redirects, the footer path, deep links, the reduced-motion switch and the contents rail.
+const UNIT_ONE = pages.filter((p) => p.unitId === "u1").map((p) => p.id); // manifest order: subjects, then each topic's Check
+
+test.describe("unit pages: navigation", () => {
+  test("#/preprocessing and #/preprocessing/exam redirect to #/u1-1-1", async ({ page }) => {
+    for (const address of ["/#/preprocessing", "/#/preprocessing/exam"]) {
+      await page.goto(address);
+      await waitForPage(page, "u1-1-1");
+      await expect.poll(() => page.evaluate(() => location.hash), { message: `${address} did not redirect` }).toBe("#/u1-1-1");
+    }
+  });
+
+  test("Next walks Unit 1 in manifest order, naming the topic and unit boundaries; Previous walks back", async ({ page }) => {
+    test.setTimeout(180_000);
+    await openModule(page, UNIT_ONE[0]);
+    const next = page.locator('nav.foot-links a[rel="next"]');
+    const prev = page.locator('nav.foot-links a[rel="prev"]');
+    for (let i = 0; i < UNIT_ONE.length - 1; i++) {
+      const to = UNIT_ONE[i + 1];
+      await expect(next, `${UNIT_ONE[i]}: Next link`).toHaveAttribute("href", `#/${to}`);
+      if (to === "u1-2-1") await expect(next, "Next across the unit 1 topic boundary").toContainText("Starts topic 1.2");
+      await next.click();
+      await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#/${to}`);
+      await waitForPage(page, to);
+    }
+    // Last page of Unit 1: the footer names the unit boundary, and Previous goes back one page.
+    await expect(next, "Next across the unit boundary").toContainText("Starts unit 2");
+    await expect(prev).toHaveAttribute("href", `#/${UNIT_ONE.at(-2)}`);
+    await prev.click();
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#/${UNIT_ONE.at(-2)}`);
+    await waitForPage(page, UNIT_ONE.at(-2));
+  });
+
+  test("#/u1-2-2/step scrolls the step part into view", async ({ page }) => {
+    await page.goto("/#/u1-2-2/step");
+    await waitForPage(page, "u1-2-2");
+    const heading = page.locator('#module-u1-2-2 [data-section="step"] h2');
+    const vh = page.viewportSize().height;
+    await expect
+      .poll(async () => {
+        const b = await heading.boundingBox();
+        return b !== null && b.y >= 0 && b.y < vh;
+      }, { message: "step heading is not inside the viewport" })
+      .toBe(true);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  });
+
+  test("Reduced motion switch: aria-pressed and data-motion on <html>", async ({ page }) => {
+    await openModule(page, "u1-1-1");
+    const btn = page.locator("#motion-btn");
+    const html = page.locator("html");
+    await expect(btn).toHaveAttribute("aria-pressed", "false");
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-pressed", "true");
+    await expect(html).toHaveAttribute("data-motion", "reduced");
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-pressed", "false");
+    await expect(html).not.toHaveAttribute("data-motion");
+  });
+});
+
+test.describe("unit pages: contents rail at 1024x800", () => {
+  test.use({ viewport: { width: 1024, height: 800 } });
+
+  test("rail toggle has aria-expanded and opens or collapses the contents", async ({ page }) => {
+    // At 1024px the rail button opens the contents as a modal overlay (js/app.js openNav) and does not
+    // change the remembered rail state, so <html data-rail="collapsed"> stays while the overlay is open.
+    await openModule(page, "u1-1-1");
+    const rail = page.locator("#rail-btn");
+    const sidebar = page.locator("#sidebar");
+    const html = page.locator("html");
+    await expect(rail).toHaveAttribute("aria-expanded", "false");
+    await expect(html).toHaveAttribute("data-rail", "collapsed");
+    await rail.click();
+    await expect(rail).toHaveAttribute("aria-expanded", "true");
+    await expect(sidebar).toHaveAttribute("data-open", "");
+    await expect(html).toHaveAttribute("data-rail", "collapsed");
+    await rail.click();
+    await expect(rail).toHaveAttribute("aria-expanded", "false");
+    await expect(sidebar).not.toHaveAttribute("data-open");
+    await expect(html).toHaveAttribute("data-rail", "collapsed");
+  });
+});

@@ -20,7 +20,7 @@ const deriveTf = (s) => {
   return { m, sim: cosineMatrix(m.tfidf), D: m.N, V: m.V };
 };
 
-function tfidfSpec() {
+export function tfidfSpec() {
   const boxes = [
     B("corpus", "Corpus: D documents", 0, 0, null, (s) => M(T`\text{corpus}=\{d_1,\dots,d_D\}`, "a small list of documents, one sentence each.", { documents: s.docs.join(" | ") })),
     B("tok", "Tokenize", 1, 0, null, (s) => M(T`d\;\mapsto\;[w_1,\dots,w_L]`, "lowercase the text and cut it into words.", { tokens: deriveTf(s).m.tokens.map((t) => t.join(" ")).join(" | ") })),
@@ -66,7 +66,7 @@ const derivePp = (s) => {
   return { tokens, r: sentencePerplexity(MODEL, tokens, s.k) };
 };
 
-function ppSpec() {
+export function ppSpec() {
   const boxes = [
     B("tok", "Sentence + <s> </s>", 0, 0, null, (s) => M(T`W=\langle s\rangle,w_1,\dots,w_n,\langle/s\rangle`, "mark where the sentence starts and ends, so the first and last word get a probability too.", { tokens: derivePp(s).tokens.join(" ") })),
     B("prob", "P(wᵢ | wᵢ₋₁)", 1, 0, "--c-prob", (s) => M(T`\htmlClass{c-prob}{P}(w_i\mid w_{i-1})=\dfrac{C(w_{i-1}w_i)+k}{C(w_{i-1})+kV}`, "look up how often this word followed the previous one in training; k = 0 is plain MLE.", Object.fromEntries(derivePp(s).r.factors.map((f, i) => [`${i + 1}. P(${f.next} | ${f.prev})`, f.p])))),

@@ -41,14 +41,51 @@ export const theme = {
   },
 };
 
-/** True when the user asked for reduced motion (read live, never cached). */
-export const reducedMotion = () => media("(prefers-reduced-motion: reduce)").matches;
+const MOTION_KEY = "nlp.motion";
+const motionSubs = new Set();
+const osReduced = () => media("(prefers-reduced-motion: reduce)").matches;
 
-/** Subscribe to reduced-motion changes; returns unsubscribe. */
+/** Topbar "Reduced motion" switch. Stored only when on; <html data-motion="reduced"> drives the CSS tokens. OS setting stays separate: either one gives reduced. */
+export const motionSwitch = {
+  init() {
+    let on = false;
+    try {
+      on = localStorage.getItem(MOTION_KEY) === "reduced";
+    } catch {
+      /* storage blocked: off */
+    }
+    motionSwitch.apply(on);
+  },
+  apply(on) {
+    if (on) document.documentElement.dataset.motion = "reduced";
+    else delete document.documentElement.dataset.motion;
+    motionSubs.forEach((fn) => fn());
+  },
+  get: () => document.documentElement.dataset.motion === "reduced",
+  set(on) {
+    try {
+      if (on) localStorage.setItem(MOTION_KEY, "reduced");
+      else localStorage.removeItem(MOTION_KEY);
+    } catch {
+      /* storage blocked: applies for this page */
+    }
+    motionSwitch.apply(on);
+  },
+  osForced: osReduced,
+};
+
+/** True when OS or the switch asks for reduced motion (read live, never cached). */
+export const reducedMotion = () => osReduced() || motionSwitch.get();
+
+/** Subscribe to reduced-motion changes (OS or switch); returns unsubscribe. */
 export function onReducedMotionChange(fn) {
   const m = media("(prefers-reduced-motion: reduce)");
   m.addEventListener("change", fn);
-  return () => m.removeEventListener("change", fn);
+  motionSubs.add(fn);
+  return () => {
+    m.removeEventListener("change", fn);
+    motionSubs.delete(fn);
+  };
 }
 
 const tokenCache = new Map();
@@ -60,6 +97,7 @@ export function tokenMs(name, fallback) {
     tokenWatch = true;
     theme.onChange(() => tokenCache.clear());
     media("(prefers-reduced-motion: reduce)").addEventListener("change", () => tokenCache.clear());
+    motionSubs.add(() => tokenCache.clear());
   }
   if (!tokenCache.has(name)) {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();

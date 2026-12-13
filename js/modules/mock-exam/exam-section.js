@@ -23,7 +23,7 @@ function card(parent, ctx, p) {
   const given = h("dl", { class: "st-values" });
   const restated = Object.fromEntries(Object.entries(p.given).map(([k, v]) => [k, Array.isArray(v) ? v : String(v)]));
   renderValues(given, restated);
-  const box = h("div", { class: "mx-pcard" }, h("p", { class: "mx-q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "source" }, p.source)), h("p", { class: "mx-qtext" }, p.prompt), h("p", { class: "mx-qtext" }, p.ask), given);
+  const box = h("div", { class: "mx-pcard" }, h("p", { class: "mx-q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)), h("p", { class: "mx-qtext" }, p.prompt), h("p", { class: "mx-qtext" }, p.ask), given);
   parent.append(box);
   p.parts.forEach((part, i) => ctx.sections.checker(box, { label: part.label, expected: () => part.answer(p.given), tol: 1e-3, steps: i === 0 ? STEPS[p.id] : [] }));
 }
@@ -45,7 +45,7 @@ function goldenBlock(parent, ctx, data) {
   const dl = h("dl", { class: "st-values mx-golden" });
   renderValues(dl, Object.fromEntries(entries.map(([k, v]) => [k, v])));
   entries.forEach(([, , key], i) => dl.children[i].querySelector("dd").setAttribute("data-golden", key));
-  const wrap = ctx.sections.collapsible(parent, "Answer key for the sample paper's numeric parts (computed live)");
+  const wrap = ctx.sections.collapsible(parent, "Answer key for the fixed paper's numeric parts (computed live)");
   wrap.parentElement.open = true;
   wrap.append(
     h("p", { class: "mx-hint", html: `The exact and hand-rounded Q1 outputs differ in the last digit (${fmt(exact.output[0], 4)} against ${fmt(hand.output[0], 4)}); both are right within ±0.001. Q3: with one token the softmax over a single score is exactly 1.` }),
@@ -55,12 +55,12 @@ function goldenBlock(parent, ctx, data) {
 
 export function buildExamSection(body, env, data) {
   const { ctx } = env;
-  body.append(h("p", { class: "mx-lede" }, "Three short problems on the exam machinery itself, then the real paper's numbers."));
+  body.append(h("p", { class: "mx-lede" }, "Three short problems on the exam machinery itself, then the fixed paper's numbers."));
   problems.forEach((p) => card(body, ctx, p));
   goldenBlock(body, ctx, data);
   const sample = SAMPLE_PAPER.map((s) => data.find(s.moduleId, s.problemId)).filter(Boolean);
   if (sample.length) {
-    const list = ctx.sections.collapsible(body, "The six printed questions of 21.11.2025");
+    const list = ctx.sections.collapsible(body, "The six questions of the fixed paper");
     list.append(h("ol", { class: "plain" }, ...sample.map((p) => h("li", {}, [p.prompt, p.ask].filter(Boolean).join(" ")))));
   }
 }

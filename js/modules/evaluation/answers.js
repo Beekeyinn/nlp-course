@@ -27,13 +27,13 @@ export function bleuAnswer() {
         text: "",
         tex: T`P_n=\dfrac{\sum_g\mathrm{Count}_{clip}(g)}{\sum_g\mathrm{Count}_{cand}(g)},\quad \mathrm{BP}=\begin{cases}1&c\ge r\\e^{1-r/c}&c<r\end{cases},\quad \mathrm{BLEU}=\mathrm{BP}\cdot\exp\Big(\sum_{n=1}^{N}w_n\log P_n\Big),\ w_n=\tfrac1N`,
         inWords: "clipped n-gram precision for each n, a penalty for being too short, and a geometric mean over n with equal weights.",
-        earn: "1 mark for clipped P_n with Count_clip = min(candidate, reference). 1 mark for BP and the geometric mean with w_n = 1/N.",
+        earn: "1 mark for clipped $P_n$ with $\\mathrm{Count}_{\\text{clip}}$ = min(candidate, reference). 1 mark for BP and the geometric mean with $w_n$ = 1/N.",
       },
       {
         part: "Why clipping, BP, geometric mean",
         marks: 3,
         text: `${dfn("clipping", "Clipping")}: without it, the candidate "${CLIP.cand}" against "${CLIP.refs[0]}" scores a perfect unigram precision of ${fmt(naive, 4)}; clipping each word at its reference count (${cap}) gives ${fmt(clipped, 4)}. ${dfn("brevity penalty", "Brevity penalty")}: precision alone rewards a very short candidate, so BP = e<sup>1 − r/c</sup> shrinks the score when c &lt; r (for r = 4: c = 3 gives ${fmt(brevityPenalty(3, 4), 4)}, c = 2 gives ${fmt(brevityPenalty(2, 4), 4)}). ${dfn("geometric mean")}: all n-gram orders must be good, since one zero precision makes BLEU 0.`,
-        earn: "1 mark for clipping with a repeated-word example. 1 mark for why BP exists and its direction. 1 mark for the geometric mean (a zero P_n gives 0).",
+        earn: "1 mark for clipping with a repeated-word example. 1 mark for why BP exists and its direction. 1 mark for the geometric mean (a zero $P_n$ gives 0).",
       },
       {
         part: "Worked numeric",
@@ -54,7 +54,7 @@ export function bleuAnswer() {
       "Writing BP the wrong way round, e<sup>1 − c/r</sup>, or penalising a candidate that is longer than the reference.",
       "Using the arithmetic mean of the precisions. BLEU uses the geometric mean, so one zero precision gives BLEU 0.",
       "Counting L − n n-grams instead of L − n + 1.",
-      "Rounding P_n to two decimals before multiplying, which misses the ±0.001 tolerance.",
+      "Rounding $P_n$ to two decimals before multiplying, which misses the ±0.001 tolerance.",
     ],
   };
 }

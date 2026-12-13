@@ -54,7 +54,7 @@ const LECT = { docs: LECTURER_DOCS };
 export const bridges = [
   {
     id: "tfidf-lecturer",
-    title: "Lecturer's TF-IDF: five documents, IDF(cat) = 0.2218",
+    title: "Textbook TF-IDF: five documents, IDF(cat) = 0.2218",
     numpy: `import json
 import re
 import numpy as np

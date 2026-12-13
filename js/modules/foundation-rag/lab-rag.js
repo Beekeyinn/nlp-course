@@ -24,7 +24,7 @@ export function ragFields(rag, keys, env) {
     overlap: () => rangeField("Overlap (words)", { min: 0, max: s0.size - 1, step: 1, value: s0.overlap }, (o) => rag.set({ overlap: clampO(rag.get().size, o) })),
     k: () => rangeField("Top-k chunks", { min: 1, max: 5, step: 1, value: s0.k }, (k) => rag.set({ k })),
     rerank: () => checkField("Rerank step", s0.rerank, (v) => rag.set({ rerank: v })),
-    variant: () => selectField("IDF form", [["lecturer", "Lecturer: log10(N/df)"], ["sklearn", "Smoothed (scikit-learn)"]], s0.variant, (variant) => rag.set({ variant })),
+    variant: () => selectField("IDF form", [["lecturer", "Textbook: log10(N/df)"], ["sklearn", "Smoothed (scikit-learn)"]], s0.variant, (variant) => rag.set({ variant })),
   };
   const fields = keys.map((k) => [k, make[k]()]);
   env.track(

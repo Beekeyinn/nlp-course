@@ -41,15 +41,15 @@ export function buildResearch(body, env) {
 
   const a = collapsible(body, "Approximate nearest-neighbour families");
   a.append(
-    h("p", { html: `${dfn("exact search")} costs O(N·d) per query. <strong>IVF</strong> groups vectors into cells and scans a few (the toy in the lab). <strong>HNSW</strong> keeps a layered graph of neighbours and walks it greedily towards the query. <strong>Product quantisation</strong> shrinks each vector so more fit in memory. Real systems combine them. Not covered in slides: HNSW and quantisation details.` }),
+    h("p", { html: `${dfn("exact search")} costs O(N·d) per query. <strong>IVF</strong> groups vectors into cells and scans a few (the toy in the lab). <strong>HNSW</strong> keeps a layered graph of neighbours and walks it greedily towards the query. <strong>Product quantisation</strong> shrinks each vector so more fit in memory. Real systems combine them. Extension: HNSW and quantisation details.` }),
   );
   const b = collapsible(body, "Long context versus RAG");
   b.append(
-    h("p", { html: "A long context window can hold many pages, but every extra token costs compute and the model can lose facts buried in the middle. RAG keeps the prompt short and fresh, adds citations and works on collections far larger than any window. Many systems use both. Not covered in slides." }),
+    h("p", { html: "A long context window can hold many pages, but every extra token costs compute and the model can lose facts buried in the middle. RAG keeps the prompt short and fresh, adds citations and works on collections far larger than any window. Many systems use both." }),
   );
   const c = collapsible(body, "Other encoder models and hybrid search");
   c.append(
-    h("p", { html: `RoBERTa trains BERT longer with dynamic masking and no next-sentence task; mBERT and XLM-R pretrain one encoder on many languages. ${dfn("hybrid search")} mixes keyword scores (exact codes and names) with vector scores. A ${dfn("vector database")} stores the index and filters by metadata. Not covered in slides: RoBERTa, mBERT and XLM-R.` }),
+    h("p", { html: `RoBERTa trains BERT longer with dynamic masking and no next-sentence task; mBERT and XLM-R pretrain one encoder on many languages. ${dfn("hybrid search")} mixes keyword scores (exact codes and names) with vector scores. A ${dfn("vector database")} stores the index and filters by metadata. Extension: RoBERTa, mBERT and XLM-R.` }),
   );
   const d = collapsible(body, "Toy-scale caveats");
   d.append(

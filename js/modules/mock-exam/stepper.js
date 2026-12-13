@@ -11,7 +11,7 @@ function stepsFor(paper, data) {
     return [
       {
         label: "1. A fixed paper",
-        caption: paper.mode === "sample" ? "The sample paper is not drawn. It is the six questions printed on 21.11.2025, Q1 to Q3 explain and compute, Q4 to Q6 theory." : "This paper was restored from storage, so its draw is not replayed. Start a new paper to see the draw.",
+        caption: paper.mode === "sample" ? "The fixed paper is not drawn. It is a set of six questions, Q1 to Q3 explain and compute, Q4 to Q6 theory." : "This paper was restored from storage, so its draw is not replayed. Start a new paper to see the draw.",
         values: Object.fromEntries(qs.map((q) => [`Q${q.n}`, `${t(q.moduleId)} (${KIND[q.category]})`])),
       },
     ];
@@ -30,7 +30,7 @@ function stepsFor(paper, data) {
     if (d.forced) {
       steps.push({
         label: `${i + 2}. Forced pick ${i + 1}`,
-        caption: `Forced: ${t(d.picked)} is always on the paper, like Q1 to Q3 attention and Q4 LSTM on the real exam. There is no random draw for it.`,
+        caption: `Forced: ${t(d.picked)} is always on the paper, like Q1 to Q3 attention and Q4 LSTM on the fixed paper. There is no random draw for it.`,
         values: { picked: t(d.picked) },
         highlight: "picked",
       });
@@ -48,7 +48,7 @@ function stepsFor(paper, data) {
   const compute = qs.filter((q) => q.category === "compute").length;
   steps.push({
     label: `${paper.draws.length + 2}. Balance the mix`,
-    caption: "Half the questions explain and compute, half are theory, as on the real paper. Modules that only have one kind keep it; the rest are shuffled with the same seed.",
+    caption: "Half the questions explain and compute, half are theory, as on a real paper. Modules that only have one kind keep it; the rest are shuffled with the same seed.",
     values: { "explain and compute": String(compute), theory: String(qs.length - compute) },
     highlight: ["explain and compute", "theory"],
   });

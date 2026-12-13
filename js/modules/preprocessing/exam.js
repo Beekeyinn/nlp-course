@@ -1,6 +1,6 @@
 // Exam-style problem cards: editable givens, live answer key, givens restated as live outputs, reveal-next-step checkers.
 import { fmt } from "../../ui/format.js";
-import { T, h } from "../../ui/dom.js";
+import { T, esc, h } from "../../ui/dom.js";
 import { numInput, selectField } from "../../ui/forms.js";
 import { texRow } from "../../ui/katex.js";
 import { renderValues } from "../../ui/stepper.js";
@@ -11,6 +11,8 @@ import { problems } from "./problems.js";
 
 const int = (x) => fmt(x, 0);
 const list = (xs) => xs.join(", ") || "none";
+// Step texts are rendered as HTML: every typed value (words, tags, corpus, new word) goes through esc() first.
+const safeList = (xs) => esc(list(xs));
 const field = (label, value, onInput, attrs) => h("label", { class: "fld" }, h("span", { class: "fld-l" }, label), numInput(value, label, onInput, attrs));
 
 // Each kind: editors(g, change) -> [el], restate(g), key(g) -> [{label, value}], steps(g, partIndex) -> [thunk -> {text, tex?}].
@@ -47,9 +49,9 @@ const KINDS = {
           }),
         ];
       return [
-        () => ({ text: `<strong>Word 1.</strong> δ<sub>1</sub>(j) = π<sub>j</sub> · b<sub>j</sub>(${g.words[0]}).`, tex: T`\delta_1=${texRow(v().delta[0], 6)}` }),
+        () => ({ text: `<strong>Word 1.</strong> δ<sub>1</sub>(j) = π<sub>j</sub> · b<sub>j</sub>(${esc(g.words[0])}).`, tex: T`\delta_1=${texRow(v().delta[0], 6)}` }),
         ...g.words.slice(1).map((w, k) => () => ({
-          text: `<strong>Word ${k + 2}: ${w}.</strong> For each tag take the largest of δ<sub>t−1</sub>(i) · a<sub>ij</sub> over the earlier tags i, then multiply by b<sub>j</sub>(${w}).`,
+          text: `<strong>Word ${k + 2}: ${esc(w)}.</strong> For each tag take the largest of δ<sub>t−1</sub>(i) · a<sub>ij</sub> over the earlier tags i, then multiply by b<sub>j</sub>(${esc(w)}).`,
           tex: T`\delta_{${k + 2}}=${texRow(v().delta[k + 1], 6)}`,
         })),
         () => ({ text: `<strong>Read the last column.</strong> It holds the best probability of any path ending in each tag; the largest is ${fmt(v().bestProb, 6)}.` }),
@@ -69,8 +71,8 @@ const KINDS = {
       ];
     },
     steps: (g) => [
-      () => ({ text: `<strong>Stem each word</strong> with the suffix rules, ignoring the POS: ${stemLemma(g.pairs).map((r) => `${r.w} → ${r.s.stem}`).join(", ")}.` }),
-      () => ({ text: `<strong>Lemmatize each word</strong> using its POS: ${stemLemma(g.pairs).map((r) => `${r.w}/${r.pos} → ${r.l.lemma}`).join(", ")}.` }),
+      () => ({ text: `<strong>Stem each word</strong> with the suffix rules, ignoring the POS: ${stemLemma(g.pairs).map((r) => `${esc(r.w)} → ${esc(r.s.stem)}`).join(", ")}.` }),
+      () => ({ text: `<strong>Lemmatize each word</strong> using its POS: ${stemLemma(g.pairs).map((r) => `${esc(r.w)}/${esc(r.pos)} → ${esc(r.l.lemma)}`).join(", ")}.` }),
       () => ({ text: `<strong>Count distinct values.</strong> ${int(stemLemmaCounts(g.pairs)[0])} distinct stems, ${int(stemLemmaCounts(g.pairs)[1])} distinct lemmas.` }),
     ],
   },
@@ -97,11 +99,11 @@ const KINDS = {
       if (part === 1)
         return [
           () => ({ text: `<strong>Vocabulary.</strong> Starting symbols (${r().base.length}) plus one new symbol per merge (${r().merges.length}) = ${r().vocabSize}.` }),
-          () => ({ text: `<strong>Encode the new word.</strong> Cut it into characters plus the end marker, then replay the merges in order: ${g.word} becomes ${r().encoded.join(" ")}.` }),
+          () => ({ text: `<strong>Encode the new word.</strong> Cut it into characters plus the end marker, then replay the merges in order: ${esc(g.word)} becomes ${esc(r().encoded.join(" "))}.` }),
         ];
       return [
         () => ({ text: `<strong>Split.</strong> Every word becomes its characters plus the end marker, weighted by its count.` }),
-        () => ({ text: `<strong>Count pairs, merge the most frequent, repeat.</strong> Merges: ${r().merges.map((m) => `${m.pair[0]}+${m.pair[1]}`).join(", ")}.`, tex: T`\text{counts}=${texRow(r().counts, 0)}` }),
+        () => ({ text: `<strong>Count pairs, merge the most frequent, repeat.</strong> Merges: ${esc(r().merges.map((m) => `${m.pair[0]}+${m.pair[1]}`).join(", "))}.`, tex: T`\text{counts}=${texRow(r().counts, 0)}` }),
       ];
     },
   },
@@ -144,9 +146,9 @@ const KINDS = {
     steps: (g) => {
       const t = parseTagged(g.tagged);
       return [
-        () => ({ text: `<strong>Split each item</strong> into word and tag: ${t.map(([w, tag]) => `${w}/${tag}`).join(" ")}.` }),
-        () => ({ text: `<strong>Keep tags starting with NN</strong>: ${list(extractByTag(t, "NN").map(([w]) => w))}.` }),
-        () => ({ text: `<strong>Keep tags starting with VB</strong>: ${list(extractByTag(t, "VB").map(([w]) => w))}. MD (modal) does not start with VB.` }),
+        () => ({ text: `<strong>Split each item</strong> into word and tag: ${esc(t.map(([w, tag]) => `${w}/${tag}`).join(" "))}.` }),
+        () => ({ text: `<strong>Keep tags starting with NN</strong>: ${safeList(extractByTag(t, "NN").map(([w]) => w))}.` }),
+        () => ({ text: `<strong>Keep tags starting with VB</strong>: ${safeList(extractByTag(t, "VB").map(([w]) => w))}. MD (modal) does not start with VB.` }),
       ];
     },
   },
@@ -174,11 +176,12 @@ const KINDS = {
   },
 };
 
-function card(parent, env, p) {
+export function card(parent, env, p) {
   const { ctx } = env;
   const kind = KINDS[p.kind];
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
 
   const dl = h("dl", { class: "st-values" });
@@ -206,8 +209,8 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
-    p.prompt ? h("p", { class: "q-text" }, p.prompt) : null,
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
+    ...(p.prompt ? [h("p", { class: "q-text" }, p.prompt)] : []),
     h("p", { class: "q-text" }, p.ask),
     h("div", { class: "given" }, ...kind.editors(g, change)),
     restated,

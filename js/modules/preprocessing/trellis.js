@@ -26,7 +26,7 @@ export function drawTrellis(el, m, view = {}) {
   const cy = (j) => TOP + j * ROW + ROW / 2;
   const alive = (v) => (log ? Number.isFinite(v) : v > 0);
   const onPath = (t, j) => hops >= 0 && t >= T - 1 - hops && vit.path[t] === j;
-  const line = (t, i, j, cls) => s("line", { class: `tr-edge ${cls}`, x1: cx(t - 1) + NW / 2, y1: cy(i), x2: cx(t) - NW / 2, y2: cy(j) });
+  const line = (t, i, j, cls) => s("line", { class: `tr-edge ${cls}`, "data-t": t, x1: cx(t - 1) + NW / 2, y1: cy(i), x2: cx(t) - NW / 2, y2: cy(j) });
 
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "trellis", role: "img", "aria-label": `Viterbi trellis, ${N} tags by ${T} words. The numbers are listed below the picture.` });
   svg.style.setProperty("--w", W);
@@ -53,7 +53,7 @@ export function drawTrellis(el, m, view = {}) {
       svg.append(
         s(
           "g",
-          { class: cls },
+          { class: cls, "data-t": t, "data-j": j },
           s("title", {}, done ? `${log ? "ln " : ""}δ at ${words[t]} for ${hmm.states[j]}: ${val}${ptr ? `, ${ptr}` : ""}` : `${hmm.states[j]} at ${words[t]}: not computed yet`),
           s("rect", { x: cx(t) - NW / 2, y: cy(j) - NH / 2, width: NW, height: NH, rx: 6 }),
           s("text", { class: "tr-val", x: cx(t), y: cy(j) - (ptr ? 4 : -5), "text-anchor": "middle" }, val),

@@ -17,7 +17,7 @@ function blockSpec() {
     B("x", "X: tokens + PE", 0, 0, "--c-emb", (s) => M(T`X\in\mathbb{R}^{n\times d_{\text{model}}}`, "one row per token: its embedding plus its position code.", { X: derive(s).Xp })),
     B("proj", "Project: W_q, W_k, W_v", 1, 0, null, (s) => M(T`\q{Q}=XW_q,\;\k{K}=XW_k,\;\v{V}=XW_v`, "three learned matrices turn each token into a query, a key and a value.", { Q: hd(s).Q, K: hd(s).K, V: hd(s).V })),
     B("cmp", "Compare: Q Kᵀ", 2, 0, null, (s) => M(T`S=\q{Q}\k{K}^{\top}`, "dot every query with every key; big means well matched.", { S: hd(s).scores })),
-    B("scl", "Scale ÷ √d_k, + mask", 3, 0, "--c-mask", (s) => M(T`\hat S=\dfrac{S}{\sqrt{d_k}}+\mask{M}`, "shrink the scores so softmax stays sensitive; M adds −∞ where looking is forbidden (none here).", { "d_k": String(dims(s).dk), "Ŝ": hd(s).scaled })),
+    B("scl", "Scale ÷ √dₖ, + mask", 3, 0, "--c-mask", (s) => M(T`\hat S=\dfrac{S}{\sqrt{d_k}}+\mask{M}`, "shrink the scores so softmax stays sensitive; M adds −∞ where looking is forbidden (none here).", { "d_k": String(dims(s).dk), "Ŝ": hd(s).scaled })),
     B("sm", "Softmax (each row)", 3, 1, "--c-attn", (s) => M(T`\attn{A}=\mathrm{softmax}(\hat S)`, "turn each row of scores into shares that add up to 1.", { A: hd(s).weights })),
     B("mix", "Aggregate: A V", 2, 1, null, (s) => M(T`Z=\attn{A}\,\v{V}`, "each token's output is a weighted blend of the value rows.", { Z: hd(s).output })),
     B("out", "Output Z", 1, 1, null, (s) => M(T`Z\in\mathbb{R}^{n\times d_k}`, "one new vector per token, now carrying information from the tokens it attended to.", { Z: hd(s).output })),
@@ -229,7 +229,7 @@ function mountFlow(parent, env, toy, { title, caption, tgt = false, spec, readou
 }
 
 export function buildFlows(body, env, toy) {
-  mountFlow(body, env, toy, { title: "1. Attention block (one head)", caption: `The five steps of the slides: project, compare, scale and mask, normalise with ${dfn("softmax")}, aggregate. Select any box for its math and numbers.`, spec: blockSpec });
+  mountFlow(body, env, toy, { title: "1. Attention block (one head)", caption: `The five steps: project, compare, scale and mask, normalise with ${dfn("softmax")}, aggregate. Select any box for its math and numbers.`, spec: blockSpec });
   mountFlow(body, env, toy, { title: "2. Multi-head attention", caption: `Two ${dfn("head", "heads")} run side by side, then their outputs are ${dfn("concatenation", "concatenated")} and mixed by ${dfn("w_o", "W_O")}.`, spec: multiSpec });
   mountFlow(body, env, toy, { title: "3. Masked self-attention and cross-attention", caption: `The ${dfn("decoder")}'s two attention steps: look back at the target under a ${dfn("causal mask")}, then look across at the source with ${dfn("cross-attention")}.`, tgt: true, spec: maskedCrossSpec, readout: maskedCrossReadout, allowNa: true });
   mountFlow(body, env, toy, { title: "4. Transformer encoder layer", caption: `Source + PE, ${dfn("self-attention")}, ${dfn("add & norm")} (a ${dfn("residual connection")} then ${dfn("layer normalisation")}), ${dfn("feed-forward network")}, Add & Norm, then the ${dfn("encoder")} memory.`, spec: encoderSpec });

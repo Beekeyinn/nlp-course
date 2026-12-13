@@ -15,7 +15,7 @@ export function buildIdea(body, env) {
 
 export function buildTheory(body, env) {
   const { ctx } = env;
-  const { prose, source, collapsible } = ctx.sections;
+  const { prose, collapsible } = ctx.sections;
   const { formula } = ctx.katex;
 
   prose(body, `${dfn("attention")} gives each ${dfn("token")} a weighted average of value vectors. The weights come from comparing its query with every key, scaled by √d_k and normalised by ${dfn("softmax")}.`);
@@ -38,11 +38,6 @@ export function buildTheory(body, env) {
   prose(body, `A ${dfn("decoder")} blocks the future by adding −∞ before softmax (a ${dfn("causal mask")}). ${dfn("cross-attention")} takes queries from the decoder and keys and values from the ${dfn("encoder")}.`);
   formula(body, T`\mask{M}_{ij}=\begin{cases}0&j\le i\\-\infty&j>i\end{cases},\qquad \mathrm{softmax}\!\left(\dfrac{Q_dK_e^{\top}}{\sqrt{d_k}}\right)V_e`, "a word may see itself and the past; for cross-attention no mask is needed because the whole source is known.");
 
-  source(
-    body,
-    "class_materials/Transformer_Lecture_20_Slides.pdf p.15 (attention), p.5-11 (positional encoding), p.18 (multi-head), p.19-23 (masking, cross-attention), p.12-13 (encoder, decoder, model families); class_materials/sample questions.jpg Q1-Q3. Not covered in slides: the Var(q·k) = d_k derivation, the softmax Jacobian and the rotation property of PE (standard forms used).",
-  );
-
   const dv = collapsible(body, "Show derivation: variance, Jacobian, rotation");
   formula(dv, T`\operatorname{Var}(q_ik_i)=E[q_i^2]\,E[k_i^2]-(E[q_i]E[k_i])^2=1\cdot1-0=1`, "each product has mean 0 and variance 1, and independent variances add, so d_k terms give d_k.");
   formula(dv, T`a_i=\dfrac{e^{z_i}}{\sum_k e^{z_k}}\;\Rightarrow\;\dfrac{\partial a_i}{\partial z_j}=a_i(\delta_{ij}-a_j)`, "the slope of one weight with respect to one score is a_i(1 − a_i) on the diagonal and −a_i a_j off it; at most 1/4.");
@@ -50,10 +45,10 @@ export function buildTheory(body, env) {
 
   const vn = collapsible(body, "Variant notes: other conventions in the course");
   vn.append(
-    h("p", { html: "<strong>Variant note A.</strong> <code>transformer.pdf</code> p.3 uses columns for tokens (X is D by N) and softmax over columns, folds 1/√D into the weights, and sums heads instead of using W_O. This module follows the slides: rows are tokens, softmax runs along each row." }),
-    h("p", { html: "<strong>Variant note B.</strong> The exam writes W_Q, W_K, W_V and d for d_model; the slides write W_q, W_k, W_v and d_model. Same objects." }),
-    h("p", { html: "<strong>Variant note C.</strong> Some code stores PE as all sines then all cosines. The slides and exam interleave: [sin, cos, sin, cos, ...]. Use the interleaved form." }),
-    h("p", { html: "<strong>Variant note D.</strong> The slides' figure normalises after each sub-layer (post-LN). Many modern models normalise before it (pre-LN)." }),
+    h("p", { html: "<strong>Variant note A.</strong> Some texts use columns for tokens (X is D by N) and softmax over columns, folds 1/√D into the weights, and sums heads instead of using W_O. This module uses rows for tokens; softmax runs along each row." }),
+    h("p", { html: "<strong>Variant note B.</strong> The exam writes W_Q, W_K, W_V and d for d_model; other texts write W_q, W_k, W_v and d_model. Same objects." }),
+    h("p", { html: "<strong>Variant note C.</strong> Some code stores PE as all sines then all cosines. The exam interleaves: [sin, cos, sin, cos, ...]. Use the interleaved form." }),
+    h("p", { html: "<strong>Variant note D.</strong> The standard figure normalises after each sub-layer (post-LN). Many modern models normalise before it (pre-LN)." }),
   );
 }
 
@@ -70,7 +65,7 @@ export function buildPitfalls(body) {
     `<strong>√d_k, not d_k.</strong> Dividing by d_k instead gives weights ${fmtVec(wrong, 4)} rather than ${fmtVec(exact.weights, 4)}.`,
     "<strong>Mask with −∞, not 0.</strong> Adding 0 blocks nothing. Mask before softmax, never after, or rows stop adding up to 1.",
     `<strong>Fully masked row.</strong> Softmax over only −∞ gives ${String(softmax([-Infinity, -Infinity])[0])}. Keep at least one allowed key per row.`,
-    "<strong>Row versus column.</strong> The slides use one row per token and softmax along each row. <code>transformer.pdf</code> uses columns.",
+    "<strong>Row versus column.</strong> This module uses one row per token and softmax along each row. Some texts use columns.",
     "<strong>Add versus concatenate.</strong> Position codes are added to embeddings. Heads are concatenated, then mixed by W_O.",
   ];
   body.append(h("ul", { class: "plain" }, ...items.map((html) => h("li", { html }))));

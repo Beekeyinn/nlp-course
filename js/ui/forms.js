@@ -1,6 +1,10 @@
 // Shared form controls (ctx.forms). One source for the helpers every module copied into its ui.js.
 // Signatures accept every legacy call style, so a module repoints by changing the import only.
 import { h, uid, watchOverflow } from "./dom.js";
+import { speakTex } from "./mathtext.js";
+
+// aria text: $tex$ spans spoken
+const spoken = (s) => (typeof s === "string" ? s.replace(/\$([^$]*)\$/g, (_, t) => speakTex(t)) : s);
 
 // ---- validation and stale marking ----
 
@@ -67,7 +71,7 @@ export function numInput(value, aria, onInput, { step = "any", min, max, integer
     max: max == null ? null : String(max),
     inputmode: integer ? "numeric" : "decimal",
     value: String(value),
-    "aria-label": aria,
+    "aria-label": spoken(aria),
     "data-live": true,
     ...attrs,
   });
@@ -134,7 +138,7 @@ export const field = (label, value, onInput, attrs) =>
  * onInput gets the raw string. Any text is valid (blank means empty).
  */
 export function textInput(value, aria, onInput, attrs = {}) {
-  const input = h("input", { type: "text", value, "aria-label": aria, "data-live": true, autocomplete: "off", spellcheck: "false", ...attrs });
+  const input = h("input", { type: "text", value, "aria-label": spoken(aria), "data-live": true, autocomplete: "off", spellcheck: "false", ...attrs });
   input.addEventListener("input", () => onInput?.(input.value));
   return input;
 }

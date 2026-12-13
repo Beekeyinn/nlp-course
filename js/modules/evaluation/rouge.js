@@ -19,7 +19,7 @@ export const rougeStart = () => ({ ...ROUGE_PAIR, n: 2 });
 export function buildRouge(body, env, rs) {
   const fig = env.visual(body, "rouge-lab", {
     title: "ROUGE: how much of the reference does the candidate cover?",
-    caption: `${dfn("rouge")} divides by the reference, so it measures coverage (recall). The default pair uses the same six words in a different order: ROUGE-1 cannot tell, ROUGE-2 and ROUGE-L can. Not covered in slides.`,
+    caption: `${dfn("rouge")} divides by the reference, so it measures coverage (recall). The default pair uses the same six words in a different order: ROUGE-1 cannot tell, ROUGE-2 and ROUGE-L can.`,
   });
   const cand = syncedText("Candidate summary", rs, "cand", env);
   const ref = syncedText("Reference summary", rs, "ref", env);

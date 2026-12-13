@@ -117,7 +117,9 @@ export function createDataFlow(root, { boxes, edges, steps: stepsDef, state: ini
   stage.style.setProperty("--df-w", vw);
   const scroller = h("div", { class: "df-scroll" }, stage);
   const panel = h("div", { class: "df-panel", id: panelId, role: "region", tabindex: "-1", hidden: true });
-  const frame = h("div", { class: "df-frame" }, scroller, panel);
+  // Swipe cue is a real node (not ::after): aria-hidden keeps it out of the reading order; .is-wide (set below) shows it only while the stage really overflows.
+  const cue = h("p", { class: "df-cue", "aria-hidden": "true" }, "Swipe sideways to see every box \u2192");
+  const frame = h("div", { class: "df-frame" }, scroller, cue, panel);
   const caption = h("p", { class: "df-caption", "data-df-caption": "", "aria-live": "polite", "aria-atomic": "true" });
   const valuesEl = h("dl", { class: "st-values" });
   const transport = createTransport(root, {
@@ -250,7 +252,7 @@ export function createDataFlow(root, { boxes, edges, steps: stepsDef, state: ini
       seen.set(p.edge, k + 1);
       const el = s(
         "g",
-        { class: "df-packet", style: `--pk:${colorOf(p.colorVar)}` },
+        { class: p.colorVar ? "df-packet" : "df-packet is-plain", style: `--pk:${colorOf(p.colorVar)}` }, // a packet with no concept colour takes its part's
         s("rect", { x: -w / 2, y: -CHIP_H / 2, width: w, height: CHIP_H, rx: 6 }),
         s("text", { class: "df-pk-label", y: -4, "text-anchor": "middle" }, p.label),
         s("text", { class: "df-pk-shape", "data-shape": "", y: 10, "text-anchor": "middle" }, shape),
@@ -266,6 +268,28 @@ export function createDataFlow(root, { boxes, edges, steps: stepsDef, state: ini
       p.el.setAttribute("transform", `translate(${m.x + m.uy * -p.lane} ${m.y + m.ux * p.lane})`);
     }
   }
+
+  // Centre first active box inside .df-scroll when the stage is wider than the viewport. Sets scrollLeft only: never scrolls the page.
+  // Instant when instant=true (first draw, resize) or under reduced motion; smooth only for a user-driven step.
+  let activeIds = new Set();
+  function revealActive(active, instant = false) {
+    activeIds = active;
+    const room = scroller.scrollWidth - scroller.clientWidth;
+    if (room <= 1) return;
+    const btn = [...active].map((id) => boxBtns.get(id)).find(Boolean);
+    if (!btn) return;
+    const sr = scroller.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    const left = scroller.scrollLeft + (br.left - sr.left) - (sr.width - br.width) / 2;
+    scroller.scrollTo({ left: Math.max(0, Math.min(room, left)), behavior: instant || reducedMotion() ? "auto" : "smooth" });
+  }
+
+  // Scroller width changes (window resize, sidebar/rail toggle): re-evaluate the swipe cue and keep the active box centred.
+  const sizeWatch = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
+    frame.classList.toggle("is-wide", scroller.scrollWidth - scroller.clientWidth > 1);
+    revealActive(activeIds, true);
+  }) : null;
+  sizeWatch?.observe(scroller);
 
   function renderStep(silent = false) {
     const step = steps[idx];
@@ -285,6 +309,7 @@ export function createDataFlow(root, { boxes, edges, steps: stepsDef, state: ini
     edgeEls.forEach((rec, id) => rec.g.classList.toggle("is-active", used.has(id)));
     buildPackets(step);
     placePackets();
+    revealActive(active, silent);
     onStep?.(step, idx, { silent });
   }
 
@@ -317,12 +342,13 @@ export function createDataFlow(root, { boxes, edges, steps: stepsDef, state: ini
     raf = 0;
   }
 
-  function goTo(i) {
+  // silent: scroll-driven change, caption not announced
+  function goTo(i, { silent = false } = {}) {
     if (!steps.length) return;
     idx = Math.max(0, Math.min(i, steps.length - 1));
     t = reducedMotion() ? 1 : 0;
     holdLeft = tokenMs("--dur-hold", 600);
-    renderStep();
+    renderStep(silent);
     if (t < 1) startLoop();
   }
 
@@ -385,6 +411,7 @@ export function createDataFlow(root, { boxes, edges, steps: stepsDef, state: ini
     destroy() {
       pause();
       offMotion();
+      sizeWatch?.disconnect();
       root.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onOutside);
       root.replaceChildren();

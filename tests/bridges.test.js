@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { listModules, moduleFile } from "./lib/modules.js";
 import { assertClose, runSnippet } from "./lib/reference.js";
 
-for (const m of listModules()) {
+for (const m of listModules({ includeRedirected: true })) {
   if (!m.built) {
     test(`${m.id}: bridges`, { skip: m.skip }, () => {});
     continue;

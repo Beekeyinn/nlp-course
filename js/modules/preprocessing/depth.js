@@ -64,11 +64,11 @@ export function buildResearch(body, env, bpe) {
   render();
 
   const a = collapsible(body, "Other subword methods");
-  a.append(h("p", { html: `BPE is one of several. <strong>WordPiece</strong> picks merges by likelihood gain, not raw frequency. <strong>Unigram</strong> starts with a large vocabulary and prunes it. <strong>SentencePiece</strong> is a toolkit that works on raw text with no pre-split into words, which suits scripts such as Nepali. Not covered in slides.` }));
+  a.append(h("p", { html: `BPE is one of several. <strong>WordPiece</strong> picks merges by likelihood gain, not raw frequency. <strong>Unigram</strong> starts with a large vocabulary and prunes it. <strong>SentencePiece</strong> is a toolkit that works on raw text with no pre-split into words, which suits scripts such as Nepali.` }));
   const b = collapsible(body, "Tokenizer fairness across languages");
-  b.append(h("p", { html: `A tokenizer trained mostly on English cuts other scripts into more pieces. More tokens for the same meaning means a shorter effective context, slower generation and a higher cost per sentence. Studies of this effect exist (for example Petrov and colleagues, 2023, and Ahia and colleagues, 2023); these two references are recalled from memory, so check them before citing. The toy tokenizer in the Nepali lab shows the mechanism, not real numbers. Not covered in slides.` }));
+  b.append(h("p", { html: `A tokenizer trained mostly on English cuts other scripts into more pieces. More tokens for the same meaning means a shorter effective context, slower generation and a higher cost per sentence. Studies of this effect exist (for example Petrov and colleagues, 2023, and Ahia and colleagues, 2023); these two references are recalled from memory, so check them before citing. The toy tokenizer in the Nepali lab shows the mechanism, not real numbers.` }));
   const c = collapsible(body, "From HMM taggers to neural taggers");
-  c.append(h("p", { html: `Taggers moved from the ${dfn("hmm", "HMM")} (generative, one word and one previous tag) to conditional random fields (discriminative, free to use many features), then to recurrent networks and ${dfn("transformer")} encoders that read the whole sentence. The ${dfn("viterbi algorithm", "Viterbi")} step survives in CRF and some neural decoders. Not covered in slides.` }));
+  c.append(h("p", { html: `Taggers moved from the ${dfn("hmm", "HMM")} (generative, one word and one previous tag) to conditional random fields (discriminative, free to use many features), then to recurrent networks and ${dfn("transformer")} encoders that read the whole sentence. The ${dfn("viterbi algorithm", "Viterbi")} step survives in CRF and some neural decoders.` }));
   const d = collapsible(body, "Toy-scale caveats");
   d.append(
     h("ul", { class: "plain" }, ...[

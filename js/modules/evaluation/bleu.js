@@ -38,7 +38,7 @@ export function buildBleuLab(body, env, st) {
     st.set({ ...labOf(p), show: 1 });
     nF.setValue(p.N);
   });
-  const smooth = selectField("Zero precisions", [["none", "Keep them (lecturer's form)"], ["add1", "Add-one smoothing, n ≥ 2 (not in slides)"]], "none", (v) => st.set({ smooth: v }));
+  const smooth = selectField("Zero precisions", [["none", "Keep them (textbook form)"], ["add1", "Add-one smoothing, n ≥ 2 (extension)"]], "none", (v) => st.set({ smooth: v }));
   const showSel = selectField("Clipping table for n =", [["1", "1"]], "1", (v) => st.set({ show: Number(v) }));
   const cand = syncedText("Candidate (system output)", st, "cand", env);
   const ref1 = syncedText("Reference 1", st, "ref1", env);

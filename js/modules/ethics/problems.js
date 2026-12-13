@@ -45,7 +45,7 @@ const raw = [
     tag: "Practice 1",
     kind: "match",
     type: "numeric",
-    title: "Match scenarios to risks (the lecturer's quiz)",
+    title: "Match scenarios to risks (the risk-matching quiz)",
     source: "class_materials/question_answer.jpg (PB-ethics-01); NTU-branded slides",
     marks: 4,
     prompt: "Match each scenario to a risk category: bias, data leakage, hallucination or misinformation.",

@@ -85,7 +85,7 @@ export function buildLab(body, env) {
   const model = store({ p: { ...EXAM_P }, ...STEP_IN });
   const fig = env.visual(body, "lstm-cell-lab", {
     title: "One LSTM cell: valves on a conveyor belt",
-    caption: `The ${dfn("cell state")} rides the belt. Each ${dfn("gate")} is a valve: a bar across the belt means 0 (closed, red), along it means 1 (open, green). Slide the inputs or edit the ${dfn("weights")} and watch the valves turn.`,
+    caption: `The ${dfn("cell state")} rides the belt. Each ${dfn("gate")} is a valve: a bar across the belt means 0 (closed, red), along it means 1 (open, green). Move the inputs or edit the ${dfn("weights")} and watch the valves turn.`,
   });
 
   const sx = rangeField("Input x(t)", { min: -2, max: 2, step: 0.1, value: STEP_IN.x, show: (v) => v.toFixed(1) }, (x) => model.set({ x }));

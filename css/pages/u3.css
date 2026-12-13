@@ -1,0 +1,174 @@
+/* Unit 3 subject pages. Tokens only (css/tokens.css). Chips, bars, tables, legends and the SVG frame come from u1.css;
+   the toy-input row and vector fields come from the old LSTM module's sheet. Colour carries meaning through --h (a status class or
+   data-hue) and is never alone: stroke style (solid, dashed, dotted, double), weight and the printed words stay beside it.
+   Text on a tint is --ink or --ink-muted; the pigment is only stroke, fill or arrow. */
+@import url("./u1.css");
+@import url("../modules/lstm.css");
+
+/* ---- scene items (js/units/u3/figures/scene.js): box, circ, line, text, gate, meter, scale ---- */
+.u3 .u3-it {
+  --h: var(--ink-muted);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* status classes: same words as the chips, drawn as stroke style too */
+.u3 .u3-it.is-sub { --h: var(--st-sub); }
+.u3 .u3-it.is-merged { --h: var(--st-merged); }
+.u3 .u3-it.is-new { --h: var(--st-new); }
+.u3 .u3-it.is-win { --h: var(--st-win); }
+.u3 .u3-it.is-miss { --h: var(--st-miss); }
+
+/* meaning colours: data-hue sets --h (placed after the status classes so a hue beats a status) */
+.u3 .u3-it[data-hue="hidden"] { --h: var(--c-hidden); }
+.u3 .u3-it[data-hue="cell"] { --h: var(--c-cell); }
+.u3 .u3-it[data-hue="grad"] { --h: var(--c-grad); }
+.u3 .u3-it[data-hue="accent"] { --h: var(--accent); }
+.u3 .u3-it[data-hue="ctx"] { --h: var(--p-teal); }
+.u3 .u3-it[data-hue="miss"] { --h: var(--st-miss); }
+.u3 .u3-it[data-hue="win"] { --h: var(--st-win); }
+.u3 .u3-it[data-hue="prob"] { --h: var(--c-attn); }
+
+/* boxes and circles */
+.u3 .u3-box rect,
+.u3 .u3-circ circle {
+  fill: color-mix(in srgb, var(--h) 12%, var(--surface-pop));
+  stroke: var(--h);
+  stroke-width: 2;
+}
+
+.u3 .u3-it.is-on rect,
+.u3 .u3-it.is-on circle {
+  stroke-width: 2.5;
+}
+
+.u3 .u3-it.is-win rect,
+.u3 .u3-it.is-win circle {
+  stroke-width: 3;
+}
+
+.u3 .u3-it.is-miss rect,
+.u3 .u3-it.is-miss circle {
+  stroke-width: 3;
+  stroke-dasharray: 2 3;
+}
+
+.u3 .u3-it.is-dash rect,
+.u3 .u3-it.is-dash circle {
+  stroke-dasharray: 6 4;
+}
+
+.u3 .u3-it.is-off rect,
+.u3 .u3-it.is-off circle {
+  fill: var(--surface-sunk);
+  stroke: var(--rule-strong);
+  stroke-dasharray: 1 4;
+}
+
+/* lines and arrowheads */
+.u3 .u3-line path {
+  fill: none;
+  stroke: var(--h);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.u3 .u3-line .u3-head {
+  fill: var(--h);
+  stroke: none;
+}
+
+.u3 .u3-line.is-dash path {
+  stroke-dasharray: 6 4;
+}
+
+.u3 .u3-line.is-off path {
+  stroke: var(--rule-strong);
+  stroke-dasharray: 1 4;
+}
+
+.u3 .u3-line.is-off .u3-head {
+  fill: var(--rule-strong);
+}
+
+/* labels: ink on the page, muted for the second line; text never takes the pigment */
+.prep .u1-svg .u3-t {
+  font-size: 14px;
+  fill: var(--ink);
+}
+
+.prep .u1-svg .u3-t.u3-sub {
+  font-size: 12.5px;
+  fill: var(--ink-muted);
+}
+
+.u3 .u3-it.is-off .u3-t {
+  fill: var(--ink-muted);
+}
+
+/* gates: a ring filled on the red-to-green scale (inline style) and a bar that turns with the value */
+.u3 .u3-ring {
+  stroke: var(--ink);
+  stroke-width: 2;
+  fill: var(--surface-sunk);
+}
+
+.u3 .u3-vbar {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.u3 .u3-hub {
+  fill: var(--ink);
+}
+
+/* meters: a filled track, scaled from the left */
+.u3 .u3-track {
+  fill: var(--surface-sunk);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+
+.u3 .u3-fill {
+  fill: var(--h);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.u3 .u3-scalebar {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+}
+
+/* toy inputs above a data flow wrap on narrow screens */
+.u3 .toy-ed,
+.u3 .toy-in {
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u3 .u3-it,
+  .u3 .u3-vbar,
+  .u3 .u3-fill {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---- data flows: the grid item may shrink to the pane so Reset/Back/Play/Step stay on screen; the diagram scrolls inside .df-scroll ---- */
+.u3 .dataflow > * {
+  min-width: 0;
+}
+
+/* scroll cue: edge shadows show only while there is more to scroll to */
+.u3 .df-scroll {
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right / 28px 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--ink) 18%, transparent), transparent) left / 12px 100% no-repeat scroll,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right / 12px 100% no-repeat scroll,
+    var(--surface);
+}

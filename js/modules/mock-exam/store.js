@@ -51,4 +51,4 @@ export function clearAttempt() {
 export const key = (q) => `${q.moduleId}/${q.problemId}`;
 
 /** Short description of the paper, with its seed: shown during the exam and in results. */
-export const paperLabel = (s) => (s.mode === "sample" ? "Sample paper (21.11.2025), the real exam." : `${s.mode === "retry" ? "Weak-topic retry paper" : "Random paper"}, seed ${s.seed}. Type this seed on the setup screen to get the same paper again.`);
+export const paperLabel = (s) => (s.mode === "sample" ? "Fixed practice paper" : `${s.mode === "retry" ? "Weak-topic retry paper" : "Random paper"}, seed ${s.seed}. Type this seed on the setup screen to get the same paper again.`);

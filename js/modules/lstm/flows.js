@@ -47,8 +47,8 @@ function vecInputs(label, values, n, onChange) {
 /** Size selects plus value inputs from spec(state, set, get); the inputs are rebuilt only when a size changes. */
 function toyEditor(parent, toy, spec, track) {
   const sizes = controls(
-    selectField("Hidden size n_h", [[1, "1"], [2, "2"], [3, "3"]], toy.get().nH, (v) => toy.set({ nH: Number(v) })).el,
-    selectField("Input size n_x", [[1, "1"], [2, "2"]], toy.get().nX, (v) => toy.set({ nX: Number(v) })).el,
+    selectField("Hidden size nₕ", [[1, "1"], [2, "2"], [3, "3"]], toy.get().nH, (v) => toy.set({ nH: Number(v) })).el,
+    selectField("Input size nₓ", [[1, "1"], [2, "2"]], toy.get().nX, (v) => toy.set({ nX: Number(v) })).el,
   );
   const inputs = h("div", { class: "toy-in" });
   parent.append(sizes, inputs);
@@ -191,12 +191,15 @@ function mountFlow(parent, env, { title, caption, init, build }) {
   });
 }
 
+// Unit 3 pages reuse the cell spec, its default toy input and the editor pieces (js/pages/u3-3-2.js).
+export { CELL_DEFAULT, cellOf, cellSpec, toyEditor, vecInputs };
+
 export function buildFlows(body, env) {
   mountFlow(body, env, {
     title: "1. One LSTM cell",
     init: CELL_DEFAULT,
     build: cellSpec,
-    caption: `One ${dfn("time step")} of the cell, mirroring the lecture's picture: the belt on top, three ${dfn("sigmoid")} gates as valves, a ${dfn("tanh")} candidate, and the pointwise × and +. Select any box for its formula and numbers. The weights are fixed toy numbers; the sizes and inputs below are yours. The line under the diagram shows the final result for your inputs.`,
+    caption: `One ${dfn("time step")} of the cell, mirroring the standard picture: the belt on top, three ${dfn("sigmoid")} gates as valves, a ${dfn("tanh")} candidate, and the pointwise × and +. Select any box for its formula and numbers. The weights are fixed toy numbers; the sizes and inputs below are yours. The line under the diagram shows the final result for your inputs.`,
   });
   mountFlow(body, env, {
     title: "2. An RNN unrolled through time",

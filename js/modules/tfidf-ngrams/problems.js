@@ -109,7 +109,7 @@ export const problems = [
       { type: "text", key: "text", label: "Sentence" },
       { type: "num", key: "window", label: "Window", min: 1 },
     ],
-    note: "Erratum note. 2_exercises.pdf p.2 prints on-mat = 1 and mat-on = 1. The words on and mat are never next to each other, so both are 0: on = [1,0,1,0,0], mat = [1,0,0,0,0].",
+    note: "Erratum note. A commonly printed answer shows on-mat = 1 and mat-on = 1. The words on and mat are never next to each other, so both are 0: on = [1,0,1,0,0], mat = [1,0,0,0,0].",
     parts: [
       {
         label: "The 5 by 5 matrix, row by row (25 numbers)",
@@ -133,7 +133,7 @@ export const problems = [
       { type: "text", key: "text", label: "Sentence" },
       { type: "num", key: "window", label: "Window", min: 1 },
     ],
-    note: "The slide lists (cat, mat), (sat, the), (cat, on). That is a subset: the full list has 5 pairs.",
+    note: "The worked list shows (cat, mat), (sat, the), (cat, on). That is a subset: the full list has 5 pairs.",
     parts: [
       {
         label: "Number of zero pairs",
@@ -154,7 +154,7 @@ export const problems = [
     ask: "Counts: cat, dog, bird. Use P(w) = (Count + 1) / (Total + Vocabulary). Compute the smoothed and the unsmoothed probabilities:",
     given: { counts: [4, 3, 1], words: ["cat", "dog", "bird"] },
     edit: [{ type: "nums", key: "counts", label: "Count of" }],
-    note: "Erratum note. 2_exercises.pdf p.3-4 prints 0.50, 0.40, 0.20 (they add up to 1.1). With total 8 and V = 3 the formula gives 5/11, 4/11, 2/11.",
+    note: "Erratum note. A commonly printed answer shows 0.50, 0.40, 0.20 (they add up to 1.1). With total 8 and V = 3 the formula gives 5/11, 4/11, 2/11.",
     parts: [
       { label: "Laplace probabilities (3 numbers)", answer: (g) => addK(g.counts, 1) },
       { label: "Unsmoothed probabilities (3 numbers)", answer: (g) => addK(g.counts, 0) },
@@ -170,7 +170,7 @@ export const problems = [
     ask: "Predict the next word after \"like\" with P(w2 | w1) = Count(w1, w2) / Count(w1). Corpus:",
     given: { sents: EX6_SENTS.slice(), boundary: false },
     edit: [{ type: "texts", key: "sents", label: "Sentence" }],
-    note: "Erratum note. 2_exercises.pdf p.4 prints P(NLP|like) = 0.4, P(Python|like) = 0.3, P(coffee|like) = 0.2. Each follows \"like\" once out of 3, so each is 1/3.",
+    note: "Erratum note. A commonly printed answer shows P(NLP|like) = 0.4, P(Python|like) = 0.3, P(coffee|like) = 0.2. Each follows \"like\" once out of 3, so each is 1/3.",
     parts: [
       {
         label: "P(NLP|like), P(Python|like), P(coffee|like)",
@@ -213,7 +213,7 @@ export const problems = [
     ask: "For the corpus below find the token count and vocabulary size, the add-one unigram probabilities, P(NLP|love) and P(AI|love), and the number of zero pairs in the window-1 co-occurrence matrix:",
     given: { sents: EX10_SENTS.slice(), boundary: false },
     edit: [{ type: "texts", key: "sents", label: "Sentence" }],
-    note: "Five words tie for most frequent (I, love, AI, loves, Python: 2 each). The slide lists three of them.",
+    note: "Five words tie for most frequent (I, love, AI, loves, Python: 2 each). A shorter list names only three of them.",
     parts: [
       { label: "Total tokens N and vocabulary size V", answer: (g) => [sentModel(g.sents, g.boundary).N, sentModel(g.sents, g.boundary).V] },
       {
@@ -268,10 +268,10 @@ export const problems = [
   }),
   make({
     id: "pb-tfidf-ngrams-10",
-    tag: "Statistical NLP slides",
+    tag: "Statistical NLP",
     kind: "basics",
     title: "Unigram, bigram and vector-space basics",
-    source: "class_materials/2_Statistical NLP Fundamentals.pdf pp.3-4, 7-10; class_materials/N_gram.docx",
+    source: "class_materials/2_Statistical NLP Fundamentals.pdf pp.3-4, 7-10; class_materials/$N_{\\text{gram}}$.docx",
     marks: 5,
     ask: "(a) and (b) give P(cat) by MLE in two corpora. (c) gives Count(\"I love\") and P(AI|love). (d) gives the cosine of the two document vectors:",
     given: { a: "cat cat dog bird", b: "cat cat dog cat bird", c: ["I love AI", "I love NLP"], v: ["cat dog", "cat bird"] },
@@ -301,18 +301,18 @@ export const problems = [
   }),
   make({
     id: "pb-tfidf-ngrams-11",
-    tag: "Embeddings slides",
+    tag: "TF-IDF and embeddings",
     kind: "tfidf",
-    title: "TF of \"the\" and the lecturer's IDF",
+    title: "TF of \"the\" and the smoothed IDF variant",
     source: "class_materials/Embeddings_Fundamentals of NLP.pdf pp.23-26",
     marks: 5,
-    ask: "(a) TF(\"the\") in each sentence, counting the full stop as a word, as the slide does. (b) IDF(cat) and IDF(the) in the 5-document corpus, base 10:",
+    ask: "(a) TF(\"the\") in each sentence, counting the full stop as a word, as the worked example does. (b) IDF(cat) and IDF(the) in the 5-document corpus, base 10:",
     given: { s: ["The cat sat on the mat.", "The cat sat on the mat and looked around the house."], docs: LECTURER_DOCS.slice() },
     edit: [
       { type: "texts", key: "s", label: "Sentence" },
       { type: "texts", key: "docs", label: "Document" },
     ],
-    note: "Convention note. The slide's 2/7 and 3/12 only work if \".\" counts as a token. Words alone give 2/6 and 3/11.",
+    note: "Convention note. The worked 2/7 and 3/12 only work if \".\" counts as a token. Words alone give 2/6 and 3/11.",
     parts: [
       {
         label: "(a) TF(the), full stop counted (2 numbers)",
@@ -333,7 +333,7 @@ export const problems = [
   }),
   make({
     id: "pb-tfidf-ngrams-12",
-    tag: "Embeddings slides p.28",
+    tag: "TF-IDF output",
     kind: "sklearn",
     title: "scikit-learn TfidfVectorizer by hand",
     source: "class_materials/Embeddings_Fundamentals of NLP.pdf p.28",
@@ -348,10 +348,10 @@ export const problems = [
   }),
   make({
     id: "pb-tfidf-ngrams-13",
-    tag: "N-gram slides",
+    tag: "N-grams",
     kind: "ngrams",
     title: "Count the n-grams",
-    source: "class_materials/2_Statistical NLP Fundamentals.pdf pp.5-8; class_materials/N_gram.docx",
+    source: "class_materials/2_Statistical NLP Fundamentals.pdf pp.5-8; class_materials/$N_{\\text{gram}}$.docx",
     marks: 5,
     ask: "A sentence of L words has L - n + 1 n-grams. Count the unigrams, bigrams, trigrams and four-grams of sentence 1, and the first three kinds for sentence 2:",
     given: { a: "I love studying NLP", b: "I love natural language processing" },
@@ -406,7 +406,7 @@ export const problems = [
     title: "Perplexity from three probabilities",
     source: "notes/problem-bank.md VAR-tfidf-ngrams-3 (generated variant)",
     marks: 10,
-    ask: "Describe perplexity. A bigram model gives these probabilities to the three words of a sentence. Compute the perplexity PP = P(w1 ... wN)^(-1/N):",
+    ask: "Describe perplexity. A bigram model gives these probabilities to the three words of a sentence. Compute the perplexity $\\mathrm{PP} = P(w_1 \\dots w_N)^{-1/N}$:",
     given: { probs: [0.5, 0.25, 0.5] },
     edit: [{ type: "nums", key: "probs", label: "Probability of word", min: 0 }],
     parts: [{ label: "Perplexity", answer: (g) => perplexity(g.probs) }],

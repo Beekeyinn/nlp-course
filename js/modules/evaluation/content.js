@@ -85,7 +85,7 @@ print(json.dumps({"p": p.tolist(), "bp": bp, "bleu": bleu}))
 export const bridges = [
   {
     id: "bleu-2",
-    title: "BLEU-2 for the lecturer's docx example",
+    title: "BLEU-2 for the worked example",
     numpy: pyBleu,
     torch: pyBleuTorch,
     expect: () => {

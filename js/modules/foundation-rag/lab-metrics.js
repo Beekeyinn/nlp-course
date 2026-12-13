@@ -8,8 +8,8 @@ import { renderValues } from "../../ui/stepper.js";
 const N = 6;
 const pad = (rels) => rels.concat(Array(N - rels.length).fill(0));
 export const PRESETS = {
-  slides: { label: "Lecturer slides 1-3: Recall, Precision, MRR (chunks 3, 5, 8, 1, 6)", rels: pad([1, 0, 1, 0, 0]), K: 5, total: 2, ranks: [1, 2, 4] },
-  ndcg: { label: "Lecturer slides 4-5: nDCG (relevance 3, 0, 2, 1)", rels: pad([3, 0, 2, 1]), K: 4, total: 3, ranks: [1, 2, 4] },
+  slides: { label: "Recall, Precision, MRR (chunks 3, 5, 8, 1, 6)", rels: pad([1, 0, 1, 0, 0]), K: 5, total: 2, ranks: [1, 2, 4] },
+  ndcg: { label: "nDCG (relevance 3, 0, 2, 1)", rels: pad([3, 0, 2, 1]), K: 4, total: 3, ranks: [1, 2, 4] },
   practice: { label: "Practice: 5 results, 4 relevant chunks exist", rels: pad([0, 1, 1, 0, 1]), K: 5, total: 4, ranks: [2, 1, 5] },
 };
 
@@ -66,7 +66,7 @@ export function buildMetricsLab(body, env, m) {
         "relevant chunks in the top K": String(relevantIn(rels, K)),
         "Recall@K = found / exist": recallAtK(rels, K, total),
         "Precision@K = found / K": precisionAtK(rels, K),
-        "Variant: hit rate@K (RAG deck's “Recall@k”)": hitRateAtK(rels, K),
+        "Variant: hit rate@K (common “Recall@k”)": hitRateAtK(rels, K),
         "reciprocal rank of this list": reciprocalRank(rels),
         "MRR over the three queries": mrr(ranks),
         "DCG@K": dcgAt(rels, K),

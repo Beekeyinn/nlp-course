@@ -2,14 +2,13 @@
 import { cooccurrence, tfidf, vocabulary } from "../../core/tfidf.js";
 import { addK, bigramProb, ngrams, perplexity, sentencePerplexity, sentenceProb, sentenceTokens, unigramProb } from "../../core/ngram.js";
 import { fmt, fmtVec } from "../../ui/format.js";
-import { h } from "../../ui/dom.js";
+import { esc, h } from "../../ui/dom.js";
 import { checkField, numInput } from "../../ui/forms.js";
 import { texMat } from "../../ui/katex.js";
 import { renderValues } from "../../ui/stepper.js";
 import { CAP_HINT, cappedInput, pairs } from "./lists.js";
 import { countsOf, problems, sentModel, tok } from "./problems.js";
 
-const esc = (t) => String(t).replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const sum = (v) => v.reduce((a, b) => a + b, 0);
 const bi = (m, prev, next, k = 0) => {
   const c = m.bigram.get(`${prev} ${next}`) ?? 0;
@@ -175,10 +174,11 @@ function restate(p, g) {
   return out;
 }
 
-function card(parent, env, p) {
+export function card(parent, env, p) {
   const { ctx } = env;
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
 
   const dl = h("dl", { class: "st-values" });
@@ -208,12 +208,12 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
-    p.prompt ? h("p", { class: "q-text" }, p.prompt) : null,
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
+    ...(p.prompt ? [h("p", { class: "q-text" }, p.prompt)] : []),
     h("p", { class: "q-text" }, p.ask),
     h("div", { class: "given" }, ...editors(p, g, change)),
     restated,
-    p.note ? h("p", { class: "q-note" }, p.note) : null,
+    ...(p.note ? [h("p", { class: "q-note" }, p.note)] : []),
     keySlot,
     checkers,
   );
@@ -227,7 +227,7 @@ export function buildExam(body, env) {
     problems.filter((p) => p.id.startsWith("var-")),
   ];
   exam.forEach((p) => card(body, env, p));
-  const lecturer = env.ctx.sections.collapsible(body, `The lecturer's problem bank: ${bank.length} items with their original numbers`);
+  const lecturer = env.ctx.sections.collapsible(body, `The original problem bank: ${bank.length} items with their original numbers`);
   bank.forEach((p) => card(lecturer, env, p));
   const extra = env.ctx.sections.collapsible(body, `More practice: ${more.length} problems in the exam's style`);
   more.forEach((p) => card(extra, env, p));

@@ -1,0 +1,186 @@
+/* Unit 5 subject pages. Tokens only (css/tokens.css). Builds on the Unit 1 figure rules (chips, bars, tables, svg frame) and the old module's lab and problem-card rules.
+   Colour carries meaning through --h (a data-hue from the palette) and is never alone: a printed word, a dashed or solid edge, or a key stays beside it. */
+@import url("./u1.css");
+@import url("../modules/foundation-rag.css");
+
+/* ---- hues: reads both sides / encoder, reads the left / decoder, stage and weight states, norm and rotation figures ---- */
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="mlm"],
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="enc"] { --h: var(--p-azure); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="ar"],
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="dec"] { --h: var(--p-vermilion); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="cross"] { --h: var(--p-violet); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="pre"] { --h: var(--p-amber); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="ft"] { --h: var(--p-teal); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="frozen"] { --h: var(--p-slate); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="train"] { --h: var(--p-green); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="loss"] { --h: var(--p-crimson); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="rms"] { --h: var(--p-teal); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="ln"] { --h: var(--p-amber); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="ink"] { --h: var(--ink); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="q"] { --h: var(--c-q); }
+.prep :is(.chip, .u1-sw, .u5-g)[data-hue="k"] { --h: var(--c-k); }
+
+/* ---- svg text and parts ---- */
+.prep .u1-svg .u5-t {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.prep .u1-svg .u5-sub {
+  font-size: 12px;
+  fill: var(--ink-muted);
+}
+
+.prep .u1-svg .u5-op {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.prep .u5-g {
+  --h: var(--rule-strong);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.prep .u5-box rect,
+.prep .u5-mat rect {
+  fill: color-mix(in srgb, var(--h) 14%, var(--surface-pop));
+  stroke: var(--h);
+  stroke-width: 2;
+}
+
+.prep .u5-arrow .u5-line {
+  fill: none;
+  stroke: var(--h);
+  stroke-width: 2;
+}
+
+.prep .u5-arrow .u5-head {
+  fill: var(--h);
+}
+
+.prep .u5-arrow.is-dashed .u5-line {
+  stroke-dasharray: 5 4;
+}
+
+/* words under the arcs: read (solid), hidden target (heavy), not readable (dashed) */
+.prep .u5-tok rect {
+  fill: var(--surface-pop);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+
+.prep .u5-tok.is-read rect {
+  fill: color-mix(in srgb, var(--h) 12%, var(--surface-pop));
+  stroke: var(--h);
+  stroke-width: 2;
+}
+
+.prep .u5-tok.is-target rect {
+  fill: color-mix(in srgb, var(--h) 24%, var(--surface-pop));
+  stroke: var(--h);
+  stroke-width: 4;
+}
+
+.prep .u5-tok.is-target text {
+  font-weight: 700;
+}
+
+.prep .u5-tok.is-blocked rect {
+  fill: none;
+  stroke-dasharray: 4 3;
+}
+
+.prep .u5-tok.is-blocked text {
+  fill: var(--ink-muted);
+}
+
+/* attention grids */
+.prep .u5-cell rect {
+  fill: color-mix(in srgb, var(--h) 30%, var(--surface-pop));
+  stroke: var(--h);
+}
+
+.prep .u5-cell.is-blocked rect {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-dasharray: 3 3;
+}
+
+.prep .u5-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.prep .u5-pair > * {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* plots: axes, curves, marked points */
+.prep .u5-axis,
+.prep .u5-ring {
+  fill: none;
+  stroke: var(--rule-strong);
+}
+
+.prep .u5-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.prep .u5-arc {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+
+.prep .u5-mark line {
+  stroke: var(--h);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.prep .u5-mark circle {
+  fill: var(--h);
+}
+
+/* LoRA slider and the three small matrices */
+.prep .u5-live {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.prep .u5-read {
+  margin: 0;
+  font-size: var(--fs-s);
+}
+
+.prep .u5-read .u1-bv {
+  font-weight: 600;
+}
+
+.prep .u5-mats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.prep .u5-mat-t {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.prep .u5-mat-t td {
+  padding: var(--sp-1) var(--sp-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.prep .u5-q-title {
+  margin: 0;
+  font: 600 var(--fs-s) var(--font-body);
+}

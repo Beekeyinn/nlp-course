@@ -23,16 +23,16 @@ const KINDS = {
       matrixEditor("K (keys)", g.K, { cls: "c-k", name: "K", onChange: (K) => change({ K }) }),
       matrixEditor("V (values)", g.V, { cls: "c-v", name: "V", onChange: (V) => change({ V }) }),
     ],
-    restate: (g) => ({ "given Q": g.q, "given K": g.K, "given V": g.V, "d_k": String(isMat(g.q) ? g.q[0].length : g.q.length) }),
+    restate: (g) => ({ "given Q": g.q, "given K": g.K, "given V": g.V, "dₖ": String(isMat(g.q) ? g.q[0].length : g.q.length) }),
     key(g, p) {
       const e = attention(g.q, g.K, g.V);
       return [
         { label: "scores", value: e.scores },
-        { label: "after dividing by √d_k", value: e.scaled },
+        { label: "after dividing by √dₖ", value: e.scaled },
         { label: "weights", value: e.weights, golden: p.golden?.weights },
         { label: "output, exact", value: e.output, golden: p.golden?.exact },
         { label: "output, hand method (weights rounded to 4 decimals)", value: attention(g.q, g.K, g.V, { roundDigits: 4 }).output, golden: p.golden?.hand },
-        { label: "weights without √d_k", value: attention(g.q, g.K, g.V, { scale: false }).weights },
+        { label: "weights without √dₖ", value: attention(g.q, g.K, g.V, { scale: false }).weights },
       ];
     },
     steps(g, part) {
@@ -41,7 +41,7 @@ const KINDS = {
       if (part === 0)
         return [
           () => ({ text: "<strong>Scores.</strong> Dot the query with each key. The rows of K are the keys.", tex: T`\q{Q}\k{K}^{\top}=${bm(g.q, "c-q")}${bm(transpose(g.K), "c-k")}=${row(e().scores)}` }),
-          () => ({ text: `<strong>Scale.</strong> d_k = ${dk}, so divide by √d_k = ${fmt(Math.sqrt(dk), 4)}.`, tex: T`\frac{${row(e().scores)}}{${fmt(Math.sqrt(dk), 4)}}=${row(e().scaled)}` }),
+          () => ({ text: `<strong>Scale.</strong> $d_k$ = ${dk}, so divide by $\\sqrt{d_k}$ = ${fmt(Math.sqrt(dk), 4)}.`, tex: T`\frac{${row(e().scores)}}{${fmt(Math.sqrt(dk), 4)}}=${row(e().scaled)}` }),
           () => {
             const w = e();
             if (isMat(w.scaled)) return { text: "<strong>Softmax</strong>, one row at a time.", tex: T`\mathrm{softmax}\,${row(w.scaled)}=${row(w.weights, "c-attn")}` };
@@ -67,7 +67,7 @@ const KINDS = {
     ],
     steps: (g) =>
       Array.from({ length: Math.ceil(g.d / 2) }, (_, i) => () => ({
-        text: `<strong>Pair i = ${i}.</strong> The angle is pos / 10000^(2·${i}/${g.d}) = ${fmt(g.pos * peOmega(i, g.d), 4)} radians. Dimension ${2 * i} takes the sine, dimension ${2 * i + 1} the cosine.`,
+        text: `<strong>Pair i = ${i}.</strong> The angle is pos / $10000^{2\\cdot ${i}/${g.d}}$ = ${fmt(g.pos * peOmega(i, g.d), 4)} radians. Dimension ${2 * i} takes the sine, dimension ${2 * i + 1} the cosine.`,
         tex: T`\pos{[\sin,\cos]}=${texRow(positionalEncoding(g.pos, g.d).slice(2 * i, 2 * i + 2), 4)}`,
       })),
   },
@@ -76,12 +76,12 @@ const KINDS = {
       const setHead = (i, k) => (v) => change({ heads: g.heads.map((hd, j) => (j === i ? { ...hd, [k]: v } : hd)) });
       return [
         controls(field("x", g.x, (x) => change({ x }))),
-        ...g.heads.map((hd, i) => controls(...["wq", "wk", "wv"].map((k) => field(`Head ${i + 1}: W_${k[1].toUpperCase()}`, hd[k], setHead(i, k))))),
+        ...g.heads.map((hd, i) => controls(...["wq", "wk", "wv"].map((k) => field(`Head ${i + 1}: $W_${k[1].toUpperCase()}$`, hd[k], setHead(i, k))))),
       ];
     },
     restate: (g) => ({
       "given x": String(g.x),
-      ...Object.fromEntries(g.heads.map((hd, i) => [`given head ${i + 1}: W_Q, W_K, W_V`, [hd.wq, hd.wk, hd.wv]])),
+      ...Object.fromEntries(g.heads.map((hd, i) => [`given head ${i + 1}: $W_Q$, $W_K$, $W_V$`, [hd.wq, hd.wk, hd.wv]])),
     }),
     key(g, p) {
       const r = multiHeadScalar(g.x, g.heads);
@@ -98,7 +98,7 @@ const KINDS = {
       ...g.heads.map((_, i) => () => {
         const hd = multiHeadScalar(g.x, g.heads).heads[i];
         return {
-          text: `<strong>Head ${i + 1}.</strong> q = x·W_Q = ${nz(hd.q)}, k = x·W_K = ${nz(hd.k)}, v = x·W_V = ${nz(hd.v)}. The score q·k = ${nz(hd.score)}, but there is only one token, so softmax over one score is exactly ${nz(hd.weight)}. Output = ${nz(hd.weight)} × v = ${nz(hd.output)}.`,
+          text: `<strong>Head ${i + 1}.</strong> q = x·$W_Q$ = ${nz(hd.q)}, k = x·$W_K$ = ${nz(hd.k)}, v = x·$W_V$ = ${nz(hd.v)}. The score q·k = ${nz(hd.score)}, but there is only one token, so softmax over one score is exactly ${nz(hd.weight)}. Output = ${nz(hd.weight)} × v = ${nz(hd.output)}.`,
         };
       }),
       () => ({ text: "<strong>Concatenate</strong> the head outputs side by side.", tex: T`\mathrm{Concat}=${texRow(multiHeadScalar(g.x, g.heads).concat, 4, "c-v")}` }),
@@ -107,11 +107,11 @@ const KINDS = {
   mask: {
     editors: (g, change) => [
       matrixEditor("S (raw scores, row = query)", g.S, { cls: "c-attn", name: "S", onChange: (S) => change({ S }) }),
-      controls(field("d_k", g.dk, (dk) => change({ dk: Math.max(1, dk) }), { min: 1, max: 1024 })),
+      controls(field("dₖ", g.dk, (dk) => change({ dk: Math.max(1, dk) }), { min: 1, max: 1024 })),
     ],
     restate: (g) => ({
       "given scores S": g.S,
-      "S after ÷ √d_k and the causal mask, −∞ cells (masked)": scoresToWeights(g.S, g.dk, { mask: causalMask(g.S.length) }).scaled,
+      "S after ÷ √dₖ and the causal mask, −∞ cells (masked)": scoresToWeights(g.S, g.dk, { mask: causalMask(g.S.length) }).scaled,
     }),
     key(g) {
       const r = scoresToWeights(g.S, g.dk, { mask: causalMask(g.S.length) });
@@ -124,7 +124,7 @@ const KINDS = {
     steps: (g) => {
       const r = () => scoresToWeights(g.S, g.dk, { mask: causalMask(g.S.length) });
       return [
-        () => ({ text: `<strong>Scale and mask.</strong> Divide by √d_k = ${fmt(Math.sqrt(g.dk), 4)}, then add −∞ above the diagonal.`, tex: T`\hat S=${texMat(r().scaled, 4)}` }),
+        () => ({ text: `<strong>Scale and mask.</strong> Divide by $\\sqrt{d_k}$ = ${fmt(Math.sqrt(g.dk), 4)}, then add −∞ above the diagonal.`, tex: T`\hat S=${texMat(r().scaled, 4)}` }),
         ...[1, 2].map((i) => () => ({ text: `<strong>Row ${i + 1}.</strong> Softmax over the allowed entries; the −∞ ones become 0 and the rest renormalise.`, tex: T`\mathrm{softmax}(${texRow(r().scaled[i], 4)})=${texRow(r().weights[i], 4, "c-attn")}` })),
       ];
     },
@@ -133,11 +133,12 @@ const KINDS = {
 
 const fmtFlat = (v) => `[${[].concat(v).flat(Infinity).map((x) => fmt(x, 4)).join(", ")}]`;
 
-function card(parent, env, p) {
+export function card(parent, env, p) {
   const { ctx } = env;
   const kind = KINDS[p.kind];
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
 
   const dl = h("dl", { class: "st-values" });
@@ -166,8 +167,8 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
-    p.prompt ? h("p", { class: "q-text" }, p.prompt) : null,
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
+    ...(p.prompt ? [h("p", { class: "q-text" }, p.prompt)] : []),
     h("p", { class: "q-text" }, p.ask),
     h("div", { class: "given" }, ...kind.editors(g, change)),
     restated,

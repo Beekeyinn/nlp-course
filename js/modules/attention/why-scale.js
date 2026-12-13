@@ -49,7 +49,7 @@ function buildSampling(body, env) {
     renderValues(
       dl,
       {
-        "d_k": String(dk),
+        "dₖ": String(dk),
         "Var(q·k), raw": d.raw.variance,
         "Var(q·k), scaled": d.scaled.variance,
         "largest weight, raw (mean)": d.raw.meanMax,
@@ -69,7 +69,7 @@ function buildJacobian(body, env) {
   const st = store({ gap: 3 });
   const fig = env.visual(body, "softmax-jacobian", {
     title: "Softmax gradient vanishes when one score wins",
-    caption: `Two scores, z₁ and z₂. Slide the gap z₁ − z₂ and watch the ${dfn("gradient")} ∂a₁/∂z₁ = a₁(1 − a₁) collapse. The table is the softmax ${dfn("jacobian")}; a near-zero slope is a ${dfn("vanishing gradient")}.`,
+    caption: `Two scores, z₁ and z₂. Shift the gap z₁ − z₂ and watch the ${dfn("gradient")} ∂a₁/∂z₁ = a₁(1 − a₁) collapse. The table is the softmax ${dfn("jacobian")}; a near-zero slope is a ${dfn("vanishing gradient")}.`,
   });
   const gapField = rangeField("Gap z₁ − z₂", { min: 0, max: 12, step: 0.1, value: 3, show: (v) => v.toFixed(1) }, (gap) => st.set({ gap }));
   const plotEl = h("div", { class: "plot-slot" });

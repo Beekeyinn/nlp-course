@@ -7,7 +7,7 @@ import { drawTrellis } from "./trellis.js";
 
 const argmax = (v) => v.reduce((k, x, i) => (x > v[k] ? i : k), 0);
 
-function stepsFor(v) {
+export function stepsFor(v) {
   const { hmm, words, obs, vit, log } = v;
   const n = words.length;
   const names = hmm.states;

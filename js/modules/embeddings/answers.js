@@ -87,7 +87,7 @@ export function sgnsAnswer() {
     mistakes: [
       "Forgetting that there are two tables, E and U, and which one is kept.",
       "Writing the full softmax as if it were negative sampling.",
-      "Sampling negatives uniformly or by raw counts; the slides' sampler uses the 3/4 power (standard form, not on the slides).",
+      "Sampling negatives uniformly or by raw counts; the standard sampler uses the 3/4 power (standard form).",
       "Giving negatives the label 1. Negatives are label 0.",
       "Mixing up skip-gram (centre predicts context) and CBOW (context predicts centre).",
     ],

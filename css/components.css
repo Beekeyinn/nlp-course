@@ -60,8 +60,7 @@ details.collapsible[open] {
 
 [data-prose],
 .in-words,
-.intuition,
-.source {
+.intuition {
   max-width: var(--w-prose);
 }
 
@@ -71,11 +70,6 @@ details.collapsible[open] {
   background: var(--surface-raised);
   border: 1px solid var(--rule);
   border-radius: var(--r-m);
-}
-
-.source {
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
 }
 
 .visual {
@@ -95,6 +89,44 @@ details.collapsible[open] {
 .formula {
   margin: var(--sp-3) 0 0;
   overflow-x: auto;
+  scrollbar-gutter: stable;
+}
+
+/* Scroll cue: content fades out on a side that has more to scroll to. Scroll-driven, so no JS. Only engines with scroll-driven animations get the mask;
+   elsewhere the formula stays plain (still scrolls, focusable via watchOverflow). Timeline is inactive when it fits, so no fade then. */
+@supports (animation-timeline: scroll()) {
+  .formula {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    animation: formula-fade-l linear both, formula-fade-r linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range: 0 1.5rem, calc(100% - 1.5rem) 100%;
+  }
+}
+
+@property --fade-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes formula-fade-l {
+  from { --fade-l: 0px; }
+  to { --fade-l: 1.5rem; }
+}
+
+@keyframes formula-fade-r {
+  from { --fade-r: 1.5rem; }
+  to { --fade-r: 0px; }
+}
+
+.formula:focus-visible {
+  outline-offset: -3px; /* inside the box: the mask would clip an outer ring */
 }
 
 .formula .katex-display {
@@ -256,6 +288,9 @@ details.collapsible[open] {
 /* ---- dataflow ---- */
 .dataflow {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* implicit column would size to the SVG width and overflow narrow pages */
+  max-inline-size: 100%;
+  min-inline-size: 0;
   gap: var(--sp-3);
   padding: var(--sp-4);
   background: var(--surface-raised);
@@ -268,6 +303,7 @@ details.collapsible[open] {
 }
 
 .df-scroll {
+  max-inline-size: 100%;
   overflow-x: auto;
   background: var(--surface);
   border: 1px solid var(--rule);
@@ -278,6 +314,18 @@ details.collapsible[open] {
   min-width: calc(var(--df-w) * 0.8px); /* below this, scroll sideways: text stays readable */
   max-width: calc(var(--df-w) * 1.25px);
   margin-inline: auto;
+}
+
+/* Cue: shown only while the stage overflows its box (dataflow.js toggles .is-wide). aria-hidden: the stage is keyboard-reachable box by box. */
+.df-cue {
+  display: none;
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.df-frame.is-wide > .df-cue {
+  display: block;
 }
 
 .df-svg {
@@ -342,6 +390,24 @@ details.collapsible[open] {
 
 .df-packet {
   pointer-events: none;
+}
+
+/* in a pane the part's colour marks what is running: the active box, its edge and a packet with no concept colour */
+.pane .df-edge.is-active .df-line {
+  stroke: var(--part-c);
+}
+
+.pane .df-box[data-active] {
+  background: color-mix(in srgb, var(--part-c) 14%, var(--surface-pop));
+  border-color: var(--box-c, var(--part-c));
+}
+
+.pane .df-packet.is-plain rect {
+  stroke: var(--part-c);
+}
+
+.pane .df-packet.is-plain .df-pk-label {
+  fill: var(--part-c);
 }
 
 .df-packet rect {
@@ -624,12 +690,24 @@ dfn[data-term] {
   font-weight: 600;
 }
 
-.ck-result.is-ok {
-  color: var(--ok);
+/* verdict: tinted box and coloured edge; the words "Correct" and "Not yet" stay in ink, so the colour is never the message */
+.ck-result.is-ok,
+.ck-result.is-bad {
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 4px solid var(--success);
+  border-radius: var(--r-s);
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
 }
 
 .ck-result.is-bad {
-  color: var(--bad);
+  border-left-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+}
+
+.ck-result:empty {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .ck-steps {
@@ -773,6 +851,7 @@ dfn[data-term] {
   font-family: var(--font-mono);
 }
 
+:where(.given-texts input[type="text"]),
 :where(.fld-wide input[type="text"]) {
   width: min(100%, calc(var(--w-pop) * 1.6));
 }
@@ -864,6 +943,7 @@ textarea[aria-invalid="true"]:focus-visible {
 
 .mat-ed {
   display: grid;
+  justify-items: start; /* stretch would detach the right bracket of the inline-grid .mat */
   gap: var(--sp-1);
 }
 
@@ -926,11 +1006,6 @@ textarea[aria-invalid="true"]:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
-}
-
-.q-src {
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
 }
 
 .q-text {
@@ -1199,6 +1274,355 @@ pre {
   }
 }
 
+/* ---- subject page: parts, beats, sticky pane (js/ui/subject.js, pane.js, scrolly.js). DESIGN.md s4, s7 ---- */
+.subject {
+  container: subject / inline-size;
+}
+
+.subj-idea {
+  max-width: var(--w-prose);
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-display);
+  font-size: var(--fs-l);
+  line-height: 1.4;
+}
+
+.subj-part {
+  --part-c: var(--accent);
+  margin: var(--sp-7) 0;
+}
+
+/* each part has its own colour: a small bar before the heading, the beat rule and the figure's top edge. The heading still says the part. */
+.subj-part[data-section="theory"] { --part-c: var(--part-theory); }
+.subj-part[data-section="dataflow"] { --part-c: var(--part-dataflow); }
+.subj-part[data-section="step"] { --part-c: var(--part-step); }
+.subj-part[data-section="exam"] { --part-c: var(--part-exam); }
+.subj-part[data-section="trainer"] { --part-c: var(--part-trainer); }
+
+.subj-part > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 0;
+}
+
+.subj-part > h2::before {
+  content: "";
+  flex: none;
+  inline-size: 0.35rem;
+  block-size: 1.2em;
+  background: var(--part-c);
+  border-radius: var(--r-s);
+}
+
+/* stacked by default: figure above its text, nothing sticky. The wide rules below add the second column. */
+.part-grid {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.part-grid > * {
+  min-width: 0;
+}
+
+.part-grid:not([data-figure]) > .part-text {
+  max-width: var(--w-prose);
+}
+
+.part-text {
+  outline: none;
+}
+
+.beats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.beat {
+  padding: var(--sp-2) 0 var(--sp-2) var(--sp-4);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+/* active beat: a heavy rule in the part's colour (the weight, the aria-current and the label carry it too) */
+.beat[data-active] {
+  box-shadow: inset 4px 0 0 var(--part-c);
+}
+
+.beat-label {
+  margin: 0;
+  font-size: var(--fs-m);
+}
+
+.beat-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.beat-text {
+  max-width: var(--w-prose);
+}
+
+.beat-text > :last-child {
+  margin-bottom: 0;
+}
+
+/* theory bullets: short, one idea each */
+.beat-points {
+  margin: 0 0 var(--sp-2);
+  padding-left: 1.25em;
+}
+
+.beat-points > li {
+  margin-bottom: var(--sp-1);
+}
+
+/* item pitfall: tinted box, tinted hairline; "Pitfall" tag = real cue, colour only supports */
+.pitfalls {
+  display: grid;
+  gap: var(--sp-2);
+  margin-block: var(--sp-3);
+}
+
+.pitfall {
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-s);
+  background: color-mix(in srgb, var(--part-pitfalls) 10%, var(--surface-pop));
+  border: 1px solid color-mix(in srgb, var(--part-pitfalls) 45%, var(--rule));
+  border-radius: var(--r-s);
+}
+
+.pitfall > p {
+  margin: 0;
+}
+
+.pitfall-lead {
+  font-weight: 700;
+}
+
+.pitfall-tag {
+  margin-right: var(--sp-2);
+  padding: 0 var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--part-pitfalls);
+  border-radius: var(--r-s);
+}
+
+.pitfall-text {
+  margin-top: var(--sp-1);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-3);
+  background: color-mix(in srgb, var(--part-c) 6%, var(--surface-raised));
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--part-c);
+  border-radius: var(--r-m);
+}
+
+/* the pane is the frame: a stepper or data flow inside it drops its own */
+.pane .stepper,
+.pane .dataflow {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.pane-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* spoken only: label plus first sentence. Seen, the beat text is directly under (stacked) or beside (pinned) the figure and would repeat it. */
+.pane-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pane-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.pane-count,
+.pane-mode {
+  font-size: var(--fs-s);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* follow chip only where the pane is pinned; state is also said in words beside it */
+.pane-follow {
+  display: none;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+
+.pane-chip[aria-pressed="true"] {
+  background: var(--surface-sunk);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.pane-note {
+  margin: 0;
+  padding: var(--sp-4);
+  color: var(--ink-muted);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--r-m);
+}
+
+.pane-loading {
+  min-height: 12rem;
+}
+
+.pane-loading span:not(.sr-only) {
+  display: block;
+  height: var(--sp-3);
+  margin: var(--sp-2) 0;
+  background: var(--surface-sunk);
+  border-radius: var(--r-s);
+}
+
+.pane-loading span:nth-child(2) { width: 90%; }
+.pane-loading span:nth-child(3) { width: 72%; }
+.pane-loading span:nth-child(4) { width: 55%; }
+
+/* visible only when it has focus */
+.skip-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-text:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+  overflow: visible;
+  clip-path: none;
+  font: inherit;
+  font-size: var(--fs-s);
+  color: var(--surface);
+  background: var(--ink);
+  border: 0;
+  border-radius: var(--r-m);
+}
+
+/* Wide: content column >= 50rem and a viewport >= 36rem tall. Beats left, figure pinned right, released at the part's end. */
+@container subject (min-width: 50rem) {
+  @media (min-height: 36rem) {
+    .part-grid[data-figure] {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-areas: "text pane";
+      gap: var(--sp-6);
+      align-items: start;
+    }
+
+    .part-grid[data-figure] > .part-text {
+      grid-area: text;
+      max-width: var(--w-beat);
+    }
+
+    .part-grid[data-figure] > .pane {
+      grid-area: pane;
+      position: sticky;
+      top: var(--figure-top);
+      max-block-size: var(--figure-max-h);
+    }
+
+    /* text centred in its box: the box (not the text) is what scroll sync measures, so the active band is unchanged */
+    .beat[data-drives] {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-block-size: clamp(7rem, 20svh, 11rem); /* short one-sentence beats: label + text + rhythm gap, not a screen of blank column; taller text still sets its own height */
+    }
+
+    /* label-only step beat: just label plus rhythm gap; beats stay contiguous so the scroll band always holds one */
+    .beat[data-drives][data-bare] {
+      min-block-size: clamp(4rem, 11svh, 6.5rem);
+    }
+
+    .pane-follow {
+      display: inline-flex;
+    }
+  }
+}
+
+/* ---- Check page (js/ui/check.js) ---- */
+.chk-list {
+  max-width: var(--w-prose);
+}
+
+.chk-q {
+  margin: var(--sp-5) 0;
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--rule);
+}
+
+.chk-stem {
+  margin-block-end: var(--sp-2);
+  font-weight: 400;
+  font-size: var(--fs-m);
+}
+
+.chk-q h2 {
+  margin-top: 0;
+  font-size: var(--fs-l);
+}
+
+.chk-foot {
+  max-width: var(--w-prose);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--rule);
+}
+
+.chk-summary {
+  font-weight: 700;
+}
+
+.chk-missed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  list-style: none;
+}
+
 /* ---- dev page ---- */
 .dev-page {
   max-width: var(--w-content);
@@ -1211,4 +1635,37 @@ pre {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
+}
+
+/* Trainer parts: a wide KaTeX formula must scroll inside its own box, not set the grid track width and widen the page (WCAG 1.4.10 at 320px). Was .prep-only in u8.css. */
+:is(.tr-view, .tr-answer, .tr-part, .tr-body, .tr-bar) {
+  min-width: 0;
+  max-inline-size: 100%;
+}
+
+:is(.tr-view, .tr-answer, .tr-part, .tr-body) :is(.formula, .katex-display:not(.formula .katex-display)) {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+/* ---- exam problem heading: "Problem N . title" + one marks pill (js/units/u1/parts.js examItem). Problems 2+ fold into details.collapsible. ---- */
+.problem + .problem {
+  margin-top: var(--sp-4);
+}
+
+details.collapsible.problem > summary.exam-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.exam-h {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: var(--fs-m);
+}
+
+details.collapsible.problem > .u1-exam {
+  padding-top: var(--sp-2);
 }

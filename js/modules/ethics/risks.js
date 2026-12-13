@@ -16,7 +16,7 @@ export const RISK_TABLE = [
 export function buildRisks(body, env) {
   const fig = env.visual(body, "risk-match", {
     title: "Match each scenario to its risk",
-    caption: `The lecturer's quiz (${dfn("hallucination")}, ${dfn("unfair bias", "bias")}, ${dfn("misinformation")}, ${dfn("data leakage")}). Choose a risk for each scenario; the verdict appears as you choose.`,
+    caption: `The risk-matching quiz (${dfn("hallucination")}, ${dfn("unfair bias", "bias")}, ${dfn("misinformation")}, ${dfn("data leakage")}). Choose a risk for each scenario; the verdict appears as you choose.`,
   });
   const key = SCENARIOS.map((s) => s.risk);
   const chosen = SCENARIOS.map(() => null);
@@ -54,7 +54,7 @@ export function buildRisks(body, env) {
   const ref = h(
     "details",
     { class: "collapsible" },
-    h("summary", {}, "The four risks at a glance (from the slides)"),
+    h("summary", {}, "The four risks at a glance ()"),
     h(
       "div",
       { class: "sec-body" },
@@ -68,7 +68,6 @@ export function buildRisks(body, env) {
           h("tbody", {}, ...RISK_TABLE.map((r) => h("tr", {}, h("th", { scope: "row" }, r.risk), h("td", {}, r.meaning), h("td", {}, r.how), h("td", {}, r.impact), h("td", {}, r.control)))),
         ),
       ),
-      h("p", { class: "cs-note" }, "Source: class_materials/Key_risk.jpg, bias.jpg, AI_Hallunication.jpg, misInformation.jpg, Data_leakage_risk.jpg, Ethical_usecase.jpg, AI_SAFE_USe.jpg, Organization_approved_.jpg (NTU-branded slides, not KU material)."),
     ),
   );
   fig.append(ref);

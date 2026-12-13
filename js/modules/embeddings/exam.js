@@ -107,21 +107,26 @@ const STEPS = {
   },
 };
 
+// Readable labels for raw given keys; keys stay unchanged (answers read g[key]). Unmapped keys show as-is.
+const GIVEN_LABELS = { nMin: "Smallest n-gram length", nMax: "Largest n-gram length", boundary: "Boundary markers (1 = on, 0 = off)" };
+const labelOf = (k) => GIVEN_LABELS[k] ?? k;
+
 // limits: optional { key: { min, max } } so a nudged input stays in a range where outputs still move.
 function editors(g, change, limits = {}) {
   return Object.entries(g).map(([k, v]) => {
     // default bounds keep a typo from feeding a huge number into the answers; per-problem limits win
-    if (typeof v === "number") return h("label", { class: "fld" }, h("span", { class: "fld-l" }, k), numInput(v, k, (x) => change({ [k]: x }), { min: -1e6, max: 1e6, ...limits[k] }));
+    if (typeof v === "number") return h("label", { class: "fld" }, h("span", { class: "fld-l" }, labelOf(k)), numInput(v, labelOf(k), (x) => change({ [k]: x }), { min: -1e6, max: 1e6, ...limits[k] }));
     // free text feeds a vocabulary and one-hot table: 200 characters is about 40 words
-    if (typeof v === "string") return textField(k, v, (x) => change({ [k]: x }), { wide: true, maxLength: 200 }).el;
-    return matrixEditor(k, v, { cls: "c-emb", name: k, onChange: (x) => change({ [k]: x }) });
+    if (typeof v === "string") return textField(labelOf(k), v, (x) => change({ [k]: x }), { wide: true, maxLength: 200 }).el;
+    return matrixEditor(labelOf(k), v, { cls: "c-emb", name: labelOf(k), onChange: (x) => change({ [k]: x }) });
   });
 }
 
-function card(parent, env, p) {
+export function card(parent, env, p) {
   const { ctx } = env;
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
   const dl = h("dl", { class: "st-values" });
   const checkers = h("div", { class: "checkers" });
@@ -145,10 +150,10 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
-    p.prompt ? h("p", { class: "q-text" }, p.prompt) : null,
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
+    ...(p.prompt ? [h("p", { class: "q-text" }, p.prompt)] : []),
     h("p", { class: "q-text" }, p.ask),
-    p.type === "theory" ? h("p", { class: "fld-l" }, "The model answer and marking scheme are in the 10-mark answer trainer below.") : null,
+    ...(p.type === "theory" ? [h("p", { class: "fld-l" }, "The model answer and marking scheme are in the 10-mark answer trainer below.")] : []),
     h("div", { class: "given" }, ...editors(g, change, p.limits)),
     checkers,
   );

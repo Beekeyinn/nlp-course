@@ -21,13 +21,13 @@ export function buildMorph(body, env) {
   const st = store({ words: DEFAULT_WORDS, pos: "n" });
   const fig = env.visual(body, "stem-lemma", {
     title: "Stemming vs lemmatization",
-    caption: `A ${dfn("stemmer")} chops endings with fixed rules, so its output may not be a word. A ${dfn("lemmatizer")} looks the word up in a ${dfn("lexicon", "dictionary")} and needs the ${dfn("part of speech", "part of speech")}. Both are small teaching subsets here, not NLTK. The slides print their own outputs; those are quoted, not re-run.`,
+    caption: `A ${dfn("stemmer")} chops endings with fixed rules, so its output may not be a word. A ${dfn("lemmatizer")} looks the word up in a ${dfn("lexicon", "dictionary")} and needs the ${dfn("part of speech", "part of speech")}. Both are small teaching subsets here, not NLTK. The textbook prints their own outputs; those are quoted, not re-run.`,
   });
   const wordsF = capField("Words (separated by spaces)", st.get().words, (words) => st.set({ words }), { wide: true });
   const posF = selectField("Part of speech given to the lemmatizer", POS_OPTIONS, st.get().pos, (pos) => st.set({ pos }));
   const dl = h("dl", { class: "st-values" });
   const tbody = h("tbody");
-  const head = ["Word", "Stem", "Rules that fired", "Slides print", "Lemma", "How the lemma was found"].map((t) => h("th", { scope: "col" }, t));
+  const head = ["Word", "Stem", "Rules that fired", "Textbook prints", "Lemma", "How the lemma was found"].map((t) => h("th", { scope: "col" }, t));
   fig.append(h("div", { class: "ctl-row" }, wordsF.el, posF.el), dl, scrollRegion("Each word, stemmed and lemmatized; scrolls sideways when narrow", h("table", { class: "data-table" }, h("caption", {}, "Each word, stemmed and lemmatized"), h("thead", {}, h("tr", {}, ...head)), tbody)));
 
   function render() {
@@ -44,7 +44,7 @@ export function buildMorph(body, env) {
       "distinct lemmas": int(new Set(rows.map((r) => r.l.lemma)).size),
       "stems that are not the word itself": int(rows.filter((r) => r.s.stem !== r.w.toLowerCase()).length),
       "lemmas that are not the word itself": int(rows.filter((r) => r.l.lemma !== r.w.toLowerCase()).length),
-      "stems equal to the slide output": `${int(known.filter((r) => r.printed === r.s.stem).length)} of ${int(known.length)}`,
+      "stems equal to the textbook output": `${int(known.filter((r) => r.printed === r.s.stem).length)} of ${int(known.length)}`,
     }, ["distinct stems", "distinct lemmas"]);
     tbody.replaceChildren(
       ...rows.map((r) =>

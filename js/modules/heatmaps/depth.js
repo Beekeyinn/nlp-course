@@ -40,10 +40,10 @@ export function buildResearch(body, env) {
   render(st.get());
 
   const a = collapsible(body, "Ordering rows and columns");
-  a.append(h("p", { html: "A heatmap of an unordered matrix can hide structure. Reordering rows and columns so similar ones sit together (clustering, or seriation) turns scattered cells into visible blocks. The data is unchanged; only the picture is. Not covered in slides." }));
+  a.append(h("p", { html: "A heatmap of an unordered matrix can hide structure. Reordering rows and columns so similar ones sit together (clustering, or seriation) turns scattered cells into visible blocks. The data is unchanged; only the picture is." }));
   const b = collapsible(body, "Beyond raw attention: attribution");
   b.append(
-    h("p", { html: "Raw attention weights are not a measured effect. Attribution methods ask the model directly: remove or perturb a token and see how the output moves, or follow gradients back to the input (for example integrated gradients). Attention rollout multiplies maps across layers to follow information that mixes. Each has its own caveats. Not covered in slides." }),
+    h("p", { html: "Raw attention weights are not a measured effect. Attribution methods ask the model directly: remove or perturb a token and see how the output moves, or follow gradients back to the input (for example integrated gradients). Attention rollout multiplies maps across layers to follow information that mixes. Each has its own caveats." }),
   );
   const c = collapsible(body, "Toy-scale caveats");
   c.append(

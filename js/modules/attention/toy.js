@@ -4,7 +4,7 @@ import { h, store } from "../../ui/dom.js";
 import { maxOf } from "../../core/num.js";
 
 export const D_MODEL = 4;
-export const D_FF = 16; // 4 x d_model, as in the slides
+export const D_FF = 16; // 4 x d_model, as usual
 
 // Dims = [noun, verb, animal, tech]. Aligned across languages so cross-attention has something to find.
 export const SRC_VOCAB = {

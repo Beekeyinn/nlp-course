@@ -159,11 +159,12 @@ const KINDS = {
   },
 };
 
-function card(parent, env, p) {
+export function card(parent, env, p) {
   const { ctx } = env;
   const kind = KINDS[p.kind];
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
 
   const dl = h("dl", { class: "st-values" });
@@ -191,10 +192,10 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
-    p.prompt ? h("p", { class: "q-text" }, p.prompt) : null,
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
+    ...(p.prompt ? [h("p", { class: "q-text" }, p.prompt)] : []),
     h("p", { class: "q-text" }, p.ask),
-    p.type === "theory" ? h("p", { class: "cs-note" }, "Write the essay on paper first, then compare it with the model answer in the trainer below. The worked part is a live check.") : null,
+    ...(p.type === "theory" ? [h("p", { class: "cs-note" }, "Write the essay on paper first, then compare it with the model answer in the trainer below. The worked part is a live check.")] : []),
     h("div", { class: "given" }, ...kind.editors(g, change)),
     restated,
     key.el,

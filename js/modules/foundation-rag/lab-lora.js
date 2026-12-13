@@ -13,7 +13,7 @@ export function buildLora(body, env) {
   const st = store({ d: 4096, k: 4096, r: 8, targets: 2, layers: 32, classes: 2, rd: 2, alpha: 16 });
   const fig = env.visual(body, "lora", {
     title: "LoRA: learn a small update, not the whole matrix",
-    caption: `${dfn("lora")} freezes the pretrained matrix W₀ (d × k) and trains two thin matrices B (d × r) and A (r × k). Only d·r + r·k numbers are trained: ${dfn("peft", "parameter-efficient fine-tuning")}. Source slide: 4096 × 4096 with r = 8.`,
+    caption: `${dfn("lora")} freezes the pretrained matrix W₀ (d × k) and trains two thin matrices B (d × r) and A (r × k). Only d·r + r·k numbers are trained: ${dfn("peft", "parameter-efficient fine-tuning")}. Worked example: 4096 × 4096 with r = 8.`,
   });
   const dF = numField("d (rows of W₀)", 4096, (v) => st.set({ d: Math.max(1, Math.round(v)) }), { min: 1, max: 65536, step: 1 });
   const kF = numField("k (columns of W₀)", 4096, (v) => st.set({ k: Math.max(1, Math.round(v)) }), { min: 1, max: 65536, step: 1 });

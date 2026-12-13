@@ -3,6 +3,7 @@ import { h, recheckOverflow, s, silently, speak, uid, watchOverflow } from "./do
 import { fmtAny } from "./format.js";
 import { onReducedMotionChange, reducedMotion, tokenMs } from "./env.js";
 import { tex } from "./katex.js";
+import { tween } from "./motion.js";
 
 // 16x16 authored icons, one stroke weight.
 const ICONS = {
@@ -78,8 +79,11 @@ export function createTransport(parent, { onReset, onBack, onPlay, onPause, onSt
 }
 
 // values: { name: number | number[] | number[][] | string } -> <dl>; keys in `hl` are emphasised.
-export function renderValues(dl, values, hl = []) {
+// tick: a highlighted number that changed counts from its old text to the new one (concept motion); off for silent redraws.
+const NUM = /^-?\d+(\.\d+)?$/;
+export function renderValues(dl, values, hl = [], { tick = false } = {}) {
   const mark = new Set([].concat(hl ?? []));
+  const was = new Map([...dl.children].map((kv) => [kv.firstChild?.textContent, kv.lastChild?.textContent]));
   dl.replaceChildren(
     ...Object.entries(values ?? {}).map(([k, v]) =>
       h(
@@ -90,6 +94,13 @@ export function renderValues(dl, values, hl = []) {
       ),
     ),
   );
+  if (!tick) return;
+  for (const kv of dl.children) {
+    const [dd, from, to] = [kv.lastChild, was.get(kv.firstChild.textContent), kv.lastChild.textContent];
+    if (!kv.classList.contains("is-hl") || !NUM.test(from ?? "") || !NUM.test(to) || from === to) continue;
+    const dec = to.split(".")[1]?.length ?? 0;
+    tween(dd, Number(from), Number(to), { dur: 320, fmt: (n) => n.toFixed(dec) });
+  }
 }
 
 /** createStepper(root, steps, {onStep}): step = {label, caption, latex?, values?, highlight?}; onStep(step, i, {silent}). */
@@ -160,13 +171,14 @@ export function createStepper(root, steps, { onStep } = {}) {
     if (st.latex) tex(latexEl, st.latex, { display: true });
     else latexEl.replaceChildren();
     recheckOverflow(latexEl);
-    renderValues(valuesEl, st.values, st.highlight);
+    renderValues(valuesEl, st.values, st.highlight, { tick: !silent });
     onStep?.(st, idx, { silent });
   }
 
-  function goTo(i) {
+  // silent: scroll-driven change, caption not announced
+  function goTo(i, { silent = false } = {}) {
     idx = Math.max(0, Math.min(i, steps.length - 1));
-    render();
+    render(silent);
   }
   const next = () => goTo(idx + 1);
   const back = () => goTo(idx - 1);

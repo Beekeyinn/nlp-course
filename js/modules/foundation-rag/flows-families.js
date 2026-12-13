@@ -163,7 +163,7 @@ export function buildFamilyFlows(body, env, mountFlow) {
     ["3. BERT: encoder, masked language model", `Same three words, one hidden. ${dfn("bert")} is ${dfn("encoder-only")}: it reads both sides to fill the ${dfn("mask token", "[MASK]")}. The weights are ${dfn("untrained")}.`, bertSpec, READOUT.bert],
     ["4. GPT: decoder, next word", `${dfn("gpt")} is ${dfn("decoder-only")}: a ${dfn("causal mask")} hides the future and the model predicts the next word. The weights are ${dfn("untrained")}.`, gptSpec, READOUT.gpt],
     ["5. T5: encoder-decoder, text to text", `${dfn("t5")} reads the source with an encoder and writes the output with a decoder that consults the encoder through ${dfn("cross-attention")}.`, t5Spec, READOUT.t5],
-    ["6. LLaMA: a modern decoder", `Same decoder idea as GPT, with three changes: ${dfn("rmsnorm", "RMSNorm")}, ${dfn("rope", "RoPE")} for position and ${dfn("swiglu", "SwiGLU")} for the feed-forward block. Not covered in slides: these internals.`, llamaSpec, READOUT.llama],
+    ["6. LLaMA: a modern decoder", `Same decoder idea as GPT, with three changes: ${dfn("rmsnorm", "RMSNorm")}, ${dfn("rope", "RoPE")} for position and ${dfn("swiglu", "SwiGLU")} for the feed-forward block. Extension: these internals.`, llamaSpec, READOUT.llama],
   ];
   specs.forEach(([title, caption, spec, readout]) => mountFlow(body, env, { ...common, title, caption, spec, readout, fields: tokenFields(st, env) }));
 }

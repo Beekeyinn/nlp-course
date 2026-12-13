@@ -43,11 +43,11 @@ export function buildResearch(body, env) {
 
   const a = collapsible(body, "Sequential steps and why transformers took over");
   a.append(
-    h("p", { html: "An LSTM needs h<sub>t-1</sub> before it can compute step t, so a sequence of n words takes n steps one after another, however many processors you have. Attention scores every pair of words at once, which fits GPUs well, at a cost of n × n scores. This is the main reason attention replaced recurrence at scale. Not covered in slides." }),
+    h("p", { html: "An LSTM needs h<sub>t-1</sub> before it can compute step t, so a sequence of n words takes n steps one after another, however many processors you have. Attention scores every pair of words at once, which fits GPUs well, at a cost of n × n scores. This is the main reason attention replaced recurrence at scale." }),
   );
   const b = collapsible(body, "Gradient clipping and exploding gradients");
   b.append(
-    h("p", { html: "The forget gate stops the cell-state gradient from vanishing, but products of weights can still explode. The usual remedy is to rescale the whole gradient whenever its length exceeds a limit c, so the direction is kept and the step size is capped. Not covered in slides." }),
+    h("p", { html: "The forget gate stops the cell-state gradient from vanishing, but products of weights can still explode. The usual remedy is to rescale the whole gradient whenever its length exceeds a limit c, so the direction is kept and the step size is capped." }),
   );
   const c = collapsible(body, "Toy-scale caveats");
   c.append(

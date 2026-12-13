@@ -14,7 +14,7 @@ export function renderSetup(panel, S) {
 
   const modes = [
     ["random", "Random paper (weighted by the syllabus)"],
-    ["sample", "Sample paper (21.11.2025), the real exam"],
+    ["sample", "Fixed practice paper"],
     ...(s0.retryOf ? [["retry", `Retry weak topics (${s0.retryOf.map((m) => data.titles[m]).join(", ")})`]] : []),
   ];
   const paper = selectField("Paper", modes, s0.mode, (m) => setMode(m));
@@ -83,9 +83,9 @@ export function renderSetup(panel, S) {
     setText(
       note,
       [
-        sample ? "The sample paper is fixed, so the seed and New paper are off." : "",
+        sample ? "The paper is fixed, so the seed and New paper are off." : "",
         scaled ? `${scaled} question${scaled > 1 ? "s come" : " comes"} from smaller problems and ${scaled > 1 ? "are" : "is"} scaled to ${EXAM.marksEach} marks.` : "",
-        missing ? `${missing} sample question${missing > 1 ? "s are" : " is"} unavailable because its module did not load.` : "",
+        missing ? `${missing} fixed-paper question${missing > 1 ? "s are" : " is"} unavailable because its module did not load.` : "",
         qs.length && qs.length < EXAM.questions ? `Only ${qs.length} questions could be built from the loaded modules.` : "",
         qs.length === 0 ? "No questions could be built, so Start is off." : "",
       ]
@@ -104,7 +104,7 @@ export function renderSetup(panel, S) {
     h("p", { class: "mx-lede" }, `${EXAM.questions} questions, attempt any ${EXAM.attempt}, ${EXAM.marks} marks, ${EXAM.minutes} minutes (about ${EXAM.minutesEach} per question). The topics are chosen by syllabus weight; you see the questions when you start.`),
     failed,
     controls(paper.el, seedF.el, fresh),
-    h("p", { class: "mx-hint", id: hintId }, "The seed fixes the paper: type an old seed to get the same paper again. Not used for the sample paper."),
+    h("p", { class: "mx-hint", id: hintId }, "The seed fixes the paper: type an old seed to get the same paper again. Not used for the fixed paper."),
     scrollRegion(
       "Paper preview",
       h(

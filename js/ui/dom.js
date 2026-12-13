@@ -25,6 +25,9 @@ export const h = (tag, attrs, ...kids) => make(document.createElement(tag), attr
 /** SVG element in the SVG namespace. */
 export const s = (tag, attrs, ...kids) => make(document.createElementNS(SVG_NS, tag), attrs, kids);
 
+/** HTML-escape a user-typed value before it goes into an `html:` string (step texts, captions). Numbers pass through. */
+export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 /** "--c-q" -> "var(--c-q)"; other CSS colours pass through; empty -> fallback. */
 export const cssColor = (c, fallback = "var(--ink)") => (!c ? fallback : c.startsWith("--") ? `var(${c})` : c);
 
@@ -98,11 +101,12 @@ function applyOverflow(el) {
   const w = watched.get(el);
   if (!w) return;
   if (!el.isConnected) return;
-  const over = el.scrollWidth > el.clientWidth + 1;
+  const wide = el.scrollWidth > el.clientWidth + 1;
+  const over = wide || (w.tall && el.scrollHeight > el.clientHeight + 1);
   if (over) {
     el.setAttribute("tabindex", "0");
     el.setAttribute("role", "group");
-    el.setAttribute("aria-label", `${w.name} (scrolls sideways)`);
+    el.setAttribute("aria-label", `${w.name} (${wide ? "scrolls sideways" : "scrolls"})`);
   } else {
     el.removeAttribute("tabindex");
     if (w.persistent) el.setAttribute("aria-label", w.name);
@@ -113,9 +117,9 @@ function applyOverflow(el) {
   }
 }
 
-/** el gets tabindex, role=group, name while content overflows sideways. persistent: keep role + plain name when it fits. */
-export function watchOverflow(el, name, { persistent = false } = {}) {
-  watched.set(el, { name, persistent });
+/** el gets tabindex, role=group, name while content overflows sideways. persistent: keep role + plain name when it fits. tall: a vertical overflow counts too (pinned figure). */
+export function watchOverflow(el, name, { persistent = false, tall = false } = {}) {
+  watched.set(el, { name, persistent, tall });
   if (persistent) {
     el.setAttribute("role", "group");
     el.setAttribute("aria-label", name);

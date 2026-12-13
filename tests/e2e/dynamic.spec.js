@@ -134,3 +134,25 @@ for (const m of built) {
     }
   });
 }
+
+// Subject pages: the editable input of a data-flow part changes the figure's numbers and text (captions and values).
+const DATAFLOW_EDITS = [
+  { id: "u1-1-2", text: "Cats were running quickly." },
+  { id: "u1-2-2", text: "low*5 lower*2 newest*6 widest*4" },
+];
+
+for (const c of DATAFLOW_EDITS) {
+  test(`${c.id}: editing the data-flow input changes the figure's numbers and text`, async ({ page }) => {
+    await openModule(page, c.id);
+    const fig = page.locator(`#module-${c.id} [data-section="dataflow"]`);
+    const field = fig.locator('input[type="text"]').first();
+    await expect(field, `${c.id}: no text input in the data-flow figure`).toBeVisible();
+
+    const read = () => fig.evaluate((sec) => [...sec.querySelectorAll("[data-df-caption], [data-output]")].map((e) => e.textContent.trim()).join("\n"));
+    const before = await read();
+    expect(before.length, `${c.id}: data-flow figure shows no text`).toBeGreaterThan(0);
+
+    await field.fill(c.text);
+    await expect.poll(read, { message: `${c.id}: figure text did not change after editing the input` }).not.toBe(before);
+  });
+}

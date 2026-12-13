@@ -18,9 +18,9 @@ function stepsFor(s) {
   return [
     {
       label: "1. Set up",
-      caption: `One query, ${s.K.length} keys, ${s.V.length} values. Each has ${dk} numbers, so d_k = ${dk}.`,
+      caption: `One query, ${s.K.length} keys, ${s.V.length} values. Each has ${dk} numbers, so dₖ = ${dk}.`,
       latex: T`\q{Q}=${bm(s.q, "c-q")},\quad \k{K}=${bm(s.K, "c-k")},\quad \v{V}=${bm(s.V, "c-v")}`,
-      values: { "d_k": String(dk) },
+      values: { "dₖ": String(dk) },
     },
     {
       label: "2. Compare",
@@ -32,7 +32,7 @@ function stepsFor(s) {
     {
       label: "3. Scale",
       caption: s.scale
-        ? `Divide every score by the square root of d_k, which is ${fmt(div, 4)} here, so scores stay small.`
+        ? `Divide every score by the square root of dₖ, which is ${fmt(div, 4)} here, so scores stay small.`
         : "Scaling is switched off in the lab, so the raw scores go straight to softmax.",
       latex: T`\frac{\text{scores}}{${fmt(div, 4)}}=${texRow(exact.scaled, 4)}`,
       values: { "divisor": div, "after scaling": exact.scaled },

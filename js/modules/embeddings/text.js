@@ -16,7 +16,7 @@ export function buildIdea(body, env) {
 
 export function buildTheory(body, env) {
   const { ctx } = env;
-  const { prose, source, collapsible } = ctx.sections;
+  const { prose, collapsible } = ctx.sections;
   const { formula } = ctx.katex;
 
   prose(body, `An ${dfn("embedding")} maps each word to a ${dfn("dense vector")} of d real numbers, so that words used in similar contexts get nearby vectors. The ${dfn("distributional hypothesis")} is the reason: a word is known by the company it keeps. A ${dfn("one-hot")} vector has V entries and makes every pair of words equally far apart.`);
@@ -32,11 +32,6 @@ export function buildTheory(body, env) {
   formula(body, T`J_{\text{GloVe}}=\sum_{i,j}f(X_{ij})\bigl(\emb{w_i}\cdot\emb{\tilde w_j}+b_i+\tilde b_j-\ln X_{ij}\bigr)^2,\qquad \emb{v_w}=\sum_{g\in G_w}\emb{z_g}`, "GloVe makes the dot product of two vectors match ln of their count; FastText builds a word from the vectors z of its pieces g.");
 
   prose(body, `Limits: a ${dfn("static embedding")} has one vector per word, so ${dfn("polysemy")} blurs senses. Meaning is not the blend of the parts, so ${dfn("idiom", "idioms")} break ${dfn("compositionality")}. Vectors also copy the biases of their text. ${dfn("contextual embedding", "Contextual embeddings")} are the remedy.`);
-
-  source(
-    body,
-    "class_materials/2_Statistical NLP Fundamentals.pdf p.11-17; class_materials/2.1_word_embedding.pptx slides 2-33; class_materials/Complete_SGNS_Lecture_Slides.pptx slides 1-10; class_materials/WordtoVec.pptx slides 1-3; class_materials/Professional_Word_Embeddings_Lecture.pptx slides 1-8; class_materials/Word EmbeddingTutorial_carlemelon.pdf p.1-11; class_materials/Limitation_of_distributional_semantics.pdf p.1-3; class_materials/Compositionality_Distributional_Semantics.pptx slides 1-7; class_materials/sample questions.jpg Q5. Not covered in slides: the SGNS loss and the 3/4 power, the GloVe objective, FastText boundary markers (standard forms used).",
-  );
 
   const dv = collapsible(body, "Show derivation: the gradient is simply p − y");
   formula(dv, T`J_t=-y_t\ln\sigma(s_t)-(1-y_t)\ln\bigl(1-\sigma(s_t)\bigr)\;\Rightarrow\;\dfrac{\partial J_t}{\partial s_t}=\sigma(s_t)-y_t`, "for one score s the loss slope is the probability minus the label: zero when the model is right, ±1 when it is confidently wrong.");
@@ -57,12 +52,12 @@ export function buildTheory(body, env) {
 
   const vn = collapsible(body, "Variant and erratum notes");
   vn.append(
-    h("p", { html: "<strong>Variant note A.</strong> The lecturer writes e (centre vector, table E) and u (context vector, table U). Mikolov's papers write v and v′ for the same two tables." }),
-    h("p", { html: "<strong>Variant note B.</strong> The CMU-based slides centre the vectors (subtract the mean) before taking angles. Plain cosine does not. The nearest-words lab has a switch for both." }),
-    h("p", { html: "<strong>Variant note C.</strong> The slides' FastText example, playing → pla, lay, ayi, yin, ing, uses 3-grams without markers. The standard form wraps the word in &lt; and &gt; and uses n = 3 to 6. Both are in the lab." }),
-    h("p", { html: "<strong>Variant note D.</strong> The number of negatives k is 5 to 10 in the CMU deck and 5 to 20 in the SGNS deck. The lab lets you pick k from 1 to 8." }),
-    h("p", { html: "<strong>Erratum note.</strong> <code>Word EmbeddingTutorial_carlemelon.pdf</code> p.3 computes king − man + woman with man = [1, 7, 0] and woman = [9, 7, 0], but its own table gives Royalty 1 to both. The result [9, 8, 8] is the same either way. The analogy lab has a switch." }),
-    h("p", { html: "<strong>Erratum note.</strong> <code>Complete_SGNS_Lecture_Slides.pptx</code> slide 3 says window 2 for the word sat but lists only cat and on as context. A window of 2 gives four context words: the, cat, on, the." }),
+    h("p", { html: "<strong>Variant note A.</strong> Some texts write e (centre vector, table E) and u (context vector, table U). Mikolov's papers write v and v′ for the same two tables." }),
+    h("p", { html: "<strong>Variant note B.</strong> The CMU-style treatments centre the vectors (subtract the mean) before taking angles. Plain cosine does not. The nearest-words lab has a switch for both." }),
+    h("p", { html: "<strong>Variant note C.</strong> The standard FastText example, playing → pla, lay, ayi, yin, ing, uses 3-grams without markers. The standard form wraps the word in &lt; and &gt; and uses n = 3 to 6. Both are in the lab." }),
+    h("p", { html: "<strong>Variant note D.</strong> The number of negatives k is 5 to 10 in some treatments and 5 to 20 in others. The lab lets you pick k from 1 to 8." }),
+    h("p", { html: "<strong>Erratum note.</strong> One printed tutorial computes king − man + woman with man = [1, 7, 0] and woman = [9, 7, 0], but its own table gives Royalty 1 to both. The result [9, 8, 8] is the same either way. The analogy lab has a switch." }),
+    h("p", { html: "<strong>Erratum note.</strong> One printed example says window 2 for the word sat but lists only cat and on as context. A window of 2 gives four context words: the, cat, on, the." }),
   );
 }
 

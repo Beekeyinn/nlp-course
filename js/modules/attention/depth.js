@@ -57,7 +57,7 @@ export function buildResearch(body, env) {
   );
   const b = collapsible(body, "Gradients, saturation and optimisation");
   b.append(
-    h("p", { html: "When scores are large the softmax saturates and its gradient collapses, which is the loss-landscape reason for √d_k. Very sharp attention can also freeze early in training; learning-rate warm-up and normalisation before each sub-layer are common remedies. Not covered in slides." }),
+    h("p", { html: "When scores are large the softmax saturates and its gradient collapses, which is the loss-landscape reason for √d_k. Very sharp attention can also freeze early in training; learning-rate warm-up and normalisation before each sub-layer are common remedies." }),
   );
   const c = collapsible(body, "Toy-scale caveats");
   c.append(

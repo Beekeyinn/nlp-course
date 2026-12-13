@@ -2,7 +2,7 @@
 import { attention, dot, matmul, transpose } from "../../core/attention.js";
 import { cooccurrence, cosineMatrix, readRow, strongestPair, tokenize } from "../../core/heatmaps.js";
 import { WORD } from "../../core/text.js";
-import { h, T } from "../../ui/dom.js";
+import { esc, h, T } from "../../ui/dom.js";
 import { fmt } from "../../ui/format.js";
 import { controls, field, matrixEditor, textField } from "../../ui/forms.js";
 import { texMat, texRow } from "../../ui/katex.js";
@@ -56,7 +56,7 @@ const KINDS = {
     },
     steps(g, part) {
       const a = () => confusionAnswer(g);
-      const pairs = () => labels(g.truth).map((t, i) => `(${t}, ${labels(g.pred)[i] ?? "?"})`).join(" ");
+      const pairs = () => esc(labels(g.truth).map((t, i) => `(${t}, ${labels(g.pred)[i] ?? "?"})`).join(" ")); // typed labels, rendered as HTML
       if (part === 0)
         return [
           () => ({ text: `<strong>Pair them up.</strong> (true, predicted) for each item: ${pairs()}` }),
@@ -124,7 +124,7 @@ const KINDS = {
       const r = attention(g.Q, g.Q, g.Q);
       return [
         { label: "scores Q Kᵀ", value: r.scores },
-        { label: "after dividing by √d_k", value: r.scaled },
+        { label: "after dividing by √dₖ", value: r.scaled },
         { label: "weights", value: r.weights },
         { label: "row sums", value: r.weights.map((w) => w.reduce((a, b) => a + b, 0)) },
       ];
@@ -134,7 +134,7 @@ const KINDS = {
       const r = () => attention(g.Q, g.Q, g.Q);
       return [
         () => ({ text: "<strong>Scores.</strong> Dot every query row with every key row.", tex: T`QK^{\top}=${texMat(r().scores, 4)}` }),
-        () => ({ text: `<strong>Scale.</strong> Divide by √d_k = √${dk} = ${fmt(Math.sqrt(dk), 4)}.`, tex: T`\hat S=${texMat(r().scaled, 4)}` }),
+        () => ({ text: `<strong>Scale.</strong> Divide by $\\sqrt{d_k}$ = √${dk} = ${fmt(Math.sqrt(dk), 4)}.`, tex: T`\hat S=${texMat(r().scaled, 4)}` }),
         () => ({ text: "<strong>Softmax each row.</strong> Every row becomes shares that add up to 1.", tex: T`A=${texMat(r().weights, 4, "c-attn")}` }),
       ];
     },
@@ -147,11 +147,12 @@ function pairOf(c) {
   return p ? `${c.order[p.i]} and ${c.order[p.j]}: ${p.value}` : "—";
 }
 
-function card(parent, env, p) {
+export function card(parent, env, p) {
   const { ctx } = env;
   const kind = KINDS[p.kind];
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
 
   const dl = h("dl", { class: "st-values" });
@@ -173,10 +174,10 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
-    p.prompt ? h("p", { class: "q-text" }, p.prompt) : null,
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
+    ...(p.prompt ? [h("p", { class: "q-text" }, p.prompt)] : []),
     h("p", { class: "q-text" }, p.ask),
-    p.id === "pb-heatmaps-02" ? h("p", { class: "erratum", html: "<strong>Erratum note.</strong> <code>2_exercises.pdf</code> p.2 lists the rows for on and mat as [1,0,1,0,1] and [1,0,0,1,0]. The words on and mat never sit side by side in this sentence, so the correct entries are 0, as the key shows." }) : null,
+    ...(p.id === "pb-heatmaps-02" ? [h("p", { class: "erratum", html: "<strong>Erratum note.</strong> One printed exercise lists the rows for on and mat as [1,0,1,0,1] and [1,0,0,1,0]. The words on and mat never sit side by side in this sentence, so the correct entries are 0, as the key shows." })] : []),
     h("div", { class: "given" }, ...kind.editors(g, change)),
     checkers,
   );

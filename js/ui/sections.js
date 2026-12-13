@@ -61,10 +61,6 @@ export const intuition = (parent, html) => parent.appendChild(h("aside", { class
 /** Visible explanatory paragraph ([data-prose]; counts toward the 350-word budget). */
 export const prose = (parent, html) => parent.appendChild(h("p", { "data-prose": "", html }));
 
-/** Source line ([data-source]): "class_materials/<file> p.N" or "not covered in slides". */
-export const source = (parent, text) =>
-  parent.appendChild(h("p", { class: "source", "data-source": "" }, /^source:/i.test(text) ? text : `Source: ${text}`));
-
 /** Figure wrapper ([data-visual=kind]). Returns the body to draw into. A title becomes a level-2 page-nav entry. */
 export function visual(parent, kind, { title, caption } = {}) {
   const body = h("div", { class: "visual-body" });
@@ -163,6 +159,7 @@ export function choice(parent, { q, options, why = "" }) {
         const text = options[i].why ?? why;
         res.className = `ck-result ${ok ? "is-ok" : "is-bad"}`;
         res.textContent = `${ok ? "Correct." : "Not yet."} ${text}`.trim();
+        form.dispatchEvent(new CustomEvent("answered", { detail: { ok }, bubbles: true })); // Check page tallies these
       },
     },
     h("fieldset", {}, h("legend", { html: q }), ...options.map((o, i) => h("div", { class: "opt" }, radios[i], h("label", { for: `${name}-${i}`, html: o.text })))),
@@ -199,7 +196,7 @@ export function checker(root, { label, expected, tol = 1e-3, steps = [] }) {
   const input = h("input", { type: "text", id, class: "ck-input", autocomplete: "off", spellcheck: "false", "aria-describedby": `${id}-hint ${id}-res` });
   const result = h("p", { class: "ck-result", id: `${id}-res`, role: "status" });
   const list = h("ol", { class: "ck-steps", "aria-live": "polite" });
-  const items = [...steps, () => `<strong>Answer:</strong> ${fmtAny([].concat(typeof expected === "function" ? expected() : expected))}`];
+  const items = [...steps, () => `<strong>Answer:</strong> ${fmtAny([].concat(typeof expected === "function" ? expected() : expected).flat(Infinity))}`];
   let shown = 0;
 
   const reveal = h("button", { type: "button", class: "btn", "aria-disabled": "false", onclick: () => showNext() }, "Reveal next step");
@@ -224,6 +221,7 @@ export function checker(root, { label, expected, tol = 1e-3, steps = [] }) {
     result.textContent = r.ok
       ? `Correct: within ±${tol}.`
       : r.error ?? `Not yet: ${bad.join(", ")} ${bad.length > 1 ? "are" : "is"} off by more than ${tol}.`;
+    if (!r.error) form.dispatchEvent(new CustomEvent("answered", { detail: { ok: r.ok }, bubbles: true })); // unparsable input is not an answer
   }
 
   // Editing after a check: old verdict no longer describes the box.

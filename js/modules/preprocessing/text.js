@@ -16,7 +16,7 @@ export function buildIdea(body, env) {
 }
 
 export function buildTheory(body, env) {
-  const { prose, source, collapsible } = env.ctx.sections;
+  const { prose, collapsible } = env.ctx.sections;
   const { formula } = env.ctx.katex;
 
   prose(body, `${dfn("tokenization")} cuts text into ${dfn("token", "tokens")}: at spaces, by rules, or into ${dfn("subword tokenization", "subwords")}. Counting tokens gives the number of ${dfn("bigram", "bigrams")} (n − 1) and the ${dfn("type-token ratio")}.`);
@@ -35,12 +35,7 @@ export function buildTheory(body, env) {
   formula(body, T`\delta_1(j)=\pi_j\,b_j(w_1),\quad \delta_t(j)=\max_i\big[\delta_{t-1}(i)\,a_{ij}\big]\,b_j(w_t),\quad \psi_t(j)=\arg\max_i\big[\delta_{t-1}(i)\,a_{ij}\big]`, "the best score of a path ending in tag j at word t is the best earlier tag times the transition, times the emission; ψ remembers which earlier tag won.");
   formula(body, T`\hat t_T=\arg\max_j\delta_T(j),\qquad \hat t_{t-1}=\psi_t(\hat t_t)`, "start from the best tag at the last word, then follow the back-pointers to the first word.");
 
-  prose(body, `${dfn("ner", "NER")} marks names of people, places and organisations; ${dfn("wsd", "WSD")} picks the meaning of a word such as bank; ${dfn("parsing")} finds sentence structure. They sit on top of tagging. The slides only show NER output, so the rest is not covered in slides.`);
-
-  source(
-    body,
-    "class_materials/1_essentials_of_classical.pdf p.2-3, 9-10; class_materials/1.1_essentials_of_classical_Nlp.pdf p.1-3 (POS, HMM tagging); class_materials/1-Complete_NLP_Intro_Classic.pdf p.7-8, 20-21 (stemming, lemmatization); class_materials/Embeddings_Fundamentals of NLP.pdf p.9-17 (Porter and WordNet outputs, POS, NER); class_materials/Assignment_1.pdf p.1-2 (extract nouns and verbs). Not covered in slides: BPE, Unicode and Nepali, the Viterbi table (standard forms used), WSD and parsing.",
-  );
+  prose(body, `${dfn("ner", "NER")} marks names of people, places and organisations; ${dfn("wsd", "WSD")} picks the meaning of a word such as bank; ${dfn("parsing")} finds sentence structure. They sit on top of tagging. The standard treatment only show NER output, so the rest is`);
 
   const dv = collapsible(body, "Show derivation: cost of Viterbi and why log space");
   const u = underflow(0.1, 400);
@@ -49,10 +44,10 @@ export function buildTheory(body, env) {
 
   const vn = collapsible(body, "Variant notes and caveats");
   vn.append(
-    h("p", { html: "<strong>Variant note A.</strong> The slides print flying as <em>fli</em> and happily as <em>happili</em>. A strict reading of the original Porter rule keeps the y when the stem has no vowel, which would give <em>fly</em>. This module follows the slide outputs (an NLTK-style rule for a final y) and does not claim that NLTK prints exactly these for every word." }),
-    h("p", { html: "<strong>Variant note B.</strong> The slides lemmatize with WordNet and no part of speech, which means noun. That is why running stays <em>running</em> and goes becomes <em>go</em>. Pass the verb tag and running becomes <em>run</em>." }),
-    h("p", { html: "<strong>Erratum note.</strong> The problem bank flags NLTK outputs as not recomputed (NLTK is not installed here). The stemmer and lemmatizer on this page are teaching subsets, checked by hand against the slide values, not against NLTK." }),
-    h("p", { html: "<strong>Variant note C.</strong> The tag set is the Penn Treebank set used in the slides (NN, NNP, VB, VBP, MD, PRP and so on). The Viterbi example here uses 3 coarse tags (PRP, VB, NN) so that it fits in a table." }),
+    h("p", { html: "<strong>Variant note A.</strong> The textbook prints flying as <em>fli</em> and happily as <em>happili</em>. A strict reading of the original Porter rule keeps the y when the stem has no vowel, which would give <em>fly</em>. This module follows the textbook outputs (an NLTK-style rule for a final y) and does not claim that NLTK prints exactly these for every word." }),
+    h("p", { html: "<strong>Variant note B.</strong> A common recipe lemmatizes with WordNet and no part of speech, which means noun. That is why running stays <em>running</em> and goes becomes <em>go</em>. Pass the verb tag and running becomes <em>run</em>." }),
+    h("p", { html: "<strong>Erratum note.</strong> The problem bank flags NLTK outputs as not recomputed (NLTK is not installed here). The stemmer and lemmatizer on this page are teaching subsets, checked by hand, not against NLTK." }),
+    h("p", { html: "<strong>Variant note C.</strong> The tag set is the Penn Treebank set used here (NN, NNP, VB, VBP, MD, PRP and so on). The Viterbi example here uses 3 coarse tags (PRP, VB, NN) so that it fits in a table." }),
   );
 }
 

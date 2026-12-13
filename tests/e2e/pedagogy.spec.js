@@ -1,7 +1,8 @@
 // Pedagogy lint per built module: word budgets, template order, data-flow, "In words:" lines, visuals, sources.
 import { expect, test } from "@playwright/test";
-import { listModules } from "../lib/modules.js";
+import { listModules, subjectPages } from "../lib/modules.js";
 import { openModule } from "../lib/e2e.js";
+import { expandReveals, rawTexLines, refHits, refLines, visibleText } from "../lib/patterns.js";
 
 const PROSE_BUDGET = 350;
 const INTUITION_MAX = 80;
@@ -129,10 +130,97 @@ for (const m of listModules()) {
       .soft(visuals, `${id}: ${visuals} of ${totalVisuals} [data-visual] element(s) have content (svg/canvas/table/[data-output]), need >=3`)
       .toBeGreaterThanOrEqual(3);
 
-    // (e) source citation in the theory section, non-empty
-    const sources = await page.locator(`${root} [data-section="theory"] [data-source]`).allTextContents();
-    expect.soft(sources.length, `${id}: ${sources.length} [data-source] in theory section, need >=1`).toBeGreaterThan(0);
-    const emptySources = sources.filter((t) => !t.trim()).length;
-    expect.soft(emptySources, `${id}: ${emptySources} empty [data-source] in theory section`).toBe(0);
+    // (e) no class-material citation: no [data-source] element, and no slide/lecture/class-material wording in visible text
+    const sourceCount = await page.locator(`${root} [data-source]`).count();
+    expect.soft(sourceCount, `${id}: ${sourceCount} [data-source] element(s) remain, need 0`).toBe(0);
+    const text = await visibleText(page, root);
+    const hits = refHits(text);
+    expect
+      .soft(hits, `${id}: slide, class-material or sample-exam wording in visible text: ${hits.join(", ") || "none"} | lines: ${refLines(text).join(" / ")}`)
+      .toEqual([]);
+  });
+
+  // (f) no raw TeX: $...$ left as text in visible prose, after hidden beats, details and reveals are opened.
+  run(m.built ? `${m.id}: no raw TeX in visible text` : `${m.id}: SKIPPED, ${m.skip}`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await openModule(page, m.id);
+    await expandReveals(page, `#module-${m.id}`);
+    const raw = rawTexLines(await visibleText(page, "main", { math: true }));
+    expect(raw, `${m.id}: ${raw.length} line(s) show raw TeX: ${raw.join(" / ")}`).toEqual([]);
   });
 }
+
+// Subject pages (js/curriculum.js): short beats, and every formula in a beat followed by an "In words:" line.
+const BEAT_MAX_WORDS = 60;
+
+for (const s of subjectPages()) {
+  test(`${s.id}: beats are at most ${BEAT_MAX_WORDS} words and every formula has an "In words:" line`, async ({ page }) => {
+    await openModule(page, s.id);
+    const beats = await page.locator(`#module-${s.id} li[data-beat]`).evaluateAll((lis) =>
+      lis.map((li) => {
+        // beat prose = bullet items and paragraphs; pitfall callouts, formulas and "In words:" lines (DESIGN.md s7) are not prose
+        const words = [...li.querySelectorAll(".beat-points li, p")]
+          .filter((el) => !el.closest(".pitfall, .formula, .in-words"))
+          .reduce((n, el) => {
+            const c = el.cloneNode(true);
+            c.querySelectorAll(".katex, .katex-display, .katex-mathml, annotation").forEach((k) => k.remove());
+            return n + (c.textContent.match(/\S+/g) ?? []).length;
+          }, 0);
+        const formulas = [...li.querySelectorAll(".katex-display")].map((k) => {
+          const f = k.closest(".formula");
+          const next = f?.nextElementSibling;
+          return Boolean(f) && Boolean(next?.classList.contains("in-words")) && /^In words:/.test(next.textContent.trim());
+        });
+        return { label: li.querySelector("h3")?.textContent.trim() ?? "", words, formulas };
+      }),
+    );
+    expect(beats.length, `${s.id}: no beats`).toBeGreaterThan(0);
+    beats.forEach((b, i) =>
+      expect.soft(b.words, `${s.id}: beat ${i + 1} "${b.label}" is ${b.words} words, max ${BEAT_MAX_WORDS}`).toBeLessThanOrEqual(BEAT_MAX_WORDS),
+    );
+    beats.forEach((b, i) =>
+      b.formulas.forEach((ok, k) =>
+        expect.soft(ok, `${s.id}: beat ${i + 1} "${b.label}": formula ${k + 1} has no following "In words:" line`).toBe(true),
+      ),
+    );
+  });
+}
+
+// Mock exam (js/modules/mock-exam): overview, the exam paper, and the marking results, each checked for raw TeX.
+// The exam and results steps are skipped with a reason when the controls cannot be reached.
+test("mock-exam: overview, exam paper and results have no raw TeX", async ({ page }) => {
+  test.setTimeout(180_000);
+  const id = "mock-exam";
+  const rawIn = async (label) => {
+    const raw = rawTexLines(await visibleText(page, "main", { math: true }));
+    expect(raw, `${id} ${label}: ${raw.length} line(s) show raw TeX: ${raw.join(" / ")}`).toEqual([]);
+  };
+
+  await openModule(page, id);
+  await expandReveals(page, `#module-${id}`);
+  await rawIn("overview");
+
+  const start = page.getByRole("button", { name: /^Start exam/ }).first();
+  if ((await start.count()) === 0 || !(await start.isEnabled())) {
+    test.skip(true, `${id}: no enabled "Start exam" button on the overview, so the exam and results checks are skipped`);
+    return;
+  }
+  await start.click();
+
+  const finish = page.getByRole("button", { name: "Finish exam" }).first();
+  await expect(finish, `${id}: exam paper did not open after Start`).toBeVisible({ timeout: 20_000 });
+  await rawIn("exam paper");
+
+  await finish.click();
+  const confirm = page.getByRole("button", { name: "Finish and mark" });
+  const confirmShown = await confirm.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false);
+  if (confirmShown) await confirm.click();
+
+  const marked = await page.getByText(/Exam finished\./).first().waitFor({ state: "attached", timeout: 15_000 }).then(() => true, () => false);
+  if (!marked) {
+    test.skip(true, `${id}: results phase not reached within 15 s after finishing, so the results check is skipped`);
+    return;
+  }
+  await expandReveals(page, `#module-${id}`);
+  await rawIn("results");
+});

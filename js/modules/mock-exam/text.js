@@ -7,13 +7,13 @@ export function buildIdea(body, env) {
   const { intuition, prose } = env.ctx.sections;
   intuition(
     body,
-    `A ${dfn("mock exam")} is a dress rehearsal. The site sets six questions the way the real paper is set: more from big units, fewer from small ones. You write against a 90-minute clock, then mark yourself against model answers. The marks you lose point to what to revise next.`,
+    `A ${dfn("mock exam")} is a dress rehearsal. The site sets six questions the way a real paper is set: more from big units, fewer from small ones. You write against a 90-minute clock, then mark yourself against model answers. The marks you lose point to what to revise next.`,
   );
-  prose(body, `Start in the lab. Pick a random paper or the real 21.11.2025 paper, press Start, and answer any ${EXAM.attempt} of ${EXAM.questions}.`);
+  prose(body, `Start in the lab. Pick a random paper or the fixed practice paper, press Start, and answer any ${EXAM.attempt} of ${EXAM.questions}.`);
 }
 
 export function buildTheory(body, env) {
-  const { prose, source, collapsible } = env.ctx.sections;
+  const { prose, collapsible } = env.ctx.sections;
   const { formula } = env.ctx.katex;
   prose(body, `A paper has ${EXAM.questions} questions of ${EXAM.marksEach} marks, each from a different module. A module's chance is its ${dfn("syllabus weight")} times its minimum problem count, shared out among the modules still in the bag (a ${dfn("weighted draw")}).`);
   formula(
@@ -25,20 +25,16 @@ export function buildTheory(body, env) {
   formula(body, T`S=\sum_{q\in\text{best }${EXAM.attempt}}\text{earned}_q\;\le\;${EXAM.marks}`, "sort the questions you attempted by marks earned, keep the top five, add them. A sixth answer can only replace a weaker one.");
   prose(body, `Marks lost on counted questions rank your ${dfn("weak topic", "weak topics")}.`);
   formula(body, T`\text{priority}_m=\text{lost}_m\times w_m`, "a module scores high when you lost many marks there and it is a big part of the syllabus. Revise the highest first.");
-  source(
-    body,
-    "class_materials/sample questions.jpg (50 marks, 90 minutes, attempt any 5 of 6, Q1 to Q6 as printed); notes/syllabus-map.md section 6 (weights and problem counts). Not covered in slides: the draw, scoring and ranking rules are this site's own design.",
-  );
   const dv = collapsible(body, "Show derivation: the second draw");
   formula(
     dv,
     T`P(m_2=b\mid m_1=a)=\dfrac{w_b\,n_b}{\sum_{j\ne a}w_j\,n_j}`,
     "after module a is drawn it leaves the bag, so the remaining weights are shared out again over a smaller total.",
   );
-  const vn = collapsible(body, "Variant notes: how this differs from the real exam");
+  const vn = collapsible(body, "Variant notes: how this differs from a timed exam");
   vn.append(
-    h("p", { class: "mx-variant", html: "<strong>Variant note.</strong> The printed paper gives no marks per question. This site assumes 10 each (50 marks over 5 questions) and scales smaller problems to 10." }),
-    h("p", { class: "mx-variant", html: "<strong>Variant note.</strong> In the real exam the clock cannot be paused. Pause exists here so a refresh or an interruption does not ruin a practice run." }),
+    h("p", { class: "mx-variant", html: "<strong>Variant note.</strong> The fixed paper gives no marks per question. This site assumes 10 each (50 marks over 5 questions) and scales smaller problems to 10." }),
+    h("p", { class: "mx-variant", html: "<strong>Variant note.</strong> In a timed exam the clock cannot be paused. Pause exists here so a refresh or an interruption does not ruin a practice run." }),
   );
 }
 
@@ -57,7 +53,7 @@ export function buildPitfalls(body) {
     "<strong>Marking what you meant.</strong> Tick a point only if your written answer states it. A generous tick hides the weak topic you most need to find.",
     `<strong>A random paper is lumpy.</strong> The heaviest module has a ${fmt(share * 100, 0)}% chance on the first draw, and a light one can still appear. Do not predict from one paper.`,
     "<strong>Same seed, same paper only while the problem bank is unchanged.</strong> Adding a problem to a module changes the picks, so note the date with the seed.",
-    "<strong>Pause is practice only.</strong> The real exam keeps running; use the pause for interruptions, not for thinking time.",
+    "<strong>Pause is practice only.</strong> A timed exam keeps running; use the pause for interruptions, not for thinking time.",
   ];
   body.append(h("ul", { class: "plain" }, ...items.map((html) => h("li", { html }))));
 }
@@ -67,7 +63,7 @@ export function buildCyu(body, env) {
   choice(body, {
     q: "<strong>1. Concept.</strong> Why does a drawn module leave the bag?",
     options: [
-      { text: "So each of the six questions tests a different topic, as on the real paper.", ok: true },
+      { text: "So each of the six questions tests a different topic, as on a real paper.", ok: true },
       { text: "So that heavy modules can never appear twice in a row on any paper." },
       { text: "Because the random generator cannot repeat a number." },
     ],

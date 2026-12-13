@@ -19,8 +19,8 @@ const GATE_ROWS = [
   ["C", "candidate C̃ (tanh)", "c-cell"],
   ["o", "output o", "c-gate-hi"],
 ];
-const weightTable = (g, change) => gateTable(g.p, GATE_ROWS, "Weights: gate = σ(w_h · h(t−1) + w_x · x(t) + b); the candidate uses tanh.", (p) => change({ p })).el;
-const showP = (p) => ({ "given weights w_h, w_x, b: forget": [p.fh, p.fx, p.fb], "input": [p.ih, p.ix, p.ib], "candidate": [p.Ch, p.Cx, p.Cb], "output": [p.oh, p.ox, p.ob] });
+const weightTable = (g, change) => gateTable(g.p, GATE_ROWS, "Weights: gate = σ($w_h$ · h(t−1) + $w_x$ · x(t) + b); the candidate uses tanh.", (p) => change({ p })).el;
+const showP = (p) => ({ "given weights $w_h$, $w_x$, b: forget": [p.fh, p.fx, p.fb], "input": [p.ih, p.ix, p.ib], "candidate": [p.Ch, p.Cx, p.Cb], "output": [p.oh, p.ox, p.ob] });
 
 // Gate lines for one scalar step, aligned for display.
 const gateLines = (p, r) =>
@@ -33,7 +33,7 @@ const cellLines = (r, t = "t", tp = "t-1") =>
 const KINDS = {
   slide27: {
     editors: (g, change) => [
-      matrixEditor("W_f (3 by 4, acts on [h, x])", g.Wf, { cls: "c-gate-hi", name: "W_f", onChange: (Wf) => change({ Wf }) }),
+      matrixEditor("$W_f$ (3 by 4, acts on [h, x])", g.Wf, { cls: "c-gate-hi", name: "W_f", onChange: (Wf) => change({ Wf }) }),
       controls(
         matrixEditor("b_f", g.bf, { cls: "c-gate-hi", name: "b_f", onChange: (bf) => change({ bf }) }),
         matrixEditor("C(t−1)", g.c, { cls: "c-cell", name: "C(t−1)", onChange: (c) => change({ c }) }),
@@ -43,15 +43,15 @@ const KINDS = {
         matrixEditor("x(t)", g.x, { name: "x(t)", onChange: (x) => change({ x }) }),
       ),
     ],
-    restate: (g) => ({ "given x(t)": g.x, "given h(t−1)": g.h, "given C(t−1)": g.c, "given b_f": g.bf }),
+    restate: (g) => ({ "given x(t)": g.x, "given h(t−1)": g.h, "given C(t−1)": g.c, "given $b_f$": g.bf }),
     key(g, p) {
       const r = forgetGate(g.Wf, g.bf, g.h, g.x);
       return [
         { label: "stacked [h(t−1), x(t)]", value: r.z },
-        { label: "pre-activation W_f · [h, x] + b_f", value: r.pre },
+        { label: "pre-activation $W_f$ · [h, x] + $b_f$", value: r.pre },
         { label: "forget gate f(t)", value: r.f, golden: p.golden?.f },
         { label: "gated cell state f(t) * C(t−1)", value: hadamard(r.f, g.c), golden: p.golden?.fc },
-        { label: "slide 27 states f(t) (does not follow, see Erratum note)", value: SLIDE27_STATED_F },
+        { label: "the printed f(t) (does not follow, see Erratum note)", value: SLIDE27_STATED_F },
       ];
     },
     steps(g, part) {
@@ -59,7 +59,7 @@ const KINDS = {
       if (part === 0)
         return [
           () => ({ text: "<strong>Stack the input,</strong> hidden part first.", tex: T`[h_{t-1},x_t]=${texRow(r().z, 4)}` }),
-          () => ({ text: "<strong>Multiply by W_f and add b_f.</strong> Row by row: dot the row with the stacked vector.", tex: T`W_f\,[h_{t-1},x_t]+b_f=${bm(g.Wf, "c-gate-hi")}${bm(r().z)}+${bm(g.bf)}=${texRow(r().pre, 4)}` }),
+          () => ({ text: "<strong>Multiply by $W_f$ and add $b_f$.</strong> Row by row: dot the row with the stacked vector.", tex: T`W_f\,[h_{t-1},x_t]+b_f=${bm(g.Wf, "c-gate-hi")}${bm(r().z)}+${bm(g.bf)}=${texRow(r().pre, 4)}` }),
           () => ({ text: "<strong>Apply the sigmoid</strong> to each entry.", tex: T`\gatehi{f_t}=\sigma(${texRow(r().pre, 4)})=${texRow(r().f, 4, "c-gate-hi")}` }),
         ];
       return [
@@ -67,7 +67,7 @@ const KINDS = {
       ];
     },
     note: () =>
-      `<strong>Erratum note.</strong> The slide states f<sub>t</sub> = ${flat(SLIDE27_STATED_F)}, but its own W<sub>f</sub> and b<sub>f</sub> give ${flat(forgetGate(SLIDE27.Wf, SLIDE27.bf, SLIDE27.h, SLIDE27.x).f)}. Also h<sub>t-1</sub> has 2 entries while C<sub>t-1</sub> has 3. Answer with the computed values; the exam marks the method.`,
+      `<strong>Erratum note.</strong> The printed example states f<sub>t</sub> = ${flat(SLIDE27_STATED_F)}, but its own W<sub>f</sub> and b<sub>f</sub> give ${flat(forgetGate(SLIDE27.Wf, SLIDE27.bf, SLIDE27.h, SLIDE27.x).f)}. Also h<sub>t-1</sub> has 2 entries while C<sub>t-1</sub> has 3. Answer with the computed values; the exam marks the method.`,
   },
   "lstm-step": {
     editors: (g, change) => [controls(field("x(t)", g.x, (x) => change({ x })), field("h(t−1)", g.h, (hh) => change({ h: hh })), field("C(t−1)", g.c, (c) => change({ c }))), weightTable(g, change)],
@@ -107,7 +107,7 @@ const KINDS = {
       controls(field("w_hh", g.p.whh, (whh) => change({ p: { ...g.p, whh } })), field("w_xh", g.p.wxh, (wxh) => change({ p: { ...g.p, wxh } })), field("b", g.p.b, (b) => change({ p: { ...g.p, b } }))),
       controls(...g.xs.map((x, i) => field(`x(${i + 1})`, x, (v) => change({ xs: g.xs.map((o, k) => (k === i ? v : o)) }))), field("h(0)", g.h0, (h0) => change({ h0 }))),
     ],
-    restate: (g) => ({ "given w_hh, w_xh, b": [g.p.whh, g.p.wxh, g.p.b], "given x(1..3)": g.xs, "given h(0)": g.h0 }),
+    restate: (g) => ({ "given $w_{\\text{hh}}$, $w_{\\text{xh}}$, b": [g.p.whh, g.p.wxh, g.p.b], "given x(1..3)": g.xs, "given h(0)": g.h0 }),
     key(g) {
       const st = rnnForward(scalarRnn(g.p), g.xs.map((x) => [x]), [g.h0]);
       return st.flatMap((s, i) => [{ label: `t=${i + 1}: pre-activation, h(${i + 1})`, value: [s.a[0], s.h[0]] }]);
@@ -123,8 +123,8 @@ const KINDS = {
       }),
   },
   count: {
-    editors: (g, change) => [controls(field("input size n_x", g.nx, (nx) => change({ nx: Math.max(1, Math.round(nx)) })), field("hidden size n_h", g.nh, (nh) => change({ nh: Math.max(1, Math.round(nh)) })))],
-    restate: (g) => ({ "given n_x, n_h": [g.nx, g.nh] }),
+    editors: (g, change) => [controls(field("input size $n_x$", g.nx, (nx) => change({ nx: Math.max(1, Math.round(nx)) })), field("hidden size $n_h$", g.nh, (nh) => change({ nh: Math.max(1, Math.round(nh)) })))],
+    restate: (g) => ({ "given $n_x$, $n_h$": [g.nx, g.nh] }),
     key: (g, p) => [
       { label: "(a) RNN, two biases", value: rnnParams(g.nh, g.nx, 2), golden: p.golden?.a },
       { label: "(b) RNN, one bias", value: rnnParams(g.nh, g.nx, 1) },
@@ -135,7 +135,7 @@ const KINDS = {
       const w = g.nh * g.nh + g.nh * g.nx;
       return [
         () => ({
-          text: "<strong>Count the weights and the biases.</strong> W_hh is n_h by n_h, W_xh is n_h by n_x, and each bias vector has n_h entries. PyTorch keeps two bias vectors, the slide equation one.",
+          text: "<strong>Count the weights and the biases.</strong> $W_{\\text{hh}}$ is $n_h$ by $n_h$, $W_{\\text{xh}}$ is $n_h$ by $n_x$, and each bias vector has $n_h$ entries. PyTorch keeps two bias vectors, the textbook equation one.",
           tex: part === 0 ? T`${g.nh}\cdot${g.nh}+${g.nh}\cdot${g.nx}+2\cdot${g.nh}=${rnnParams(g.nh, g.nx, 2)}` : part === 1 ? T`${g.nh}\cdot${g.nh}+${g.nh}\cdot${g.nx}+${g.nh}=${rnnParams(g.nh, g.nx, 1)}` : T`4\,(${w}+${g.nh})=${lstmParams(g.nh, g.nx, 1)}`,
         }),
       ];
@@ -170,7 +170,8 @@ const KINDS = {
 
 function theory(parent, env, p) {
   const { ctx } = env;
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
   const body = ctx.sections.collapsible(fig, "Show the model answer and marking scheme");
   p.modelAnswer.forEach((part) => {
@@ -179,14 +180,15 @@ function theory(parent, env, p) {
     body.append(h("section", { class: "tr-part" }, h("h4", {}, part.part, h("span", { class: "marks" }, `${part.marks} mark${part.marks > 1 ? "s" : ""}`)), box, h("p", { class: "tr-earn", html: `<strong>Earned by:</strong> ${part.earn}` })));
   });
   body.append(h("h4", {}, "Common mistakes"), h("ul", { class: "plain" }, ...p.mistakes.map((m) => h("li", { html: m }))));
-  fig.prepend(h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)), h("p", { class: "q-text" }, p.prompt), h("p", { class: "q-text" }, "Write your answer first, then open the model answer. The Answer Trainer below times you."));
+  fig.prepend(h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)), h("p", { class: "q-text" }, p.prompt), h("p", { class: "q-text" }, "Write your answer first, then open the model answer. The Answer Trainer below times you."));
 }
 
 function card(parent, env, p) {
   const { ctx } = env;
   const kind = KINDS[p.kind];
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
 
   const dl = h("dl", { class: "st-values" });
@@ -213,10 +215,10 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
     h("p", { class: "q-text" }, p.prompt),
     h("p", { class: "q-text" }, p.ask),
-    kind.note ? h("p", { class: "note", html: kind.note(g) }) : null,
+    ...(kind.note ? [h("p", { class: "note", html: kind.note(g) })] : []),
     h("div", { class: "given" }, ...kind.editors(g, change)),
     restated,
   );

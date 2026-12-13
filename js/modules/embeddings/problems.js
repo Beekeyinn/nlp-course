@@ -9,7 +9,7 @@ const item = (def) => ({ type: "numeric", ...def, answer: () => def.parts.flatMa
 export const problems = [
   item({
     id: "exam-q5",
-    tag: "Exam Q5",
+    tag: "Worked problem",
     type: "theory",
     title: "Embeddings and cosine similarity",
     source: "class_materials/sample questions.jpg (Q5)",
@@ -165,7 +165,7 @@ export const problems = [
     title: "FastText n-grams",
     source: "notes/problem-bank.md VAR-embeddings-3 (generated variant)",
     marks: 5,
-    ask: "FastText cuts a word into character n-grams of length n_min to n_max. Count them, given the word and the settings (boundary: 1 adds < and >, 0 does not):",
+    ask: "FastText cuts a word into character n-grams of length $n_{\\text{min}}$ to $n_{\\text{max}}$. Count them, given the word and the settings (boundary: 1 adds < and >, 0 does not):",
     given: { word: "where", nMin: 3, nMax: 3, boundary: 1 },
     parts: [{ label: "number of n-grams", answer: (g) => charNgrams(g.word, g.nMin, g.nMax, { boundary: g.boundary === 1 }).length }],
   }),
@@ -175,7 +175,7 @@ export const problems = [
     title: "Sampling negatives: unigram to the 0.75",
     source: "notes/problem-bank.md VAR-embeddings-4 (generated variant)",
     marks: 5,
-    ask: "Three words have counts as given. Compute the probability of drawing each as a negative sample, P(w) ∝ count^0.75:",
+    ask: "Three words have counts as given. Compute the probability of drawing each as a negative sample, $P(w) \\propto \\text{count}^{0.75}$:",
     given: { counts: [8, 1, 1] },
     parts: [{ label: "P(w) for the three words", answer: (g) => unigramProbs(g.counts) }],
   }),

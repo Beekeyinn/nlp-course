@@ -42,13 +42,13 @@ export function buildResearch(body, env) {
   render(st.get());
 
   collapsible(body, "BM25: TF-IDF with a ceiling on repeats").append(
-    h("p", { html: "TF-IDF lets a word's weight grow in proportion to its count. <dfn data-term=\"bm25\">BM25</dfn>, the ranking formula behind many search engines, saturates: the tenth occurrence adds much less than the second, and long documents are penalised. Not covered in slides." }),
+    h("p", { html: "TF-IDF lets a word's weight grow in proportion to its count. <dfn data-term=\"bm25\">BM25</dfn>, the ranking formula behind many search engines, saturates: the tenth occurrence adds much less than the second, and long documents are penalised." }),
   );
   collapsible(body, "Better smoothing: interpolation, backoff, Kneser-Ney").append(
-    h("p", { html: "Add-k moves the same amount of probability to every unseen word, which is crude. <dfn data-term=\"interpolation\">Interpolation</dfn> mixes bigram and unigram probabilities with weights. <dfn data-term=\"backoff\">Backoff</dfn> falls back to the unigram when the bigram is missing. <dfn data-term=\"kneser-ney\">Kneser-Ney</dfn> backs off using how many different words a word follows. The slides only name these. Good-Turing is covered in <code>N_gram.docx</code>." }),
+    h("p", { html: "Add-k moves the same amount of probability to every unseen word, which is crude. <dfn data-term=\"interpolation\">Interpolation</dfn> mixes bigram and unigram probabilities with weights. <dfn data-term=\"backoff\">Backoff</dfn> falls back to the unigram when the bigram is missing. <dfn data-term=\"kneser-ney\">Kneser-Ney</dfn> backs off using how many different words a word follows. Good-Turing is another classic method." }),
   );
   collapsible(body, "Perplexity beyond n-grams").append(
-    h("p", { html: "Neural language models are scored the same way: perplexity is e raised to the average cross-entropy loss. It depends on the tokeniser and the test set, so only compare models on identical text and vocabulary. A lower perplexity does not always mean better answers to a user. Not covered in slides." }),
+    h("p", { html: "Neural language models are scored the same way: perplexity is e raised to the average cross-entropy loss. It depends on the tokeniser and the test set, so only compare models on identical text and vocabulary. A lower perplexity does not always mean better answers to a user." }),
   );
   collapsible(body, "Toy-scale caveats").append(
     h("ul", { class: "plain" }, ...[

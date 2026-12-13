@@ -17,7 +17,7 @@ const list = (xs, f = String) => xs.map(f).join(", ") || "none";
 const pairText = (p) => `${p[0]} + ${p[1]}`;
 
 // ---- NLP pipeline ----
-function pipelineSpec() {
+export function pipelineSpec() {
   const run = (s) => pipelineRun(s.text);
   const boxes = [
     B("raw", "Raw text", 0, 0.5, (s) => M(T`\text{text}=c_1c_2\cdots c_N`, "one string of N characters (code points).", { characters: int(run(s).chars), text: s.text })),
@@ -51,7 +51,7 @@ function pipelineSpec() {
 }
 
 // ---- BPE training loop ----
-function bpeSpec() {
+export function bpeSpec() {
   const ends = (s) => s.tr?.best;
   const boxes = [
     B("corpus", "Corpus with counts", 0, 0, (s) => M(T`C=\{(w_i,\,n_i)\}`, "each distinct word w and how many times n it appears.", { corpus: list(s.corpus, (w) => `${w.word}×${w.count}`) })),

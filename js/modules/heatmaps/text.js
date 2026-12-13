@@ -15,7 +15,7 @@ export function buildIdea(body, env) {
 }
 
 export function buildTheory(body, env) {
-  const { prose, source, collapsible } = env.ctx.sections;
+  const { prose, collapsible } = env.ctx.sections;
   const { formula } = env.ctx.katex;
 
   prose(body, `A heatmap maps each cell of a matrix to a colour. The value is first rescaled to a strength t between 0 and 1; t then blends a low colour and a high colour. The ${dfn("legend")} shows that mapping.`);
@@ -37,11 +37,6 @@ export function buildTheory(body, env) {
 
   prose(body, `Attention is not explanation. Different weights can give the same output, so a bright cell shows where weight went, not why the model chose its answer.`);
 
-  source(
-    body,
-    "class_materials/sample questions.jpg Q6; class_materials/2.1_word_embedding.pptx slide 17 (embedding heatmap, diverging bar); class_materials/Trasnformer_visual_intution.png panel D (attention map); class_materials/Transformer_Lecture_20_Slides.pptx slide 19 (visibility grid). Not covered in slides: colour scales, normalisation, confusion and correlation matrices, and attention is not explanation (Jain and Wallace 2019; Wiegreffe and Pinter 2019). Standard forms used.",
-  );
-
   const dv = collapsible(body, "Show derivation: why different weights can give the same output");
   formula(dv, T`\attn{A}'=\attn{A}+t\,n,\qquad n^{\top}\v{V}=0,\quad \textstyle\sum_j n_j=0\;\Rightarrow\;\attn{A}'\v{V}=\attn{A}\v{V}+t\,n^{\top}\v{V}=\attn{A}\v{V}`, "add any multiple of a direction n that cancels the value rows and sums to zero: the weights still sum to 1 and the blend of values does not change. Keep every weight at 0 or above to stay a valid softmax-like row.");
   formula(dv, T`r_{ij}=\cos\!\left(x_i-\bar x_i,\;x_j-\bar x_j\right)`, "Pearson correlation is the cosine similarity of the two columns after subtracting each column's mean.");
@@ -49,8 +44,8 @@ export function buildTheory(body, env) {
   const vn = collapsible(body, "Variant notes: other conventions in the course");
   vn.append(
     h("p", { html: "<strong>Variant note A.</strong> This module puts the true class on the rows and the predicted class on the columns, as scikit-learn does. Some textbooks transpose it. Always read the axis labels." }),
-    h("p", { html: "<strong>Variant note B.</strong> The embedding heatmap in <code>2.1_word_embedding.pptx</code> slide 17 has words on rows, embedding dimensions on columns and a diverging bar from −0.2 to +0.2. The attention heatmap in <code>Trasnformer_visual_intution.png</code> panel D has decoder tokens on rows, source tokens on columns and a 0 to 1 sequential bar." }),
-    h("p", { html: "<strong>Erratum note.</strong> <code>2_exercises.pdf</code> p.2 (Exercise 3) lists on-mat and mat-on as 1 in the co-occurrence matrix. The words never sit side by side in that sentence, so the correct entries are 0 (see the exam problems)." }),
+    h("p", { html: "<strong>Variant note B.</strong> The embedding heatmap in one common figure has words on rows, embedding dimensions on columns and a diverging bar from −0.2 to +0.2. A typical attention heatmap has decoder tokens on rows, source tokens on columns and a 0 to 1 sequential bar." }),
+    h("p", { html: "<strong>Erratum note.</strong> One printed exercise lists on-mat and mat-on as 1 in the co-occurrence matrix. The words never sit side by side in that sentence, so the correct entries are 0 (see the exam problems)." }),
   );
 }
 

@@ -42,15 +42,15 @@ export function buildResearch(body, env) {
   const a = collapsible(body, "Why the 0.75 power");
   const counts = [1000, 100, 10, 1];
   a.append(
-    h("p", { html: `Raw frequencies would pick "the" almost every time. The power 0.75 flattens the distribution a little. For counts ${counts.join(", ")} the raw shares are ${fmtVec(unigramProbs(counts, 1), 4)} and the 0.75 shares are ${fmtVec(unigramProbs(counts), 4)}. It was found by trying values; it has no derivation. Not covered in slides.` }),
+    h("p", { html: `Raw frequencies would pick "the" almost every time. The power 0.75 flattens the distribution a little. For counts ${counts.join(", ")} the raw shares are ${fmtVec(unigramProbs(counts, 1), 4)} and the 0.75 shares are ${fmtVec(unigramProbs(counts), 4)}. It was found by trying values; it has no derivation.` }),
   );
   const b = collapsible(body, "What SGNS is secretly doing");
   b.append(
-    h("p", { html: "Levy and Goldberg (2014) showed that skip-gram with negative sampling implicitly factorises a matrix of shifted pointwise mutual information between words and contexts. That links it to GloVe, which factorises log counts explicitly. Not covered in slides." }),
+    h("p", { html: "Levy and Goldberg (2014) showed that skip-gram with negative sampling implicitly factorises a matrix of shifted pointwise mutual information between words and contexts. That links it to GloVe, which factorises log counts explicitly." }),
   );
   const c = collapsible(body, "From static to contextual vectors");
   c.append(
-    h("p", { html: "A static vector is the average of all uses of a word. ELMo, BERT and GPT instead compute a new vector for each occurrence from its sentence, so bank by a river and bank with a loan differ. This is the remedy the compositionality slides point to; it is the topic of the attention module and of foundation models. Not covered in slides in detail." }),
+    h("p", { html: "A static vector is the average of all uses of a word. ELMo, BERT and GPT instead compute a new vector for each occurrence from its sentence, so bank by a river and bank with a loan differ. This is the remedy compositional models aim for; it is the topic of the attention module and of foundation models." }),
   );
   const t = collapsible(body, "Toy-scale caveats");
   t.append(
@@ -59,7 +59,7 @@ export function buildResearch(body, env) {
       "In 2D a cluster can be torn apart by the squeeze: words that are close in 300 dimensions may be far in the plane. Treat the picture as a cartoon of the mechanism.",
       "The hand-made vectors (Gender, Age, Royalty) and the six idiom features are invented. Real dimensions have no names.",
       "FastText vectors in the lab are random stand-ins for n-gram vectors, so only shared n-grams create similarity. Real n-gram vectors are trained.",
-      "The 0.75 power and the SGNS loss are standard forms, not from the slides.",
+      "The 0.75 power and the SGNS loss are standard forms.",
     ].map((x) => h("li", {}, x))),
   );
 }

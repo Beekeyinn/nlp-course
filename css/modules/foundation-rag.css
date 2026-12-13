@@ -269,10 +269,6 @@
 }
 
 /* ---- exam problems, trainer ---- */
-.frag .q-src {
-  overflow-wrap: anywhere;
-}
-
 .frag .earn {
   max-width: var(--w-prose);
   font-size: var(--fs-s);

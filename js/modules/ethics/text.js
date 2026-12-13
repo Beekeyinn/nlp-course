@@ -26,7 +26,7 @@ const LIMITS = [
 ];
 
 export function buildTheory(body, env) {
-  const { prose, source, collapsible } = env.ctx.sections;
+  const { prose, collapsible } = env.ctx.sections;
   const { formula } = env.ctx.katex;
 
   prose(body, `Models learn patterns from text, so they inherit its stereotypes. A WEAT-style test measures this. The ${dfn("association score")} s(w, A, B) is how much closer a word sits to attribute set A than to set B, by ${dfn("cosine similarity")}.`);
@@ -69,7 +69,7 @@ export function buildTheory(body, env) {
     "if two groups share TPR and PPV but have different p, their FPR must differ, so equalised odds and predictive parity cannot both hold.",
   );
 
-  prose(body, `The lecturer names four risks: ${dfn("hallucination")}, ${bias}, ${dfn("misinformation")} and ${dfn("data leakage")}. Public AI tools are not private, so never enter confidential data. You stay accountable for anything you publish.`);
+  prose(body, `Four named four risks: ${dfn("hallucination")}, ${bias}, ${dfn("misinformation")} and ${dfn("data leakage")}. Public AI tools are not private, so never enter confidential data. You stay accountable for anything you publish.`);
   body.append(
     h("ul", { class: "plain facts-list" }, ...[
       "Public AI tools are not private: inputs are stored, may be exposed to third parties and may be kept for training.",
@@ -97,11 +97,6 @@ export function buildTheory(body, env) {
     ].map(([t, d]) => h("li", { html: `<strong>${t}.</strong> ${d}` }))),
   );
 
-  source(
-    body,
-    "class_materials/Key_risk.jpg, bias.jpg, AI_Hallunication.jpg, misInformation.jpg, Data_leakage_risk.jpg, protecting_Data.jpg, Ethical_usecase.jpg, AI_SAFE_USe.jpg, Organization_approved_.jpg (NTU-branded risk and responsible-use slides, not KU material); class_materials/question_answer.jpg (matching quiz); class_materials/2_Statistical NLP Fundamentals.pdf p.14-17 and Limitation_of_distributional_semantics.pdf (bias as a limit of embeddings); class_materials/agentic_AI.jpg and Agentic_AI_Lecture_Presentation.pptx slides 13-14 (agentic AI, guardrails); class_materials/Transformer_GPT_Gemini_Lecture_Presentation.pptx slides 6-14 (Gemini, multimodal). Not covered in slides: WEAT scores, projection debiasing, fairness metrics, the impossibility identity, 6ND and the energy estimate (standard forms: Caliskan et al. 2017; Bolukbasi et al. 2016; Hardt et al. 2016; Kleinberg et al. 2016; Chouldechova 2017; Kaplan et al. 2020).",
-  );
-
   const dv = collapsible(body, "Show derivation: the impossibility identity and 6ND");
   formula(
     dv,
@@ -119,7 +114,7 @@ export function buildTheory(body, env) {
     h("p", { html: "<strong>Variant note A.</strong> This module reports demographic parity as a difference of selection rates (A minus B). Some sources report the ratio (disparate impact) instead. A difference of 0 and a ratio of 1 mean the same thing." }),
     h("p", { html: "<strong>Variant note B.</strong> Equal opportunity (Hardt et al. 2016) means equal true positive rate. Some books use the name for equal false negative rate, which is the same condition (FNR = 1 − TPR)." }),
     h("p", { html: "<strong>Variant note C.</strong> The WEAT effect size here uses the sample standard deviation (divide by n − 1), as in the original code. A population standard deviation gives a slightly larger d." }),
-    h("p", { html: "<strong>Variant note D.</strong> The risk and responsible-use slides are branded for another university (NTU) and cite its data governance policy. Read it as your own university's policy." }),
+    h("p", { html: "<strong>Variant note D.</strong> Responsible-use guidance often cites one university's data governance policy. Read it as your own institution's policy." }),
   );
 }
 

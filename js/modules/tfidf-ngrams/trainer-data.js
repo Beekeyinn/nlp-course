@@ -50,7 +50,7 @@ export function tfidfAnswer() {
       "Dividing by the number of documents instead of the number of words in the document when computing TF.",
       "Writing IDF = DF / N, upside down. Rare words must score higher.",
       "Taking N as the total word count. N is the number of documents.",
-      "Mixing log bases without saying so. The lecturer's numbers use base 10; ln gives larger values.",
+      "Mixing log bases without saying so. The base-10 numbers use base 10; ln gives larger values.",
       "Saying IDF is zero for a rare word. It is zero only when the word is in every document.",
     ],
   };
@@ -65,7 +65,7 @@ export function perplexityAnswer() {
       {
         part: "Definition",
         marks: 2,
-        text: `${dfn("perplexity")} measures how surprised a ${dfn("language model")} is by a test sentence. It is the inverse probability of the sentence, taken per word. Lower is better. (Not covered in slides: standard definition.)`,
+        text: `${dfn("perplexity")} measures how surprised a ${dfn("language model")} is by a test sentence. It is the inverse probability of the sentence, taken per word. Lower is better. (Extension: standard definition.)`,
         earn: "1 mark for surprise or inverse probability. 1 mark for per word and lower is better.",
       },
       {

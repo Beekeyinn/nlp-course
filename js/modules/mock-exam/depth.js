@@ -28,10 +28,10 @@ export function buildResearch(body, env) {
       "ul",
       { class: "plain" },
       ...[
-        "Questions come from this site's own problem bank, so a topic that has few problems is under-represented even if the real exam is likely to ask it.",
-        "Numbers are marked by position within ±0.001. The real examiner reads working and may give partial credit this checker cannot see.",
+        "Questions come from this site's own problem bank, so a topic that has few problems is under-represented even if a real exam is likely to ask it.",
+        "Numbers are marked by position within ±0.001. A real examiner reads working and may give partial credit this checker cannot see.",
         "Written answers are marked by you against one model answer. Several correct answers can exist; the scheme lists the points, not the only wording.",
-        "The syllabus weights come from unit hours, with a boost for topics the sample paper asked. They are an estimate, not a statement of what the real paper will contain.",
+        "The syllabus weights come from unit hours, with a boost for topics the fixed paper asked. They are an estimate, not a statement of what a real paper will contain.",
       ].map((t) => h("li", {}, t)),
     ),
   );

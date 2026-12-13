@@ -123,7 +123,6 @@ export function renderResults(panel, S) {
     }
     if (spec.mode === "numeric" && !skipped && NUM_NOTE.test(`${spec.prompt} ${spec.ask}`)) body.append(h("p", { class: "mx-hint" }, "Marks follow your numbers; the explanation part is not marked on this paper."));
     if (spec.mistakes.length) body.append(h("div", { class: "mx-mistakes" }, h("h5", {}, "Mistakes that lose marks"), h("ul", {}, ...spec.mistakes.map((m) => h("li", { html: m })))));
-    if (spec.source) body.append(h("p", { class: "source" }, `Source: ${spec.source}`));
     const d = h("details", { class: "mx-qres", open: true }, h("summary", {}, h("span", { class: "mx-q-n" }, `Q${q.n}`), h("span", {}, data.titles[q.moduleId]), marksOut, stat), body);
     return d;
   });

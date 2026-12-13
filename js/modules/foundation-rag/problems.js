@@ -174,7 +174,7 @@ export const problems = [
   }),
   item({
     id: "deck-rag-metrics-1",
-    tag: "Deck metrics 1",
+    tag: "Retrieval metrics 1",
     kind: "metrics",
     title: "Recall@5 and Precision@5",
     source: `${MET} slide 2`,
@@ -185,7 +185,7 @@ export const problems = [
   }),
   item({
     id: "deck-rag-metrics-2",
-    tag: "Deck metrics 2",
+    tag: "Retrieval metrics 2",
     kind: "metrics",
     title: "Mean reciprocal rank over three queries",
     source: `${MET} slide 3`,
@@ -196,12 +196,12 @@ export const problems = [
   }),
   item({
     id: "deck-rag-metrics-3",
-    tag: "Deck metrics 3",
+    tag: "Retrieval metrics 3",
     kind: "metrics",
     title: "nDCG@4 with graded relevance",
     source: `${MET} slides 4-5`,
     marks: 5,
-    ask: "Relevance grades of the top four results are 3, 0, 2, 1. Use gain 2^rel − 1 and discount log₂(i + 1). Compute, given the grades and K:",
+    ask: "Relevance grades of the top four results are 3, 0, 2, 1. Use gain $2^{rel}$ − 1 and discount log₂(i + 1). Compute, given the grades and K:",
     given: { rels: [3, 0, 2, 1], K: 4 },
     parts: [{ label: "DCG@4, IDCG@4 and nDCG@4", answer: (g) => [dcgAt(g.rels, g.K), idcgAt(g.rels, g.K), ndcgAt(g.rels, g.K)] }],
   }),

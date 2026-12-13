@@ -29,7 +29,7 @@ function buildHeatmap(body, env, toy) {
   const edit = h("div", { class: "ctl-row" });
   toyEditor(edit, toy, "src");
   const tau = rangeField("Temperature τ", { min: 0.25, max: 4, step: 0.05, value: 1, show: (v) => v.toFixed(2) }, (v) => st.set({ tau: v }));
-  const sc = checkField("Divide by √d_k", true, (scale) => st.set({ scale }));
+  const sc = checkField("Divide by √dₖ", true, (scale) => st.set({ scale }));
   edit.append(tau.el, sc.el);
   const mapEl = h("div", { class: "plot-slot" });
   const fanEl = h("div", { class: "plot-slot" });
@@ -109,7 +109,7 @@ function buildMultiHead(body, env, toy) {
       drawn.out.update(r.output, mo);
     }
     renderValues(dl, {
-      "d_k = d_model / h": String(dk),
+      "dₖ = d_model / h": String(dk),
       // Live readout of the token selects above: every chosen word shows up here, with the row it changes.
       "chosen words": tokens.join(" "),
       ...Object.fromEntries(tokens.map((t, k) => [`token ${k + 1} (${t}): concat row`, r.concat[k]])),

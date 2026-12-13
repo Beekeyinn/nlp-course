@@ -97,7 +97,7 @@ export function buildNearest(body, env) {
   const st = store({ q: [3, 3], centre: false });
   const fig = env.visual(body, "nearest-words", {
     title: "Who is nearest? It depends on the measure",
-    caption: `The eight words of the course slide sit on a Gender-Age plane. Move the query q. ${dfn("cosine similarity")}, dot product and Euclidean distance can name different neighbours. Centring subtracts the mean of all eight words first.`,
+    caption: `The eight words of the worked sit on a Gender-Age plane. Move the query q. ${dfn("cosine similarity")}, dot product and Euclidean distance can name different neighbours. Centring subtracts the mean of all eight words first.`,
   });
   const ed = matrixEditor("q (query)", st.get().q, { cls: "c-emb", name: "Query q", min: -1e6, max: 1e6, onChange: (q) => st.set({ q }) });
   const qIn = [...ed.querySelectorAll("input")];

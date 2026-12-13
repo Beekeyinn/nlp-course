@@ -15,7 +15,7 @@ export function buildIdea(body, env) {
 }
 
 export function buildTheory(body, env) {
-  const { prose, source, collapsible } = env.ctx.sections;
+  const { prose, collapsible } = env.ctx.sections;
   const { formula } = env.ctx.katex;
 
   prose(body, `A plain ${dfn("rnn", "RNN")} reads one item per ${dfn("time step")} and keeps a ${dfn("hidden state")} h. The same ${dfn("weights")} are reused at every step.`);
@@ -45,11 +45,6 @@ export function buildTheory(body, env) {
   prose(body, `${dfn("bptt", "BPTT")} applies the ${dfn("chain rule")} to the unrolled network. A shared weight collects one term from every step.`);
   formula(body, T`\grad{\dfrac{\partial L}{\partial W_{hh}}}=\sum_{k=1}^{T}\dfrac{\partial L}{\partial h_k}\,(1-h_k^{2})\,h_{k-1}`, "add up the effect of W_hh at each time step: the effect at time 3, plus at time 2, plus at time 1.");
 
-  source(
-    body,
-    "class_materials/LSTM.pptx slides 9-13 (RNN, unrolling, BPTT), slides 14-31 (cell, gates, update); class_materials/Understanding LSTM Networks.pdf p.6; class_materials/Intro_to_Neural_Networks_for_NLP_and_RNNs_1.pptx slides 7, 10-13; class_materials/sample questions.jpg Q4. Not covered in slides: the product-of-gates gradient form (standard, direct path only).",
-  );
-
   const dv = collapsible(body, "Show derivation: the gradient along the belt, and BPTT");
   formula(dv, T`\cell{C_t}=\gatehi{f_t}*\cell{C_{t-1}}+\gatehi{i_t}*\tilde{C}_t\;\Rightarrow\;\dfrac{\partial \cell{C_t}}{\partial \cell{C_{t-1}}}=\gatehi{f_t}\quad\text{(direct path)}`, "the old cell state enters only through a multiplication by f(t), so the slope along the belt is exactly f(t).");
   formula(dv, T`\dfrac{\partial \cell{C_t}}{\partial \cell{C_k}}=\dfrac{\partial \cell{C_t}}{\partial \cell{C_{t-1}}}\cdot\dfrac{\partial \cell{C_{t-1}}}{\partial \cell{C_{t-2}}}\cdots\dfrac{\partial \cell{C_{k+1}}}{\partial \cell{C_k}}=\gatehi{f_t}\,\gatehi{f_{t-1}}\cdots\gatehi{f_{k+1}}`, "the chain rule multiplies one factor per step between k and t.");
@@ -59,15 +54,15 @@ export function buildTheory(body, env) {
   const vn = collapsible(body, "Variant notes: other conventions");
   vn.append(
     h("p", { html: "<strong>Variant note A.</strong> Libraries such as PyTorch split each gate into two matrices, W<sub>ih</sub> x<sub>t</sub> + W<sub>hh</sub> h<sub>t-1</sub>, and give each gate two bias vectors. One stacked W on [h, x] is the same model; the biases just add up." }),
-    h("p", { html: "<strong>Variant note B.</strong> Peephole connections let the gates also read C<sub>t-1</sub> (or C<sub>t</sub>). They are not in the lecturer's slides and are ignored in this module." }),
-    h("p", { html: "<strong>Variant note C.</strong> PyTorch stores the four gates in the order input, forget, candidate, output. The slides list forget first." }),
+    h("p", { html: "<strong>Variant note B.</strong> Peephole connections let the gates also read C<sub>t-1</sub> (or C<sub>t</sub>). They are ignored in this module." }),
+    h("p", { html: "<strong>Variant note C.</strong> PyTorch stores the four gates in the order input, forget, candidate, output. Some texts list forget first." }),
     h("p", { html: "<strong>Variant note D.</strong> The GRU merges the cell and hidden states and uses two gates. It is compared with the LSTM in the lab section." }),
   );
-  const er = collapsible(body, "Erratum note: LSTM.pptx slide 27");
+  const er = collapsible(body, "Erratum note: the printed forget-gate example");
   const f = forgetGate(SLIDE27.Wf, SLIDE27.bf, SLIDE27.h, SLIDE27.x).f;
   er.append(
     h("p", {
-      html: `<strong>Erratum note.</strong> Slide 27 prints W<sub>f</sub> and b<sub>f</sub> but states f<sub>t</sub> = ${fmtList(SLIDE27_STATED_F)}. The printed numbers give f<sub>t</sub> = ${fmtList(f)}. Also, h<sub>t-1</sub> has 2 entries but C<sub>t-1</sub> has 3, so the sizes do not match a single hidden size. Use the computed values; the exam problem below shows the working.`,
+      html: `<strong>Erratum note.</strong> The printed example gives W<sub>f</sub> and b<sub>f</sub> but states f<sub>t</sub> = ${fmtList(SLIDE27_STATED_F)}. The printed numbers give f<sub>t</sub> = ${fmtList(f)}. Also, h<sub>t-1</sub> has 2 entries but C<sub>t-1</sub> has 3, so the sizes do not match a single hidden size. Use the computed values; the exam problem below shows the working.`,
     }),
   );
 }
@@ -80,11 +75,11 @@ export function buildPitfalls(body) {
   const f27 = forgetGate(SLIDE27.Wf, SLIDE27.bf, SLIDE27.h, SLIDE27.x).f;
   const grow = cumProd(Array(10).fill(1.5)).at(-1);
   const items = [
-    `<strong>Hidden first.</strong> The lecturer stacks [h<sub>t-1</sub>, x<sub>t</sub>]. With the lab's numbers, swapping the order gives f = ${fmt(swapped, 4)} instead of ${fmt(r.f, 4)}.`,
+    `<strong>Hidden first.</strong> The standard form stacks [h<sub>t-1</sub>, x<sub>t</sub>]. With the lab's numbers, swapping the order gives f = ${fmt(swapped, 4)} instead of ${fmt(r.f, 4)}.`,
     `<strong>* is not a matrix product.</strong> C<sub>t</sub> = f * C<sub>t-1</sub> + i * C̃ multiplies entry by entry. Here f * C<sub>t-1</sub> = ${fmt(r.fc, 4)} and i * C̃ = ${fmt(r.ic, 4)}.`,
     `<strong>Do not drop the tanh in the output.</strong> h<sub>t</sub> = o * tanh(C<sub>t</sub>) = ${fmt(r.h, 4)}, not o * C<sub>t</sub> = ${fmt(r.o * r.c, 4)}.`,
     `<strong>The candidate uses tanh, the gates use sigmoid.</strong> A gate must lie between 0 and 1; the candidate may be negative (here ${fmt(r.cand, 4)}).`,
-    `<strong>Slide 27 does not follow from its own numbers.</strong> The printed W<sub>f</sub> and b<sub>f</sub> give f = ${fmtList(f27)}, not ${fmtList(SLIDE27_STATED_F)}. See the Erratum note in the theory section.`,
+    `<strong>The printed example does not follow from its own numbers.</strong> The printed W<sub>f</sub> and b<sub>f</sub> give f = ${fmtList(f27)}, not ${fmtList(SLIDE27_STATED_F)}. See the Erratum note in the theory section.`,
     `<strong>Unrolling adds no parameters.</strong> An RNN layer with input 10 and hidden 64 has ${rnnParams(COUNT_IN.nh, COUNT_IN.nx, 1)} weights and biases whether the sentence has 3 words or 300. An LSTM layer has ${lstmParams(COUNT_IN.nh, COUNT_IN.nx, 1)}: four times the weight blocks of one gate.`,
     `<strong>Gradients can explode too.</strong> A factor of 1.5 per step grows to ${fmt(grow, 1)} after 10 steps. Gradient clipping is the usual remedy; the LSTM's forget gate is at most 1.`,
     "<strong>A gate near 1 is not a guarantee.</strong> The product form follows only the direct path along the belt. The forget gates must be learned near 1 for the memory to last.",

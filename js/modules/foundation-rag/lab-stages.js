@@ -50,7 +50,7 @@ export const STAGES = {
 export function buildStages(body, env) {
   const fig = env.visual(body, "training-stages", {
     title: "From raw text to assistant",
-    caption: `${dfn("pretraining")} teaches language, ${dfn("fine-tuning")} teaches a task, ${dfn("instruction tuning")} teaches following requests, ${dfn("alignment")} teaches preferences. Not covered in slides: stages 3 and 4 (standard picture).`,
+    caption: `${dfn("pretraining")} teaches language, ${dfn("fine-tuning")} teaches a task, ${dfn("instruction tuning")} teaches following requests, ${dfn("alignment")} teaches preferences. Extension: stages 3 and 4 (standard picture).`,
   });
   const dl = h("dl", { class: "st-values" });
   const pick = selectField("Stage", Object.entries(STAGES).map(([k, s]) => [k, s.label]), "pretrain", (k) => renderValues(dl, STAGES[k].facts));

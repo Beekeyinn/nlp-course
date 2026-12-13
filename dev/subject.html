@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Subject shell (dev) · AIAC 536 NLP</title>
+    <link rel="stylesheet" href="../vendor/katex/katex.min.css" />
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <style>
+      /* dev only: placeholder figure */
+      .dev-chips { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+      .dev-chip { padding: var(--sp-3) var(--sp-4); font: var(--fs-m) var(--font-mono); background: var(--surface-pop); border: 1px solid var(--rule-strong); border-radius: var(--r-m); }
+      .dev-chip[data-on] { border-width: 3px; font-weight: 700; }
+      .dev-bar-note { margin: 0 var(--sp-3); font-size: var(--fs-s); color: var(--ink-muted); }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../index.html">AIAC 536 <span>shell demo (dev)</span></a>
+      <p class="dev-bar-note">Query: <code>?slow</code> shows the loading state, <code>?fail</code> fails the data-flow figure once.</p>
+      <button type="button" class="btn motion-btn" id="motion-btn" aria-pressed="false"><span class="motion-label">Reduced motion</span></button>
+      <button type="button" class="btn" id="theme">Toggle theme</button>
+    </header>
+    <main class="page" id="main" tabindex="-1" data-kind="page">
+      <header class="module-head">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li>Unit demo</li><li>Topic demo</li></ol></nav>
+        <h1 tabindex="-1">Demo subject: every part type</h1>
+      </header>
+      <div id="demo"></div>
+    </main>
+
+    <script type="module">
+      import { initTheme, motionSwitch, onReducedMotionChange, reducedMotion, theme } from "../js/ui/env.js";
+      import { h } from "../js/ui/dom.js";
+      import { fmt } from "../js/ui/format.js";
+      import * as katex from "../js/ui/katex.js";
+      import * as sections from "../js/ui/sections.js";
+      import * as motion from "../js/ui/motion.js";
+      import { dataflowFigure, stepperFigure } from "../js/ui/pane.js";
+      import { buildSubject } from "../js/ui/subject.js";
+
+      initTheme();
+      motionSwitch.init();
+      document.getElementById("theme").onclick = () => theme.toggle();
+      const mb = document.getElementById("motion-btn");
+      const syncMb = () => mb.setAttribute("aria-pressed", String(reducedMotion()));
+      mb.onclick = () => motionSwitch.osForced() || motionSwitch.set(!motionSwitch.get());
+      onReducedMotionChange(syncMb);
+      syncMb();
+
+      // Minimal stand-in for the shell's ctx: only what the scaffold and these figures use.
+      const live = new Set();
+      const cleanups = [];
+      const ctx = {
+        moduleId: "dev-subject",
+        page: null,
+        sections,
+        katex,
+        track: (fn) => (cleanups.push(fn), fn),
+        motion: motion.scoped(live),
+      };
+      const q = new URLSearchParams(location.search);
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // Theory: custom figure. show(step) highlights one chip and slides it into place.
+      const words = ["low", "lower", "lowest"];
+      const theoryFigure = async (host) => {
+        if (q.has("slow")) await wait(1500);
+        const chips = words.map((w) => h("span", { class: "dev-chip" }, w));
+        const out = h("p", { "data-output": "" });
+        host.append(h("div", { class: "dev-chips" }, ...chips), out);
+        let at = 0;
+        const show = (i) => {
+          at = i;
+          chips.forEach((c, k) => c.toggleAttribute("data-on", k === i));
+          ctx.motion.animate(chips[i], [{ transform: "translateY(var(--sp-3))" }]);
+          out.textContent = `Highlighted: ${words[i]} (state ${fmt(i + 1, 0)} of ${fmt(words.length, 0)})`;
+        };
+        return { show: (i) => show(i), replay: () => show(at), destroy() {} };
+      };
+
+      const beat = (label, text, step) => ({ label, html: `<p>${text}</p>`, step });
+      const filler = "Placeholder text for this beat. It is short, names one idea, and its figure state ends at a static picture that shows the same thing.";
+
+      // Step: running total, every number computed here.
+      const nums = [3, 1, 4, 1, 5];
+      const totals = nums.map((_, i) => nums.slice(0, i + 1).reduce((a, b) => a + b, 0));
+      const steps = nums.map((n, i) => ({ label: `Add ${fmt(n, 0)}`, caption: `Running total after ${fmt(i + 1, 0)} number${i ? "s" : ""}: ${fmt(totals[i], 0)}.`, values: { added: n, total: totals[i] }, highlight: ["total"] }));
+
+      // Data flow: three boxes, one packet each hop.
+      let armed = q.has("fail"); // first draw throws once, then Try again works
+      const flow = {
+        boxes: [
+          { id: "a", label: "Input", x: 0, y: 0, w: 120, h: 50, math: () => ({ tex: "x", inWords: "The raw input." }) },
+          { id: "b", label: "Step", x: 220, y: 0, w: 120, h: 50 },
+          { id: "c", label: "Output", x: 440, y: 0, w: 120, h: 50 },
+        ],
+        edges: [
+          { from: "a", to: "b", shape: () => "n" },
+          { from: "b", to: "c", shape: () => "n" },
+        ],
+        steps: [
+          { caption: "The input enters the first step.", packets: [{ edge: "a>b", label: "x", colorVar: "--c-q" }], active: ["a", "b"] },
+          { caption: "The step hands its result on.", packets: [{ edge: "b>c", label: "y", colorVar: "--c-v" }], active: ["b", "c"] },
+        ],
+        state: {},
+      };
+      const flowFigure = (host, api) => {
+        if (armed) {
+          armed = false;
+          throw new Error("demo: first draw fails on purpose (?fail)");
+        }
+        return dataflowFigure(flow)(host, api);
+      };
+
+      const total = () => totals.at(-1);
+      buildSubject(ctx, document.getElementById("demo"), {
+        idea: "One idea in one line, so the page opens with its point before any figure.",
+        parts: [
+          {
+            id: "theory",
+            figure: theoryFigure,
+            beats: [
+              { label: "Name the idea", step: 0, points: ["First bullet: one claim, plain words.", "Second bullet: the number that backs it."] }, // points beat: buildPart draws the list
+              { ...beat("Show how it grows", filler, 1), pitfalls: [{ lead: "Do not stop at one step.", text: "Placeholder: the slip and why it costs marks." }, { tag: "Note", lead: "Slides differ", text: "Placeholder: variant note, tagged Note instead of Pitfall." }] },
+              beat("See the end state", filler, 2),
+            ], // a driven part needs a step on every beat (subject.js guard)
+          },
+          { id: "dataflow", figure: flowFigure, beats: [beat("Input enters", filler, 0), beat("Result leaves", filler, 1)] },
+          { id: "step", figure: stepperFigure(steps), beats: steps.map((s, i) => (i === 0 ? { label: s.label, step: i } : beat(s.label, filler, i))) }, // first beat bare: label only, no text block
+          {
+            id: "exam",
+            title: "Exam-style problem",
+            render(el) {
+              el.append(h("p", {}, "Add the numbers from the Step part."));
+              sections.checker(el, { label: "Total", expected: total, steps: ["Add them one at a time."] });
+              const key = sections.answerKey(el, {});
+              key.body.append(h("p", {}, `Total: ${fmt(total(), 0)}`));
+            },
+          },
+          {
+            id: "trainer",
+            render(el) {
+              sections.answerTrainer(el, { modelAnswer: [{ part: "Define it", text: "Placeholder definition.", marks: 2 }, { part: "Show it", text: "Placeholder working.", marks: 3 }], mistakes: ["A placeholder mistake."] });
+            },
+          },
+          { id: "pitfalls", beats: [{ label: "A trap", html: "<p>Placeholder: what goes wrong and why it costs marks.</p>" }, { label: "Another trap", html: "<p>Placeholder: a second one.</p>" }] },
+        ],
+      });
+    </script>
+  </body>
+</html>

@@ -30,7 +30,7 @@ export function modelAnswerStem(g = STEM_GIVEN) {
       "Saying a stem is always a dictionary word. The Porter stemmer gives studi, goe and wa.",
       "Forgetting that lemmatization needs the part of speech: running as a noun stays running.",
       "Giving definitions with no example. Two words with their outputs earn the worked marks.",
-      "Writing nltk output from memory as if it were certain. Quote the slides: flying becomes fli, studies becomes studi.",
+      "Writing nltk output from memory as if it were certain. A Porter-style stemmer gives flying -> fli, studies -> studi.",
     ],
   };
 }
@@ -51,7 +51,7 @@ export function modelAnswerViterbi(g = VIT_GIVEN) {
     ],
     mistakes: [
       "Adding instead of taking the maximum in the recursion. That is the forward algorithm, not Viterbi.",
-      "Leaving out the emission term b_j(w_t), or using it at the wrong word.",
+      "Leaving out the emission term $b_j$($w_t$), or using it at the wrong word.",
       "Picking the best tag for each word on its own. Start from the best last node and follow the back-pointers.",
       "Starting with a transition from nothing. The first column uses the start probabilities π.",
       "Multiplying many small probabilities without logs on long sentences.",

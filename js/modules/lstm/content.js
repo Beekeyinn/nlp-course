@@ -18,7 +18,7 @@ export const glossary = {
   "candidate state": "The proposed new content C̃_t, squashed by tanh to between −1 and 1.",
   sigmoid: "The squashing function 1 / (1 + e^−x). It maps any number to between 0 and 1, so it works as a gate.",
   tanh: "The squashing function tanh(x). It maps any number to between −1 and 1.",
-  "elementwise product": "Multiplying two vectors entry by entry. The lecture writes it with * and it is also called the Hadamard product.",
+  "elementwise product": "Multiplying two vectors entry by entry. Some texts write it with * and it is also called the Hadamard product.",
   concatenation: "Placing vectors side by side to make a longer vector.",
   bias: "A number added before the activation. It shifts the gate toward open or closed.",
   weights: "The learned numbers of a layer. The same weights are used at every time step.",
@@ -33,7 +33,7 @@ export const glossary = {
   gru: "Gated recurrent unit: a lighter gated cell with an update gate and a reset gate and no separate cell state.",
   "update gate": "The GRU gate z_t that decides how much of the new candidate replaces the old hidden state.",
   "reset gate": "The GRU gate r_t that decides how much of the old hidden state is used to build the candidate.",
-  peephole: "A variant in which the gates also look at the cell state. It is not in the lecturer's slides.",
+  peephole: "A variant in which the gates also look at the cell state.",
   "parameter count": "How many learned numbers a layer holds: all weights plus all biases.",
   derivative: "The slope of a function: how fast the output changes when the input changes.",
 };
@@ -137,7 +137,7 @@ print(json.dumps({"f": fs, "c": cs, "h": hs}))
   },
   {
     id: "rnn-unrolled",
-    title: "Vanilla RNN over three steps (the slide's h1, h2, h3)",
+    title: "Vanilla RNN over three steps (the worked h1, h2, h3)",
     numpy: `import json
 import numpy as np
 
@@ -191,7 +191,7 @@ print(json.dumps({"lstm": fs.prod().item(), "rnn": (ws * slopes).prod().item(), 
   },
   {
     id: "slide27-forget-gate",
-    title: "LSTM.pptx slide 27: forget gate from the printed W_f and b_f",
+    title: "Forget gate from the printed W_f and b_f",
     numpy: `import json
 import numpy as np
 
@@ -266,7 +266,7 @@ xt = np.random.randn(3, 10)
 a_prev = np.random.randn(5, 10)
 c_prev = np.random.randn(5, 10)
 ${NOTEBOOK_DRAWS}
-concat = np.concatenate([a_prev, xt], axis=0)  # [a_prev; xt]: hidden first, as in the slides
+concat = np.concatenate([a_prev, xt], axis=0)  # [a_prev; xt]: hidden first, as usual
 ft = sigmoid(W["f"] @ concat + W["bf"])
 it = sigmoid(W["i"] @ concat + W["bi"])
 ot = sigmoid(W["o"] @ concat + W["bo"])

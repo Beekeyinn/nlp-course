@@ -48,6 +48,19 @@
   --ok: #1b6b3a;
   --bad: #b3261e;
 
+  /* palette (DESIGN.md s2.2): ten pigments, each >= 4.6:1 as text on the darkest light surface (#e3dfd2, darker than --surface-sunk).
+     Meaning is bound by the semantic tokens below; a pigment is never the only carrier (labels, shape stay). */
+  --p-azure: #0b66a0;
+  --p-teal: #0f6d69;
+  --p-green: #1a7037;
+  --p-olive: #626614;
+  --p-amber: #825a0b;
+  --p-vermilion: #aa3606;
+  --p-crimson: #a92e52;
+  --p-magenta: #993f89;
+  --p-violet: #6d51ac;
+  --p-slate: #546376;
+
   --shadow-pop: 0 0.5rem 1.5rem rgb(30 28 20 / 0.14), 0 0.125rem 0.375rem rgb(30 28 20 / 0.1);
   --selection: color-mix(in srgb, var(--c-attn) 24%, var(--surface));
 }
@@ -93,7 +106,80 @@
   --ok: #5cc47e;
   --bad: #f2766a;
 
+  /* pigments on dark: >= 4.6:1 on #2c3139 (lighter than --surface-pop) */
+  --p-azure: #529fdd;
+  --p-teal: #4fa7a2;
+  --p-green: #59aa6d;
+  --p-olive: #999e52;
+  --p-amber: #bc924e;
+  --p-vermilion: #f0764f;
+  --p-crimson: #f0708c;
+  --p-magenta: #d778c4;
+  --p-violet: #a48aea;
+  --p-slate: #8b9baf;
+
   --shadow-pop: 0 0.5rem 1.5rem rgb(0 0 0 / 0.5), 0 0.125rem 0.375rem rgb(0 0 0 / 0.4);
+}
+
+/* semantic palette: theme-free, aliases of the pigments. One accent per unit; parts, tags, entities, relations, nodes, eras, statuses. */
+:root {
+  --unit-1: var(--p-azure);
+  --unit-2: var(--p-teal);
+  --unit-3: var(--p-green);
+  --unit-4: var(--p-olive);
+  --unit-5: var(--p-amber);
+  --unit-6: var(--p-vermilion);
+  --unit-7: var(--p-crimson);
+  --unit-8: var(--p-magenta);
+  --unit-9: var(--p-violet);
+  --accent: var(--ink-muted); /* unit accent; [data-unit] sets it (base.css) */
+
+  --part-theory: var(--p-violet);
+  --part-dataflow: var(--p-teal);
+  --part-step: var(--p-amber);
+  --part-exam: var(--p-magenta);
+  --part-trainer: var(--p-olive);
+  --part-pitfalls: var(--p-vermilion);
+
+  --tag-noun: var(--p-azure);
+  --tag-verb: var(--p-vermilion);
+  --tag-det: var(--p-olive);
+  --tag-adj: var(--p-green);
+  --tag-adv: var(--p-teal);
+  --tag-prep: var(--p-violet);
+  --tag-other: var(--p-magenta);
+
+  --ent-per: var(--p-azure);
+  --ent-org: var(--p-violet);
+  --ent-loc: var(--p-green);
+  --ent-date: var(--p-amber);
+  --ent-misc: var(--p-magenta);
+
+  --rel-core: var(--p-vermilion);
+  --rel-mod: var(--p-green);
+  --rel-fn: var(--p-violet);
+
+  --node-phrase: var(--p-violet);
+  --node-pos: var(--p-teal);
+
+  --era-1: var(--p-amber);
+  --era-2: var(--p-teal);
+  --era-3: var(--p-azure);
+  --era-4: var(--p-violet);
+
+  --st-win: var(--p-green);
+  --st-miss: var(--p-crimson);
+  --st-new: var(--p-azure);
+  --st-merged: var(--p-amber);
+  --st-sub: var(--p-teal);
+  --st-path: var(--p-azure);
+  --st-now: var(--p-amber);
+  --m-stem: var(--p-teal);
+  --m-cut: var(--p-crimson);
+
+  --success: var(--p-green);
+  --warning: var(--p-amber);
+  --studied: var(--p-green);
 }
 
 :root {
@@ -137,6 +223,12 @@
   --w-content: 66rem;
   --w-prose: 68ch;
   --w-pop: 24rem;
+  --w-subject: 78rem; /* subject page cap: figure needs room beside the beats */
+  --w-beat: 34rem; /* beat text column max */
+  --w-rail: 3.75rem; /* collapsed sidebar: --tap + 2 * --sp-2 */
+  /* pinned figure sits on the same line as a jump target (scroll-padding-top in base.css) */
+  --figure-top: calc(var(--topbar-h) + var(--pagenav-h) + var(--sticky-h) + var(--sp-4));
+  --figure-max-h: calc(100dvh - var(--figure-top) - var(--sp-4));
   --df-font: 15; /* svg units; scales with viewBox */
 
   /* layers */
@@ -146,18 +238,31 @@
   --z-pop: 50;
   --z-nav: 15; /* page nav bar: under the topbar, over content */
 
-  /* motion: product UI, L0-L1. Packet/step timings are functional (read by JS). */
+  /* motion: UI feedback is L1 (fast, base). Concept motion inside figures (beat, stagger) is read by JS. DESIGN.md s5 */
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-packet: 1100ms;
   --dur-hold: 600ms;
   --dur-step-hold: 1800ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-beat: 480ms;
+  --stagger: 60ms;
 }
 
+/* Reduced: OS setting or the topbar switch (data-motion on <html>). Same block twice: a media query cannot join an attribute selector. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-fast: 0.01ms;
     --dur-base: 0.01ms;
+    --dur-beat: 0.01ms;
+    --stagger: 0ms;
   }
+}
+
+:root[data-motion="reduced"] {
+  --dur-fast: 0.01ms;
+  --dur-base: 0.01ms;
+  --dur-beat: 0.01ms;
+  --stagger: 0ms;
 }

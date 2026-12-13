@@ -95,7 +95,7 @@ const KINDS = {
       if (label.startsWith("DCG")) {
         const t = dcgTerms(g.rels, g.K);
         const ti = dcgTerms(idealRels(g.rels), g.K);
-        return [() => `Terms (2^rel − 1) ÷ log₂(i + 1) = ${fmtVec(t.map((x) => x.term), 4)}, so DCG = ${f4(sum(t.map((x) => x.term)))}.`, () => `Ideal order ${fmtVec(idealRels(g.rels).slice(0, g.K), 0)} gives terms ${fmtVec(ti.map((x) => x.term), 4)}, so IDCG = ${f4(sum(ti.map((x) => x.term)))}.`, () => `nDCG = DCG ÷ IDCG = ${f4(sum(t.map((x) => x.term)) / sum(ti.map((x) => x.term)))}.`];
+        return [() => `Terms ($2^{rel}$ − 1) ÷ log₂(i + 1) = ${fmtVec(t.map((x) => x.term), 4)}, so DCG = ${f4(sum(t.map((x) => x.term)))}.`, () => `Ideal order ${fmtVec(idealRels(g.rels).slice(0, g.K), 0)} gives terms ${fmtVec(ti.map((x) => x.term), 4)}, so IDCG = ${f4(sum(ti.map((x) => x.term)))}.`, () => `nDCG = DCG ÷ IDCG = ${f4(sum(t.map((x) => x.term)) / sum(ti.map((x) => x.term)))}.`];
       }
       const hit = relevantIn(g.rels, g.K);
       return [() => `Relevant chunks in the top ${g.K}: ${hit}.`, () => `Recall = ${hit} ÷ ${g.total} = ${f4(hit / g.total)} (found ÷ exist). Precision = ${hit} ÷ ${g.K} = ${f4(hit / g.K)} (found ÷ returned).`];
@@ -114,11 +114,12 @@ function modelAnswerPanel(env, parent, p) {
   body.append(h("p", {}, h("strong", {}, "Mistakes that lose marks")), h("ul", { class: "plain" }, ...p.mistakes.map((x) => h("li", {}, x))));
 }
 
-function card(parent, env, p) {
+export function card(parent, env, p) {
   const { ctx } = env;
   const kind = KINDS[p.kind];
   const g = structuredClone(p.given);
-  const fig = ctx.sections.visual(parent, "problem", { title: `${p.tag}: ${p.title}` });
+  const fig = ctx.sections.visual(parent, "problem", { title: p.title });
+  fig.parentElement.dataset.tag = p.tag; // tag = data only, heading shows title
   fig.parentElement.classList.add("problem");
 
   const dl = h("dl", { class: "st-values" });
@@ -142,8 +143,8 @@ function card(parent, env, p) {
   };
 
   fig.append(
-    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`), h("span", { class: "q-src" }, p.source)),
-    p.prompt ? h("p", { class: "q-text" }, p.prompt) : null,
+    h("p", { class: "q-meta" }, h("span", { class: "marks" }, `${p.marks} marks`)),
+    ...(p.prompt ? [h("p", { class: "q-text" }, p.prompt)] : []),
     h("p", { class: "q-text" }, p.ask),
     h("div", { class: "given" }, ...kind.editors(g, change)),
     restated,

@@ -17,12 +17,12 @@ export function buildAnalogy(body, env) {
   const st = store({ a: "man", b: "king", c: "woman", exclude: true, metric: "cosine", zero: false });
   const fig = env.visual(body, "analogy", {
     title: "Analogy by vector arithmetic",
-    caption: `"a is to b as c is to ?" becomes b − a + c. The answer is the word whose vector is nearest to that point. The vectors are hand-made (Gender, Age, Royalty from the slides), not learned.`,
+    caption: `"a is to b as c is to ?" becomes b − a + c. The answer is the word whose vector is nearest to that point. The vectors are hand-made (Gender, Age, Royalty ), not learned.`,
   });
   const f = (label, key, init) => selectField(label, opts, init, (v) => st.set({ [key]: v }));
   const metric = selectField("Nearest by", METRICS, "cosine", (v) => st.set({ metric: v }));
   const ex = checkField("Leave out a, b and c from the answer", true, (exclude) => st.set({ exclude }));
-  const zero = checkField("Use slide arithmetic (man, woman Royalty = 0)", false, (v) => st.set({ zero: v }));
+  const zero = checkField("Use hand arithmetic (man, woman Royalty = 0)", false, (v) => st.set({ zero: v }));
   const barEl = h("div", { class: "plot-slot" });
   const dl = h("dl", { class: "st-values st-wide" });
   fig.append(controls(f("a", "a", "man").el, f("b", "b", "king").el, f("c", "c", "woman").el, metric.el), controls(ex.el, zero.el), dl, barEl);

@@ -17,7 +17,7 @@ export function buildIdea(body, env) {
 
 export function buildTheory(body, env) {
   const { ctx } = env;
-  const { prose, source, collapsible } = ctx.sections;
+  const { prose, collapsible } = ctx.sections;
   const { formula } = ctx.katex;
 
   prose(body, `A foundation model is ${dfn("pretraining", "pretrained")} on raw text, then adapted: ${dfn("fine-tuning")} for a task, ${dfn("instruction tuning")} to follow requests, ${dfn("alignment")} to match human preferences. ${dfn("lora", "LoRA")} adapts it by training two thin matrices next to a frozen one.`);
@@ -36,11 +36,6 @@ export function buildTheory(body, env) {
   formula(body, T`\mathrm{Recall@}K=\dfrac{\text{found in top }K}{\text{relevant that exist}},\qquad \mathrm{Precision@}K=\dfrac{\text{found in top }K}{K}`, "recall divides by everything that should be found; precision divides by how many results we looked at.");
   formula(body, T`\mathrm{MRR}=\dfrac1Q\sum_{j=1}^{Q}\dfrac{1}{\mathrm{rank}_j},\qquad \mathrm{nDCG@}K=\dfrac{\mathrm{DCG@}K}{\mathrm{IDCG@}K},\quad \mathrm{DCG@}K=\sum_{i=1}^{K}\dfrac{2^{rel_i}-1}{\log_2(i+1)}`, "MRR averages 1/rank of the first hit; nDCG gives big gain to highly relevant chunks, discounts low positions, and divides by the best possible score.");
 
-  source(
-    body,
-    "class_materials/RAG_Vector_Databases_Semantic_Search_Tutorial.pptx slides 4-5, 7, 10-15; class_materials/RAG_Retrieval_Metrics_Recall_Precision_MRR_nDCG.pptx slides 1-5; class_materials/HuggingFace_TransferLearning_FineTuning_LoRA_Tutorial.pptx slides 3-13; class_materials/BERT_Overview_Presentation.pptx slides 1-8; class_materials/Generative_AI_Prompt_Engineering_Tutorial.pptx slides 4-13; class_materials/Transformer_GPT_Gemini_Lecture_Presentation.pptx slides 6-12; class_materials/Agentic_AI_Lecture_Presentation.pptx slides 3-8, 13; class_materials/agentic_AI.jpg. Not covered in slides: instruction tuning, alignment, RoBERTa, mBERT and XLM-R, LLaMA internals (RMSNorm, RoPE, SwiGLU), IVF search (standard forms used).",
-  );
-
   const dv = collapsible(body, "Show derivation: LLaMA pieces, low rank, IVF recall");
   formula(dv, T`\mathrm{RMSNorm}(x)=\dfrac{x}{\sqrt{\tfrac1d\sum_i x_i^2+\epsilon}},\qquad \mathrm{SwiGLU}(x)=\bigl(\mathrm{SiLU}(xW_g)\odot xW_u\bigr)W_d`, "RMSNorm rescales a vector by its root-mean-square without subtracting the mean; SwiGLU lets one branch gate the other.");
   formula(dv, T`\mathrm{RoPE}(x,p)_{(2i,2i+1)}=\begin{bmatrix}\cos p\theta_i&-\sin p\theta_i\\ \sin p\theta_i&\cos p\theta_i\end{bmatrix}\begin{bmatrix}x_{2i}\\x_{2i+1}\end{bmatrix},\quad \mathrm{RoPE}(q,m)\cdot\mathrm{RoPE}(k,n)\ \text{depends only on}\ m-n`, "position is a rotation of each pair of numbers; rotating the query by m and the key by n leaves only the angle (m − n) between them in the dot product.");
@@ -49,10 +44,10 @@ export function buildTheory(body, env) {
 
   const vn = collapsible(body, "Variant and Erratum notes");
   vn.append(
-    h("p", { class: "note", html: "<strong>Variant note A (Recall@k).</strong> The metrics deck defines Recall@K = found ÷ relevant that exist (coverage). The RAG deck (slide 14) calls “at least one relevant chunk in the top k” Recall@k; this module calls that the hit rate. Use the metrics deck form unless a question says otherwise." }),
-    h("p", { class: "note", html: "<strong>Variant note B (IDCG).</strong> The lecturer's ideal list is the same returned results sorted best first. The standard definition uses every relevant chunk in the collection, so if the retriever missed a relevant chunk, retrieved-only IDCG is too small and nDCG is overstated. The retrieval-metrics lab shows both: add a missed chunk to see the textbook value." }),
-    h("p", { class: "note", html: "<strong>Variant note C (IDF).</strong> The lecturer's TF-IDF uses log₁₀(N ÷ df) with no smoothing. scikit-learn smooths it. The RAG lab lets you switch." }),
-    h("p", { class: "note", html: "<strong>Erratum note.</strong> The RAG deck prints the score of chunk C31 as 0.67 on slide 7 and 0.66 on slide 10. The order of the chunks is the same either way; this module uses 0.66." }),
+    h("p", { class: "note", html: "<strong>Variant note A (Recall@k).</strong> One definition gives Recall@K = found ÷ relevant that exist (coverage). Another source calls “at least one relevant chunk in the top k” Recall@k; this module calls that the hit rate. Use the first form unless a question says otherwise." }),
+    h("p", { class: "note", html: "<strong>Variant note B (IDCG).</strong> The ideal list is the same returned results sorted best first. The standard definition uses every relevant chunk in the collection, so if the retriever missed a relevant chunk, retrieved-only IDCG is too small and nDCG is overstated. The retrieval-metrics lab shows both: add a missed chunk to see the textbook value." }),
+    h("p", { class: "note", html: "<strong>Variant note C (IDF).</strong> The textbook TF-IDF uses log₁₀(N ÷ df) with no smoothing. scikit-learn smooths it. The RAG lab lets you switch." }),
+    h("p", { class: "note", html: "<strong>Erratum note.</strong> One source prints the score of chunk C31 as both 0.67 and 0.66. The order of the chunks is the same either way; this module uses 0.66." }),
   );
 }
 
@@ -70,7 +65,7 @@ export function buildPitfalls(body) {
     "<strong>RAG reduces hallucination; it does not remove it.</strong> If retrieval returns the wrong chunk, the model can still answer confidently from it.",
     "<strong>Prompting does not train.</strong> Few-shot examples change the input, so the weights are exactly the same before and after.",
     "<strong>BERT does not generate text naturally.</strong> It sees both sides and fills blanks; GPT predicts left to right, which is what generation needs.",
-    "<strong>One score, two prints.</strong> C31 is 0.66 on one slide and 0.67 on another. Quote one and say it is an erratum.",
+    "<strong>One score, two prints.</strong> C31 is printed as 0.66 in one place and 0.67 in another. Quote one and say it is an erratum.",
   ];
   body.append(h("ul", { class: "plain" }, ...items.map((html) => h("li", { html }))));
 }
