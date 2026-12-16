@@ -1,0 +1,45 @@
+/* 3.2.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the pick directly. */
+.u322 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u322-pick { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u322-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u322-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u322-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u322-opt input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+/* Chosen = inset ring AND the filled radio, so it never rests on colour alone. */
+.u322-opt:has(input:checked) { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--accent); }
+.u322-opt:focus-within { outline: var(--ring-w) solid var(--focus); outline-offset: var(--ring-w); }
+
+.u322-rows { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u322-row { display: grid; gap: var(--sp-1); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u322-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); margin: 0; }
+.u322-step { font-weight: var(--fw-strong); }
+.u322-expr { font-family: var(--font-mono); font-size: var(--fs-s); }
+/* The word says added or left out; the bar fill vs dashed outline repeats it without colour. */
+.u322-state { margin-inline-start: auto; font-size: var(--fs-s); color: var(--ink-muted); }
+
+.u322-bar { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; align-items: center; gap: var(--sp-2); }
+.u322-svg { display: block; width: 100%; height: var(--sp-4); }
+.u322-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u322-fill { fill: var(--accent); }
+.u322-skip { fill: none; stroke: var(--ink-muted); stroke-width: 1px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.u322-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+.u322-out { display: grid; gap: var(--sp-1); margin: 0; }
+.u322-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-3); }
+.u322-line dt { color: var(--ink-muted); }
+.u322-line dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+.u322-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+.u322-tables { display: grid; gap: var(--sp-3); min-width: 0; }
+.u322-total { margin: 0; font-variant-numeric: tabular-nums; }

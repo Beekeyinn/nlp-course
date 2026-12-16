@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="data:," />
+    <title>AIAC 536 NLP Study</title>
+    <script>
+      /* Theme and motion before first paint (no flash). Keep in sync with useTheme.js / useMotion.js: dark is the default (DESIGN.md), not the OS setting. */
+      try {
+        var t = localStorage.getItem("nlp.theme");
+        document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+        if (localStorage.getItem("nlp.motion") === "reduced") document.documentElement.dataset.motion = "reduced";
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,128 @@
+# Project flow
+
+This file explains how the study site works from start to finish: the curriculum, the subject registry, the lazy loading of each subject, the page that shows it, the state the app keeps, and the build and test pipeline. It describes the code as it is now. The design rules are in `DESIGN.md`. Each feature has its own file in `docs/features/`.
+
+## 1. What the project is
+
+A static study site for AIAC 536 Natural Language Processing. It is one React 19 app in `app/`, built by Vite into `dist/`. It works offline: KaTeX is copied into `vendor/katex` at install time, and no CDN is used. The old plain-JavaScript site still lives in `index.html`, `css/`, `js/modules/`, `js/pages/` and `js/ui/`. The React app serves it under `/legacy/` in a build (see section 8) until every subject is migrated (`CLAUDE.md`, "Pending cutover").
+
+## 2. Shared code
+
+| Path | What it holds | Used by |
+|---|---|---|
+| `js/core/*.js` | Pure maths: attention, embeddings, n-grams, the LSTM, evaluation and so on. No DOM. | `bind` modules, tests, the old site |
+| `js/units/<unit>/text/<id>.js` | One file per subject: the text, the Work it out steps, the See-it captions, the Check questions, the Exam problems and the Practise trainer. Exports `subject`. | The registry (`load()`) |
+| `js/units/focus/text/` | Focus topic groups (`topics.js`) and papers (`papers.js`). The focus pages are not built yet, so the app does not render them. | The curriculum (focus page ids) |
+| `js/curriculum.js` | The single manifest of units, topics, subjects and pages, with ids and titles. No DOM. | Sidebar, routes, unit pages, topic quizzes |
+| `js/importance.js` | The exam-priority list: the important subject ids, and the topic ids that hold one, derived from the curriculum. Data and two checks, no DOM. | Sidebar, unit overviews, Home, the Important pills |
+| `js/shared/fill.js` | Placeholder filler: `{{key}}` and `{{a.b.0}}` read the subject's values. It throws on a missing or non-finite value. | Every section that shows text |
+| `js/shared/compute-labels.js` | The plain-words labels for compute inputs, and the validator for them. | The Check section, the content tests |
+| `js/ui/progress.js` | Local progress: Topic quiz results (`nlp.checks`) and studied marks (`nlp.progress`). | `TopicQuiz.jsx` (writes `nlp.checks`) |
+
+Subject ids are positional and have no slashes: `u4-2-2` is unit 4, topic 2, subject 2. A topic quiz id is `<unit>-<topic>-check`, for example `u1-2-check`.
+
+## 3. The curriculum
+
+`js/curriculum.js` is the one source of order. It holds 9 units, 32 topics and 94 subjects. Each subject has a page, and each topic has a Check page. The page table (`pageById`) also holds the focus pages: 1 overview, 20 focus topics and 3 focus papers. The sidebar, the breadcrumb, the unit pages, the topic quizzes and the page titles all read from it. The title of a page comes from here, so the page `<h1>` matches the sidebar.
+
+## 4. Routes
+
+The app uses a hash router (`createHashRouter` in `app/src/routes.jsx`). Every URL is `index.html#/...`. The tree is:
+
+- `Layout` (`app/src/shell/Layout.jsx`) is the root. Its child is a pathless route with `errorElement: <RouteError />`, so a throw in any page shows the error inside the shell.
+- `#/` is `Home`, the overview (unit cards, progress, Continue link, Exam focus entry).
+- `#/<unit>` is `UnitOverview`, loaded lazily (it pulls in `@xyflow/react`). Its concept map reads the nodes and edges of each unit from `app/src/pages/unitMaps.js` (units 1 to 5; `unitmaps.test.jsx` checks the map). Unit 5's map at `#/u5` has ten nodes and eleven edges. When Important only is on (section 8), the topic and subject lists on the unit overview show only the important ones, for units 1 to 9. The concept map does not change; it carries a note.
+- `#/<topic>` or `#/<unit>-<topic>-check` is `TopicQuiz`. A topic without a Check page shows its plain title.
+- `#/<subject>` is `SubjectRoute`, which picks the view in this order: a registered subject goes to `SubjectView`; a known page with no registry entry (a subject not yet migrated, or a focus page) goes to `NotMigrated`; anything else goes to `NotFound`.
+- `#/<subject>/<section>` is the same route with a section. A legacy section name (for example `dataflow`, `step` or `trainer`) is replaced with its new name (`see`, `practise`). An unknown section keeps the page at the top.
+
+## 5. The subject registry and lazy load
+
+`app/src/subjects/registry.js` has one entry per migrated subject: 61 subjects, all in units 1 to 5 (units 6 to 9 are not migrated yet). Each entry is:
+
+```js
+"u4-2-2": {
+  load: () => Promise.all([import("../../../js/units/u4/text/u4-2-2.js"), import("./u4-2-2.js")]).then(pair),
+  figures: {
+    intuition: lazy(() => import("../figures/u4/u4-2-2-intuition.jsx")),
+    see: lazy(() => import("../figures/u4/u4-2-2-see.jsx")),
+  },
+},
+```
+
+- `load()` imports the subject text and its binding module together. It resolves `{ subject, bind }` (`pair`). So the calculation code (the `bind` module and the `js/core` modules it uses) loads when the subject opens, not when the app starts. This is R72. Since R89 the registry itself, `SubjectView`, the sections and KaTeX are also lazy: `SubjectRoute` loads them as one chunk family when a subject or a topic Check page opens, and shows the page's h1 and "Loading…" meanwhile.
+- `figures.intuition` and `figures.see` are `React.lazy` imports. They load when their section renders.
+- A failed text or bind import rejects `load()`. `SubjectView` catches it and shows the subject error (`DESIGN.md` 6.1).
+
+The bind module (`app/src/subjects/<id>.js`) exports `bind(subject)`. It returns `{ values, compute }`: `values` feeds `fill` and the figures, and `compute` is `null` or the data for the one compute question in Check.
+
+## 6. Opening a subject
+
+1. `SubjectRoute` sees a registry entry and renders `<SubjectView key={id} id={id} entry={registry[id]} />`. The `key` stops one subject's load state reaching the next one.
+2. `SubjectView` calls `entry.load()` inside an effect. It checks that the module has `subject` and a `bind` function. It sets the title from the curriculum (`pageById[id].title`, rule R58) and calls `bind(subject)`.
+3. While the load runs, it shows the page title and "Loading…". On success it builds the nodes for See it, Check, Exam and Practise. Each is only built if the subject has that content. `SubjectView` does not render the text sections itself.
+4. It renders `SubjectPage` with `subject`, `bound`, the lazy Intuition figure (wrapped in its own `Suspense`) and the four built nodes.
+5. `SubjectPage` (`app/src/subject/SubjectPage.jsx`) lists the present sections in fixed order (`sections.js`): Theory, Intuition, Work it out (or Walk through), See it, Check, Exam, Practise. It renders the pinned jump tabs (`JumpTabs.jsx`) and one `<section>` per present section. Each section body sits in its own `SectionBoundary`.
+6. The scroll-spy (`useScrollSpy.js`) picks the active tab from the scroll position. A route section is scrolled to instantly.
+
+## 7. Data flow of one subject
+
+Take `u4-2-2` as the example.
+
+1. The text file `js/units/u4/text/u4-2-2.js` holds `theory`, `intuition`, `workItOut`, `seeIt`, `check`, `exam` and `trainer`. Its text uses `{{placeholders}}` and `$...$` maths.
+2. `bind` in `app/src/subjects/u4-2-2.js` computes every number from `js/core`, puts the displayed values into `values`, and builds `compute` for the compute question.
+3. Theory, Intuition text and Work it out read `values` through `fill`. Maths goes through `MathText`, which uses KaTeX. A bad placeholder throws, and the section boundary shows the error instead of a blank.
+4. See it renders the subject's figure (`figures.see`, lazy) inside `SeeIt`, which passes `step`, `values` and `animate` to it. The figure is inside `FigureBoundary`.
+5. Check reads `questions` and `compute`. `prepare()` validates everything up front, so a bad question throws at render.
+6. Exam and Practise read their own content in the same way.
+
+Unit 5 uses four shared figure components from `app/src/figures/u5/`, in addition to `Flow`, `StageFlow` and `StepData`. `MaskGrid` is a static attention table (5.1.2, 5.2.1 and 5.2.2). `LoraFlow` draws the LoRA forward pass (5.1.4 See it). `FamilyFlow` draws one toy forward pass per family kind: `bert` (5.2.1), `gpt` (5.2.2) and `llama` (5.2.3). `RlhfFlow` draws the RLHF loop (5.3.2 See it). Each subject's own files still hold its text, its `bind` module and its figures; the components take their `data` from the subject's `values`. `DESIGN.md` 7.3 lists their accessibility contract.
+
+Content rules are checked before the page is shipped: `tests/content/validate.js` (the schema), `tests/content/schema.test.js`, `app/src/subjects/option-length.test.js`, `app/src/subjects/compute-options.test.js` and `app/src/subjects/compute-labels.test.js`. See `docs/features/testing-and-guards.md`.
+
+## 8. State
+
+The app keeps state in `localStorage`. Every read and write is wrapped, and a blocked store falls back to memory for the page.
+
+| Key | Written by | Meaning |
+|---|---|---|
+| `nlp.theme` | `useTheme` (`dark` or `light`) | The colour theme. Dark is the default. |
+| `nlp.motion` | `useMotion` (`full` or `reduced`) | The site's own reduced-motion switch. It can only add reduction. |
+| `nlp.rail` | `Layout` (`open` or `rail`) | Wide-screen shell state (above 768px). `open` (the default) shows the full sidebar. `rail` shows the 3.5rem unit rail of the nine unit numbers (`app/src/shell/UnitRail.jsx`) instead. Before 2026-12-16, `rail` meant the sidebar was hidden; a stored `rail` now shows the rail (DECISIONS.md D22). Not synced across tabs. |
+| `nlp.important` | `Layout` through `useImportantMode` (`full` or `important`, default `full`) | The Important only switch at the top of the sidebar and the drawer. When `important`, the sidebar and the unit overviews show important topics and subjects only, and the current page's unit, topic and subject stay. The concept map, Home, the Check pages and the subject pages are not filtered. Changes are announced in the status region. Not synced across tabs. |
+| `nlp.checks` | `progress.setCheck` from `TopicQuiz` | Topic quiz results, shape `{ [topicId]: { right, total } }`. |
+| `nlp.progress` (+ `nlp.progress.v`, `nlp.last`) | `app/src/state/progress.js` (`StudiedMark`, `SubjectPage`) | Studied marks `{ subjectId: true }` and the last opened subject, in the old site's keys and shape so marks carry over (`DESIGN.md` R81). |
+
+Other `nlp.*` keys in `js/` belong to the old site. The React app's first-paint script in `app/index.html` sets `data-theme` and `data-motion` before the app loads, so there is no flash of the wrong theme.
+
+Subject answers (the Check selections, the Exam checker inputs and the Practise text) live in component state and are not saved.
+
+## 9. Build and test pipeline
+
+Package manager: yarn. Scripts in `package.json`:
+
+| Script | What it does |
+|---|---|
+| `yarn dev` | Vite dev server for `app/` (root `app`). |
+| `yarn build` | `vite build` into `dist/`. The build aliases `react-router` to its production build. The legacy plugin copies `index.html`, `css`, `js` and `vendor` into `dist/legacy`. A report of which module is in which chunk is written to `test-results/bundle-modules.json`. |
+| `yarn preview` | Serves `dist/`. |
+| `yarn test` | `yarn build`, then `test:unit`, `test:vitest`, `test:e2e` and `test:app-e2e`. |
+| `yarn test:unit` | `node --test "tests/**/*.test.js"`: the core maths, the golden tests and the legacy checks. |
+| `yarn test:vitest` | `vitest run` (jsdom) for `app/src/**/*.test.{js,jsx}`. |
+| `yarn test:e2e` | Playwright against the legacy site, served by `scripts/serve-static.mjs` on `127.0.0.1` (port 8765 by default). |
+| `yarn test:app-e2e` | Playwright against the Vite dev server on port 5188 (`playwright.app.config.js`, `tests/app-e2e`). |
+| `yarn test:bundle` | `yarn build`, then `tests/scripts/bundle.test.js`. |
+| `postinstall` | `scripts/vendor.mjs` copies KaTeX's `dist` into `vendor/katex`. |
+
+Bundle ceilings are in `tests/scripts/bundle.test.js`: the entry chunk may not exceed 700,000 bytes raw or 215,000 bytes gzipped. With Unit 5 in place the entry measures 361,000 bytes raw and 113,743 gzipped (the Task 10 gate run), still under both ceilings. It measured 358,268 bytes raw and 112,978 gzipped after R89 (698,046 and 213,440 before it); re-measure before raising a ceiling. The test also keeps KaTeX, the registry, the sections and the focus data out of the entry. The test skips when `dist/` is missing, and it is part of `yarn test:bundle`, not of `yarn test`.
+
+## 10. Where to read next
+
+- `docs/features/shell-and-navigation.md`: the top bar, the sidebar, the Important only switch, the drawer and the skip link.
+- `docs/features/subject-page-sections.md`: the subject page and each section.
+- `docs/features/figures-and-flow.md`: the figures, Flow and the See-it controls.
+- `docs/features/check-exam-practise.md`: the three recall sections.
+- `docs/features/exam-focus.md`: the Exam focus pages (overview, topics, timed papers).
+- `docs/features/announcements-and-a11y.md`: announcements and the shared controls.
+- `docs/features/registry-and-lazy-bind.md`: the registry and the load path in detail.
+- `docs/features/testing-and-guards.md`: every guard and what it catches.

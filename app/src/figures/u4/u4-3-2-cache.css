@@ -1,0 +1,15 @@
+/* 4.3.2 KV cache panel. Tokens only (DESIGN 2.2, 7.3). Bars sit beside printed numbers; no meaning rests on the fill. */
+.u432c { min-width: 0; max-width: 100%; overflow-x: auto; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u432c-table { width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.u432c-table caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u432c-table th,
+.u432c-table td { padding: var(--sp-1); border: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.u432c-table th { background: var(--surface); font-weight: var(--fw-strong); }
+.u432c-table td { background: var(--surface); }
+.u432c-pair { display: grid; grid-template-columns: minmax(1rem, 1fr) 2rem; align-items: center; gap: var(--sp-2); }
+.u432c-svg { display: block; width: 100%; height: var(--sp-3); }
+.u432c-track { fill: var(--surface-2); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u432c-with { fill: var(--accent); }
+.u432c-without { fill: var(--ink-muted); }
+.u432c-num { font-family: var(--font-mono); text-align: right; }
+.u432c-total { margin: var(--sp-2) 0 0; }

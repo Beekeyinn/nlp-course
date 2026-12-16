@@ -1,0 +1,31 @@
+/* 3.4.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the input directly. */
+.u342-stack { display: grid; gap: var(--sp-5); min-width: 0; }
+.u342 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u342-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--sp-3) var(--sp-5); }
+
+.u342-box { display: grid; gap: var(--sp-3); padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); min-width: 0; }
+
+.u342-bars { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u342-bar { display: grid; grid-template-columns: 8rem minmax(0, 1fr) 7.5rem; align-items: center; gap: var(--sp-2); }
+.u342-name { font-size: var(--fs-s); font-weight: var(--fw-strong); }
+.u342-svg { display: block; width: 100%; height: var(--sp-4); }
+.u342-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u342-fill-in { fill: var(--ink-muted); }
+.u342-fill-ctx { fill: var(--accent); }
+.u342-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 36rem) {
+  .u342-bar { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+  .u342-val { text-align: left; }
+}
+
+/* Hidden state = round slots, cell state = square slots: shape and the printed name tell them apart, not hue. */
+.u342-slots { display: grid; gap: var(--sp-1); }
+.u342-slotname { margin: 0; font-size: var(--fs-s); }
+.u342-row { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.u342-slot { width: var(--sp-4); height: var(--sp-4); border: 2px solid var(--ink); }
+.u342-slot-h { border-radius: 50%; background: var(--surface); }
+.u342-slot-c { border-radius: var(--r-s); background: var(--ink-muted); }
+
+.u342-sum { margin: 0; font-weight: var(--fw-strong); }
+.u342-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

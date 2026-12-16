@@ -1,0 +1,25 @@
+/* Shared range + number box control (DESIGN 6.11). Tokens only. */
+.nslider {
+  --num-w: 6rem; /* one width for every number box */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  min-width: 0;
+}
+.nslider-label { flex: 1 1 100%; font-weight: var(--fw-strong); }
+.nslider-range { flex: 1 1 8rem; min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
+.nslider-num {
+  width: var(--num-w);
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Border style and the message carry the error, not hue. */
+.nslider-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.nslider-error { flex: 1 1 100%; margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+.nslider-hint { flex: 1 1 100%; margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

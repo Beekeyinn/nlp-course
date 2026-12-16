@@ -1,0 +1,47 @@
+/* Maths. Tokens only. Inline maths inherits text colour. */
+
+/* Concept colours (DESIGN 2.2). Macros without a token inherit. */
+.c-q { color: var(--c-q); }
+.c-k { color: var(--c-k); }
+.c-v { color: var(--c-v); }
+.c-attn { color: var(--c-w); }
+.c-gate-lo { color: var(--c-gate-lo); }
+.c-gate-hi { color: var(--c-gate-hi); }
+
+.math-inline { display: inline; }
+
+.formula-block { margin-block: var(--sp-4); }
+
+.formula {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+/* Scrolls sideways instead of clipping; focus ring from global :focus-visible. */
+.formula-scroll { overflow-x: auto; max-width: 100%; text-align: center; }
+.formula-scroll .katex-display, .formula-scroll .katex-display > .katex { margin: 0; }
+
+.in-words {
+  margin: var(--sp-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--fs-s);
+  line-height: var(--lh-tight);
+}
+.in-words-label { font-weight: var(--fw-strong); }
+
+/* "Where:" list under In words; muted like it. Pairs wrap whole at 320px. */
+.symbols { margin: var(--sp-2) 0 0; color: var(--ink-muted); font-size: var(--fs-s); line-height: var(--lh-tight); }
+.symbols-label { margin: 0; font-weight: var(--fw-strong); }
+.symbols dl { margin: var(--sp-1) 0 0; }
+.symbols-row { display: flex; flex-wrap: wrap; gap: 0 var(--sp-2); padding-block: 2px; }
+.symbols-row dt { flex: none; min-width: 3ch; color: var(--ink); }
+.symbols-row dd { margin: 0; flex: 1 1 12ch; min-width: 0; overflow-wrap: anywhere; }
+
+/* Code line (DESIGN 2.1); not a feedback colour. */
+.math-error {
+  font-family: var(--font-mono);
+  color: var(--ink);
+  background: var(--surface-2);
+}

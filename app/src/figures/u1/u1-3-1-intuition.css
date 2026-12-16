@@ -1,0 +1,38 @@
+/* 1.3.1 Intuition figure. Tokens only. No transitions: the figure answers the choice directly. */
+.u131 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u131-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u131-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u131-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u131-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u131-opt input { margin: 0; accent-color: var(--accent); }
+/* Picked word: thicker border, not hue alone (the radio dot also shows it). */
+.u131-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+/* Candidate not chosen: dashed outline. Chosen: solid thick outline. The word beside each says which. */
+.u131-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u131-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--surface-2);
+  border: 1px dashed var(--ink-muted);
+  border-radius: var(--r-m);
+}
+.u131-chip[data-chosen] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+.u131-tag { font-family: var(--font-mono); font-weight: var(--fw-strong); }
+.u131-state { font-size: var(--fs-xs); color: var(--ink-muted); }
+
+.u131-live { margin: 0; font-weight: var(--fw-strong); }
+.u131-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

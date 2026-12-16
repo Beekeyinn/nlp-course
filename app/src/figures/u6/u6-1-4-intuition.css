@@ -1,0 +1,18 @@
+/* 6.1.4 Intuition and See figures. Tokens only. No motion: the figure answers the control directly. */
+.u614, .u614-see { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u614-controls { display: grid; gap: var(--sp-3); }
+
+.u614-facts { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); margin: 0; padding: 0; list-style: none; }
+.u614-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+
+/* Stack and bars side by side while they fit; each keeps its own scroller. */
+.u614-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--sp-4); align-items: start; min-width: 0; }
+.u614-cols > * { min-width: 0; }
+
+.u614-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See-it: every step's data strip shares one cell, so only the current one is seen or read. */
+.u614-data { display: grid; min-width: 0; }
+.u614-data-step { grid-area: 1 / 1; min-width: 0; }
+.u614-data-step:not([data-on]) { visibility: hidden; }

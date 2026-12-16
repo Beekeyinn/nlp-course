@@ -1,0 +1,787 @@
+{
+  "addK": {
+    "add-half": [
+      0.47368421052631576,
+      0.3684210526315789,
+      0.15789473684210525
+    ],
+    "all-zero-laplace": [
+      0.5,
+      0.5
+    ],
+    "ex5-default-k-is-1": [
+      0.45454545454545453,
+      0.36363636363636365,
+      0.18181818181818182
+    ],
+    "ex5-laplace-PB05": [
+      0.45454545454545453,
+      0.36363636363636365,
+      0.18181818181818182
+    ],
+    "ex5-mle-k0": [
+      0.5,
+      0.375,
+      0.125
+    ]
+  },
+  "bigramMatrix": {
+    "ex10-laplace": [
+      [
+        0.1111111111111111,
+        0.3333333333333333,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111
+      ],
+      [
+        0.1111111111111111,
+        0.1111111111111111,
+        0.2222222222222222,
+        0.2222222222222222,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111
+      ],
+      [
+        0.125,
+        0.125,
+        0.125,
+        0.125,
+        0.25,
+        0.125,
+        0.125
+      ]
+    ],
+    "ex11-start-and-like-mle": [
+      [
+        0.8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.2,
+        0
+      ],
+      [
+        0,
+        0.75,
+        0,
+        0,
+        0,
+        0.25,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0.25,
+        0.25,
+        0.5,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "bigramProb": {
+    "laplace-like-coffee-boundary": 0.25,
+    "laplace-love-ai-ex10": 0.2222222222222222,
+    "laplace-unseen-context": 0.14285714285714285,
+    "mle-i-like-PB09": 0.75,
+    "mle-like-coffee-PB09": 0.5,
+    "mle-like-nlp-ex6": 0.3333333333333333,
+    "mle-like-python-PB09": 0.25,
+    "mle-unseen-context-is-nan": "NaN",
+    "mle-unseen-successor-zero": 0
+  },
+  "bigramRow": {
+    "ex10-love-laplace": [
+      0.1111111111111111,
+      0.1111111111111111,
+      0.2222222222222222,
+      0.2222222222222222,
+      0.1111111111111111,
+      0.1111111111111111,
+      0.1111111111111111
+    ],
+    "ex11-like-laplace-boundary": [
+      0.08333333333333333,
+      0.08333333333333333,
+      0.16666666666666666,
+      0.16666666666666666,
+      0.25,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333
+    ],
+    "ex6-like-mle": [
+      0,
+      0,
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333,
+      0
+    ],
+    "unseen-context-mle-nan": [
+      "NaN",
+      "NaN",
+      "NaN",
+      "NaN",
+      "NaN",
+      "NaN",
+      "NaN"
+    ]
+  },
+  "buildModel": {
+    "ex10-no-boundary": {
+      "N": 12,
+      "V": 7,
+      "bigram": {
+        "ai loves": 1,
+        "i love": 2,
+        "love ai": 1,
+        "love nlp": 1,
+        "loves data": 1,
+        "loves python": 1,
+        "python loves": 1
+      },
+      "context": {
+        "ai": 1,
+        "i": 2,
+        "love": 2,
+        "loves": 2,
+        "python": 1
+      },
+      "unigram": {
+        "ai": 2,
+        "data": 1,
+        "i": 2,
+        "love": 2,
+        "loves": 2,
+        "nlp": 1,
+        "python": 2
+      },
+      "vocab": [
+        "i",
+        "love",
+        "nlp",
+        "ai",
+        "loves",
+        "python",
+        "data"
+      ]
+    },
+    "ex11-boundary": {
+      "N": 20,
+      "V": 8,
+      "bigram": {
+        "<s> i": 4,
+        "<s> you": 1,
+        "coffee </s>": 2,
+        "i like": 3,
+        "i love": 1,
+        "like coffee": 2,
+        "like nlp": 1,
+        "like python": 1,
+        "love nlp": 1,
+        "nlp </s>": 2,
+        "python </s>": 1,
+        "you like": 1
+      },
+      "context": {
+        "<s>": 5,
+        "coffee": 2,
+        "i": 4,
+        "like": 4,
+        "love": 1,
+        "nlp": 2,
+        "python": 1,
+        "you": 1
+      },
+      "unigram": {
+        "</s>": 5,
+        "coffee": 2,
+        "i": 4,
+        "like": 4,
+        "love": 1,
+        "nlp": 2,
+        "python": 1,
+        "you": 1
+      },
+      "vocab": [
+        "i",
+        "like",
+        "nlp",
+        "python",
+        "coffee",
+        "love",
+        "you",
+        "</s>"
+      ]
+    },
+    "exampp-boundary": {
+      "N": 12,
+      "V": 6,
+      "bigram": {
+        "<s> i": 3,
+        "ai </s>": 1,
+        "i like": 2,
+        "i love": 1,
+        "like ai": 1,
+        "like nlp": 1,
+        "love nlp": 1,
+        "nlp </s>": 2
+      },
+      "context": {
+        "<s>": 3,
+        "ai": 1,
+        "i": 3,
+        "like": 2,
+        "love": 1,
+        "nlp": 2
+      },
+      "unigram": {
+        "</s>": 3,
+        "ai": 1,
+        "i": 3,
+        "like": 2,
+        "love": 1,
+        "nlp": 2
+      },
+      "vocab": [
+        "i",
+        "like",
+        "nlp",
+        "ai",
+        "love",
+        "</s>"
+      ]
+    }
+  },
+  "countNgrams": {
+    "ex10-unigrams": {
+      "ai": 2,
+      "data": 1,
+      "i": 2,
+      "love": 2,
+      "loves": 2,
+      "nlp": 1,
+      "python": 2
+    },
+    "ex11-bigrams-boundary": {
+      "<s> i": 4,
+      "<s> you": 1,
+      "coffee </s>": 2,
+      "i like": 3,
+      "i love": 1,
+      "like coffee": 2,
+      "like nlp": 1,
+      "like python": 1,
+      "love nlp": 1,
+      "nlp </s>": 2,
+      "python </s>": 1,
+      "you like": 1
+    },
+    "ex11-trigrams-boundary": {
+      "<s> i like": 3,
+      "<s> i love": 1,
+      "<s> you like": 1,
+      "i like coffee": 1,
+      "i like nlp": 1,
+      "i like python": 1,
+      "i love nlp": 1,
+      "like coffee </s>": 2,
+      "like nlp </s>": 1,
+      "like python </s>": 1,
+      "love nlp </s>": 1,
+      "you like coffee": 1
+    },
+    "pb13-bigrams-no-boundary": {
+      "i love": 1,
+      "love studying": 1,
+      "studying nlp": 1
+    }
+  },
+  "crossEntropy": {
+    "default-base-is-2": 1.6666666666666667,
+    "empty-is-nan": "NaN",
+    "nats-base-e": 1.1552453009332422,
+    "uniform-four-bits": 2,
+    "zero-gives-infinity": "Infinity"
+  },
+  "effectiveBranching": {
+    "certain-outcome-is-one": 1,
+    "fair-die-is-six": 6,
+    "loaded-die-half": 4.47213595499958
+  },
+  "entropy": {
+    "default-base-is-2": 0.8112781244591328,
+    "fair-coin-bits": 1,
+    "fair-die-bits": 2.584962500721156,
+    "nats-base-e": 0.6931471805599453,
+    "zero-term-is-zero": 0
+  },
+  "loadedDie": {
+    "fair-six-sides": [
+      0.16666666666666666,
+      0.16666666666666669,
+      0.16666666666666669,
+      0.16666666666666669,
+      0.16666666666666669,
+      0.16666666666666669
+    ],
+    "half-six-sides": [
+      0.5,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "one-side": [
+      1
+    ],
+    "two-sides": [
+      0.9,
+      0.09999999999999998
+    ]
+  },
+  "ngrams": {
+    "bigrams-of-PB13": [
+      [
+        "i",
+        "love"
+      ],
+      [
+        "love",
+        "studying"
+      ],
+      [
+        "studying",
+        "nlp"
+      ]
+    ],
+    "boundary-bigrams": [
+      [
+        "<s>",
+        "i"
+      ],
+      [
+        "i",
+        "like"
+      ],
+      [
+        "like",
+        "nlp"
+      ],
+      [
+        "nlp",
+        "</s>"
+      ]
+    ],
+    "fourgram-equals-length": [
+      [
+        "i",
+        "love",
+        "studying",
+        "nlp"
+      ]
+    ],
+    "n-longer-than-sentence": [],
+    "trigrams-of-PB13": [
+      [
+        "i",
+        "love",
+        "studying"
+      ],
+      [
+        "love",
+        "studying",
+        "nlp"
+      ]
+    ],
+    "unigrams-keep-repeats": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ],
+      [
+        "a"
+      ]
+    ]
+  },
+  "perplexity": {
+    "empty-is-nan": "NaN",
+    "single-probability": 4.999999999999999,
+    "three-token-example": 3.1748021039363987,
+    "uniform-four": 4,
+    "zero-gives-infinity": "Infinity"
+  },
+  "perplexityCurve": {
+    "exampp-curve-k0-1-2": [
+      1.3160740129524926,
+      2.9129506302439405,
+      3.68177154529256
+    ],
+    "pb09-curve": [
+      1.6068568378893036,
+      2.765766277135528,
+      3.5341188430493955
+    ]
+  },
+  "possibleNgrams": {
+    "bigrams-V7": 49,
+    "trigrams-V10": 1000,
+    "unigrams-V5": 5
+  },
+  "sentencePerplexity": {
+    "ex10-no-boundary-laplace": {
+      "N": 2,
+      "crossEntropyBits": 1.8774437510817343,
+      "crossEntropyNats": 1.3013448427221919,
+      "factors": [
+        {
+          "next": "love",
+          "p": 0.3333333333333333,
+          "prev": "i"
+        },
+        {
+          "next": "ai",
+          "p": 0.2222222222222222,
+          "prev": "love"
+        }
+      ],
+      "logProb": -2.6026896854443837,
+      "perplexity": 3.6742346141747673,
+      "prob": 0.07407407407407407
+    },
+    "exampp-laplace-PB-exam": {
+      "N": 4,
+      "crossEntropyBits": 1.542481250360578,
+      "crossEntropyNats": 1.0691665297540138,
+      "factors": [
+        {
+          "next": "i",
+          "p": 0.4444444444444444,
+          "prev": "<s>"
+        },
+        {
+          "next": "like",
+          "p": 0.3333333333333333,
+          "prev": "i"
+        },
+        {
+          "next": "nlp",
+          "p": 0.25,
+          "prev": "like"
+        },
+        {
+          "next": "</s>",
+          "p": 0.375,
+          "prev": "nlp"
+        }
+      ],
+      "logProb": -4.276666119016055,
+      "perplexity": 2.9129506302439405,
+      "prob": 0.013888888888888888
+    },
+    "exampp-mle": {
+      "N": 4,
+      "crossEntropyBits": 0.3962406251802891,
+      "crossEntropyNats": 0.27465307216702745,
+      "factors": [
+        {
+          "next": "i",
+          "p": 1,
+          "prev": "<s>"
+        },
+        {
+          "next": "like",
+          "p": 0.6666666666666666,
+          "prev": "i"
+        },
+        {
+          "next": "nlp",
+          "p": 0.5,
+          "prev": "like"
+        },
+        {
+          "next": "</s>",
+          "p": 1,
+          "prev": "nlp"
+        }
+      ],
+      "logProb": -1.0986122886681098,
+      "perplexity": 1.3160740129524926,
+      "prob": 0.3333333333333333
+    },
+    "pb09-i-like-nlp": {
+      "N": 4,
+      "crossEntropyBits": 0.6842413985415515,
+      "crossEntropyNats": 0.4742799962214703,
+      "factors": [
+        {
+          "next": "i",
+          "p": 0.8,
+          "prev": "<s>"
+        },
+        {
+          "next": "like",
+          "p": 0.75,
+          "prev": "i"
+        },
+        {
+          "next": "nlp",
+          "p": 0.25,
+          "prev": "like"
+        },
+        {
+          "next": "</s>",
+          "p": 1,
+          "prev": "nlp"
+        }
+      ],
+      "logProb": -1.8971199848858813,
+      "perplexity": 1.6068568378893036,
+      "prob": 0.15000000000000002
+    },
+    "zero-prob-infinite": {
+      "N": 4,
+      "crossEntropyBits": "Infinity",
+      "crossEntropyNats": "Infinity",
+      "factors": [
+        {
+          "next": "i",
+          "p": 0.8,
+          "prev": "<s>"
+        },
+        {
+          "next": "love",
+          "p": 0.25,
+          "prev": "i"
+        },
+        {
+          "next": "robotics",
+          "p": 0,
+          "prev": "love"
+        },
+        {
+          "next": "</s>",
+          "p": "NaN",
+          "prev": "robotics"
+        }
+      ],
+      "logProb": "-Infinity",
+      "perplexity": "Infinity",
+      "prob": 0
+    }
+  },
+  "sentenceProb": {
+    "exampp-laplace": {
+      "factors": [
+        {
+          "next": "i",
+          "p": 0.4444444444444444,
+          "prev": "<s>"
+        },
+        {
+          "next": "like",
+          "p": 0.3333333333333333,
+          "prev": "i"
+        },
+        {
+          "next": "nlp",
+          "p": 0.25,
+          "prev": "like"
+        },
+        {
+          "next": "</s>",
+          "p": 0.375,
+          "prev": "nlp"
+        }
+      ],
+      "logProb": -4.276666119016055,
+      "prob": 0.013888888888888888
+    },
+    "exampp-mle": {
+      "factors": [
+        {
+          "next": "i",
+          "p": 1,
+          "prev": "<s>"
+        },
+        {
+          "next": "like",
+          "p": 0.6666666666666666,
+          "prev": "i"
+        },
+        {
+          "next": "nlp",
+          "p": 0.5,
+          "prev": "like"
+        },
+        {
+          "next": "</s>",
+          "p": 1,
+          "prev": "nlp"
+        }
+      ],
+      "logProb": -1.0986122886681098,
+      "prob": 0.3333333333333333
+    },
+    "pb09-i-like-nlp-mle": {
+      "factors": [
+        {
+          "next": "i",
+          "p": 0.8,
+          "prev": "<s>"
+        },
+        {
+          "next": "like",
+          "p": 0.75,
+          "prev": "i"
+        },
+        {
+          "next": "nlp",
+          "p": 0.25,
+          "prev": "like"
+        },
+        {
+          "next": "</s>",
+          "p": 1,
+          "prev": "nlp"
+        }
+      ],
+      "logProb": -1.8971199848858813,
+      "prob": 0.15000000000000002
+    },
+    "unseen-context-nan-only": {
+      "factors": [
+        {
+          "next": "i",
+          "p": "NaN",
+          "prev": "zebra"
+        },
+        {
+          "next": "like",
+          "p": 0.75,
+          "prev": "i"
+        }
+      ],
+      "logProb": "NaN",
+      "prob": "NaN"
+    },
+    "zero-factor-beats-nan": {
+      "factors": [
+        {
+          "next": "i",
+          "p": 0.8,
+          "prev": "<s>"
+        },
+        {
+          "next": "love",
+          "p": 0.25,
+          "prev": "i"
+        },
+        {
+          "next": "robotics",
+          "p": 0,
+          "prev": "love"
+        },
+        {
+          "next": "</s>",
+          "p": "NaN",
+          "prev": "robotics"
+        }
+      ],
+      "logProb": "-Infinity",
+      "prob": 0
+    },
+    "zero-factor-laplace-nonzero": {
+      "factors": [
+        {
+          "next": "i",
+          "p": 0.38461538461538464,
+          "prev": "<s>"
+        },
+        {
+          "next": "love",
+          "p": 0.16666666666666666,
+          "prev": "i"
+        },
+        {
+          "next": "robotics",
+          "p": 0.1111111111111111,
+          "prev": "love"
+        },
+        {
+          "next": "</s>",
+          "p": 0.125,
+          "prev": "robotics"
+        }
+      ],
+      "logProb": -7.0239370332715465,
+      "prob": 0.0008903133903133902
+    }
+  },
+  "sentenceTokens": {
+    "boundary-false": [
+      "i",
+      "like",
+      "nlp"
+    ],
+    "boundary-true": [
+      "<s>",
+      "i",
+      "like",
+      "nlp",
+      "</s>"
+    ],
+    "default-boundary-is-true": [
+      "<s>",
+      "i",
+      "like",
+      "nlp",
+      "</s>"
+    ],
+    "empty-text-boundary": [
+      "<s>",
+      "</s>"
+    ],
+    "empty-text-no-boundary": [],
+    "punctuation-dropped": [
+      "<s>",
+      "hello",
+      "world",
+      "</s>"
+    ]
+  },
+  "unigramProb": {
+    "boundary-eos-mle": 0.25,
+    "laplace-i-ex10-PB08": 0.15789473684210525,
+    "laplace-nlp-ex10-PB08": 0.10526315789473684,
+    "laplace-unseen-word": 0.05263157894736842,
+    "mle-love-ex10": 0.16666666666666666
+  },
+  "unknownTokens": {
+    "all-known": [],
+    "eos-unknown-without-boundary-model": [
+      "</s>"
+    ],
+    "robotics-unknown": [
+      "robotics"
+    ]
+  },
+  "unseenMass": {
+    "ex11-like-laplace": 0.41666666666666663,
+    "ex11-like-mle-zero": 0,
+    "unseen-context-mle-nan": "NaN"
+  }
+}

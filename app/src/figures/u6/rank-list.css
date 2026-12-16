@@ -1,0 +1,44 @@
+/* RankList: ranked results with a cut at K. Tokens only (DESIGN 2.2, 4.3). Static, no motion. */
+/* Wrapper never grows past its container (grid/flex parents default min-width:auto); only .rlist-scroll scrolls. */
+.rlist-wrap { min-width: 0; max-width: 100%; }
+.rlist-scroll { max-width: 100%; min-width: 0; overflow-x: auto; }
+.rlist { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.rlist caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.rlist th,
+.rlist td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.rlist thead th,
+.rlist tbody th { background: var(--surface-2); font-weight: var(--fw-strong); white-space: nowrap; }
+.rlist td { background: var(--surface); color: var(--ink); }
+/* Rank column stays put while the rest scrolls sideways. Collapsed borders do not travel with a sticky cell, so a right hairline is drawn inside it (same as MaskGrid). */
+.rlist thead th:first-child,
+.rlist tbody th {
+  position: sticky;
+  left: 0;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.rlist-score,
+.rlist-rel,
+.rlist-gain,
+.rlist-discount,
+.rlist-term { font-family: var(--font-mono); }
+.rlist-id { font-weight: var(--fw-strong); }
+
+/* Beyond K: dashed outline cells and the printed words say "not counted"; muted ink is 4.5:1+ on surface (tokens). */
+.rlist tr[data-beyond] td { color: var(--ink-muted); border-style: dashed; }
+.rlist-skip { font-family: var(--font-sans); font-size: var(--fs-xs); }
+
+/* Cut line: a full-width row with a thick dashed accent border and the words. Not a hue signal alone. */
+.rlist .rlist-cut td {
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--surface-2);
+  border-top: calc(var(--ring-w) * 1.5) dashed var(--accent);
+  border-bottom: calc(var(--ring-w) * 1.5) dashed var(--accent);
+}
+.rlist-cut-text { color: var(--ink); font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+
+.rlist-cue { margin: var(--sp-2) 0 0; font-size: var(--fs-s); color: var(--ink-muted); }
+
+/* Forced colours drop background and shadow hints: the dashed border and words remain; keep it visible. */
+@media (forced-colors: active) {
+  .rlist .rlist-cut td { border-color: Highlight; }
+}

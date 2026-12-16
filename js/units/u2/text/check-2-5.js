@@ -17,7 +17,7 @@ export const check = {
         "Cosine needs fewer vectors in the vocabulary.",
       ],
       answer: 2,
-      why: "Stretching a vector changes the dot product but not the cosine, and length mostly reflects word frequency, not meaning.",
+      why: "Stretching a vector changes the dot product but not the cosine, and length tends to correlate with word frequency, not meaning.",
     },
     {
       q: "What is cos([1, 2], [3, 6]), and what does the value tell you?",

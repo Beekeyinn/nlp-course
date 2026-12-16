@@ -1,39 +1,30 @@
-// NumPy references via uv: run a script or snippet, parse its JSON stdout, deep-compare numbers.
-import { execFile } from "node:child_process";
+// Frozen NumPy references: JSON fixtures under tests/fixtures, deep-compare numbers.
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
 import { ROOT } from "./modules.js";
 
-const run = promisify(execFile);
+const FIXTURES = path.join(ROOT, "tests/fixtures");
 const cache = new Map();
 
-// Whole stdout as JSON, else the last non-empty line (tolerates log lines before the result).
-function parseJson(stdout) {
-  try {
-    return JSON.parse(stdout);
-  } catch {
-    const lines = stdout.split("\n").map((l) => l.trim()).filter(Boolean);
-    return JSON.parse(lines.at(-1));
-  }
-}
-
-function uvPython(args) {
-  return run("uv", ["run", "python", ...args], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).then(
-    ({ stdout }) => parseJson(stdout),
-    (err) => {
-      throw new Error(`uv run python ${args[0]} failed: ${err.stderr || err.message}`);
-    },
-  );
-}
-
-/** Runs tests/reference/<topic>.py once per process; resolves to its parsed JSON. */
+/** Reads tests/fixtures/reference/<topic>.json once per process. */
 export function runReference(topic) {
-  if (!cache.has(topic)) cache.set(topic, uvPython([path.join("tests", "reference", `${topic}.py`)]));
+  if (!cache.has(topic)) {
+    cache.set(topic, readFile(path.join(FIXTURES, "reference", `${topic}.json`), "utf8").then(JSON.parse));
+  }
   return cache.get(topic);
 }
 
-/** Runs a NumPy snippet (python -c); its last stdout line is the JSON result. */
-export const runSnippet = (code) => uvPython(["-c", code]);
+/** Looks up the frozen result of a NumPy snippet, keyed by the SHA-256 hex of its code. */
+export async function runSnippet(code) {
+  if (!cache.has("bridges")) {
+    cache.set("bridges", readFile(path.join(FIXTURES, "bridges.json"), "utf8").then(JSON.parse));
+  }
+  const frozen = await cache.get("bridges");
+  const key = createHash("sha256").update(code).digest("hex");
+  if (!(key in frozen)) throw new Error(`no frozen result for snippet ${code.slice(0, 60)}`);
+  return frozen[key];
+}
 
 /**
  * Deep-compares actual to expected. Numbers: |a - e| <= tol. Arrays: same length.

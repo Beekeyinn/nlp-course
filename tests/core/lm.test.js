@@ -1,4 +1,4 @@
-// node:test for js/core/lm.js. Expected values come from tests/reference/lm.py (NumPy), one entry per case in
+// node:test for js/core/lm.js. Expected values come from tests/fixtures/reference/lm.json (NumPy), one entry per case in
 // tests/cases/lm.json. Tolerance 1e-9. Property and problem-bank checks follow the reference cover.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

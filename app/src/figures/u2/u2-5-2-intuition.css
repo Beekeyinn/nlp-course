@@ -1,0 +1,55 @@
+/* 2.5.2 figures (Intuition lists, See number lines). Tokens only. No transitions: figure answers input directly. */
+.u252 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u252-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u252-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u252-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u252-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u252-opt input { margin: 0; accent-color: var(--accent); }
+/* Chosen: thicker border, not hue alone (radio dot also shows it). */
+.u252-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+.u252-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: var(--sp-3); }
+.u252-list { min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u252-name { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); }
+.u252-rule { margin-left: var(--sp-2); font-size: var(--fs-xs); font-weight: var(--fw-body); color: var(--ink-muted); }
+
+.u252-rows { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u252-row { display: grid; grid-template-columns: 1.25rem minmax(5rem, 7rem) minmax(0, 1fr) 4.25rem; align-items: center; gap: var(--sp-2); }
+.u252-rank { color: var(--ink-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.u252-word { display: grid; line-height: var(--lh-tight); }
+.u252-note { font-size: var(--fs-xs); color: var(--ink-muted); }
+.u252-svg { display: block; width: 100%; height: var(--sp-4); }
+.u252-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u252-fill { fill: var(--accent); }
+.u252-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+.u252-verdict { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-left: calc(var(--ring-w) * 1.5) solid var(--accent); border-radius: var(--r-s); }
+.u252-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See-it: results table on top, two number lines under it. */
+.u252s { display: grid; gap: var(--sp-3); min-width: 0; }
+.u252s-pending { color: var(--ink-muted); }
+.u252s-lines { display: grid; gap: var(--sp-2); max-width: 32rem; }
+.u252s-axis { margin: 0; font-size: var(--fs-s); font-weight: var(--fw-strong); }
+.u252s-axis span { margin-left: var(--sp-2); font-weight: var(--fw-body); color: var(--ink-muted); }
+.u252s-svg { display: block; width: 100%; height: auto; }
+.u252s-line { stroke: var(--ink-muted); stroke-width: 2px; }
+.u252s-tick { stroke: var(--ink-muted); stroke-width: 1px; }
+/* Viewbox units: svg is ~222px wide at 320, so 15 units render ~10.4px. */
+.u252s-text { fill: var(--ink); font-family: var(--font-sans); font-size: 15px; }
+.u252s-faint { fill: var(--ink-muted); font-family: var(--font-sans); font-size: 15px; }
+.u252s-mark { fill: var(--ink); stroke: var(--surface); stroke-width: 1px; }
+/* Closer marker: accent ring plus the word "closer" in its label. */
+.u252s-ring { fill: none; stroke: var(--accent); stroke-width: 3px; }
+.u252s-result { margin: 0; font-weight: var(--fw-strong); }

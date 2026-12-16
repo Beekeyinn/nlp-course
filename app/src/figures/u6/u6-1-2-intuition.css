@@ -1,0 +1,26 @@
+/* 6.1.2 Intuition and See figures. Tokens only. No motion: the figure answers the control directly. */
+.u612, .u612-see { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u612-facts { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); margin: 0; padding: 0; list-style: none; }
+.u612-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+
+/* Stack and bars side by side while they fit; each keeps its own scroller. */
+.u612-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--sp-4); align-items: start; min-width: 0; }
+.u612-cols > * { min-width: 0; }
+
+.u612-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See-it: every panel shares one grid cell, so the cell is as tall as the tallest and the step controls never move. */
+.u612-panels { display: grid; min-width: 0; }
+.u612-panel { grid-area: 1 / 1; min-width: 0; }
+.u612-panel:not([data-on]) { visibility: hidden; }
+
+.u612-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--sp-4); align-items: start; min-width: 0; }
+.u612-pair > * { min-width: 0; }
+
+.u612-scroll { max-width: 100%; overflow-x: auto; }
+.u612-map { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.u612-map caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u612-map th, .u612-map td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.u612-map tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
+.u612-map td { background: var(--surface); color: var(--ink); font-family: var(--font-mono); }

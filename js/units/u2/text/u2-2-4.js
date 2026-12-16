@@ -29,10 +29,17 @@ export const subject = {
       ],
       formula: T`\mathrm{PP}(W)=P(w_1w_2\dots w_N)^{-1/N}=\sqrt[N]{\dfrac{1}{P(w_1\dots w_N)}}`,
       inWords: "the geometric mean of the inverse word probabilities: how many choices the model feels it has at each word.",
+      symbols: [
+        { sym: "$\\mathrm{PP}(W)$", means: "perplexity of the text W, the model's effective number of choices" },
+        { sym: "$W$", means: "the test text, a sequence of words" },
+        { sym: "$P(w_1\\dots w_N)$", means: "probability the model gives the whole text" },
+        { sym: "$N$", means: "number of words in the text" },
+        { sym: "$\\sqrt[N]{\\ }$", means: "the N-th root, the geometric mean over words" },
+      ],
       pitfalls: [
         {
           lead: "Take the N-th root.",
-          text: "Without it a longer sentence always looks worse, because more probabilities multiply. The root makes sentences of different length comparable.",
+          text: "Without it a longer sentence looks worse, because more probabilities multiply. The root makes sentences of different length comparable.",
         },
       ],
       figure: "A long product of chips collapsing under an N-th root sign into one number labelled PP.",
@@ -47,6 +54,15 @@ export const subject = {
       ],
       formula: T`H=-\dfrac1N\sum_{i=1}^{N}\log P(w_i\mid w_{i-1}),\qquad \mathrm{PP}=e^{H}\ \ (\text{or }2^{H}\text{ for bits})`,
       inWords: "average the surprise of each word, then convert it back into a number of choices.",
+      symbols: [
+        { sym: "$H$", means: "cross-entropy: average surprise per word" },
+        { sym: "$N$", means: "number of words in the text" },
+        { sym: "$\\sum_{i=1}^{N}$", means: "add up the term for every word from the first to the last" },
+        { sym: "$\\log$", means: "logarithm, turns a probability into surprise" },
+        { sym: "$P(w_i\\mid w_{i-1})$", means: "chance of word i given the word before it" },
+        { sym: "$\\mathrm{PP}$", means: "perplexity, the effective number of choices" },
+        { sym: "$e^{H}$", means: "convert the average surprise back into a count of choices" },
+      ],
       figure: "Three stages left to right: word probabilities, their logs averaged to a bar H, then the exponential giving PP.",
     },
     {
@@ -68,6 +84,13 @@ export const subject = {
       ],
       formula: T`P(W)=\left(\dfrac1k\right)^{N}\ \Rightarrow\ \mathrm{PP}=k`,
       inWords: "perplexity is the number of equally likely choices the model is torn between at each word.",
+      symbols: [
+        { sym: "$P(W)$", means: "probability the model gives the whole text" },
+        { sym: "$k$", means: "number of equally likely choices at each word" },
+        { sym: "$N$", means: "number of words in the text" },
+        { sym: "$\\Rightarrow$", means: "which implies" },
+        { sym: "$\\mathrm{PP}$", means: "perplexity, the effective number of choices" },
+      ],
       figure: "A six-faced die next to a probability row of six equal bars; the PP readout shows 6 and the bar row is redrawn as a loaded die with PP near 4.4721.",
     },
     {
@@ -131,12 +154,28 @@ export const subject = {
           marks: 5,
           answer:
             "P(I | <s>) = 1, P(like | I) = 2/3 = 0.6667, P(NLP | like) = 1/2 = 0.5, P(</s> | NLP) = 2/2 = 1. The probability of the sentence is 0.3333. N = 4 predicted tokens, so PP = $0.3333^{-1/4}$ = 1.3161.",
+          check: {
+            label: "Four pair probabilities, the sentence probability, then the perplexity (6 numbers)",
+            expectedKey: "likeChain",
+            steps: [
+              "Count each pair and divide by the count of its first word, with {{s.tokens}} as the token list.",
+              "Multiply the four probabilities to get {{f.prob}}.",
+            ],
+          },
         },
         {
           ask: "What perplexity does the same model give I love AI, and how does add-one smoothing change it (V = 6)?",
           marks: 2,
           answer:
             "Without smoothing love AI has probability 0, so the sentence probability is 0 and PP is infinite. With add-one smoothing the pair probabilities are 0.4444, 0.2222, 0.1429, 0.2857, the sentence probability is 0.0040 and PP = 3.9686.",
+          check: {
+            label: "Perplexity of I love AI after add-one smoothing",
+            expectedKey: "smoothPp",
+            steps: [
+              "Add one to each pair count and {{V}} to each history count: the factors are {{f.smoothFactors.0}}, {{f.smoothFactors.1}}, {{f.smoothFactors.2}} and {{f.smoothFactors.3}}.",
+              "Multiply them to get {{f.smoothProb}}, then take the power −1/{{N}}.",
+            ],
+          },
         },
       ],
     },
@@ -147,17 +186,32 @@ export const subject = {
           ask: "A bigram model gives the three words of a sentence the probabilities 0.5, 0.25 and 0.5. Compute the sentence probability and the perplexity.",
           marks: 4,
           answer: "Product = 0.5 x 0.25 x 0.5 = 0.0625. PP = $0.0625^{-1/3}$ = 2.5198.",
+          check: {
+            label: "Sentence probability, then perplexity (2 numbers)",
+            expectedKey: "threeProductPp",
+            steps: ["Multiply: {{probs.0}} × {{probs.1}} × {{probs.2}} = {{f.product}}.", "Take the inverse to the power 1/{{nProbs}}."],
+          },
         },
         {
           ask: "Interpret the value using the fair-die reading, and give the perplexity of a model that gives each of four words probability 0.25.",
           marks: 3,
           answer:
-            "PP = 2.5198 means the model is about as unsure as a fair die with 2.52 faces at each word. If every word has probability 0.25, the root cancels and PP = 4 exactly, a fair four-sided die.",
+            "PP = 2.5198 means the model is about as unsure as choosing between 2.52 equally likely words at each word. If every word has probability 0.25, the root cancels and PP = 4 exactly, a fair four-sided die.",
+          check: {
+            label: "Perplexity when four words each have probability {{fourP}}",
+            expectedKey: "four",
+            steps: ["Every factor is 1/4, so the root cancels the power."],
+          },
         },
         {
           ask: "State the relation between perplexity and cross-entropy and give H in bits for PP = 2.5198 (to 3 decimals).",
           marks: 3,
           answer: "PP = $2^H$ with H in bits, or $e^H$ with natural logs. H = log2(2.5198) = 1.333 bits per word.",
+          check: {
+            label: "Cross-entropy H in bits",
+            expectedKey: "bits3",
+            steps: ["H is the log base 2 of the perplexity {{f.pp3}}."],
+          },
         },
       ],
     },
@@ -196,7 +250,7 @@ export const subject = {
         name: "Why per word, and why smooth",
         marks: 3,
         answer:
-          "Longer sentences always have smaller probabilities, so the N-th root makes lengths comparable. PP = k reads as a fair k-sided die at every word. A bigram never seen in training has MLE probability 0, so the sentence gets probability 0 and PP is infinite. Laplace smoothing, (count + 1) / (history count + V), gives every pair a small share.",
+          "A longer sentence gets a smaller probability, because every extra word multiplies by a number at most 1, so the N-th root makes lengths comparable. PP = k reads as a fair k-sided die at every word. A bigram never seen in training has MLE probability 0, so the sentence gets probability 0 and PP is infinite. Laplace smoothing, (count + 1) / (history count + V), gives every pair a small share.",
         earn: "1 mark: normalise by N. 1 mark: the branching-factor or cross-entropy reading. 1 mark: zero probability breaks PP and smoothing is the fix.",
       },
       {
@@ -210,7 +264,7 @@ export const subject = {
         name: "Conclusion",
         marks: 1,
         answer:
-          "On this sentence the model is about as unsure as a 1.3-sided die. Report perplexity on held-out text and with smoothing so that unseen pairs do not give infinity.",
+          "On this sentence the model is about as unsure as choosing between 1.3 equally likely words at each step. Report perplexity on held-out text and with smoothing so that unseen pairs do not give infinity.",
         earn: "1 mark: interpret the number and name held-out text or smoothing.",
       },
     ],
@@ -222,6 +276,152 @@ export const subject = {
       "Calling a higher perplexity better.",
     ],
   },
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u2-2-4.js.
+  intuition: {
+    text: T`Perplexity is the number of equally likely words the model feels it is choosing between at each step. A word with probability {{probs.0}} stands for {{f.choices.0}} choices, and one with {{probs.1}} for {{f.choices.1}}. Perplexity combines those choice counts with a geometric mean. For the probabilities {{probs.0}}, {{probs.1}} and {{probs.2}} it comes to {{f.pp3}}, so the model is torn between about {{f.pp3}} words at every step.`,
+    figure:
+      "Three probability controls (slider plus number box, 0 to 1). Below them three grey bars, one per word, show the choices 1/p each probability stands for, and a fourth accent bar shows the perplexity. The product and the root are printed as a line of numbers, with a sentence reading the result as a number of equally likely words. A probability of 0 shows infinite perplexity in words.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Mark the sentence",
+        calc: T`Test sentence: {{s.sentence}}
+With markers: {{s.tokens}}
+Predicted words: {{s.predicted}}, so $N$ = {{N}}`,
+        why: "The start marker is only context; every other token gets a probability.",
+      },
+      {
+        label: "Look up each pair",
+        calc: T`{{s.pair0}} = {{pairCounts.0.0}} / {{pairCounts.0.1}} = {{f.factors.0}}
+{{s.pair1}} = {{pairCounts.1.0}} / {{pairCounts.1.1}} = {{f.factors.1}}
+{{s.pair2}} = {{pairCounts.2.0}} / {{pairCounts.2.1}} = {{f.factors.2}}
+{{s.pair3}} = {{pairCounts.3.0}} / {{pairCounts.3.1}} = {{f.factors.3}}`,
+        why: "Each probability is the pair count divided by the count of its first word.",
+      },
+      {
+        label: "Multiply the probabilities",
+        calc: T`$P(W)$ = {{f.factors.0}} × {{f.factors.1}} × {{f.factors.2}} × {{f.factors.3}} = {{f.prob}}`,
+        why: "One factor per predicted word: the chain rule with a one-word memory.",
+      },
+      {
+        label: "Take the root",
+        calc: T`$\mathrm{PP}=P^{-1/N}$ with $P$ = {{f.prob}} and $N$ = {{N}}
+$\mathrm{PP}$ = {{f.pp}}`,
+        why: "The root gives a value per word, so sentences of different length can be compared.",
+      },
+      {
+        label: "Check it through cross-entropy",
+        calc: T`Sum of the {{N}} logs = {{f.logSum}}
+Flip the sign: {{f.negLogSum}}, so $H$ = {{f.negLogSum}} / {{N}} = {{f.nats}} nats, which is {{f.bits}} bits
+$e^{H}$ = {{f.pp}}, and $2^{H}$ with H in bits = {{f.twoToH}}`,
+        why: "Both routes give the same number, because perplexity is the exponential of the cross-entropy.",
+      },
+      {
+        label: "See what an unseen pair does",
+        calc: T`Test sentence: {{s.loveSentence}}
+{{s.pairUnseen}} = {{unseenCounts.0}} / {{unseenCounts.1}} = {{loveFactors.2}}
+The product is {{loveProb}}, and a product of 0 gives an infinite perplexity.`,
+        why: "One pair the model never saw makes the whole sentence impossible for it.",
+      },
+      {
+        label: "Smooth the counts",
+        calc: T`{{s.pairUnseen}} = ({{unseenCounts.0}} + 1) / ({{unseenCounts.1}} + {{V}}) = {{f.smoothFactors.2}}
+All {{N}} factors: {{f.smoothFactors.0}}, {{f.smoothFactors.1}}, {{f.smoothFactors.2}}, {{f.smoothFactors.3}}
+Product = {{f.smoothProb}}, so $\mathrm{PP}$ = {{f.smoothPp}}`,
+        why: "Add-one smoothing gives every pair a small share, so the perplexity is finite.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Wrap the test sentence in markers: {{s.tokens}}. The {{N}} tokens after the start marker are predicted." },
+      { caption: "Each pair gets its probability from the training counts: {{f.factors.0}}, {{f.factors.1}}, {{f.factors.2}} and {{f.factors.3}}." },
+      { caption: "Take the natural log of each probability: {{f.logs.0}}, {{f.logs.1}}, {{f.logs.2}} and {{f.logs.3}}." },
+      { caption: "Add the logs, flip the sign and divide by {{N}}: H = {{f.nats}} nats, which is {{f.bits}} bits." },
+      { caption: "Exponentiate: e to the power {{f.nats}} gives the perplexity {{f.pp}}." },
+      { caption: "Read it as choices: the model is about as unsure as picking between {{f.pp}} equally likely words at each step." },
+    ],
+  },
+  check: [
+    {
+      q: "Why does perplexity take the N-th root of the inverse sentence probability?",
+      options: [
+        "So the result is a probability between 0 and 1 that can be read as a percentage.",
+        "So sentences of different length give per-word values that can be compared.",
+        "So the end marker and the start marker are both left out of the count.",
+        "So a word the model has never seen no longer makes the value infinite.",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: perplexity is at least 1, because it comes from an inverse probability; it reads as a number of choices, not a percentage.",
+        "Correct: a longer sentence multiplies in more probabilities and has a smaller product; the root takes it back to one value per word, so different lengths can be compared.",
+        "Not correct: the end marker is predicted and counts in N; in the worked example N = {{N}}. The root does not change N.",
+        "Not correct: the root does not touch a zero factor. An unseen pair still gives probability 0 and an infinite perplexity; smoothing is the fix.",
+      ],
+    },
+    {
+      q: "A language model gives each of {{eq.n}} test words the probability 1/{{eq.k}}. What is the perplexity?",
+      options: ["{{eq.k}}", "{{eq.n}}", "{{eq.times}}", "{{eq.p}}"],
+      answer: 0,
+      why: [
+        "Correct: every factor is 1/{{eq.k}}, so the root cancels the power and the perplexity is exactly {{eq.k}}, like a fair die with {{eq.k}} faces.",
+        "Not correct: {{eq.n}} is the number of words, N. Perplexity is a number of choices per word, not the length of the text.",
+        "Not correct: {{eq.times}} is {{eq.n}} times {{eq.k}}. The root removes the length, so the word count is never multiplied in.",
+        "Not correct: {{eq.p}} is the probability of one word. Perplexity is its inverse when all words are equally likely.",
+      ],
+    },
+    {
+      q: "Model A has perplexity {{ab.A}} and model B has {{ab.B}} on the same test text and vocabulary. Which statement is right?",
+      options: [
+        "Model A is better, because a higher perplexity means the model is more confident.",
+        "The two are equal, because perplexity cannot rank two models on one text.",
+        "Model A is better, because a bigger number shows that it has learned more.",
+        "Model B is better, because a lower perplexity means the model is less surprised.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: a higher perplexity means more surprise, so {{ab.A}} is worse than {{ab.B}}, not more confident.",
+        "Not correct: on the same test text and vocabulary perplexity does rank models, and the lower value wins.",
+        "Not correct: a bigger perplexity means more choices at each word, which is worse, so it shows less learned, not more.",
+        "Correct: {{ab.B}} is lower than {{ab.A}}, so model B is less surprised, as unsure as a fair die with {{ab.B}} faces at each word.",
+      ],
+    },
+    {
+      q: "An unsmoothed bigram model never saw the pair love AI in training. What is the perplexity of the test sentence I love AI?",
+      options: [
+        "It is 0, because a zero factor means the model matched the sentence exactly.",
+        "It is the average of the other pairs, because a zero factor is skipped.",
+        "It is infinite, because the product is 0, and smoothing the counts fixes it.",
+        "It is 1, because the model is never surprised by a pair it has not seen.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: a zero factor means the model gave the pair no chance, not a perfect match; perplexity can never be below 1.",
+        "Not correct: the zero factor is not skipped; it multiplies the whole product to 0, which leaves no finite perplexity.",
+        "Correct: the pair gives the factor {{loveFactors.2}}, so the product is {{loveProb}} and the perplexity is infinite. Add-one smoothing with V = {{V}} gives {{f.smoothPp}} instead.",
+        "Not correct: an unseen pair is the most surprising case, not the least. It gets probability 0, and that gives an infinite perplexity.",
+      ],
+    },
+    {
+      q: "A model gives the three words of a sentence the probabilities {{input.p1}}, {{input.p2}} and {{input.p3}}. What is the perplexity?",
+      compute: true,
+      options: [
+        "The product of the probabilities, with no root",
+        "The inverse of the product, to the power 1/N",
+        "The plain average of the inverse probabilities",
+        "The inverse of the product, with no root",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: {{f.alt.product}} is the product of the three probabilities. Perplexity takes the inverse and then the root.",
+        "Correct: the product is {{f.alt.product}}, and its inverse to the power 1/{{nProbs}} gives {{f.alt.right}}.",
+        "Not correct: {{f.alt.meanInverse}} is the plain average of the inverse probabilities. Perplexity uses the product and a root, not a sum.",
+        "Not correct: {{f.alt.invProduct}} is the inverse of the product. The root of order {{nProbs}} is still missing.",
+      ],
+    },
+  ],
   data: {
     corpus: { sentences: ["I like NLP", "I like AI", "I love NLP"], boundary: true },
     tests: [
@@ -229,6 +429,10 @@ export const subject = {
       { id: "love-ai", text: "I love AI" },
     ],
     probs: [0.5, 0.25, 0.5],
+    alt: { p1: 0.5, p2: 0.25, p3: 0.125 },
+    ab: { A: 120, B: 85 },
+    eq: { n: 3, k: 8 },
+    die: { sides: 6, loadedFirst: 0.5 },
     ex11: { sentences: ["I like NLP", "I like Python", "I like coffee", "I love NLP", "You like coffee"], test: "You love NLP" },
     computed: {
       factorsLikeNlp: "sentencePerplexity(model, tokens).factors: [1, 0.6667, 0.5, 1]",

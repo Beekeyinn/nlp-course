@@ -1,0 +1,42 @@
+/* 2.4.3 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the input directly. */
+.u243 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u243-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sp-3); }
+.u243-group { display: grid; gap: var(--sp-2); min-width: 0; margin: 0; padding: var(--sp-3); background: var(--surface-2); border: 0; border-radius: var(--r-m); }
+.u243-legend { padding: 0; font-weight: var(--fw-strong); }
+.u243-ctl { display: grid; gap: var(--sp-1); min-width: 0; }
+.u243-label { font-size: var(--fs-s); }
+.u243-pair { display: flex; align-items: center; gap: var(--sp-2); }
+.u243-range { flex: 1 1 6rem; min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
+.u243-num {
+  width: 5rem;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Border thickness and the message carry the error, not hue. */
+.u243-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u243-error { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u243-scroll { max-width: 100%; overflow-x: auto; }
+.u243-table { width: 100%; border-collapse: collapse; background: var(--surface-2); border-radius: var(--r-m); }
+.u243-table th, .u243-table td { padding: var(--sp-2) var(--sp-3); text-align: left; border-bottom: 1px solid var(--line); }
+.u243-table thead th { color: var(--ink-muted); font-size: var(--fs-xs); font-weight: var(--fw-body); }
+.u243-table tbody th, .u243-table tfoot th { font-weight: var(--fw-strong); font-size: var(--fs-s); }
+.u243-goal { display: block; color: var(--ink-muted); font-size: var(--fs-xs); font-weight: var(--fw-body); }
+.u243-num-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.u243-table thead th:first-child { text-align: left; }
+.u243-table thead th:nth-child(2), .u243-table thead th:last-child { text-align: right; }
+.u243-total { font-weight: var(--fw-strong); }
+
+.u243-prob { display: grid; grid-template-columns: minmax(3rem, 1fr) 4.5rem; align-items: center; gap: var(--sp-2); }
+.u243-svg { display: block; width: 100%; height: var(--sp-4); }
+.u243-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u243-fill { fill: var(--c-w); }
+.u243-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+.u243-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

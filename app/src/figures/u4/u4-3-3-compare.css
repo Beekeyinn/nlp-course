@@ -1,0 +1,2 @@
+/* 4.3.3 comparison panel: lets the Matrix scroll inside its own box instead of widening the page. */
+.u433c { min-width: 0; max-width: 100%; }

@@ -15,6 +15,17 @@ export const subject = {
       ],
       formula: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V}`,
       inWords: "score every query against every key, shrink by $\\sqrt{d_k}$, block forbidden pairs with M, turn each row into shares that add up to 1, then blend the value rows with those shares.",
+      symbols: [
+        { sym: "$\\mathrm{Attention}$", means: "the whole attention operation, giving one output row per query" },
+        { sym: "$\\q{Q}$", means: "queries, one row per token" },
+        { sym: "$\\k{K}$", means: "keys, one row per token" },
+        { sym: "$\\v{V}$", means: "values, one row per token" },
+        { sym: "$\\mathrm{softmax}$", means: "turns each row of scores into shares that add up to 1" },
+        { sym: "$^{\\top}$", means: "transpose: swap rows and columns" },
+        { sym: "$d_k$", means: "width of each key vector" },
+        { sym: "$\\sqrt{d_k}$", means: "scale factor that keeps scores from growing with width" },
+        { sym: "$\\mask{M}$", means: "mask added to scores: 0 for allowed pairs, a huge negative number for blocked ones" },
+      ],
       pitfalls: [
         {
           lead: "Another common notation",
@@ -32,6 +43,10 @@ export const subject = {
       ],
       formula: T`\attn{a}_1=\dfrac{e^{1.4142}}{e^{1.4142}+e^{0.7071}}=0.6698,\qquad \attn{a}_2=0.3302`,
       inWords: "the larger score takes the larger share, and the two shares add up to 1.",
+      symbols: [
+        { sym: "$\\attn{a}_1, \\attn{a}_2$", means: "attention weights on the first and second token" },
+        { sym: "$e$", means: "Euler's number, used to turn scores into positive numbers" },
+      ],
       pitfalls: [
         {
           lead: "The rows of K are the keys.",
@@ -53,10 +68,15 @@ export const subject = {
       ],
       formula: T`z=\attn{a}_1\,\v{v}_1+\attn{a}_2\,\v{v}_2`,
       inWords: "multiply each value row by its weight and add the rows.",
+      symbols: [
+        { sym: "$z$", means: "output vector of the attention step" },
+        { sym: "$\\attn{a}_1, \\attn{a}_2$", means: "attention weights on the first and second token" },
+        { sym: "$\\v{v}_1, \\v{v}_2$", means: "value vectors of the first and second token" },
+      ],
       pitfalls: [
         {
           lead: "Round the weights to 4 decimals, not 2.",
-          text: "Weights of 0.67 and 0.33 give an output of [2.34,2.66], which is off by more than 0.001. Keep 4 decimals, then multiply by V.",
+          text: "Weights of 0.67 and 0.33 give an output of [2.34,2.66] instead of [2.3395,2.6605]: the last digits differ, and an answer asked to 4 decimals loses marks. An exam answer asked to 4 decimals should match them. Keep 4 decimals, then multiply by V.",
         },
         {
           lead: "Hand value and exact value differ in the last digit",
@@ -74,6 +94,16 @@ export const subject = {
       ],
       formula: T`\operatorname{Var}(\q{q}\cdot\k{k})=\sum_{i=1}^{d_k}\operatorname{Var}(q_ik_i)=d_k\;\Rightarrow\;\operatorname{Var}\!\left(\dfrac{\q{q}\cdot\k{k}}{\sqrt{d_k}}\right)=1`,
       inWords: "adding $d_k$ independent unit-variance terms gives variance $d_k$; dividing by $\\sqrt{d_k}$ gives variance 1 again.",
+      symbols: [
+        { sym: "$\\operatorname{Var}$", means: "variance: how spread out a quantity is" },
+        { sym: "$\\q{q}, \\k{k}$", means: "query and key vectors" },
+        { sym: "$\\cdot$", means: "dot product: multiply entry by entry, then add" },
+        { sym: "$\\sum_{i=1}^{d_k}$", means: "add up over entries i from 1 to $d_k$" },
+        { sym: "$q_i, k_i$", means: "entry i of the query and of the key" },
+        { sym: "$d_k$", means: "width of each query and key vector" },
+        { sym: "$\\Rightarrow$", means: "which leads to" },
+        { sym: "$\\sqrt{d_k}$", means: "the scale factor we divide by" },
+      ],
       figure: "Two histograms of scores for $d_k$ = 64 from the same random draws: wide (spread 8) before scaling, narrow (spread 1) after.",
     },
     {
@@ -85,6 +115,13 @@ export const subject = {
       ],
       formula: T`\dfrac{\partial a_i}{\partial z_j}=a_i(\delta_{ij}-a_j)`,
       inWords: "when one weight is near 1 or near 0, this slope is near 0, so no learning signal gets through.",
+      symbols: [
+        { sym: "$\\partial$", means: "partial derivative: how much one quantity changes when only another changes" },
+        { sym: "$a_i$", means: "attention weight i" },
+        { sym: "$z_j$", means: "score j, the softmax input" },
+        { sym: "$\\delta_{ij}$", means: "1 when i equals j, otherwise 0" },
+        { sym: "$a_j$", means: "attention weight j" },
+      ],
       pitfalls: [
         {
           lead: "At $d_k$ = 2 scaling changes little.",
@@ -122,6 +159,154 @@ export const subject = {
       ],
       figure: "Two query rows, two key columns: a 2 by 2 weight grid in purple, then each output row built from the green value rows.",
     },
+    {
+      label: "Remember",
+      points: [
+        "Five steps: project, compare, scale, normalise, aggregate.",
+        "Divide by $\\sqrt{d_k}$, not by $d_k$.",
+        "Without the divisor, softmax saturates and its slope nears 0.",
+        "Each row of weights adds up to 1; output = weights times V.",
+        "Rounding weights first can change the last digit.",
+      ],
+      figure: "Five short lines, no drawing.",
+    },
+  ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u4-2-2.js.
+  intuition: {
+    text: T`Picture two keys, where the raw score of one sits one standard deviation (about $\sqrt{d_k}$) above the other. A longer key vector makes the raw scores spread wider, so softmax piles nearly all the weight on one key. With $d_k$ = {{bigDk}} the raw gap is {{sdRaw}} and the weights are {{f.bigWeights.0}} and {{f.bigWeights.1}}. Dividing by $\sqrt{d_k}$ brings the gap back to one, and the weights stay near {{f.steady.0}} and {{f.steady.1}}.`,
+    figure: "Slider for the key size d_k. Two rows of two purple bars (key 1, key 2): weights with no scaling, which saturate toward 1 and 0 as d_k grows, and weights after dividing by the square root of d_k, which stay put. Every weight is printed beside its bar.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Pick the query, keys and values",
+        calc: T`$\q{q}$ = [{{q.0}}, {{q.1}}]
+$\k{k}_1$ = [{{K.0.0}}, {{K.0.1}}]   $\k{k}_2$ = [{{K.1.0}}, {{K.1.1}}]
+$\v{v}_1$ = [{{V.0.0}}, {{V.0.1}}]   $\v{v}_2$ = [{{V.1.0}}, {{V.1.1}}]`,
+        why: "The query asks, the keys are matched against it, and the values are what gets blended.",
+      },
+      {
+        label: "Score each key",
+        calc: T`$\q{q}\cdot\k{k}_1$ = {{q.0}}·{{K.0.0}} + {{q.1}}·{{K.0.1}} = {{scores.0}}
+$\q{q}\cdot\k{k}_2$ = {{q.0}}·{{K.1.0}} + {{q.1}}·{{K.1.1}} = {{scores.1}}`,
+        why: "A bigger dot product means the key matches the query better.",
+      },
+      {
+        label: "Scale the scores",
+        calc: T`$d_k$ = {{dk}}, so $\sqrt{d_k}$ = {{f.sqrtDk}}
+{{scores.0}} / {{f.sqrtDk}} = {{f.scaled.0}}
+{{scores.1}} / {{f.sqrtDk}} = {{f.scaled.1}}`,
+        why: "Dividing by the square root of the key size keeps scores from growing with it.",
+      },
+      {
+        label: "Turn the scores into weights",
+        calc: T`$e^{{{f.scaled.0}}}$ = {{f.exps.0}}   $e^{{{f.scaled.1}}}$ = {{f.exps.1}}
+sum = {{f.expSum}}
+$\attn{a}_1$ = {{f.exps.0}} / {{f.expSum}} = {{f.weights.0}}
+$\attn{a}_2$ = {{f.exps.1}} / {{f.expSum}} = {{f.weights.1}}`,
+        why: "Softmax makes every weight positive and the weights add up to one.",
+      },
+      {
+        label: "Blend the values",
+        calc: T`{{f.weights.0}}·[{{V.0.0}}, {{V.0.1}}] + {{f.weights.1}}·[{{V.1.0}}, {{V.1.1}}]
+by hand: [{{f.outRounded.0}}, {{f.outRounded.1}}]
+exact: [{{f.out.0}}, {{f.out.1}}]`,
+        why: "The hand value multiplies by weights rounded to four decimals, so it can differ from the exact value in the last digit.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Start from the query [{{q.0}}, {{q.1}}], the two key rows and the two value rows." },
+      { caption: "Dot the query with each key: the scores are {{scores.0}} and {{scores.1}}." },
+      { caption: "Divide each score by {{f.sqrtDk}}: {{scores.0}} becomes {{f.scaled.0}} and {{scores.1}} becomes {{f.scaled.1}}." },
+      { caption: "Softmax turns the scaled scores into the weights {{f.weights.0}} and {{f.weights.1}}." },
+      { caption: "Blend the value rows with those weights: [{{f.outRounded.0}}, {{f.outRounded.1}}] by hand, [{{f.out.0}}, {{f.out.1}}] exact." },
+    ],
+  },
+  check: [
+    {
+      q: T`A query scores {{scores.0}} and {{scores.1}} against two keys, and $d_k$ = {{dk}}. Which weights does it give the keys?`,
+      options: [
+        T`[{{f.unscaled.0}}, {{f.unscaled.1}}]: softmax of the raw scores`,
+        T`[{{f.dividedByDk.0}}, {{f.dividedByDk.1}}]: scores divided by $d_k$, then softmax`,
+        T`[{{f.weights.0}}, {{f.weights.1}}]: scores divided by $\sqrt{d_k}$, then softmax`,
+        "[{{f.even.0}}, {{f.even.1}}]: both keys get the same share",
+      ],
+      answer: 2,
+      why: [
+        T`Not correct: this skips the division, so softmax sees the full gap and gives the first key too much.`,
+        T`Not correct: dividing by $d_k$ = {{dk}} instead of $\sqrt{d_k}$ = {{f.sqrtDk}} shrinks the gap too far and flattens the weights.`,
+        T`Correct: dividing by $\sqrt{d_k}$ = {{f.sqrtDk}} gives {{f.scaled.0}} and {{f.scaled.1}}, and softmax of those adds up to one.`,
+        "Not correct: equal shares would mean the scores are equal, but the first score is larger, so the first key must get more.",
+      ],
+    },
+    {
+      q: "The entries of q and k are independent, with mean 0 and variance 1, and $d_k$ = {{bigDk}}. What is the standard deviation of q·k before scaling?",
+      options: [
+        "{{bigDk}}",
+        "{{sdRaw}}",
+        "{{sdScaled}}",
+        "{{sdInverse}}",
+      ],
+      answer: 1,
+      why: [
+        T`Not correct: {{bigDk}} is the variance of q·k. The standard deviation is its square root.`,
+        T`Correct: the variance of q·k is $d_k$ = {{bigDk}}, so the standard deviation is $\sqrt{d_k}$ = {{sdRaw}}.`,
+        T`Not correct: {{sdScaled}} is the spread after dividing by $\sqrt{d_k}$, not before.`,
+        "Not correct: this would make the scores shrink. Adding {{bigDk}} unit-variance terms makes them spread out.",
+      ],
+    },
+    {
+      q: "A model's key size grows from {{dk}} to {{bigDk}} and the scaling is switched off. What happens to the softmax weights for a typical query?",
+      options: [
+        "They spread out evenly, so every key gets almost the same share.",
+        "They stay the same, because softmax ignores how large the scores are.",
+        "Some weights turn negative for the keys below the average.",
+        "Nearly all the weight lands on one key and learning stalls.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: larger scores make the gaps bigger, and softmax turns bigger gaps into sharper weights, not flatter ones.",
+        "Not correct: softmax compares score gaps, so scores that spread wider give a different, sharper result.",
+        "Not correct: softmax weights are always positive; a score far below the others gives a weight near zero, not a negative one.",
+        "Correct: the wide spread saturates softmax, so the weights sit near one and zero and their slope is almost flat.",
+      ],
+    },
+    {
+      q: "By hand you round the weights to four decimals before multiplying by V and get [{{f.outRounded.0}}, {{f.outRounded.1}}]. A calculator that keeps every digit gives [{{f.out.0}}, {{f.out.1}}]. Which do you write?",
+      options: [
+        "The hand value: it is within 0.001 of the exact one, and the method earns marks.",
+        "Only the calculator value, because rounded weights give a wrong answer.",
+        "Neither: rounding the weights is never allowed anywhere in an exam answer.",
+        "The average of the two, so the rounding error is split between them.",
+      ],
+      answer: 0,
+      why: [
+        "Correct: rounding the weights to four decimals moves the output by less than 0.001, so the hand value is accepted and the method earns the marks.",
+        "Not correct: the hand value is not wrong; a small rounding step inside the working is part of the method.",
+        "Not correct: rounding along the way is normal in hand work, as long as enough decimals are kept.",
+        "Not correct: averaging gives a value that neither method produces and hides which working you used.",
+      ],
+    },
+    {
+      q: T`A query scores {{input.score1}} against the first key and {{input.score2}} against the second, and $d_k$ = {{input.dk}}. After scaling and softmax, what weight does the first key get?`,
+      compute: true,
+      options: [
+        "The second key's weight",
+        T`Softmax of the scores divided by $d_k$`,
+        T`Softmax of the scores divided by $\sqrt{d_k}$`,
+        "Softmax of the raw scores",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: this is the second key's weight, {{f.alt.weights.1}}. The first key has the larger score, so it gets the larger weight.",
+        T`Not correct: this divides by $d_k$ = {{input.dk}} instead of $\sqrt{d_k}$ = {{alt.sqrtDk}}, which shrinks the gap too far and flattens the weights.`,
+        T`Correct: dividing by $\sqrt{d_k}$ = {{alt.sqrtDk}} gives {{f.alt.scaled.0}} and {{f.alt.scaled.1}}, and softmax of those gives {{f.alt.weights.0}} and {{f.alt.weights.1}}.`,
+        "Not correct: this skips the scaling, so softmax sees the full gap and gives the first key too much weight.",
+      ],
+    },
   ],
   exam: [
     {
@@ -131,23 +316,36 @@ export const subject = {
           ask: "Explain why transformers use scaled dot-product attention instead of simple dot-product attention, and the role of the scaling factor $\\sqrt{d_k}$.",
           marks: 4,
           answer:
-            "If the entries of q and k have mean 0 and variance 1, q·k has variance $d_k$, so scores grow like $\\sqrt{d_k}$. Large scores push softmax into saturation: one weight near 1, the others near 0. Dividing by $\\sqrt{d_k}$ restores variance 1, so softmax stays sensitive.",
+            "1 mark: if the entries of q and k have mean 0 and variance 1, q·k has variance $d_k$, so scores grow like $\\sqrt{d_k}$. 1 mark: large scores push softmax into saturation: one weight near 1, the others near 0. 1 mark: dividing by $\\sqrt{d_k}$ restores variance 1. 1 mark: so softmax stays sensitive to differences between keys.",
         },
         {
           ask: "Explain the effect of the scaling factor on gradient stability.",
           marks: 2,
           answer:
-            "The softmax slope is $a_i$(δ_ij − $a_j$). In saturation it is near 0, so the gradient vanishes and learning stalls. Scaling keeps the weights away from 0 and 1 so gradients stay usable.",
+            "1 mark: the softmax slope is $a_i$(δ_ij − $a_j$); in saturation it is near 0, so the gradient vanishes and learning stalls. 1 mark: scaling keeps the weights away from 0 and 1, so gradients stay usable.",
         },
         {
           ask: "Given Q = [2,1], K = [[1,0],[0,1]], V = [[3,2],[1,4]], $d_k$ = 2, compute the scores, the scaled scores and the attention weights.",
           marks: 2,
-          answer: "Scores [2,1]. Scaled [1.4142,0.7071]. Weights [0.6698,0.3302].",
+          answer: "1 mark: scores [2,1], scaled by √2: [1.4142,0.7071]. 1 mark: softmax gives the weights [0.6698,0.3302].",
+          check: {
+            label: "Scores, scaled scores, then weights (6 numbers)",
+            expectedKey: "q1Chain",
+            steps: [
+              "Dot the query with each key: the scores are {{scores.0}} and {{scores.1}}.",
+              "Divide each score by $\\sqrt{d_k}$ = {{f.sqrtDk}}: {{f.scaled.0}} and {{f.scaled.1}}.",
+            ],
+          },
         },
         {
           ask: "Compute the attention output.",
           marks: 2,
-          answer: "Output = 0.6698·[3,2] + 0.3302·[1,4] = [2.3396,2.6604] with weights rounded to 4 decimals (exact arithmetic gives [2.3395,2.6605]).",
+          answer: "1 mark: round the weights to 4 decimals: 0.6698 and 0.3302. 1 mark: output = 0.6698·[3,2] + 0.3302·[1,4] = [2.3396,2.6604] (exact arithmetic gives [2.3395,2.6605]).",
+          check: {
+            label: "Attention output (2 numbers)",
+            expectedKey: "outRounded",
+            steps: ["Round the weights to {{f.weights.0}} and {{f.weights.1}}, then multiply each value row by its weight and add the rows."],
+          },
         },
       ],
     },
@@ -157,17 +355,19 @@ export const subject = {
         {
           ask: "What goes wrong if the scores are not scaled when $d_k$ is large? Give two effects.",
           marks: 4,
-          answer: "Scores become large, so softmax saturates: one weight near 1 and the rest near 0. The slope a(1−a) is then near 0, so gradients vanish. Attention also becomes nearly a hard choice of one token, which is hard to train.",
+          answer: "1 mark: scores become large. 1 mark: softmax saturates: one weight near 1 and the rest near 0. 1 mark: the slope a(1−a) is then near 0, so gradients vanish. 1 mark: attention becomes nearly a hard choice of one token, which is hard to train.",
         },
         {
           ask: "Given Q = [1,3], K = [[1,0],[0,1]], V = [[2,1],[4,3]], $d_k$ = 2, compute the scores and the scaled scores.",
           marks: 2,
-          answer: "Scores QKᵀ = [1,3]. Scaled by √2: [0.7071,2.1213].",
+          answer: "1 mark: scores QKᵀ = [1,3]. 1 mark: scaled by √2: [0.7071,2.1213].",
+          check: { label: "Scores, then scaled scores (4 numbers)", expectedKey: "var1ScoresScaled" },
         },
         {
           ask: "Compute the weights and the output.",
           marks: 4,
-          answer: "Weights [0.1956,0.8044]. Output = 0.1956·[2,1] + 0.8044·[4,3] = [3.6088,2.6088] with weights rounded first (exact arithmetic gives [3.6089,2.6089]).",
+          answer: "1 mark: softmax of the scaled scores. 1 mark: weights [0.1956,0.8044]. 1 mark: output = 0.1956·[2,1] + 0.8044·[4,3]. 1 mark: [3.6088,2.6088] with weights rounded first (exact arithmetic gives [3.6089,2.6089]).",
+          check: { label: "Weights, then output (4 numbers)", expectedKey: "var1Result" },
         },
       ],
     },
@@ -177,17 +377,72 @@ export const subject = {
         {
           ask: "Given Q = K = [[1,0],[0,1]], V = [[2,0],[0,4]] and $d_k$ = 2, compute the score matrix QKᵀ and the scaled scores.",
           marks: 3,
-          answer: "QKᵀ = [[1,0],[0,1]]. Scaled by √2: [[0.7071,0],[0,0.7071]].",
+          answer: "1 mark: each query scores 1 with its own key and 0 with the other, so QKᵀ = [[1,0],[0,1]]. 1 mark: divide every entry by √2. 1 mark: scaled scores [[0.7071,0],[0,0.7071]].",
+          check: { label: "QKᵀ, then scaled scores (8 numbers)", expectedKey: "aliceScoresScaled" },
         },
         {
           ask: "Compute the weight matrix A.",
           marks: 3,
-          answer: "Row 1: softmax([0.7071,0]) = [0.6698,0.3302]. Row 2 is symmetric: [0.3302,0.6698]. Each row adds up to 1.",
+          answer: "1 mark: row 1: softmax([0.7071,0]) = [0.6698,0.3302]. 1 mark: row 2 is symmetric: [0.3302,0.6698]. 1 mark: each row adds up to 1.",
+          check: { label: "Weight matrix (4 numbers)", expectedKey: "aliceWeights" },
         },
         {
           ask: "Compute Z = AV.",
           marks: 4,
-          answer: "z₁ = 0.6698·[2,0] + 0.3302·[0,4] = [1.3395,1.3210]. z₂ = 0.3302·[2,0] + 0.6698·[0,4] = [0.6605,2.6790]. (Rounding the weights to 3 decimals prints [1.340,1.320] and [0.660,2.680].)",
+          answer: "1 mark: z₁ = 0.6698·[2,0] + 0.3302·[0,4]. 1 mark: z₁ = [1.3395,1.3210]. 1 mark: z₂ = 0.3302·[2,0] + 0.6698·[0,4] = [0.6605,2.6790]. 1 mark: rounding the weights to 3 decimals prints [1.340,1.320] and [0.660,2.680].",
+          check: { label: "Output Z (4 numbers)", expectedKey: "aliceOut" },
+        },
+      ],
+    },
+    {
+      prompt: "Four-dimensional vectors. (10 marks)",
+      parts: [
+        {
+          ask: "Given Q = {{m.var4.Q}}, K = {{m.var4.K}}, V = {{m.var4.V}} and $d_k$ = {{var4.dk}}, compute the scores and the scaled scores.",
+          marks: 3,
+          answer: "1 mark: scores QKᵀ = {{m.var4.scores}}. 1 mark: $\\sqrt{d_k}$ = {{var4.sqrtDk}}. 1 mark: scaled scores {{m.var4.scaled}}.",
+          check: { label: "Scores, then scaled scores (4 numbers)", expectedKey: "var4ScoresScaled", steps: ["Dot the query with each row of K, then divide by $\\sqrt{d_k}$ = {{var4.sqrtDk}}."] },
+        },
+        {
+          ask: "Compute the attention weights.",
+          marks: 3,
+          answer: "1 mark: softmax of the scaled scores. 1 mark: the first key leads by {{f.var4.gap}} in the scaled scores. 1 mark: weights {{m.var4.weights}}.",
+          check: { label: "Attention weights (2 numbers)", expectedKey: "var4Weights", steps: ["Raise e to each scaled score, add the two results, and divide each by the sum."] },
+        },
+        {
+          ask: "Compute the output, rounding the weights to 4 decimals before multiplying by V.",
+          marks: 4,
+          answer: "1 mark: round the weights to {{m.var4.weights}}. 1 mark: multiply each value row by its weight. 1 mark: add the rows. 1 mark: output {{m.var4.outRounded}} (exact arithmetic gives {{m.var4.out}}).",
+          check: { label: "Attention output (2 numbers)", expectedKey: "var4OutRounded", steps: ["Weight the first value row by the first weight and the second by the second, then add."] },
+        },
+      ],
+    },
+    {
+      prompt: "Why the scale matters at $d_k$ = 16. (10 marks)",
+      parts: [
+        {
+          ask: "The entries of q and k are independent with mean 0 and variance 1, and $d_k$ = {{wide.dk}}. What is the standard deviation of q·k before scaling?",
+          marks: 2,
+          answer: "1 mark: the variance of q·k is $d_k$ = {{wide.dk}}. 1 mark: the standard deviation is $\\sqrt{d_k}$ = {{wide.sd}}.",
+          check: { label: "Standard deviation (1 number)", expectedKey: "wideSd", steps: ["The variance is $d_k$; take its square root."] },
+        },
+        {
+          ask: "A query scores {{wide.scores.0}} and {{wide.scores.1}} against two keys. Give the attention weights without scaling.",
+          marks: 3,
+          answer: "1 mark: softmax of the raw scores. 1 mark: raise e to {{wide.scores.0}} and {{wide.scores.1}}. 1 mark: weights {{m.wide.raw}}, almost all on the first key.",
+          check: { label: "Weights without scaling (2 numbers)", expectedKey: "wideRaw", steps: ["The gap between the scores is {{wide.rawGap}}."] },
+        },
+        {
+          ask: "Give the attention weights after dividing the scores by $\\sqrt{d_k}$.",
+          marks: 3,
+          answer: "1 mark: scaled scores {{m.wide.scaledScores}}. 1 mark: softmax of those. 1 mark: weights {{m.wide.scaled}}, much less peaked.",
+          check: { label: "Weights with scaling (2 numbers)", expectedKey: "wideScaled", steps: ["Divide each score by $\\sqrt{d_k}$ = {{wide.sd}}, then softmax."] },
+        },
+        {
+          ask: "Give the slope a(1−a) of the first weight in each case.",
+          marks: 2,
+          answer: "1 mark: without scaling the slope is {{f.wide.slope.0}}, almost flat. 1 mark: with scaling it is {{f.wide.slope.1}}, so gradients flow.",
+          check: { label: "Slope without scaling, then with scaling (2 numbers)", expectedKey: "wideSlope", steps: ["Multiply the first weight by one minus the first weight."] },
         },
       ],
     },
@@ -238,7 +493,7 @@ export const subject = {
       "Writing the formula but not saying why: 'for stability' alone earns nothing without the variance argument.",
       "Forgetting that the rows of K are the keys, so the scores are QKᵀ.",
       "Leaving softmax out, or not normalising so the weights add up to 1.",
-      "Quoting weights rounded to 2 decimals, so the output is off by more than 0.001.",
+      "Quoting weights rounded to 2 decimals, so the output reads [2.34,2.66] instead of the 4-decimal [2.3395,2.6605].",
     ],
   },
   data: {
@@ -247,6 +502,9 @@ export const subject = {
       var1: { Q: [1, 3], K: [[1, 0], [0, 1]], V: [[2, 1], [4, 3]] },
       alice: { Q: [[1, 0], [0, 1]], K: [[1, 0], [0, 1]], V: [[2, 0], [0, 4]] },
       scale: { dk: 64, big: [8, 0] },
+      // Two more hand-sized inputs for the extra exam problems.
+      var4: { Q: [2, 1, 1, 0], K: [[1, 1, 1, 0], [0, 1, 0, 0]], V: [[1, 3], [5, 1]] },
+      wide: { dk: 16, scores: [8, 4] },
     },
     computed: {
       q1Scores: "attention(q1.Q, q1.K, q1.V).scores",

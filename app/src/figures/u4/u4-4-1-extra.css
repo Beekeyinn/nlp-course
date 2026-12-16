@@ -1,0 +1,34 @@
+/* 4.4.1 extra Intuition panels. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions. */
+.u441x { display: grid; gap: var(--sp-2); min-width: 0; }
+.u441x-title { margin: 0; font-weight: var(--fw-strong); }
+
+.u441x-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u441x-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u441x-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u441x-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u441x-opt input { margin: 0; accent-color: var(--accent); }
+/* Chosen option: thicker border, not hue alone (the radio dot also shows it). */
+.u441x-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+.u441x-live { margin: 0; font-weight: var(--fw-strong); }
+
+.u441x-table { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.u441x-table th,
+.u441x-table td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.u441x-table thead th,
+.u441x-table tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
+.u441x-n { min-width: 6rem; font-family: var(--font-mono); }
+.u441x-val { display: block; margin-bottom: var(--sp-1); }
+.u441x-svg { display: block; width: 100%; height: var(--sp-4); }
+.u441x-track { fill: var(--surface-2); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u441x-fill { fill: var(--accent); }

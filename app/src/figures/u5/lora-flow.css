@@ -1,0 +1,2 @@
+/* LoRA forward pass: Flow, then the In -> Out strip under it. Tokens only. */
+.lora-flow { display: grid; gap: var(--sp-3); min-width: 0; }

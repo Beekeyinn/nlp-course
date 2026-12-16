@@ -1,0 +1,175 @@
+{
+  "parseNumbers": {
+    "bracketed-list": [
+      2.34,
+      2.66
+    ],
+    "comma-space-pair": [
+      0.6698,
+      0.3302
+    ],
+    "comma-tight-pair": [
+      0.6698,
+      0.3302
+    ],
+    "empty": [],
+    "en-dash-minus": [
+      -0.5
+    ],
+    "fraction": [
+      0.3333333333333333
+    ],
+    "junk-mixed": [
+      null,
+      null,
+      3.5,
+      null,
+      null,
+      null,
+      null
+    ],
+    "junk-word": [
+      null
+    ],
+    "null-input": [],
+    "paren-list": [
+      2.34,
+      2.66
+    ],
+    "percent-spaced": [
+      12.5
+    ],
+    "percent-tight": [
+      12.5
+    ],
+    "semicolon-space-mix": [
+      0.6698,
+      0.3302,
+      0.3333333333333333
+    ],
+    "thousands-16777216": [
+      16777216
+    ],
+    "thousands-65536": [
+      65536
+    ],
+    "thousands-ambiguous": [
+      1234
+    ],
+    "thousands-negative-decimal": [
+      -1234.5
+    ],
+    "trailing-period": [
+      2.3395
+    ],
+    "unicode-minus": [
+      -0.4161
+    ],
+    "whitespace-only": []
+  },
+  "parseNumbersAll": {
+    "bracketed-list": [
+      [
+        2.34,
+        2.66
+      ]
+    ],
+    "comma-space-pair": [
+      [
+        0.6698,
+        0.3302
+      ]
+    ],
+    "comma-tight-pair": [
+      [
+        0.6698,
+        0.3302
+      ]
+    ],
+    "empty": [
+      []
+    ],
+    "fraction": [
+      [
+        0.3333333333333333
+      ]
+    ],
+    "junk-word": [
+      [
+        null
+      ]
+    ],
+    "null-input": [
+      []
+    ],
+    "percent-tight": [
+      [
+        12.5
+      ]
+    ],
+    "thousands-16777216": [
+      [
+        16777216
+      ],
+      [
+        16,
+        777,
+        216
+      ]
+    ],
+    "thousands-65536": [
+      [
+        65536
+      ],
+      [
+        65,
+        536
+      ]
+    ],
+    "thousands-ambiguous": [
+      [
+        1234
+      ],
+      [
+        1,
+        234
+      ]
+    ],
+    "thousands-two-groups": [
+      [
+        1234567,
+        8901
+      ],
+      [
+        1,
+        234,
+        567,
+        8,
+        901
+      ]
+    ],
+    "thousands-with-word": [
+      [
+        1234,
+        null,
+        5,
+        6
+      ],
+      [
+        1,
+        234,
+        null,
+        5,
+        6
+      ]
+    ],
+    "unicode-minus": [
+      [
+        -0.4161
+      ]
+    ],
+    "whitespace-only": [
+      []
+    ]
+  }
+}

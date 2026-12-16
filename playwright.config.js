@@ -7,14 +7,14 @@ const BASE = `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: "tests/e2e",
   outputDir: `test-results/${PORT}`,
-  // python http.server listen backlog is 5: one page's import burst under CPU load gets ERR_CONNECTION_RESET, mount fails. Server below raises it to 128.
+  // Stock http.server listen backlog is 5: an import burst under CPU load gets ERR_CONNECTION_RESET. serve-static raises it to 128.
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
   use: { baseURL: BASE, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `uv run python -c "import socketserver,sys,runpy; socketserver.TCPServer.request_queue_size=128; sys.argv=['http.server','${PORT}']; runpy.run_module('http.server', run_name='__main__')"`,
+    command: `node scripts/serve-static.mjs ${PORT}`,
     url: BASE,
     reuseExistingServer: !process.env.PW_PORT,
   },

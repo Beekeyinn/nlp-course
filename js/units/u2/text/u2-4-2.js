@@ -45,6 +45,11 @@ export const subject = {
       ],
       formula: T`\text{window length}=2C+1,\qquad \text{pairs for a target}=\text{number of context words in the window}`,
       inWords: "move the window along the text; every word in the window besides the centre becomes one pair with the centre.",
+      symbols: [
+        { sym: "$C$", means: "context size, how many words on each side of the centre" },
+        { sym: "$\\text{window length}$", means: "total words in the window, centre included" },
+        { sym: "$\\text{pairs for a target}$", means: "number of centre and context pairs made from one centre word" },
+      ],
       pitfalls: [
         {
           lead: "Window 2 means two on each side.",
@@ -85,11 +90,154 @@ export const subject = {
       label: "Which to use",
       points: [
         "CBOW averages the context vectors and trains faster.",
-        "CBOW suits frequent words and small or medium corpora.",
-        "Skip-gram uses only the target vector and trains slower, but gives better vectors for infrequent words on large corpora.",
+        "CBOW is slightly better for frequent words.",
+        "Skip-gram uses only the target vector and trains slower, but works well on small data and gives better vectors for rare words.",
         "Skip-gram is commonly paired with negative sampling.",
       ],
       figure: "A two-column comparison with a speed gauge and a rare-word quality gauge; CBOW is faster, skip-gram scores higher on rare words.",
+    },
+  ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u2-4-2.js.
+  intuition: {
+    text: T`Move a window along the sentence. The word in the middle is the target and the words beside it are its context. Skip-gram turns each target-context pair into one training pair: with a window of {{window2}}, the {{cbow}}-word example sentence gives {{pairs2}} pairs. CBOW makes one example per target, {{cbow}}. Words that keep turning up in the same windows end up with similar vectors.`,
+    figure: "A typed sentence as a row of word chips with radio buttons, a window-size slider C and a target picker. The target chip is marked, context chips inside the window are marked, words outside are dashed. Below: the skip-gram pairs for the chosen target, the CBOW input and output, the window length 2C + 1, pairs per target and the whole-sentence totals.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Set up the sentence and the window",
+        calc: T`Sentence: {{s.sentence}} ({{cbow}} words)
+Window: $C$ = {{C}} words on each side
+Window length: $2C+1$ = 2·{{C}} + 1 = {{windowLen}}`,
+        why: "The window holds the target plus the words on each side of it.",
+      },
+      {
+        label: "Find the context of the target",
+        calc: T`Target: {{s.target}}, word {{satPos}} of {{cbow}}
+Window around it: {{s.window}}
+Context: {{s.satContext}}, so {{satCount}} words`,
+        why: "The target is never its own context word.",
+      },
+      {
+        label: "List the skip-gram pairs",
+        calc: T`{{s.satPairs}}
+{{satCount}} context words give {{satCount}} pairs`,
+        why: "Each context word makes one pair with the target, and the repeated word makes two.",
+      },
+      {
+        label: "Count the pairs for every target",
+        calc: T`Pairs per target: {{perTarget2.0}} + {{perTarget2.1}} + {{perTarget2.2}} + {{perTarget2.3}} + {{perTarget2.4}} + {{perTarget2.5}} = {{pairs2}}
+CBOW: one example per target = {{cbow}}`,
+        why: "The two ends of the sentence have fewer neighbours, so they make fewer pairs.",
+      },
+      {
+        label: "Count the table entries",
+        calc: T`One table: {{c.M}} × {{N}} = {{c.one}} entries
+Both tables: 2 × {{c.one}} = {{c.both}} entries`,
+        why: "E and U have the same shape, so the two tables hold twice as many entries as one.",
+      },
+      {
+        label: "Score one pair with the two tables",
+        calc: T`$e$ = [{{e.0}}, {{e.1}}], true context $u^+$ = [{{uPos.0}}, {{uPos.1}}]
+score $e\cdot u^+$ = {{e.0}}·{{uPos.0}} + {{e.1}}·{{uPos.1}} = {{scores.0}}
+probability σ({{scores.0}}) = {{f.probs.0}}`,
+        why: "A high score for a real neighbour pair means the probability sits above one half.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Place the window of {{windowLen}} words on the target {{s.target}}: it holds {{s.window}}. Skip-gram starts from {{s.target}}, CBOW from the {{toy.ctxN}} words around it." },
+      { caption: "Each word becomes a one-hot vector of {{toy.V}} numbers with a single 1. Skip-gram takes one pair at a time, ({{s.target}}, {{s.truePos}}), so it has one vector. CBOW has {{toy.ctxN}}, for {{s.satContext}}." },
+      { caption: "Each 1 picks a row of table E, which has {{toy.V}} rows and {{toy.d}} columns. Skip-gram reads one row, e = [{{e.0}}, {{e.1}}]. CBOW reads {{toy.ctxN}} rows." },
+      { caption: "Skip-gram keeps the centre vector as it is, [{{e.0}}, {{e.1}}]. CBOW averages its {{toy.ctxN}} rows into one context vector, [{{f.toy.avg.0}}, {{f.toy.avg.1}}]." },
+      { caption: "Dot the vector with a row of U for the true word and for a random word, {{s.neg}}. Skip-gram scores {{scores.0}} and {{scores.1}}. CBOW scores {{f.toy.cbScores.0}} and {{f.toy.cbScores.1}}." },
+      { caption: "The sigmoid turns each pair of scores into probabilities. Skip-gram gives {{f.probs.0}} and {{f.probs.1}}. CBOW gives {{f.toy.cbProbs.0}} and {{f.toy.cbProbs.1}}." },
+    ],
+  },
+  // Answer index: 2, 3, 0, 1 (compute, ascending options), 2. Old 2.4 check questions #1, #2, #3 became questions 1, 2, 3 here.
+  check: [
+    {
+      q: "The sentence reads {{s.sentence}}, and the window is {{C}} words on each side. How many skip-gram pairs does the target {{s.target}} make?",
+      options: [
+        "{{sat1}} pairs: only cat and on, a window of one on each side",
+        "{{satUnique}} pairs: the, cat and on, counting the repeated word once",
+        "{{satCount}} pairs: the, cat, on and the, every neighbour within {{C}} places",
+        "{{windowLen}} pairs: all {{windowLen}} words of the window, the target included",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: cat and on are the only neighbours for a window of one on each side. With {{C}} on each side the window also reaches both copies of the.",
+        "Not correct: the list keeps repeats, so the two copies of the make two pairs, (sat, the) twice, not one.",
+        "Correct: with {{C}} on each side, sat has the, cat, on and the around it, which gives {{satCount}} pairs.",
+        "Not correct: the window length {{windowLen}} counts sat itself, but a word is never paired with itself.",
+      ],
+    },
+    {
+      q: "Which statement about CBOW and skip-gram is correct?",
+      options: [
+        "CBOW predicts the context words from the target, and skip-gram predicts the target from the context.",
+        "Both methods predict the target from its context, but skip-gram is the slower of the two methods.",
+        "CBOW makes one training example for every target and context word pair in the window.",
+        "Skip-gram predicts each context word from the target, so it makes more training examples than CBOW.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: this swaps the two methods. CBOW takes the context in and predicts the target, and skip-gram takes the target in.",
+        "Not correct: skip-gram does not predict the target. It starts from the target and predicts the context words, which is why it is slower.",
+        "Not correct: one example per pair is skip-gram. CBOW makes one example per target, {{cbow}} for {{s.sentence}}, against {{pairs2}} skip-gram pairs with a window of {{C}}.",
+        "Correct: skip-gram makes one example per target and context word pair, {{pairs2}} for {{s.sentence}} with a window of {{C}}, while CBOW makes {{cbow}}.",
+      ],
+    },
+    {
+      q: "Word2Vec keeps two tables, E and U, each with {{c.M}} rows and {{N}} columns. How many entries does one table hold, and which table gives the word vectors?",
+      options: [
+        "{{c.one}} entries; the word vectors are the rows of E",
+        "{{c.one}} entries; the word vectors are the rows of U",
+        "{{c.both}} entries; the word vectors are the rows of E",
+        "{{c.sumMN}} entries; the word vectors are the rows of E",
+      ],
+      answer: 0,
+      why: [
+        "Correct: one table holds {{c.M}} × {{N}} = {{c.one}} entries, and the rows of E, the centre-word table, are the word vectors.",
+        "Not correct: U is the context table and is dropped after training. The word vectors are the rows of E.",
+        "Not correct: {{c.both}} is the size of both tables together, but the question asks for one table.",
+        "Not correct: {{c.sumMN}} adds the rows and the columns. A table holds rows times columns.",
+      ],
+    },
+    {
+      q: "A sentence reads {{input.sentence}}. With a window of {{input.window}} words on each side, how many skip-gram pairs does the target {{input.target}} make?",
+      compute: true,
+      options: [
+        "Only the words one place either side of the target",
+        "The words within the window, stopping at the sentence edge",
+        "Two words each side of the target, ignoring the sentence edge",
+        "All the words in the full window, the target included",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: {{alt.one}} pairs is what a window of one on each side gives. The window here is {{input.window}} on each side.",
+        "Correct: {{input.target}} has only one word before it, so the window stops at the sentence start and gives {{alt.right}} pairs: {{s.altPairs}}.",
+        "Not correct: {{alt.noEdge}} assumes {{input.window}} words exist on both sides, but only one word comes before {{input.target}}.",
+        "Not correct: {{alt.full}} is the window length, which counts the target itself, and a word is never paired with itself.",
+      ],
+    },
+    {
+      q: "Two words keep appearing in the same kinds of sentences, next to the same neighbours. What does Word2Vec do with their vectors?",
+      options: [
+        "It gives them opposite vectors, so that the model can always tell the two words apart.",
+        "It gives them unrelated vectors, because every word starts from its own random row.",
+        "It gives them similar vectors, because training pulls both toward the same neighbours.",
+        "It gives them identical vectors, because the model keeps one shared row for each context.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: shared neighbours pull vectors toward each other. Nothing in the training pushes words with the same contexts apart.",
+        "Not correct: the rows start random, but each training pair moves them, and the same neighbours move both words the same way.",
+        "Correct: words in similar contexts get similar vectors, which is the idea Word2Vec is built on.",
+        "Not correct: the vectors end up close, not equal. Each word keeps its own row of E, and training only moves the rows near each other.",
+      ],
     },
   ],
   exam: [
@@ -101,12 +249,25 @@ export const subject = {
           marks: 3,
           answer:
             "Context of sat: the, cat, on, the. Pairs: (sat, the), (sat, cat), (sat, on), (sat, the). The whole sentence gives 18 skip-gram pairs (4 for sat, 4 for on, 3 each for cat and the (second), 2 each for the (first) and mat) and 6 CBOW examples, one per target word.",
+          check: {
+            label: "Skip-gram pairs, then CBOW examples (2 numbers)",
+            expectedKey: "pairsCbow",
+            steps: [
+              "Count the context words for each target in turn: {{perTarget2.0}}, {{perTarget2.1}}, {{perTarget2.2}}, {{perTarget2.3}}, {{perTarget2.4}} and {{perTarget2.5}}. Their sum is the number of skip-gram pairs.",
+              "CBOW makes one example per target word, so it equals the number of words, {{cbow}}.",
+            ],
+          },
         },
         {
           ask: "What is the window length for C = 2, and what are the CBOW input and output for the target fox in the quick brown fox jumps over?",
           marks: 2,
           answer:
             "Window length 2C + 1 = 5. CBOW input: quick, brown, jumps, over. Output (target): fox.",
+          check: {
+            label: "Window length (1 number)",
+            expectedKey: "windowLen",
+            steps: ["The window holds {{C}} words on each side of the target plus the target itself."],
+          },
         },
       ],
     },
@@ -123,13 +284,21 @@ export const subject = {
           ask: "Give one strength of each and say which suits rare words.",
           marks: 2,
           answer:
-            "CBOW is faster and does well on frequent words. Skip-gram is slower but gives higher-quality vectors, especially for rare words, so it suits rare words and large corpora.",
+            "CBOW is faster and slightly better for frequent words. Skip-gram is slower but gives higher-quality vectors, especially for rare words, so it suits rare words and small data.",
         },
         {
           ask: "Word2Vec keeps two tables E and U, each with M = 50,000 rows and N = 300 columns. Give the entries in one table and in both, and say which table gives the word vectors.",
           marks: 4,
           answer:
             "One table: 50,000 x 300 = 15,000,000 entries. Both: 30,000,000. The rows of E, the centre-word table, are the word vectors; U, the context table, is discarded after training.",
+          check: {
+            label: "Entries in one table, then in both (2 numbers, no commas inside a number)",
+            expectedKey: "entries",
+            steps: [
+              "One table holds rows times columns: {{c.M}} × {{N}}.",
+              "E and U have the same shape, so both tables hold twice the entries of one.",
+            ],
+          },
         },
       ],
     },

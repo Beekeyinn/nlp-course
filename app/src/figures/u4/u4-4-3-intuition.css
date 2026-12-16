@@ -1,0 +1,33 @@
+/* 4.4.3 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u443 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u443-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+
+.u443-group { min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u443-title { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); }
+
+.u443-rows { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u443-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 9.5rem;
+  grid-template-areas: "key bar val";
+  align-items: center;
+  gap: var(--sp-2);
+}
+.u443-key { grid-area: key; font-size: var(--fs-s); color: var(--ink-muted); }
+.u443-svg { grid-area: bar; display: block; width: 100%; height: var(--sp-4); }
+.u443-val { grid-area: val; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+/* Track outline is decorative; the printed number carries the value. */
+.u443-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* Informative lines (each = 10x the last): --ink-muted on --surface is 6.5:1 light, 6.9:1 dark. Dashed so they stay secondary to the bars. */
+.u443-grid { stroke: var(--ink-muted); stroke-width: 1px; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.u443-fill-attn { fill: var(--c-w); }
+.u443-fill-rec { fill: var(--ink-muted); }
+
+/* Narrow: name and number on one line, bar underneath. */
+@media (max-width: 32rem) {
+  .u443-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "key val" "bar bar"; }
+}
+
+.u443-verdict { margin: 0; font-weight: var(--fw-strong); }
+.u443-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

@@ -1,0 +1,153 @@
+/* Exam focus pages. Tokens only (DESIGN 2, 4.3, 6.10). Reuses .ctl, .disc, .marks-pill, .exam-*, .pr-text, .pr-table, .ck-input. */
+.focus { max-width: var(--w-prose); }
+.page.focus > * + * { margin-top: var(--sp-4); }
+.focus section > * + *,
+.fo-topic > * + * { margin-top: var(--sp-3); }
+
+.fo-crumb ol { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-s); }
+.fo-crumb li + li::before { content: "/"; content: "/" / ""; margin-right: var(--sp-2); color: var(--ink-muted); }
+.fo-crumb a { display: inline-flex; align-items: center; min-height: var(--tap-min); }
+
+.fo-lede { color: var(--ink); overflow-wrap: anywhere; }
+.fo-facts { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0; }
+.fo-facts > div { min-width: 0; }
+.fo-facts dt { font-size: var(--fs-xs); color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.fo-facts dd { margin: 0; font-weight: var(--fw-strong); }
+.fo-how { margin: 0; padding-left: var(--sp-5); }
+.fo-how li + li { margin-top: var(--sp-2); }
+.fo-progress { font-variant-numeric: tabular-nums; }
+.fo-progress output { font-weight: var(--fw-strong); }
+.fo-hint { font-size: var(--fs-s); color: var(--ink-muted); }
+.fo-warn { font-weight: var(--fw-strong); padding: var(--sp-2) var(--sp-3); border: var(--ring-w) solid var(--ink-muted); border-radius: var(--r-s); }
+.fo-meta { display: block; font-size: var(--fs-s); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+.fo-group { padding-top: var(--sp-3); border-top: 1px solid var(--line); scroll-margin-top: var(--sp-4); }
+.fo-group > h2 a { color: inherit; }
+.fo-topic {
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+.fo-topic h2,
+.fo-topic h3 { font-size: var(--fs-m); overflow-wrap: anywhere; }
+.fo-why { overflow-wrap: anywhere; }
+
+.fo-skillbox { min-width: 0; }
+.fo-skillbox > summary { font-weight: var(--fw-strong); }
+.fo-count { margin-left: auto; font-size: var(--fs-s); font-weight: var(--fw-body); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.fo-skills { margin: var(--sp-2) 0 0; padding: 0; list-style: none; }
+.fo-skills li,
+.fo-skip { display: flex; align-items: flex-start; gap: var(--sp-3); min-height: var(--tap); padding: var(--sp-1) 0; }
+.fo-skills label,
+.fo-skip label { padding-top: var(--sp-2); overflow-wrap: anywhere; }
+.fo-check { flex: none; width: 1.5rem; height: 1.5rem; margin: var(--sp-2) 0 0; accent-color: var(--accent); }
+
+.fo-learnrow { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); align-items: baseline; }
+.fo-lab { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.fo-learn { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.fo-learn li { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap-min); }
+.fo-papers { margin: 0; padding: 0; list-style: none; }
+.fo-papers li { display: grid; padding: var(--sp-2) 0; min-height: var(--tap); }
+.fo-papers a { overflow-wrap: anywhere; }
+
+/* Link or button as the page's one primary action: --accent fill, --on-accent label. */
+.fo-btn,
+.fo-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--sp-4);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-m);
+  color: var(--on-accent);
+  font-weight: var(--fw-strong);
+  text-decoration: none;
+  cursor: pointer;
+}
+.fo-btn:hover,
+.fo-primary:hover { background: var(--accent); filter: brightness(1.08); }
+.fo-danger { border-color: var(--ink); font-weight: var(--fw-strong); }
+.fo-link { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Question card */
+.fq { padding-top: var(--sp-4); border-top: 1px solid var(--line); scroll-margin-top: var(--sp-4); }
+.fq > * + * { margin-top: var(--sp-3); }
+.fq > h2,
+.fq > h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-l); }
+.fq > h3 { font-size: var(--fs-m); }
+.fq-prompt { overflow-wrap: anywhere; }
+.fq-parts { display: grid; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.fq-try { display: grid; gap: var(--sp-3); min-width: 0; }
+.fq-try-h { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.fq-model { display: grid; gap: var(--sp-3); }
+.fq-live { padding: var(--sp-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s); }
+.fq-live-h { margin-bottom: var(--sp-2); font-size: var(--fs-s); color: var(--ink-muted); }
+.fq-live dl { display: grid; gap: var(--sp-1); margin: 0; }
+.fq-live dl > div { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.fq-live dt { color: var(--ink-muted); }
+.fq-live dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fq-mistakes { margin: var(--sp-2) 0 0; padding-left: var(--sp-5); }
+.fq-mistakes li + li { margin-top: var(--sp-2); }
+.fq .exam-key { margin-top: var(--sp-3); }
+.fq-parts .exam-key { margin-top: 0; }
+
+.fo-field { display: grid; gap: var(--sp-2); min-width: 0; }
+.fo-field > label { font-weight: var(--fw-strong); }
+.fo-field > .fo-hint:empty { display: none; }
+.fo-num { width: 8rem; flex: none; }
+.fo-empty { padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+
+/* Practice paper */
+.fp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+@media (min-width: 40rem) {
+  .fp-bar { position: sticky; top: var(--topbar-h); z-index: 5; }
+}
+.fp-clock { min-width: 5ch; font-family: var(--font-mono); font-size: var(--fs-l); font-variant-numeric: tabular-nums; }
+.fp-counts,
+.fp-save { font-size: var(--fs-s); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.fp-save:empty { display: none; }
+.fp-rule { font-size: var(--fs-s); color: var(--ink-muted); }
+.fp-timeup { margin: 0; font-weight: var(--fw-strong); padding: var(--sp-2) var(--sp-3); border: var(--ring-w) solid var(--ink-muted); border-radius: var(--r-s); }
+.fp-note { color: var(--ink-muted); }
+.fp-pace { font-size: var(--fs-s); color: var(--ink-muted); }
+.fp-slot { margin: 0; padding: var(--sp-2) var(--sp-3); border: var(--ring-w) solid var(--ink-muted); border-radius: var(--r-s); font-weight: var(--fw-strong); }
+.fp-lost > * + * { margin-top: var(--sp-2); }
+.fp-lost ul { margin: 0; padding-left: var(--sp-4); }
+.fo-seed { display: grid; gap: var(--sp-2); max-width: 24rem; }
+.fo-mock > * + * { margin-top: var(--sp-2); }
+.fp-sheet { min-width: 0; margin: 0; padding: 0; border: 0; color: var(--ink); }
+.fp-sheet:disabled { color: var(--ink); }
+.fp-qs { display: grid; gap: var(--sp-5); margin: 0; padding: 0; list-style: none; }
+.fp-q > section > * + * { margin-top: var(--sp-3); }
+.fp-q > section > h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-m); }
+.fp-part { display: grid; gap: var(--sp-2); min-width: 0; }
+.fp-scoreline { font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; }
+.fp-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.fp-yours { padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-s); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fp-yours.is-empty { color: var(--ink-muted); }
+
+/* Confirm dialog */
+.fo-dialog {
+  width: min(28rem, calc(100vw - 2 * var(--sp-4)));
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  color: var(--ink);
+}
+.page.focus > .fo-dialog { margin: auto; } /* beats the page's stacking margin */
+.fo-dialog::backdrop { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.fo-dialog h2 { font-size: var(--fs-l); margin-bottom: var(--sp-2); }
+.fo-dialog-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }

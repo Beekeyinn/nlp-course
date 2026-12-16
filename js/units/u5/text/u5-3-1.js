@@ -1,4 +1,6 @@
-// 5.3.1 Instruction tuning. Plain data, no DOM. Theory and pitfalls only.
+// 5.3.1 Instruction tuning. Plain data, no DOM. Numbers: js/core/foundation.js maskedNll, nll.
+const T = String.raw;
+
 export const subject = {
   id: "u5-3-1",
   title: "Instruction tuning",
@@ -7,11 +9,11 @@ export const subject = {
       label: "Base models continue, they do not obey",
       points: [
         "A base model trained only to predict the next word continues the text it is given.",
-        "Asked to write a poem about rain, it may reply with another instruction, because lists of instructions look natural in web text.",
+        "Asked to write a poem about rain, it may reply with another instruction, because a likely continuation often looks like more text of the same kind.",
         "Instruction tuning teaches it to treat the prompt as a request.",
       ],
       pitfalls: [
-        { lead: "Instruction tuning is not pretraining.", text: "It uses far less data and starts from a pretrained checkpoint. It changes how the model responds, not most of what it knows." },
+        { lead: "Instruction tuning is not pretraining.", text: "It uses far less data and starts from a pretrained checkpoint. It mostly changes how the model responds; most of what it knows comes from pretraining." },
       ],
       figure: "Two chat bubbles for the same prompt: a base model's reply continues the prompt with another question; the tuned model's reply is a poem.",
     },
@@ -24,7 +26,7 @@ export const subject = {
       ],
       pitfalls: [
         { lead: "It is supervised, not self-supervised.", text: "Each example has a human-written or curated response. Say supervised fine-tuning on instruction and response pairs." },
-        { lead: "Bad or narrow data harms.", text: "Wrong, rude or one-task examples teach the model those habits. Quality and variety of examples matter more than raw count." },
+        { lead: "Bad or narrow data harms.", text: "Wrong, rude or one-task examples teach the model those habits. Quality and variety of examples often matter more than raw count." },
       ],
       figure: "Three example cards from different tasks (summarise, translate, classify) each split into three labelled fields: instruction, input, response.",
     },
@@ -41,7 +43,7 @@ export const subject = {
     {
       label: "What generalises",
       points: [
-        "Models tuned on many tasks follow instructions they never saw, a result shown by the FLAN line of work.",
+        "Models tuned on many tasks often follow instructions they never saw, as reported for the FLAN line of work (Wei et al. 2022).",
         "The model is not learning each task from scratch.",
         "It learns to read a request and call on skills it already has from pretraining.",
       ],
@@ -64,9 +66,151 @@ export const subject = {
         "It is far cheaper than pretraining, and often done with LoRA.",
       ],
       pitfalls: [
-        { lead: "Tuned does not mean truthful or safe.", text: "A model that follows instructions can follow harmful ones and can still hallucinate. Alignment and retrieval address those, as the next topics show." },
+        { lead: "Tuned does not mean truthful or safe.", text: "A model that follows instructions can follow harmful ones and can still hallucinate. Alignment, the next topic, and retrieval, covered in Unit 6, address those." },
       ],
       figure: "Two meters, behaviour and knowledge: the first rises with tuning, the second barely moves.",
+    },
+  ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u5-3-1.js.
+  intuition: {
+    text: T`Instruction tuning uses the usual next-token loss, but a common choice is to average it over the response tokens only. The instruction tokens still go in as context; their losses are left out. In this toy pair the {{nResp}} response tokens give a mean loss of {{f.meanResp}}; scoring all {{nAll}} tokens gives {{f.meanAll}} instead. Tick and untick tokens to watch the mean change. The probabilities are illustrative.`,
+    figure: "Two groups of checkbox chips, instruction tokens and response tokens. Each chip prints the token, its toy probability and its loss. Two buttons set the usual choice (response only) or all tokens. Below, the number of tokens in the loss, the sum of their losses and the mean are printed, with a plain message when no token is ticked.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Write the pair with role tokens",
+        calc: T`instruction: {{s.instruction}}
+response: {{s.response}}
+tokens ({{nAll}}): {{s.template}}`,
+        why: "The chat template wraps the pair in role tokens, so the model sees where the request ends and the answer begins. These role tokens are toy markers, not the tokens of any real model.",
+      },
+      {
+        label: "Give each token its probability",
+        calc: T`instruction side: {{s.promptProbs}}
+response side: {{s.respProbs}}`,
+        why: "Each number is the toy model's probability for that token, given the tokens before it. The numbers are illustrative.",
+      },
+      {
+        label: "Mark the tokens that are in the loss",
+        calc: T`mask: {{s.maskPairs}}
+tokens in the loss = {{nResp}} of {{nAll}}`,
+        why: "A 1 means the token's loss is counted and a 0 means it is left out. Giving the instruction side 0 and the response side 1 is a common choice, not the only one.",
+      },
+      {
+        label: "Loss of each response token",
+        calc: T`{{resp.0.word}}: $-\ln$ {{f.resp.0.p}} = {{f.resp.0.loss}}
+{{resp.1.word}}: $-\ln$ {{f.resp.1.p}} = {{f.resp.1.loss}}
+{{resp.2.word}}: $-\ln$ {{f.resp.2.p}} = {{f.resp.2.loss}}
+{{resp.3.word}}: $-\ln$ {{f.resp.3.p}} = {{f.resp.3.loss}}`,
+        why: "A token that got a small probability costs more. The instruction tokens are not scored, so their losses do not appear here.",
+      },
+      {
+        label: "Average over the tokens in the loss",
+        calc: T`sum = {{f.sumResp}}
+mean = {{f.sumResp}} / {{nResp}} = {{f.meanResp}}`,
+        why: "The sum and the divisor both count only the response tokens, so the instruction tokens add nothing to either.",
+      },
+      {
+        label: "Compare with scoring every token",
+        calc: T`all {{nAll}} tokens: sum = {{f.sumAll}}
+mean = {{f.sumAll}} / {{nAll}} = {{f.meanAll}}
+response only: mean = {{f.meanResp}}`,
+        why: "Scoring the instruction side adds its {{f.sumPrompt}} to the sum and {{nPrompt}} to the divisor, so the mean moves from {{f.meanResp}} to {{f.meanAll}}.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Take one training pair: the instruction {{s.instruction}} and the response {{s.response}}." },
+      { caption: "The chat template adds role tokens, giving {{nAll}} tokens: {{s.template}}." },
+      { caption: "The loss mask gives each instruction-side token a 0 and each response-side token a 1: {{s.maskRow}}." },
+      { caption: "Each token with a 1 gets minus ln p; the {{nResp}} response losses sum to {{f.sumResp}} and average to {{f.meanResp}}." },
+      { caption: "The mean loss {{f.meanResp}} drives the weight update, and the next training pair is scored the same way." },
+    ],
+  },
+  check: [
+    {
+      q: "In instruction tuning, the loss is commonly computed on which tokens?",
+      options: [
+        "Only the instruction tokens, so the model learns to read requests",
+        "Only the [MASK] tokens, as in the BERT pretraining objective",
+        "Only the response tokens, the part the model should write",
+        "No tokens, because the weights stay fixed during tuning",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: the instruction is the request. Scoring only it would train the model to write requests, not answers, so it is the part usually left out.",
+        "Not correct: [MASK] tokens belong to BERT's masked objective. Instruction tuning keeps the next-token loss, so there are no [MASK] tokens to score.",
+        "Correct: scoring the response teaches what to answer, not to repeat the instruction. In the toy pair, {{nResp}} of {{nAll}} tokens carry a 1 in the mask.",
+        "Not correct: tuning does change the weights, all of them or only adapter weights with LoRA, and that update needs a loss computed on some tokens.",
+      ],
+    },
+    {
+      q: "A base model, straight after pretraining, is asked to write a poem about rain. What does instruction tuning mostly change?",
+      options: [
+        "How it responds, so the prompt is treated as a request",
+        "The architecture, which gains layers that read requests",
+        "Most of what it knows, relearned from the tuning examples",
+        "The loss, which becomes a reward score instead of next-token loss",
+      ],
+      answer: 0,
+      why: [
+        "Correct: tuning on instruction and response pairs mostly changes behaviour and format. Most of the knowledge comes from pretraining.",
+        "Not correct: the architecture stays the same and only the weights change.",
+        "Not correct: the tuning set is far smaller than the pretraining text, so it mostly changes how the model answers, not what it knows.",
+        "Not correct: instruction tuning keeps the next-token loss. A reward score belongs to RLHF, an alignment step that comes later.",
+      ],
+    },
+    {
+      q: "Which of these is a training example for instruction tuning?",
+      options: [
+        "A long article taken whole, scored on every token",
+        "A prompt with two answers and a note on which is better",
+        "A sentence with one word hidden, scored on that word",
+        "An instruction, an optional input and a good response",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: whole articles with a loss on every token are pretraining data. They hold no request and no response.",
+        "Not correct: two answers and a note on which is better are preference data, which a reward model learns from in alignment, not instruction tuning.",
+        "Not correct: hiding one word and scoring it is masked modelling, the BERT objective.",
+        "Correct: each example is supervised, a request with a curated response, such as the toy pair {{s.instruction}} and {{s.response}}.",
+      ],
+    },
+    {
+      q: T`The response tokens have probabilities {{input.responseProbs.0}}, {{input.responseProbs.1}} and {{input.responseProbs.2}}. Two instruction tokens, with probabilities {{input.promptProbs.0}} and {{input.promptProbs.1}}, are masked out. What is the mean loss that training uses?`,
+      compute: true,
+      options: [
+        "The mean of the three response probabilities themselves",
+        "The mean of minus ln p over the three response tokens",
+        "The mean of minus ln p over all five tokens, masked ones included",
+        "The sum of minus ln p over the three response tokens",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: {{f.alt.meanP}} is the mean of the probabilities, ({{input.responseProbs.0}} + {{input.responseProbs.1}} + {{input.responseProbs.2}}) / {{alt.count}}. The loss averages minus ln p of each token, not the probabilities.",
+        "Correct: the response losses are {{f.alt.l.0}}, {{f.alt.l.1}} and {{f.alt.l.2}}. They sum to {{f.alt.sumResp}}, and the mean over {{alt.count}} tokens is {{f.alt.mean}}.",
+        "Not correct: {{f.alt.meanAll}} also averages the two masked instruction tokens, whose losses are {{f.alt.pl.0}} and {{f.alt.pl.1}}. Masked tokens leave both the sum and the count, so the divisor is {{alt.count}}, not {{alt.countAll}}.",
+        "Not correct: {{f.alt.sumResp}} is the sum of the {{alt.count}} losses. The mean divides that sum by {{alt.count}}.",
+      ],
+    },
+    {
+      q: "An instruction-tuned model was tuned on many different tasks. What should you expect from it?",
+      options: [
+        "It checks answers against a source, so it rarely states false things",
+        "It learned safety rules, so it usually refuses harmful requests",
+        "It follows requests better, but it can still state false things",
+        "It saw many tasks, so it mostly handles tasks from its examples",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: instruction tuning has no step that checks answers against a source. Retrieval and tools do that, and a tuned model can still hallucinate, so false statements are not rare.",
+        "Not correct: tuning adds no safety rules, and a model that follows instructions can follow harmful ones too. Making it safer is the job of alignment, which comes later.",
+        "Correct: behaviour and format improve, but tuning alone does not make the model truthful or safe.",
+        "Not correct: models tuned on many tasks have been reported to follow instructions for tasks they never saw, as in the FLAN line of work, so they do not stay with the tuning tasks.",
+      ],
     },
   ],
   data: {
@@ -74,6 +218,12 @@ export const subject = {
       instruction: "Summarise in one sentence.",
       input: "Students may request a review of an assessment decision within 10 working days of the result being released.",
       response: "A review can be requested within 10 working days of the result.",
+    },
+    // Toy inputs for app/src/subjects/u5-3-1.js: probability of each token given the tokens before it (illustrative, not model output). special = role tokens added by the chat template; they are not words.
+    examples: {
+      prompt: { tokens: ["<user>", "Name", "a", "fruit", "<assistant>"], probs: [0.45, 0.05, 0.35, 0.1, 0.15] },
+      response: { tokens: ["A", "red", "apple", "<end>"], probs: [0.4, 0.2, 0.3, 0.5] },
+      special: ["<user>", "<assistant>", "<end>"],
     },
     computed: {},
   },

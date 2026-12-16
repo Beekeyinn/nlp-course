@@ -1,0 +1,149 @@
+/* Exam, Checker, Practise. Tokens only (DESIGN 2.3, 6.8, 6.9, 7.2). ok/bad colours: verdict marker and border only. */
+
+.marks-pill {
+  display: inline-block;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-body);
+  color: var(--ink-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-l);
+  white-space: nowrap;
+}
+
+/* Disclosure summary: own chevron, since a flex summary loses the native marker. */
+.disc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  min-height: var(--tap);
+  cursor: pointer;
+  list-style: none;
+}
+.disc::-webkit-details-marker { display: none; }
+.disc::before {
+  content: "▸";
+  content: "▸" / "";
+  flex: none;
+  color: var(--ink-muted);
+}
+details[open] > .disc::before {
+  content: "▾";
+  content: "▾" / "";
+}
+.disc > h3 { font-size: var(--fs-m); }
+
+/* Exam */
+.exam { display: grid; gap: var(--sp-4); max-width: var(--w-prose); }
+.exam-problem {
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-4) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+.exam-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  min-height: var(--tap);
+}
+.exam-h { flex: 1 1 14rem; min-width: 0; font-size: var(--fs-m); overflow-wrap: anywhere; }
+.exam-body { display: grid; gap: var(--sp-4); padding-top: var(--sp-2); }
+.exam-prompt { overflow-wrap: anywhere; }
+.exam-part {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+.exam-ask { overflow-wrap: anywhere; }
+.exam-key > summary { min-height: var(--tap); font-weight: var(--fw-strong); }
+.exam-key-hint { margin: 0; font-size: var(--fs-s); color: var(--ink-muted); }
+.exam-key-body { margin-top: var(--sp-2); padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-s); overflow-wrap: anywhere; }
+
+/* Checker. Empty status and step list take no space until they have content. */
+.checker > * { margin: 0; }
+.checker > * + *:not(:empty) { margin-top: var(--sp-2); }
+.checker > label { font-weight: var(--fw-strong); }
+.ck-hint { font-size: var(--fs-s); color: var(--ink-muted); }
+.ck-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ck-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+.checker .ctl[aria-disabled="true"] { color: var(--ink-muted); border-color: var(--line); cursor: default; }
+.checker .ctl[aria-disabled="true"]:hover { background: var(--surface); }
+
+/* Verdict: glyph + words + border; bad is dashed. ring-w borrowed: no border-width token. */
+.ck-result[data-verdict] {
+  padding: var(--sp-2) var(--sp-3);
+  font-weight: var(--fw-strong);
+  border: var(--ring-w) solid var(--ink-muted);
+  border-radius: var(--r-s);
+}
+.ck-result[data-verdict="ok"] { border-color: var(--c-ok); }
+.ck-result[data-verdict="bad"] { border-color: var(--c-bad); border-style: dashed; }
+.ck-result[data-verdict="ok"]::before,
+.ck-result[data-verdict="bad"]::before { margin-right: var(--sp-2); }
+.ck-result[data-verdict="ok"]::before { content: "✓"; content: "✓" / ""; color: var(--c-ok); }
+.ck-result[data-verdict="bad"]::before { content: "✗"; content: "✗" / ""; color: var(--c-bad); }
+
+.ck-steps { padding-left: var(--sp-5); }
+.ck-steps:empty { padding: 0; }
+.ck-steps li + li { margin-top: var(--sp-2); }
+.ck-steps li { font-variant-numeric: tabular-nums; }
+
+/* Practise */
+.practise { display: grid; gap: var(--sp-5); max-width: var(--w-prose); }
+.pr-q { overflow-wrap: anywhere; }
+.pr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-2); font-size: var(--fs-s); color: var(--ink-muted); }
+.pr-write { display: grid; gap: var(--sp-2); }
+.pr-write > label { font-weight: var(--fw-strong); }
+.pr-hint { font-size: var(--fs-s); color: var(--ink-muted); }
+.pr-text {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  line-height: var(--lh-body);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  resize: vertical;
+}
+
+.pr-timer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.pr-clock { display: inline-block; min-width: 5ch; font-family: var(--font-mono); font-size: var(--fs-l); font-variant-numeric: tabular-nums; }
+.pr-alert { margin: 0; font-weight: var(--fw-strong); }
+.pr-alert:not(:empty) { margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: var(--ring-w) solid var(--ink-muted); border-radius: var(--r-s); }
+.pr-hold { padding: var(--sp-4); color: var(--ink-muted); border: 1px dashed var(--ink-muted); border-radius: var(--r-m); }
+
+.pr-view { min-width: 0; border-top: 1px solid var(--line); }
+.pr-answer, .pr-scheme { padding-block: var(--sp-2) var(--sp-3); min-width: 0; }
+.pr-part + .pr-part { margin-top: var(--sp-4); }
+.pr-part h4 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-1); font-size: var(--fs-m); }
+.pr-body { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.pr-split { margin-bottom: var(--sp-3); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; }
+.pr-table { width: 100%; border-collapse: collapse; }
+.pr-table th, .pr-table td { padding: var(--sp-2) var(--sp-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+.pr-table :is(th, td):nth-child(2) { white-space: nowrap; }
+.pr-table td:nth-child(3) { overflow-wrap: anywhere; }
+.pr-table thead th { font-size: var(--fs-s); color: var(--ink-muted); }
+.pr-table tbody th { font-weight: var(--fw-body); }
+.pr-table td:nth-child(2) { font-variant-numeric: tabular-nums; }
+.pr-table tfoot th, .pr-table tfoot td { font-weight: var(--fw-strong); border-bottom: 0; }
+.pr-mistakes h3 { margin-bottom: var(--sp-2); font-size: var(--fs-m); }
+.pr-mistakes ul { margin: 0; padding-left: var(--sp-5); }
+.pr-mistakes li + li { margin-top: var(--sp-2); }

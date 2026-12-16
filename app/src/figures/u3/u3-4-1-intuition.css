@@ -1,0 +1,26 @@
+/* 3.4.1 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u341 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u341-words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--sp-3); }
+.u341-card { display: grid; gap: var(--sp-2); min-width: 0; margin: 0; padding: var(--sp-3); background: var(--surface-2); border: 0; border-radius: var(--r-m); }
+.u341-legend { padding: 0 var(--sp-1); font-weight: var(--fw-strong); }
+
+.u341-bars { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u341-bar { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 4.5rem; align-items: center; gap: var(--sp-2); }
+.u341-key { font-size: var(--fs-s); color: var(--ink-muted); }
+.u341-svg { display: block; width: 100%; height: var(--sp-4); }
+/* Track outline is decorative; the printed number carries the value. */
+.u341-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u341-fill-p { fill: var(--c-w); }
+.u341-fill-l { fill: var(--accent); }
+.u341-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+/* The words, not a colour, name the costliest word. */
+.u341-flag { margin: 0; padding: 0 var(--sp-2); justify-self: start; border-inline-start: var(--sp-1) solid var(--accent); background: var(--surface); font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+
+.u341-sum { display: grid; gap: var(--sp-2); margin: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+/* Flex-wrap: narrow rows stack the value under the term (fixed 12rem term left 0-28px for the value at 320). */
+.u341-srow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.u341-srow dt { flex: 0 1 12rem; min-width: 0; font-size: var(--fs-s); color: var(--ink-muted); }
+.u341-srow dd { flex: 1 1 10rem; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; align-items: center; gap: var(--sp-2); margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.u341-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

@@ -1,0 +1,56 @@
+/* 1.3.3 Intuition and See-it figures (one file). Tokens only. Meaning rides on printed labels plus shape and outline, never hue. */
+.u1p { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u1p-controls { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
+.u1p-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u1p-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u1p-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u1p-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u1p-opt input { margin: 0; accent-color: var(--accent); }
+/* Chosen option: thicker border as well as the radio dot. */
+.u1p-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+/* Own backing so the label halos match; scrolls sideways at narrow widths (focusable only then). */
+.u1p-scroll { max-width: 100%; overflow-x: auto; padding: var(--sp-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
+.u1p-svg { display: block; max-width: none; margin-inline: auto; }
+
+/* Tree: box = phrase, dashed pill = word tag. */
+.u1p-line { stroke: var(--ink-muted); stroke-width: 1px; fill: none; }
+.u1p-phrase rect { fill: var(--surface-2); stroke: var(--ink); stroke-width: 2px; }
+.u1p-tagnode rect { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1.5px; stroke-dasharray: 4 3; }
+.u1p-phrase text, .u1p-tagnode text { fill: var(--ink); font-family: var(--font-mono); font-size: var(--fs-s); font-weight: var(--fw-strong); text-anchor: middle; }
+.u1p-word { fill: var(--ink); font-size: var(--fs-m); text-anchor: middle; }
+.u1p-pos { fill: var(--ink-muted); font-family: var(--font-mono); font-size: var(--fs-xs); text-anchor: middle; }
+
+/* Arcs: the relation is written on every arc; the newest one is thicker as well as accent-coloured. */
+.u1p-arc path { fill: none; stroke: var(--ink); stroke-width: 1.5px; }
+.u1p-arc text { fill: var(--ink); font-family: var(--font-mono); font-size: var(--fs-s); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.u1p-arc[data-new] path { stroke: var(--accent); stroke-width: 3px; }
+.u1p-head { fill: var(--ink); }
+.u1p-head-new { fill: var(--accent); }
+/* L1: one fade, opacity only, one step long. Reduced motion arrives as animate=false; the media query covers the OS setting too. */
+.u1p-svg[data-animate] .u1p-arc[data-new] { animation: u1p-in var(--dur-step) var(--ease-out) both; }
+@keyframes u1p-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .u1p-svg[data-animate] .u1p-arc[data-new] { animation: none; } }
+
+/* Nested list of the tree. */
+.u1p-listbox { padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u1p-listhead { margin: 0 0 var(--sp-1); font-weight: var(--fw-strong); font-size: var(--fs-s); }
+.u1p-list, .u1p-list ul { margin: 0; padding-left: var(--sp-5); }
+.u1p-list { padding-left: var(--sp-3); font-size: var(--fs-s); }
+.u1p-lab { font-family: var(--font-mono); font-weight: var(--fw-strong); }
+.u1p-lw { font-style: italic; }
+
+.u1p-count { margin: 0; font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; }
+.u1p-live { margin: 0; font-weight: var(--fw-strong); }
+.u1p-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

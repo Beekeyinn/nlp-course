@@ -1,4 +1,4 @@
-// node:test for js/core/ethics.js. Expected values come from tests/reference/ethics.py (NumPy),
+// node:test for js/core/ethics.js. Expected values come from tests/fixtures/reference/ethics.json (NumPy),
 // one entry per case in tests/cases/ethics.json. Tolerance 1e-9; NaN and infinity compare as null.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

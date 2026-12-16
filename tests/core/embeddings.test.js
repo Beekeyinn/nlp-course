@@ -1,4 +1,4 @@
-// node:test for js/core/embeddings.js. Expected values come from tests/reference/embeddings.py (NumPy),
+// node:test for js/core/embeddings.js. Expected values come from tests/fixtures/reference/embeddings.json (NumPy),
 // one entry per case in tests/cases/embeddings.json. Tolerance 1e-9. NaN maps to null on both sides.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -1,0 +1,82 @@
+/* 4.3.2 Intuition figure and See strip. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the choice directly. */
+.u432 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u432-controls { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
+.u432-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u432-legend-label { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u432-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u432-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u432-opt input { margin: 0; accent-color: var(--accent); }
+/* Chosen option: thicker border, not hue alone (the radio dot also shows it). */
+.u432-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+.u432-scroll { max-width: 100%; overflow-x: auto; }
+.u432-map { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.u432-map caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u432-map th,
+.u432-map td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.u432-map thead th,
+.u432-map tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
+.u432-map .u432-sum { background: var(--surface); font-family: var(--font-mono); }
+
+/* Weight 0..1 mixes 0..50% of the weight purple into the surface, so the printed number stays readable (>= 4.5:1) in both themes. */
+.u432-cell { background: color-mix(in oklab, var(--c-w) var(--heat, 0%), var(--surface-2)); color: var(--ink); font-family: var(--font-mono); }
+/* Blocked pair: plain surface, muted text, and the word "blocked" in the cell. */
+.u432-cell[data-blocked] { background: var(--surface); color: var(--ink-muted); }
+.u432-cell[data-on],
+.u432-map th[data-on],
+.u432-sum[data-on] { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--accent); }
+.u432-mark {
+  display: inline-block;
+  margin-left: var(--sp-1);
+  padding: 0 var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+}
+
+.u432-key { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-size: var(--fs-s); color: var(--ink-muted); }
+.u432-ramp {
+  flex: 0 1 10rem;
+  height: var(--sp-3);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  /* Stops follow the sqrt heat scale: weight 0, .25, .5, .75, 1 mixes 0, 25, 35.4, 43.3, 50 percent. */
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--c-w) 0%, var(--surface-2)),
+    color-mix(in oklab, var(--c-w) 25%, var(--surface-2)) 25%,
+    color-mix(in oklab, var(--c-w) 35.4%, var(--surface-2)) 50%,
+    color-mix(in oklab, var(--c-w) 43.3%, var(--surface-2)) 75%,
+    color-mix(in oklab, var(--c-w) 50%, var(--surface-2))
+  );
+}
+
+.u432-context { margin: 0; font-size: var(--fs-s); }
+
+.u432-split { display: grid; gap: var(--sp-1); }
+.u432-split-text { margin: 0; font-size: var(--fs-s); }
+.u432-svg { display: block; width: 100%; max-width: 24rem; height: var(--sp-4); }
+.u432-past { fill: var(--c-w); stroke: var(--surface); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* Future share: empty dashed box, so it differs from the past by shape and fill, not hue. */
+.u432-future { fill: var(--surface-2); stroke: var(--ink-muted); stroke-width: 1px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.u432-track { fill: none; stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+
+.u432-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See-it strip under the pipeline: the grid the current step has built. */
+.u432-strip { margin-top: var(--sp-3); }

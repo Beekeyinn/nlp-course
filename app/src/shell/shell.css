@@ -1,0 +1,241 @@
+/* App shell. Tokens only; 1px hairlines and 48rem breakpoint are allowed constants (DESIGN.md 2.5). */
+
+/* left:0 pins x. Unpinned, static x inside a sideways scroller (table cell past the fold) sits outside the clip and widens the page. */
+.sr-only {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-motion="reduced"] {
+  --dur-fast: 0.01ms;
+  --dur-step: 0.01ms;
+}
+
+/* Interactive control: ink-muted border (3:1), tap-size height. */
+.ctl {
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.ctl:hover { background: var(--surface-2); }
+.ctl[aria-pressed="true"] { background: var(--surface-2); }
+.ctl[aria-disabled="true"] { cursor: default; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.site-name {
+  flex: 1;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  font-weight: var(--fw-strong);
+  text-decoration: none;
+}
+.topbar-controls { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* Reduced-motion note (DESIGN 8): own row under the controls, only while reduced motion is on. */
+.topbar-note { flex-basis: 100%; margin: 0; color: var(--ink-muted); font-size: var(--fs-s); line-height: var(--lh-tight); }
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--w-sidebar) minmax(0, 1fr);
+  align-items: start;
+}
+.shell[data-sidebar="closed"] { grid-template-columns: minmax(0, 1fr); }
+.shell[data-sidebar="closed"] .sidebar { display: none; }
+/* Collapsed on a wide screen: slim unit rail replaces the full sidebar. Instant swap, no width transition. */
+.shell[data-rail] { grid-template-columns: var(--w-rail) minmax(0, 1fr); }
+
+.sidebar {
+  position: sticky;
+  top: var(--topbar-h);
+  height: calc(100vh - var(--topbar-h));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+/* Unit rail: sticky like the sidebar; scrolls inside itself on a short screen, never sideways. */
+.unit-rail {
+  position: sticky;
+  top: var(--topbar-h);
+  height: calc(100vh - var(--topbar-h));
+  min-width: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* Focus-scroll keeps links clear of sticky Expand (WCAG 2.4.11). */
+  scroll-padding-top: calc(var(--tap) + var(--sp-1));
+  scroll-padding-bottom: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+/* Show-all button: gold dot over "Show all", wraps to two lines inside 47px, min 44px tall, no clip. */
+.rail-mode { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: var(--tap); height: auto; margin: var(--sp-1) 0 0; padding: var(--sp-1) 0; font-size: var(--fs-xs); line-height: var(--lh-tight); text-align: center; overflow-wrap: anywhere; }
+.unit-rail ul { margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
+.unit-rail li + li { margin-top: var(--sp-1); }
+/* Sticky: Expand stays reachable when rail scrolls; opaque bg hides links beneath. */
+.rail-expand { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 0; font-size: var(--fs-m); background: var(--surface); }
+.rail-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: var(--sp-1) 0;
+  border-radius: var(--r-s);
+  color: var(--ink);
+  line-height: var(--lh-tight);
+  text-decoration: none;
+}
+.rail-unit:hover { background: var(--surface-2); }
+.rail-cap { color: var(--ink-muted); font-size: var(--fs-xs); }
+.rail-num { display: inline-flex; align-items: center; gap: var(--sp-1); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* Current unit: bold number, inset bar and raised fill; same cue as the current sidebar row (not colour alone). */
+.rail-unit[aria-current] { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent); font-weight: var(--fw-strong); }
+/* Forced colours drop fills and shadows: every unit keeps a 2px border (Canvas), current one Highlight; no layout shift. Base focus ring applies. */
+@media (forced-colors: active) {
+  .rail-unit { border: 2px solid Canvas; }
+  .rail-unit[aria-current] { border-color: Highlight; box-shadow: none; }
+}
+.nav-tree {
+  position: relative; /* offsetParent for scroll-into-view math */
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-2);
+}
+.nav-tree ul { margin: 0; padding: 0; list-style: none; }
+.nav-tree ul ul { padding-left: var(--sp-3); }
+
+.nav-group,
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-4);
+  border: 0;
+  border-radius: var(--r-s);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-s);
+  line-height: var(--lh-tight);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nav-group { font-weight: var(--fw-strong); }
+.nav-group::before { content: "+" / ""; font-family: var(--font-mono); color: var(--ink-muted); }
+.nav-group[aria-expanded="true"]::before { content: "\2212" / ""; }
+.nav-topic { font-weight: var(--fw-body); }
+/* Important row: faint gold tint and a dot in the left gutter. Before hover and current so those still win. */
+.nav-group[data-important],
+.nav-link[data-important] { background: var(--imp-tint); }
+.nav-group > .imp-dot,
+.nav-link > .imp-dot { position: absolute; inset-inline-start: var(--sp-1); top: 50%; translate: 0 -50%; }
+.nav-group:hover,
+.nav-link:hover { background: var(--surface-2); }
+.nav-link[aria-current="page"] {
+  background: var(--surface-2);
+  box-shadow: inset 2px 0 0 var(--accent); /* not colour alone: bold + bar */
+  font-weight: var(--fw-strong);
+}
+.nav-no { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.nav-text { flex: 1; min-width: 0; }
+.nav-text .important-tag { margin-inline-start: var(--sp-2); }
+.nav-close { margin: var(--sp-2); }
+/* Mode line: text + button, so the state never relies on colour. */
+.nav-mode { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); }
+.nav-mode p { margin: 0; font-size: var(--fs-s); }
+.nav-progress { margin: 0; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); color: var(--ink-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+/* Studied mark: a tick glyph; the word "studied" is in the link's name, so hue is not the signal. */
+.nav-done { flex: none; color: var(--accent); font-family: var(--font-mono); font-weight: var(--fw-strong); }
+
+/* Studied checkbox at the foot of a subject page. Label row is at least tap size; feedback text is visible and live. */
+.studied-mark { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.studied-label { display: inline-flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); cursor: pointer; }
+.studied-label input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.studied-note { color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Important (DESIGN 7.3, R91). Gold means Important only. Pill: filled --c-imp, word in --on-imp. Dot, tint and rule are shapes; the word carries the meaning. Static, no hover state. */
+:root { --imp-tint: color-mix(in srgb, var(--c-imp) 12%, transparent); }
+.important-tag {
+  display: inline-block;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--c-imp);
+  border-radius: var(--r-l);
+  background: var(--c-imp);
+  color: var(--on-imp);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+/* Gold dot (round) marks an important row; family square (below) marks a unit. Different shapes, never colour alone. */
+.imp-dot { display: inline-block; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--c-imp); }
+/* Unit family marker (R91): chrome only, never inside a figure, formula or Check option. --fam comes from familyStyle(). */
+.fam-dot { display: inline-block; flex: none; width: 0.625rem; height: 0.625rem; border-radius: var(--r-s); background: var(--fam); }
+.fam-rule::after { content: ""; display: block; width: 3rem; height: 0.25rem; margin-top: var(--sp-2); border-radius: var(--r-s); background: var(--fam, transparent); }
+/* Heading with its pill: wraps under the title on a narrow screen. */
+.title-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-3); row-gap: var(--sp-1); }
+.title-row > * { min-width: 0; }
+/* Dot hangs in the page gutter (net width 0), so important and plain headings share one left edge. */
+.title-row > .imp-dot { margin-inline: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2)); }
+
+main {
+  min-width: 0;
+  width: 100%;
+  max-width: var(--w-page);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-4);
+}
+.page > * + * { margin-top: var(--sp-4); }
+
+.site-footer {
+  padding: var(--sp-4);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: var(--fs-s);
+}
+
+.scrim { position: fixed; inset: 0; z-index: 29; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+@media (max-width: 48rem) {
+  .shell,
+  .shell[data-sidebar="closed"] { grid-template-columns: minmax(0, 1fr); }
+  .shell .sidebar { display: none; }
+  .shell[data-sidebar="open"] .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    display: flex;
+    width: min(var(--w-sidebar), 85%);
+    height: auto;
+  }
+}

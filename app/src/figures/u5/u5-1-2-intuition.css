@@ -1,0 +1,49 @@
+/* 5.1.2 Intuition figure and See grids. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the control directly. */
+.u512 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u512-controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-3) var(--sp-5); }
+.u512-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u512-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u512-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u512-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u512-opt input { margin: 0; accent-color: var(--accent); }
+/* Chosen option: thicker border, not hue alone (the radio dot also shows it). Border grows 1px to 3px = ring-w; padding gives it back so the row never shifts. */
+.u512-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); padding: 0 calc(var(--sp-3) - var(--ring-w)); }
+
+.u512-pairs { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u512-count { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+
+/* One grid per mask, side by side while they fit. min-width 0 lets each grid's own scroller work. */
+.u512-grids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--sp-3); min-width: 0; }
+.u512-grids > * { min-width: 0; }
+
+.u512-scroll { max-width: 100%; overflow-x: auto; }
+.u512-map { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.u512-map caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u512-map th,
+.u512-map td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.u512-map thead th,
+.u512-map tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
+.u512-map td { background: var(--surface); color: var(--ink); }
+.u512-num { font-family: var(--font-mono); }
+
+.u512-note { margin: 0; font-size: var(--fs-s); }
+.u512-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See-it: flow, then the two grids, then the In and Out strip. */
+.u512-see { display: grid; gap: var(--sp-3); min-width: 0; }
+
+/* Data strips of all steps share one grid cell: the cell is as tall as the tallest at this width, so Back and Next never move. Unseen ones: visibility:hidden (and aria-hidden in markup). */
+.u512-data { display: grid; min-width: 0; }
+.u512-data-step { grid-area: 1 / 1; min-width: 0; }
+.u512-data-step:not([data-on]) { visibility: hidden; }

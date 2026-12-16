@@ -2,8 +2,8 @@
 import { promptFacts, promptFigure, tokenSteps } from "../units/u6/figures/prompting.js";
 import { steppedFigure } from "../units/u1/figures/rows.js";
 import { trainerPart } from "../units/u1/parts.js";
-import { stepPart, theoryPart } from "../units/u1/kit.js";
-import { examSection, f4, grp, mountU6, trainerOf } from "../units/u6/kit.js";
+import { stepPart } from "../units/u1/kit.js";
+import { examSection, f4, grp, legacyTheory, mountU6, trainerOf } from "../units/u6/kit.js";
 import { subject } from "../units/u6/text/u6-1-2.js";
 
 export const css = true;
@@ -34,7 +34,7 @@ export function mount(root, ctx) {
     },
   };
   mountU6(root, ctx, subject, "A prompt steers a frozen model: instructions and examples change what it conditions on. Start with the lightest form that works, and watch what each example costs.", [
-    theoryPart(subject, promptFigure, { points }),
+    legacyTheory(subject, promptFigure, { points }),
     stepPart("step", steppedFigure(tokenSteps), tokenSteps()),
     examSection(subject, { checks }),
     trainerPart(trainerOf(subject)),

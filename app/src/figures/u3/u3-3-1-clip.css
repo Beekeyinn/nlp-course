@@ -1,0 +1,28 @@
+/* 3.3.1 clipping panel. Tokens only (DESIGN 2.2, 4.3, 7.3). No transitions. */
+.u331c { display: grid; gap: var(--sp-3); min-width: 0; }
+.u331c-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); }
+
+.u331c-plane { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: var(--sp-3); align-items: center; }
+.u331c-svg { display: block; width: 100%; height: auto; padding: var(--sp-2); background: var(--surface-2); border-radius: var(--r-m); }
+.u331c-axis { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u331c-circle { fill: none; stroke: var(--ink-muted); stroke-width: 1.5px; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.u331c-raw { stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.u331c-raw-dot { fill: var(--surface-2); stroke: var(--ink-muted); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.u331c-clip { stroke: var(--accent); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.u331c-clip-dot { fill: var(--accent); stroke: var(--surface-2); stroke-width: 1.5px; }
+.u331c-value-dot { fill: var(--ink); stroke: var(--surface-2); stroke-width: 1px; }
+
+.u331c-key { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-s); }
+.u331c-key li { display: flex; align-items: center; gap: var(--sp-2); }
+.u331c-key svg { flex: none; width: 2rem; height: 0.75rem; }
+
+.u331c-cap { margin: 0; }
+.u331c-read { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u331c-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u331c-val { margin-left: auto; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+.u331c-note { flex-basis: 100%; font-size: var(--fs-xs); color: var(--ink-muted); }
+.u331c-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+@media (max-width: 36rem) {
+  .u331c-plane { grid-template-columns: minmax(0, 1fr); }
+}

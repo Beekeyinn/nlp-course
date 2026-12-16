@@ -1,0 +1,12 @@
+/* 4.3.1 mask-sum panel. Tokens only (DESIGN 2.2, 7.3). Blocked pair: hatching AND a printed value. */
+.u431s { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u431s-grid { min-width: 0; max-width: 100%; overflow-x: auto; }
+.u431s-table { border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.u431s-table caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u431s-table th,
+.u431s-table td { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--line); text-align: center; }
+.u431s-table th { background: var(--surface); font-weight: var(--fw-strong); }
+.u431s-open { background: var(--surface); }
+.u431s-off { background: repeating-linear-gradient(135deg, var(--surface-2) 0 var(--sp-1), var(--line) var(--sp-1) calc(var(--sp-1) * 2)); }
+.u431s-chip { display: inline-block; padding: 0 var(--sp-1); background: var(--surface); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-family: var(--font-mono); }
+.u431s-op { font-size: var(--fs-l, 1.25rem); font-weight: var(--fw-strong); color: var(--ink-muted); }

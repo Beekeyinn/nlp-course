@@ -14,6 +14,11 @@ export const subject = {
       ],
       formula: T`\text{text}\to\text{sentences}\to\text{tokens}\to\text{normalised tokens}\to\text{tags}\to\text{lemmas or stems}\to\text{task}`,
       inWords: "the output of each step is the input of the next, so an early error reaches every later step.",
+      symbols: [
+        { sym: "$\\text{tags}$", means: "part-of-speech labels such as noun or verb" },
+        { sym: "$\\text{lemmas or stems}$", means: "base forms of words after removing endings" },
+        { sym: "$\\text{task}$", means: "the final job, such as search or classification" },
+      ],
       pitfalls: [
         {
           lead: "Errors travel.",
@@ -104,6 +109,140 @@ export const subject = {
         "Neural and large language models keep almost everything and use a subword tokenizer, letting the model learn what matters.",
       ],
       figure: "Three pipeline strips, one per task, with the skipped steps greyed out.",
+    },
+  ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u1-1-2.js.
+  // Calc strings that start "${{" are plain quotes: a template literal would read "${" as interpolation.
+  intuition: {
+    text: "Think of a sorting line for text. The sentence enters as {{chars}} characters and is cut into {{tokens}} tokens, {{words}} of them words. Each step you switch on removes or merges something: the full stop goes, and stop words such as {{s.stopTypes}} go too, leaving {{kept}} words. Switch on the list that holds not, and {{s.negSentence}} shrinks to {{s.negKept}}. Try every step on a sentence of your own.",
+    figure: "Text box with the practice sentence, two buttons that load the practice and the negation sentence, and four check boxes (lower-case, drop the full stop, remove stop words, treat not as a stop word). Each token is a chip; a removed chip is struck through and labelled with the step that removed it. Counts of tokens in, tokens left and distinct tokens left, plus the words that are left, update at once.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Start with the sentence",
+        calc: "{{s.sentence}}\n{{chars}} characters",
+        why: "Every later step is cut from this one string.",
+      },
+      {
+        label: "Cut it into tokens",
+        calc: "{{words}} words + {{punct}} full stop = {{tokens}} tokens",
+        why: "The full stop is a token of its own until a later step drops it.",
+      },
+      {
+        label: "Lower-case and drop the full stop",
+        calc: "${{tokens}} - {{punct}} = {{words}}$ tokens\nThe and the merge into one form: {{types}} distinct words",
+        why: "Lower-casing merges forms that differ only in capitals, so the count of distinct words can only fall.",
+      },
+      {
+        label: "Remove the stop words",
+        calc: "stop words found: {{s.stopFound}}\n${{words}} - {{removed}} = {{kept}}$ words kept: {{s.kept}}",
+        why: "Every occurrence goes, so the repeated the is removed twice.",
+      },
+      {
+        label: "Cut each kept word to a stem",
+        calc: "stems: {{s.stems}}",
+        why: "A stem is cut by rule and needs no tag, so it may not be a real word.",
+      },
+      {
+        label: "Tag, then look up the base form",
+        calc: "tags: {{s.tagsKept}}\nlemmas: {{s.lemmas}}",
+        why: "The tag tells the lookup how to read each word, so tagging comes before lemmatizing.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "The sentence enters as one string of {{chars}} characters." },
+      { caption: "Tokenize: it is cut into {{tokens}} tokens, {{words}} words and {{punct}} full stop. Copies go to the stemmer and to the tagger." },
+      { caption: "Stem: endings are cut by rule and no tag is needed. The kept words give {{s.stems}}." },
+      { caption: "Tag: every token gets a part of speech, for example cats is {{s.tagCats}} and running is {{s.tagRunning}}." },
+      { caption: "Lemmatize: the tag tells the lookup how to read each word, so the kept words give {{s.lemmas}}." },
+      { caption: "The next stage gets only content words: the full stop and {{removed}} stop words are dropped, leaving {{kept}} words: {{s.kept}}." },
+    ],
+  },
+  check: [
+    {
+      q: "In a typical pipeline, which step needs the part of speech of each word to work correctly?",
+      options: [
+        "Stemming: cutting word endings by rule",
+        "Sentence splitting: finding sentence ends",
+        "Lemmatization: looking up the base form",
+        "Lower-casing: changing capitals to small",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: a stemmer cuts endings by fixed rules and never reads a tag, so it needs no part of speech.",
+        "Not correct: sentence splitting looks at dots, capitals and abbreviations in the raw text, before any tag exists.",
+        "Correct: a lemmatizer looks a word up together with its tag. Running becomes {{s.lemVerb}} as a verb but stays {{s.lemNoun}} as a noun.",
+        "Not correct: lower-casing changes letters one by one and never reads a tag.",
+      ],
+    },
+    {
+      q: "{{s.sentence}} is tokenized, the full stop is dropped, then the stop words the, were, than and other are removed. How many tokens remain?",
+      options: [
+        "{{onceLeft}}: each stop word removed only once",
+        "{{kept}}: every stop-word occurrence removed",
+        "{{words}}: the full stop dropped, no stop word removed",
+        "{{tokens}}: nothing dropped, the full stop counted",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: {{onceLeft}} removes each stop word only the first time it appears, but the occurs twice, so one the is left behind.",
+        "Correct: {{words}} words remain once the full stop is gone. The (twice), were, than and other make {{removed}} stop-word occurrences, so {{words}} minus {{removed}} leaves {{kept}}.",
+        "Not correct: {{words}} is the count after the full stop goes, before any stop word is removed.",
+        "Not correct: {{tokens}} counts every token including the full stop, which the question drops, and removes no stop word.",
+      ],
+    },
+    {
+      q: "A sentiment pipeline removes stop words with a list that contains not. What goes wrong with {{s.negSentence}}?",
+      options: [
+        "Nothing goes wrong, since not carries no meaning",
+        "It becomes {{s.negKept}}, so the negation is lost",
+        "The tokenizer cannot cut the word not as a token",
+        "The lemmatizer turns not into its positive form",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: not carries the whole meaning of the phrase. Without it the sentence reads as praise.",
+        "Correct: only {{s.negKept}} is left, and that reads as positive, so the sentiment is flipped. Check what a stop-word list holds before using it.",
+        "Not correct: not is an ordinary word and the tokenizer cuts it like any other. The loss comes from the stop-word list.",
+        "Not correct: a lemmatizer never turns a word into its opposite. The meaning is lost earlier, when not is removed.",
+      ],
+    },
+    {
+      q: "A pipeline lower-cases every token before a named entity recogniser reads the text. What is the main risk?",
+      options: [
+        "Capitals that mark names, such as Apple, are lost",
+        "The sentence is cut into a different number of tokens",
+        "The stop-word list can no longer match any word",
+        "The sentence splitter ends sentences in the wrong place",
+      ],
+      answer: 0,
+      why: [
+        "Correct: a capital separates the company Apple from the fruit apple, and it is a strong clue for a recogniser. Lower-casing first throws it away.",
+        "Not correct: lower-casing changes letters, not where words are cut. The practice sentence has {{tokens}} tokens before and {{tokensLower}} after.",
+        "Not correct: stop-word lists are written in lower case, so lower-casing helps them match, for example The with the.",
+        "Not correct: sentence splitting runs first, on the original text, before any lower-casing happens.",
+      ],
+    },
+    {
+      q: "Tokenize {{input.sentence}} Then drop the full stop, lower-case it and remove the stop words the, were, than and other. How many tokens remain?",
+      compute: true,
+      options: [
+        "Every stop-word occurrence removed",
+        "Each stop word removed only once",
+        "Distinct words counted, no stop word removed",
+        "Every token counted, nothing removed",
+      ],
+      answer: 0,
+      why: [
+        "Correct: {{alt.words}} words remain once the full stop goes. The, were, the and other are {{alt.removed}} stop-word occurrences, so {{alt.words}} minus {{alt.removed}} leaves {{alt.right}}.",
+        "Not correct: {{alt.once}} removes each stop word only the first time it appears. The occurs twice, so one the stays in.",
+        "Not correct: {{alt.types}} counts distinct words, where The and the merge, and removes no stop word at all.",
+        "Not correct: {{alt.tokens}} counts every token including the full stop and removes no stop word.",
+      ],
     },
   ],
 };

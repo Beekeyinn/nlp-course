@@ -1,0 +1,3000 @@
+{
+  "arithmeticMean": {
+    "empty-is-nan": "NaN",
+    "three-values": 0.5
+  },
+  "bleu": {
+    "add1-unigram-still-zero": {
+      "bleu": 0,
+      "bp": 0.6065306597126334,
+      "c": 2,
+      "geoMean": 0,
+      "logMean": "-Infinity",
+      "maxN": 2,
+      "orders": [
+        {
+          "clipped": 0,
+          "n": 1,
+          "p": 0,
+          "pUsed": 0,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "x",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "y",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 2
+        },
+        {
+          "clipped": 0,
+          "n": 2,
+          "p": 0,
+          "pUsed": 0.5,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "x y",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 1
+        }
+      ],
+      "r": 3,
+      "refLens": [
+        3
+      ],
+      "weight": 0.5
+    },
+    "bp-short-candidate": {
+      "bleu": 0.7165313105737893,
+      "bp": 0.7165313105737893,
+      "c": 3,
+      "geoMean": 1,
+      "logMean": 0,
+      "maxN": 2,
+      "orders": [
+        {
+          "clipped": 3,
+          "n": 1,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "a",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "b",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "c",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 3
+        },
+        {
+          "clipped": 2,
+          "n": 2,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "a b",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "b c",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 2
+        }
+      ],
+      "r": 4,
+      "refLens": [
+        4
+      ],
+      "weight": 0.5
+    },
+    "clip-the-7-bleu1": {
+      "bleu": 0.2857142857142857,
+      "bp": 1,
+      "c": 7,
+      "geoMean": 0.2857142857142857,
+      "logMean": -1.252762968495368,
+      "maxN": 1,
+      "orders": [
+        {
+          "clipped": 2,
+          "n": 1,
+          "p": 0.2857142857142857,
+          "pUsed": 0.2857142857142857,
+          "rows": [
+            {
+              "cand": 7,
+              "clip": 2,
+              "gram": "the",
+              "maxRef": 2,
+              "refs": [
+                2
+              ]
+            }
+          ],
+          "total": 7
+        }
+      ],
+      "r": 6,
+      "refLens": [
+        6
+      ],
+      "weight": 1
+    },
+    "closest-tie-to-shorter": {
+      "bleu": 1,
+      "bp": 1,
+      "c": 5,
+      "geoMean": 1,
+      "logMean": 0,
+      "maxN": 1,
+      "orders": [
+        {
+          "clipped": 5,
+          "n": 1,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "a",
+              "maxRef": 1,
+              "refs": [
+                1,
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "b",
+              "maxRef": 1,
+              "refs": [
+                1,
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "c",
+              "maxRef": 1,
+              "refs": [
+                1,
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "d",
+              "maxRef": 1,
+              "refs": [
+                1,
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "e",
+              "maxRef": 1,
+              "refs": [
+                1,
+                0
+              ]
+            }
+          ],
+          "total": 5
+        }
+      ],
+      "r": 4,
+      "refLens": [
+        6,
+        4
+      ],
+      "weight": 1
+    },
+    "empty-candidate": {
+      "bleu": 0,
+      "bp": 0,
+      "c": 0,
+      "geoMean": 0,
+      "logMean": "-Infinity",
+      "maxN": 4,
+      "orders": [
+        {
+          "clipped": 0,
+          "n": 1,
+          "p": 0,
+          "pUsed": 0,
+          "rows": [],
+          "total": 0
+        },
+        {
+          "clipped": 0,
+          "n": 2,
+          "p": 0,
+          "pUsed": 0,
+          "rows": [],
+          "total": 0
+        },
+        {
+          "clipped": 0,
+          "n": 3,
+          "p": 0,
+          "pUsed": 0,
+          "rows": [],
+          "total": 0
+        },
+        {
+          "clipped": 0,
+          "n": 4,
+          "p": 0,
+          "pUsed": 0,
+          "rows": [],
+          "total": 0
+        }
+      ],
+      "r": 2,
+      "refLens": [
+        2
+      ],
+      "weight": 0.25
+    },
+    "identical-sentence": {
+      "bleu": 1,
+      "bp": 1,
+      "c": 6,
+      "geoMean": 1,
+      "logMean": 0,
+      "maxN": 4,
+      "orders": [
+        {
+          "clipped": 6,
+          "n": 1,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 2,
+              "clip": 2,
+              "gram": "the",
+              "maxRef": 2,
+              "refs": [
+                2
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "cat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "sat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "on",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "mat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 6
+        },
+        {
+          "clipped": 5,
+          "n": 2,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "the cat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "cat sat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "sat on",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "on the",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "the mat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 5
+        },
+        {
+          "clipped": 4,
+          "n": 3,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "the cat sat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "cat sat on",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "sat on the",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "on the mat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 4
+        },
+        {
+          "clipped": 3,
+          "n": 4,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "the cat sat on",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "cat sat on the",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "sat on the mat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 3
+        }
+      ],
+      "r": 6,
+      "refLens": [
+        6
+      ],
+      "weight": 0.25
+    },
+    "multi-ref-clip-max": {
+      "bleu": 0.75,
+      "bp": 1,
+      "c": 4,
+      "geoMean": 0.75,
+      "logMean": -0.2876820724517809,
+      "maxN": 1,
+      "orders": [
+        {
+          "clipped": 3,
+          "n": 1,
+          "p": 0.75,
+          "pUsed": 0.75,
+          "rows": [
+            {
+              "cand": 3,
+              "clip": 2,
+              "gram": "the",
+              "maxRef": 2,
+              "refs": [
+                2,
+                2
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "cat",
+              "maxRef": 1,
+              "refs": [
+                1,
+                1
+              ]
+            }
+          ],
+          "total": 4
+        }
+      ],
+      "r": 3,
+      "refLens": [
+        6,
+        3
+      ],
+      "weight": 1
+    },
+    "multi-ref-closest-short": {
+      "bleu": 0.7165313105737893,
+      "bp": 0.7165313105737893,
+      "c": 3,
+      "geoMean": 1,
+      "logMean": 0,
+      "maxN": 1,
+      "orders": [
+        {
+          "clipped": 3,
+          "n": 1,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "a",
+              "maxRef": 1,
+              "refs": [
+                1,
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "b",
+              "maxRef": 1,
+              "refs": [
+                1,
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "c",
+              "maxRef": 1,
+              "refs": [
+                1,
+                1
+              ]
+            }
+          ],
+          "total": 3
+        }
+      ],
+      "r": 4,
+      "refLens": [
+        6,
+        4
+      ],
+      "weight": 1
+    },
+    "no-references": {
+      "bleu": 0,
+      "bp": 1,
+      "c": 2,
+      "geoMean": 0,
+      "logMean": "-Infinity",
+      "maxN": 2,
+      "orders": [
+        {
+          "clipped": 0,
+          "n": 1,
+          "p": 0,
+          "pUsed": 0,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "a",
+              "maxRef": 0,
+              "refs": []
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "b",
+              "maxRef": 0,
+              "refs": []
+            }
+          ],
+          "total": 2
+        },
+        {
+          "clipped": 0,
+          "n": 2,
+          "p": 0,
+          "pUsed": 0,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "a b",
+              "maxRef": 0,
+              "refs": []
+            }
+          ],
+          "total": 1
+        }
+      ],
+      "r": 0,
+      "refLens": [],
+      "weight": 0.5
+    },
+    "pb01-docx-bleu3-none": {
+      "bleu": 0.4641588833612779,
+      "bp": 1,
+      "c": 5,
+      "geoMean": 0.4641588833612779,
+      "logMean": -0.7675283643313485,
+      "maxN": 3,
+      "orders": [
+        {
+          "clipped": 3,
+          "n": 1,
+          "p": 0.6,
+          "pUsed": 0.6,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 5
+        },
+        {
+          "clipped": 2,
+          "n": 2,
+          "p": 0.5,
+          "pUsed": 0.5,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "a lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 4
+        },
+        {
+          "clipped": 1,
+          "n": 3,
+          "p": 0.3333333333333333,
+          "pUsed": 0.3333333333333333,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i love nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "love nepal a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal a lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 3
+        }
+      ],
+      "r": 5,
+      "refLens": [
+        5
+      ],
+      "weight": 0.3333333333333333
+    },
+    "pb01-docx-bleu4-add1": {
+      "bleu": 0.4949232003839765,
+      "bp": 1,
+      "c": 5,
+      "geoMean": 0.4949232003839765,
+      "logMean": -0.7033526791900091,
+      "maxN": 4,
+      "orders": [
+        {
+          "clipped": 3,
+          "n": 1,
+          "p": 0.6,
+          "pUsed": 0.6,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 5
+        },
+        {
+          "clipped": 2,
+          "n": 2,
+          "p": 0.5,
+          "pUsed": 0.6,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "a lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 4
+        },
+        {
+          "clipped": 1,
+          "n": 3,
+          "p": 0.3333333333333333,
+          "pUsed": 0.5,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i love nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "love nepal a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal a lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 3
+        },
+        {
+          "clipped": 0,
+          "n": 4,
+          "p": 0,
+          "pUsed": 0.3333333333333333,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "i love nepal a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "love nepal a lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 2
+        }
+      ],
+      "r": 5,
+      "refLens": [
+        5
+      ],
+      "weight": 0.25
+    },
+    "pb01-docx-bleu4-none": {
+      "bleu": 0,
+      "bp": 1,
+      "c": 5,
+      "geoMean": 0,
+      "logMean": "-Infinity",
+      "maxN": 4,
+      "orders": [
+        {
+          "clipped": 3,
+          "n": 1,
+          "p": 0.6,
+          "pUsed": 0.6,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 5
+        },
+        {
+          "clipped": 2,
+          "n": 2,
+          "p": 0.5,
+          "pUsed": 0.5,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "a lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 4
+        },
+        {
+          "clipped": 1,
+          "n": 3,
+          "p": 0.3333333333333333,
+          "pUsed": 0.3333333333333333,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i love nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "love nepal a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal a lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 3
+        },
+        {
+          "clipped": 0,
+          "n": 4,
+          "p": 0,
+          "pUsed": 0,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "i love nepal a",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "love nepal a lot",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 2
+        }
+      ],
+      "r": 5,
+      "refLens": [
+        5
+      ],
+      "weight": 0.25
+    },
+    "pb01-pptx-bleu1": {
+      "bleu": 0.8,
+      "bp": 1,
+      "c": 5,
+      "geoMean": 0.8,
+      "logMean": -0.2231435513142097,
+      "maxN": 1,
+      "orders": [
+        {
+          "clipped": 4,
+          "n": 1,
+          "p": 0.8,
+          "pUsed": 0.8,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "very",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "much",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 5
+        }
+      ],
+      "r": 5,
+      "refLens": [
+        5
+      ],
+      "weight": 1
+    },
+    "pb01-pptx-bleu2": {
+      "bleu": 0.6324555320336759,
+      "bp": 1,
+      "c": 5,
+      "geoMean": 0.6324555320336759,
+      "logMean": -0.4581453659370775,
+      "maxN": 2,
+      "orders": [
+        {
+          "clipped": 4,
+          "n": 1,
+          "p": 0.8,
+          "pUsed": 0.8,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "very",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "much",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 5
+        },
+        {
+          "clipped": 2,
+          "n": 2,
+          "p": 0.5,
+          "pUsed": 0.5,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "love nepal",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal very",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "very much",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 4
+        }
+      ],
+      "r": 5,
+      "refLens": [
+        5
+      ],
+      "weight": 0.5
+    },
+    "pb01-pptx-bleu2-add1": {
+      "bleu": 0.6928203230275509,
+      "bp": 1,
+      "c": 5,
+      "geoMean": 0.6928203230275509,
+      "logMean": -0.3669845875401002,
+      "maxN": 2,
+      "orders": [
+        {
+          "clipped": 4,
+          "n": 1,
+          "p": 0.8,
+          "pUsed": 0.8,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "very",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "much",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 5
+        },
+        {
+          "clipped": 2,
+          "n": 2,
+          "p": 0.5,
+          "pUsed": 0.6,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "love nepal",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "nepal very",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "very much",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 4
+        }
+      ],
+      "r": 5,
+      "refLens": [
+        5
+      ],
+      "weight": 0.5
+    },
+    "pb03b-bleu2-short": {
+      "bleu": 0.6358881766016378,
+      "bp": 0.7788007830714049,
+      "c": 4,
+      "geoMean": 0.816496580927726,
+      "logMean": -0.20273255405408222,
+      "maxN": 2,
+      "orders": [
+        {
+          "clipped": 4,
+          "n": 1,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "i",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "beautiful",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 4
+        },
+        {
+          "clipped": 2,
+          "n": 2,
+          "p": 0.6666666666666666,
+          "pUsed": 0.6666666666666666,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "i love",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "love beautiful",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "beautiful nepal",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 3
+        }
+      ],
+      "r": 5,
+      "refLens": [
+        5
+      ],
+      "weight": 0.5
+    },
+    "var1-cat-sat-on-mat-bleu2": {
+      "bleu": 0.7090416310250969,
+      "bp": 0.8187307530779819,
+      "c": 5,
+      "geoMean": 0.8660254037844387,
+      "logMean": -0.14384103622589045,
+      "maxN": 2,
+      "orders": [
+        {
+          "clipped": 5,
+          "n": 1,
+          "p": 1,
+          "pUsed": 1,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "the",
+              "maxRef": 2,
+              "refs": [
+                2
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "cat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "sat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "on",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "mat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            }
+          ],
+          "total": 5
+        },
+        {
+          "clipped": 3,
+          "n": 2,
+          "p": 0.75,
+          "pUsed": 0.75,
+          "rows": [
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "the cat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "cat sat",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 1,
+              "gram": "sat on",
+              "maxRef": 1,
+              "refs": [
+                1
+              ]
+            },
+            {
+              "cand": 1,
+              "clip": 0,
+              "gram": "on mat",
+              "maxRef": 0,
+              "refs": [
+                0
+              ]
+            }
+          ],
+          "total": 4
+        }
+      ],
+      "r": 6,
+      "refLens": [
+        6
+      ],
+      "weight": 0.5
+    }
+  },
+  "brevityPenalty": {
+    "candidate-empty": 0,
+    "equal-lengths": 1,
+    "longer-candidate": 1,
+    "pb04-c1": 0.049787068367863944,
+    "pb04-c2": 0.36787944117144233,
+    "pb04-c3": 0.7165313105737893
+  },
+  "clipTable": {
+    "bigram-repeats": {
+      "clipped": 2,
+      "n": 2,
+      "rows": [
+        {
+          "cand": 2,
+          "clip": 2,
+          "gram": "the cat",
+          "maxRef": 2,
+          "refs": [
+            2
+          ]
+        },
+        {
+          "cand": 1,
+          "clip": 0,
+          "gram": "cat the",
+          "maxRef": 0,
+          "refs": [
+            0
+          ]
+        },
+        {
+          "cand": 1,
+          "clip": 0,
+          "gram": "cat on",
+          "maxRef": 0,
+          "refs": [
+            0
+          ]
+        }
+      ],
+      "total": 4
+    },
+    "empty-candidate": {
+      "clipped": 0,
+      "n": 1,
+      "rows": [],
+      "total": 0
+    },
+    "multi-ref-max-not-sum": {
+      "clipped": 3,
+      "n": 1,
+      "rows": [
+        {
+          "cand": 3,
+          "clip": 2,
+          "gram": "the",
+          "maxRef": 2,
+          "refs": [
+            2,
+            2
+          ]
+        },
+        {
+          "cand": 1,
+          "clip": 1,
+          "gram": "cat",
+          "maxRef": 1,
+          "refs": [
+            1,
+            1
+          ]
+        }
+      ],
+      "total": 4
+    },
+    "n-exceeds-candidate": {
+      "clipped": 0,
+      "n": 3,
+      "rows": [],
+      "total": 0
+    },
+    "no-overlap": {
+      "clipped": 0,
+      "n": 1,
+      "rows": [
+        {
+          "cand": 1,
+          "clip": 0,
+          "gram": "x",
+          "maxRef": 0,
+          "refs": [
+            0
+          ]
+        },
+        {
+          "cand": 1,
+          "clip": 0,
+          "gram": "y",
+          "maxRef": 0,
+          "refs": [
+            0
+          ]
+        }
+      ],
+      "total": 2
+    },
+    "no-references": {
+      "clipped": 0,
+      "n": 1,
+      "rows": [
+        {
+          "cand": 1,
+          "clip": 0,
+          "gram": "a",
+          "maxRef": 0,
+          "refs": []
+        }
+      ],
+      "total": 1
+    },
+    "the-7-vs-the-cat": {
+      "clipped": 2,
+      "n": 1,
+      "rows": [
+        {
+          "cand": 7,
+          "clip": 2,
+          "gram": "the",
+          "maxRef": 2,
+          "refs": [
+            2
+          ]
+        }
+      ],
+      "total": 7
+    }
+  },
+  "closestRefLength": {
+    "candidate-empty": 1,
+    "nearest-is-short": 4,
+    "nearest-of-three": 6,
+    "no-references": 0,
+    "tie-goes-to-shorter": 4,
+    "tie-order-independent": 4
+  },
+  "confusionStats": {
+    "perfect-diagonal": {
+      "accuracy": 1,
+      "classes": [
+        {
+          "f": 1,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1,
+          "recall": 1,
+          "support": 2,
+          "tn": 4,
+          "tp": 2
+        },
+        {
+          "f": 1,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1,
+          "recall": 1,
+          "support": 4,
+          "tn": 2,
+          "tp": 4
+        }
+      ],
+      "macro": {
+        "f": 1,
+        "precision": 1,
+        "recall": 1
+      },
+      "micro": {
+        "f": 1,
+        "precision": 1,
+        "recall": 1
+      },
+      "total": 6
+    },
+    "three-class-beta2": {
+      "accuracy": 0.7,
+      "classes": [
+        {
+          "f": 0.8064516129032258,
+          "fn": 1,
+          "fp": 2,
+          "precision": 0.7142857142857143,
+          "recall": 0.8333333333333334,
+          "support": 6,
+          "tn": 12,
+          "tp": 5
+        },
+        {
+          "f": 0.5,
+          "fn": 3,
+          "fp": 3,
+          "precision": 0.5,
+          "recall": 0.5,
+          "support": 6,
+          "tn": 11,
+          "tp": 3
+        },
+        {
+          "f": 0.7692307692307692,
+          "fn": 2,
+          "fp": 1,
+          "precision": 0.8571428571428571,
+          "recall": 0.75,
+          "support": 8,
+          "tn": 11,
+          "tp": 6
+        }
+      ],
+      "macro": {
+        "f": 0.6918941273779984,
+        "precision": 0.6904761904761906,
+        "recall": 0.6944444444444445
+      },
+      "micro": {
+        "f": 0.7,
+        "precision": 0.7,
+        "recall": 0.7
+      },
+      "total": 20
+    },
+    "three-class-f1": {
+      "accuracy": 0.7,
+      "classes": [
+        {
+          "f": 0.7692307692307692,
+          "fn": 1,
+          "fp": 2,
+          "precision": 0.7142857142857143,
+          "recall": 0.8333333333333334,
+          "support": 6,
+          "tn": 12,
+          "tp": 5
+        },
+        {
+          "f": 0.5,
+          "fn": 3,
+          "fp": 3,
+          "precision": 0.5,
+          "recall": 0.5,
+          "support": 6,
+          "tn": 11,
+          "tp": 3
+        },
+        {
+          "f": 0.7999999999999999,
+          "fn": 2,
+          "fp": 1,
+          "precision": 0.8571428571428571,
+          "recall": 0.75,
+          "support": 8,
+          "tn": 11,
+          "tp": 6
+        }
+      ],
+      "macro": {
+        "f": 0.6897435897435896,
+        "precision": 0.6904761904761906,
+        "recall": 0.6944444444444445
+      },
+      "micro": {
+        "f": 0.7,
+        "precision": 0.7,
+        "recall": 0.7
+      },
+      "total": 20
+    },
+    "zero-support-class": {
+      "accuracy": 0.75,
+      "classes": [
+        {
+          "f": 0.8571428571428571,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1,
+          "recall": 0.75,
+          "support": 4,
+          "tn": 0,
+          "tp": 3
+        },
+        {
+          "f": 0,
+          "fn": 0,
+          "fp": 1,
+          "precision": 0,
+          "recall": 0,
+          "support": 0,
+          "tn": 3,
+          "tp": 0
+        }
+      ],
+      "macro": {
+        "f": 0.42857142857142855,
+        "precision": 0.5,
+        "recall": 0.375
+      },
+      "micro": {
+        "f": 0.75,
+        "precision": 0.75,
+        "recall": 0.75
+      },
+      "total": 4
+    }
+  },
+  "evalTokens": {
+    "apostrophe-hyphen-digits": [
+      "don't",
+      "stop",
+      "now",
+      "42",
+      "times"
+    ],
+    "empty": [],
+    "pptx-ref-case-blind": [
+      "i",
+      "love",
+      "india",
+      "very",
+      "much"
+    ],
+    "punct-dropped": [
+      "the",
+      "cat",
+      "sat",
+      "on",
+      "the",
+      "mat"
+    ],
+    "unicode-letters": [
+      "café",
+      "naïve"
+    ]
+  },
+  "fBeta": {
+    "f05-precision-weighted": 0.7499999999999999,
+    "f1": 0.6857142857142857,
+    "f2-recall-weighted": 0.631578947368421,
+    "perfect-beta3": 1,
+    "zero-precision": 0,
+    "zero-zero": 0
+  },
+  "geometricMean": {
+    "contains-negative": 0,
+    "contains-zero": 0,
+    "pptx-p1-p2": 0.6324555320336759,
+    "two-values": 4
+  },
+  "lcsSteps": {
+    "clrs-abcbdab-bdcaba": [
+      {
+        "a": "A",
+        "b": "B",
+        "from": [
+          0,
+          1
+        ],
+        "i": 1,
+        "j": 1,
+        "match": false,
+        "value": 0
+      },
+      {
+        "a": "A",
+        "b": "D",
+        "from": [
+          0,
+          2
+        ],
+        "i": 1,
+        "j": 2,
+        "match": false,
+        "value": 0
+      },
+      {
+        "a": "A",
+        "b": "C",
+        "from": [
+          0,
+          3
+        ],
+        "i": 1,
+        "j": 3,
+        "match": false,
+        "value": 0
+      },
+      {
+        "a": "A",
+        "b": "A",
+        "from": [
+          0,
+          3
+        ],
+        "i": 1,
+        "j": 4,
+        "match": true,
+        "value": 1
+      },
+      {
+        "a": "A",
+        "b": "B",
+        "from": [
+          1,
+          4
+        ],
+        "i": 1,
+        "j": 5,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "A",
+        "b": "A",
+        "from": [
+          0,
+          5
+        ],
+        "i": 1,
+        "j": 6,
+        "match": true,
+        "value": 1
+      },
+      {
+        "a": "B",
+        "b": "B",
+        "from": [
+          1,
+          0
+        ],
+        "i": 2,
+        "j": 1,
+        "match": true,
+        "value": 1
+      },
+      {
+        "a": "B",
+        "b": "D",
+        "from": [
+          2,
+          1
+        ],
+        "i": 2,
+        "j": 2,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "B",
+        "b": "C",
+        "from": [
+          2,
+          2
+        ],
+        "i": 2,
+        "j": 3,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "B",
+        "b": "A",
+        "from": [
+          1,
+          4
+        ],
+        "i": 2,
+        "j": 4,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "B",
+        "b": "B",
+        "from": [
+          1,
+          4
+        ],
+        "i": 2,
+        "j": 5,
+        "match": true,
+        "value": 2
+      },
+      {
+        "a": "B",
+        "b": "A",
+        "from": [
+          2,
+          5
+        ],
+        "i": 2,
+        "j": 6,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "C",
+        "b": "B",
+        "from": [
+          2,
+          1
+        ],
+        "i": 3,
+        "j": 1,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "C",
+        "b": "D",
+        "from": [
+          2,
+          2
+        ],
+        "i": 3,
+        "j": 2,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "C",
+        "b": "C",
+        "from": [
+          2,
+          2
+        ],
+        "i": 3,
+        "j": 3,
+        "match": true,
+        "value": 2
+      },
+      {
+        "a": "C",
+        "b": "A",
+        "from": [
+          3,
+          3
+        ],
+        "i": 3,
+        "j": 4,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "C",
+        "b": "B",
+        "from": [
+          2,
+          5
+        ],
+        "i": 3,
+        "j": 5,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "C",
+        "b": "A",
+        "from": [
+          2,
+          6
+        ],
+        "i": 3,
+        "j": 6,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "B",
+        "b": "B",
+        "from": [
+          3,
+          0
+        ],
+        "i": 4,
+        "j": 1,
+        "match": true,
+        "value": 1
+      },
+      {
+        "a": "B",
+        "b": "D",
+        "from": [
+          3,
+          2
+        ],
+        "i": 4,
+        "j": 2,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "B",
+        "b": "C",
+        "from": [
+          3,
+          3
+        ],
+        "i": 4,
+        "j": 3,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "B",
+        "b": "A",
+        "from": [
+          3,
+          4
+        ],
+        "i": 4,
+        "j": 4,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "B",
+        "b": "B",
+        "from": [
+          3,
+          4
+        ],
+        "i": 4,
+        "j": 5,
+        "match": true,
+        "value": 3
+      },
+      {
+        "a": "B",
+        "b": "A",
+        "from": [
+          4,
+          5
+        ],
+        "i": 4,
+        "j": 6,
+        "match": false,
+        "value": 3
+      },
+      {
+        "a": "D",
+        "b": "B",
+        "from": [
+          4,
+          1
+        ],
+        "i": 5,
+        "j": 1,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "D",
+        "b": "D",
+        "from": [
+          4,
+          1
+        ],
+        "i": 5,
+        "j": 2,
+        "match": true,
+        "value": 2
+      },
+      {
+        "a": "D",
+        "b": "C",
+        "from": [
+          4,
+          3
+        ],
+        "i": 5,
+        "j": 3,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "D",
+        "b": "A",
+        "from": [
+          4,
+          4
+        ],
+        "i": 5,
+        "j": 4,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "D",
+        "b": "B",
+        "from": [
+          4,
+          5
+        ],
+        "i": 5,
+        "j": 5,
+        "match": false,
+        "value": 3
+      },
+      {
+        "a": "D",
+        "b": "A",
+        "from": [
+          4,
+          6
+        ],
+        "i": 5,
+        "j": 6,
+        "match": false,
+        "value": 3
+      },
+      {
+        "a": "A",
+        "b": "B",
+        "from": [
+          5,
+          1
+        ],
+        "i": 6,
+        "j": 1,
+        "match": false,
+        "value": 1
+      },
+      {
+        "a": "A",
+        "b": "D",
+        "from": [
+          5,
+          2
+        ],
+        "i": 6,
+        "j": 2,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "A",
+        "b": "C",
+        "from": [
+          5,
+          3
+        ],
+        "i": 6,
+        "j": 3,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "A",
+        "b": "A",
+        "from": [
+          5,
+          3
+        ],
+        "i": 6,
+        "j": 4,
+        "match": true,
+        "value": 3
+      },
+      {
+        "a": "A",
+        "b": "B",
+        "from": [
+          5,
+          5
+        ],
+        "i": 6,
+        "j": 5,
+        "match": false,
+        "value": 3
+      },
+      {
+        "a": "A",
+        "b": "A",
+        "from": [
+          5,
+          5
+        ],
+        "i": 6,
+        "j": 6,
+        "match": true,
+        "value": 4
+      },
+      {
+        "a": "B",
+        "b": "B",
+        "from": [
+          6,
+          0
+        ],
+        "i": 7,
+        "j": 1,
+        "match": true,
+        "value": 1
+      },
+      {
+        "a": "B",
+        "b": "D",
+        "from": [
+          6,
+          2
+        ],
+        "i": 7,
+        "j": 2,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "B",
+        "b": "C",
+        "from": [
+          6,
+          3
+        ],
+        "i": 7,
+        "j": 3,
+        "match": false,
+        "value": 2
+      },
+      {
+        "a": "B",
+        "b": "A",
+        "from": [
+          6,
+          4
+        ],
+        "i": 7,
+        "j": 4,
+        "match": false,
+        "value": 3
+      },
+      {
+        "a": "B",
+        "b": "B",
+        "from": [
+          6,
+          4
+        ],
+        "i": 7,
+        "j": 5,
+        "match": true,
+        "value": 4
+      },
+      {
+        "a": "B",
+        "b": "A",
+        "from": [
+          6,
+          6
+        ],
+        "i": 7,
+        "j": 6,
+        "match": false,
+        "value": 4
+      }
+    ],
+    "empty-reference": [],
+    "tie-moves-up-ab-ba": [
+      {
+        "a": "a",
+        "b": "b",
+        "from": [
+          0,
+          1
+        ],
+        "i": 1,
+        "j": 1,
+        "match": false,
+        "value": 0
+      },
+      {
+        "a": "a",
+        "b": "a",
+        "from": [
+          0,
+          1
+        ],
+        "i": 1,
+        "j": 2,
+        "match": true,
+        "value": 1
+      },
+      {
+        "a": "b",
+        "b": "b",
+        "from": [
+          1,
+          0
+        ],
+        "i": 2,
+        "j": 1,
+        "match": true,
+        "value": 1
+      },
+      {
+        "a": "b",
+        "b": "a",
+        "from": [
+          1,
+          2
+        ],
+        "i": 2,
+        "j": 2,
+        "match": false,
+        "value": 1
+      }
+    ]
+  },
+  "lcsTable": {
+    "clrs-abcbdab-bdcaba": {
+      "lcs": [
+        "B",
+        "C",
+        "B",
+        "A"
+      ],
+      "length": 4,
+      "matches": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "path": [
+        [
+          7,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "table": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        [
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          0,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          2,
+          3,
+          4,
+          4
+        ]
+      ]
+    },
+    "empty-candidate": {
+      "lcs": [],
+      "length": 0,
+      "matches": [],
+      "path": [
+        [
+          1,
+          0
+        ]
+      ],
+      "table": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    "identical": {
+      "lcs": [
+        "the",
+        "cat",
+        "sat"
+      ],
+      "length": 3,
+      "matches": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "path": [
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "table": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          2,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    "tie-moves-up-ab-ba": {
+      "lcs": [
+        "a"
+      ],
+      "length": 1,
+      "matches": [
+        [
+          1,
+          2
+        ]
+      ],
+      "path": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "modifiedPrecision": {
+    "bigram-repeats": 0.5,
+    "empty-candidate": 0,
+    "mixed-two-of-three": 0.6666666666666666,
+    "pb02-the-6": 0.3333333333333333,
+    "the-7-vs-the-cat": 0.2857142857142857,
+    "var2-the-the-the-cat": 0.75
+  },
+  "naivePrecision": {
+    "empty-candidate": 0,
+    "mixed-two-of-three": 0.6666666666666666,
+    "no-overlap": 0,
+    "pb02-the-6": 1,
+    "the-7-vs-the-cat": 1,
+    "var2-the-the-the-cat": 1
+  },
+  "prf": {
+    "all-zero": {
+      "f": 0,
+      "precision": 0,
+      "recall": 0
+    },
+    "no-positives": {
+      "f": 0,
+      "precision": 0,
+      "recall": 0
+    },
+    "no-predictions": {
+      "f": 0,
+      "precision": 0,
+      "recall": 0
+    },
+    "tp6-fp2-fn4": {
+      "f": 0.6666666666666665,
+      "precision": 0.75,
+      "recall": 0.6
+    },
+    "tp6-fp2-fn4-beta2": {
+      "f": 0.625,
+      "precision": 0.75,
+      "recall": 0.6
+    }
+  },
+  "rougeL": {
+    "cat-sat-on-mat-beta05": {
+      "f": 0.9615384615384615,
+      "lcs": 5,
+      "m": 6,
+      "n": 5,
+      "precision": 1,
+      "recall": 0.8333333333333334
+    },
+    "cat-sat-on-mat-beta2": {
+      "f": 0.8620689655172415,
+      "lcs": 5,
+      "m": 6,
+      "n": 5,
+      "precision": 1,
+      "recall": 0.8333333333333334
+    },
+    "cat-sat-on-mat-f1": {
+      "f": 0.9090909090909091,
+      "lcs": 5,
+      "m": 6,
+      "n": 5,
+      "precision": 1,
+      "recall": 0.8333333333333334
+    },
+    "empty-candidate": {
+      "f": 0,
+      "lcs": 0,
+      "m": 2,
+      "n": 0,
+      "precision": 0,
+      "recall": 0
+    },
+    "empty-reference": {
+      "f": 0,
+      "lcs": 0,
+      "m": 0,
+      "n": 1,
+      "precision": 0,
+      "recall": 0
+    },
+    "reversed-order": {
+      "f": 0.25,
+      "lcs": 1,
+      "m": 4,
+      "n": 4,
+      "precision": 0.25,
+      "recall": 0.25
+    }
+  },
+  "rougeN": {
+    "bigram": {
+      "candTotal": 5,
+      "f": 0.6,
+      "match": 3,
+      "n": 2,
+      "precision": 0.6,
+      "recall": 0.6,
+      "refTotal": 5
+    },
+    "identical-trigram": {
+      "candTotal": 2,
+      "f": 1,
+      "match": 2,
+      "n": 3,
+      "precision": 1,
+      "recall": 1,
+      "refTotal": 2
+    },
+    "n-exceeds-both": {
+      "candTotal": 0,
+      "f": 0,
+      "match": 0,
+      "n": 3,
+      "precision": 0,
+      "recall": 0,
+      "refTotal": 0
+    },
+    "no-overlap": {
+      "candTotal": 2,
+      "f": 0,
+      "match": 0,
+      "n": 1,
+      "precision": 0,
+      "recall": 0,
+      "refTotal": 2
+    },
+    "unigram-basic": {
+      "candTotal": 6,
+      "f": 0.8333333333333334,
+      "match": 5,
+      "n": 1,
+      "precision": 0.8333333333333334,
+      "recall": 0.8333333333333334,
+      "refTotal": 6
+    },
+    "unigram-repeat-clip": {
+      "candTotal": 4,
+      "f": 0.5714285714285715,
+      "match": 2,
+      "n": 1,
+      "precision": 0.5,
+      "recall": 0.6666666666666666,
+      "refTotal": 3
+    }
+  }
+}

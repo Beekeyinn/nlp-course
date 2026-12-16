@@ -1,0 +1,28 @@
+/* 5.1.4 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the control directly. */
+.u514 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u514-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--sp-3); }
+
+.u514-bars { display: grid; gap: var(--sp-2); margin: 0; padding: var(--sp-3); list-style: none; background: var(--surface-2); border-radius: var(--r-m); }
+.u514-bar { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 6.5rem; align-items: center; gap: var(--sp-2); }
+.u514-key { font-size: var(--fs-s); color: var(--ink-muted); }
+.u514-svg { display: block; width: 100%; height: var(--sp-4); }
+.u514-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u514-fill-frozen { fill: var(--ink-muted); }
+.u514-fill-lora { fill: var(--accent); }
+.u514-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.u514-share { display: block; color: var(--ink-muted); font-size: var(--fs-xs); }
+.u514-scale { margin: 0; color: var(--ink-muted); font-size: var(--fs-xs); }
+
+.u514-read { display: grid; gap: var(--sp-2); margin: 0; }
+.u514-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u514-row dt { margin: 0; }
+.u514-row dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+
+.u514-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Narrow: label above the bar so the 7rem + 6.5rem columns never squeeze the track. */
+@media (max-width: 30rem) {
+  .u514-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .u514-svg { grid-column: 1 / -1; grid-row: 2; }
+}

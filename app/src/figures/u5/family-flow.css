@@ -1,0 +1,2 @@
+/* 5.2.2 See-it root: stays mounted across the step 6 to 7 swap so it can take focus back. Tokens only. */
+.fam-root { min-width: 0; }

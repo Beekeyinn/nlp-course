@@ -1,0 +1,36 @@
+/* 1.1.2 Intuition figure. Tokens only. Removal is shown by a word and a strike-through plus a dashed outline, never hue alone. */
+.u112 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u112-label { font-weight: var(--fw-strong); }
+.u112-field { display: grid; gap: var(--sp-2); }
+.u112-text {
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  min-width: 0;
+}
+.u112-load { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+.u112-steps { display: grid; gap: var(--sp-1); margin: 0; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-m); min-width: 0; }
+.u112-step { display: flex; align-items: flex-start; gap: var(--sp-2); min-height: var(--tap); padding: var(--sp-1) 0; }
+.u112-step input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: var(--sp-1); accent-color: var(--accent); }
+.u112-step[data-off] { color: var(--ink-muted); }
+.u112-hint { color: var(--ink-muted); font-size: var(--fs-s); }
+
+.u112-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u112-chip { display: grid; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-m); }
+.u112-tok { font-family: var(--font-mono); overflow-wrap: anywhere; }
+.u112-chip[data-gone] { border-style: dashed; border-color: var(--line); color: var(--ink-muted); }
+.u112-chip[data-gone] .u112-tok { text-decoration: line-through; }
+.u112-why { font-size: var(--fs-xs); }
+.u112-empty { margin: 0; color: var(--ink-muted); }
+
+.u112-counts { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0; }
+.u112-counts dt { font-size: var(--fs-s); color: var(--ink-muted); }
+.u112-counts dd { margin: 0; font-family: var(--font-mono); font-size: var(--fs-l); font-variant-numeric: tabular-nums; }
+.u112-left { margin: 0; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.u112-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

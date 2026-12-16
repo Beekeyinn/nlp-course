@@ -1,0 +1,62 @@
+/* 1.2.3 Intuition figure. Tokens only. No transitions: the cards answer the input directly. */
+.u123 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u123-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.u123-label { font-weight: var(--fw-strong); }
+.u123-word {
+  width: 12rem;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Dashed thick border and the message carry the error, not hue. */
+.u123-word[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u123-error { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u123-picks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.u123-picks-label { font-size: var(--fs-s); color: var(--ink-muted); }
+.u123-pick { font-family: var(--font-mono); }
+.u123-pick[aria-pressed="true"] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+.u123-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u123-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u123-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u123-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u123-opt input { margin: 0; accent-color: var(--accent); }
+/* Chosen = thicker border AND the filled radio. */
+.u123-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+.u123-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sp-3); }
+.u123-card { display: grid; align-content: start; gap: var(--sp-2); min-width: 0; margin: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u123-card-h { margin: 0; font-weight: var(--fw-strong); }
+.u123-card-sub { margin-left: var(--sp-2); font-size: var(--fs-xs); font-weight: var(--fw-body); color: var(--ink-muted); }
+.u123-out {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--fs-l);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+}
+/* A key that is not a known word: dashed outline plus the words below, never hue. */
+.u123-out[data-key] { border-style: dashed; border-width: calc(var(--ring-w) * 1.5); }
+.u123-line { margin: 0; font-size: var(--fs-s); color: var(--ink-muted); overflow-wrap: anywhere; }
+.u123-flag { margin: 0; font-size: var(--fs-s); font-weight: var(--fw-strong); }
+
+.u123-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

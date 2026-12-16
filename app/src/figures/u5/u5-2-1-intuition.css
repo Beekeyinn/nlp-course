@@ -1,0 +1,23 @@
+/* 5.2.1 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the control directly. */
+/* Track capped at container width: auto track took MaskGrid min-content (544px) and widened page. */
+.u521 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
+.u521 > * { min-width: 0; }
+
+.u521-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+
+.u521-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u521-bar { display: block; width: 100%; height: var(--sp-5); }
+.u521-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u521-slice { fill: var(--ink-muted); }
+
+.u521-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--sp-2) var(--sp-3); margin: 0; }
+.u521-facts dt { font-size: var(--fs-s); color: var(--ink-muted); }
+.u521-facts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+
+.u521-hide { min-width: 0; margin: 0; padding: 0; border: 0; }
+.u521-label { padding: 0; font-size: var(--fs-s); color: var(--ink-muted); }
+.u521-choices { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.u521-choice { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); }
+
+.u521-reads { margin: 0; }
+.u521-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

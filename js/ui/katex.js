@@ -2,37 +2,12 @@
 import katex from "../../vendor/katex/katex.mjs";
 import { h, recheckOverflow, watchOverflow } from "./dom.js";
 import { fmt } from "./format.js";
+import { MACROS, katexOptions } from "../shared/katex-config.js";
 
-// Macro -> CSS class (css/base.css maps each to its --c-* token).
-const CLASSES = {
-  q: "c-q",
-  k: "c-k",
-  v: "c-v",
-  attn: "c-attn",
-  pos: "c-pos",
-  emb: "c-emb",
-  cell: "c-cell",
-  hid: "c-hidden",
-  grad: "c-grad",
-  mask: "c-mask",
-  gatelo: "c-gate-lo",
-  gatehi: "c-gate-hi",
-};
-
-const MACROS = Object.fromEntries(
-  Object.entries(CLASSES).map(([name, cls]) => [`\\${name}`, `\\htmlClass{${cls}}{#1}`]),
-);
-
-// trust: only \htmlClass with a c-*/is-* class; blocks \href, \includegraphics etc.
-const trust = (ctx) => ctx.command === "\\htmlClass" && /^(c|is)-[\w-]+$/.test(ctx.class);
-
-const opts = (display) => ({
+const opts = (display) => katexOptions({
   displayMode: display,
   throwOnError: false,
   errorColor: "var(--bad)",
-  strict: "ignore",
-  trust,
-  macros: { ...MACROS }, // fresh copy: \gdef mutates it
 });
 
 /** Macro names: \q \k \v \attn \pos \emb \cell \hid \grad \mask \gatelo \gatehi; use as \q{Q}. */

@@ -1,0 +1,58 @@
+/* 2.4.1 Intuition figure. Tokens only. No transitions: the figure answers the drag directly. Man and woman differ by shape and printed name, not hue. */
+.u241 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u241-controls { display: grid; gap: var(--sp-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.u241-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u241-field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.u241-label { flex: 0 0 9rem; font-weight: var(--fw-strong); }
+.u241-range { flex: 1 1 10rem; min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
+.u241-num {
+  width: 5.5rem;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Border thickness and the message carry the error, not hue. */
+.u241-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u241-error { flex: 1 1 100%; margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u241-plot { display: block; width: 100%; max-width: 24rem; height: auto; background: var(--surface-2); border-radius: var(--r-m); }
+.u241-axis { stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u241-link { stroke: var(--ink-muted); stroke-width: 1.5px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.u241-tick, .u241-axis-name, .u241-point { fill: var(--ink); font-family: var(--font-sans); font-size: 12px; }
+.u241-tick { fill: var(--ink-muted); font-size: 11px; }
+.u241-axis-name { font-weight: var(--fw-strong); }
+/* Halo keeps a label readable over the dashed link. */
+.u241-point { font-weight: var(--fw-strong); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; }
+.u241-man { fill: var(--accent); stroke: var(--surface-2); stroke-width: 1.5px; }
+.u241-woman { fill: var(--surface-2); stroke: var(--ink); stroke-width: 2px; }
+
+.u241-table { width: 100%; border-collapse: collapse; background: var(--surface-2); border-radius: var(--r-m); table-layout: fixed; }
+.u241-caption { padding: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u241-table th, .u241-table td { padding: var(--sp-2); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.u241-table thead th { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.u241-table tbody th { font-weight: var(--fw-strong); }
+.u241-table th:nth-child(1) { width: 46%; }
+.u241-n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.u241-swatch { display: inline-block; width: var(--sp-4); height: var(--sp-4); margin-right: var(--sp-2); vertical-align: middle; }
+.u241-swatch .u241-woman { stroke-width: 1.5px; }
+
+.u241-reset {
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u241-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Narrow screens: the label takes its own line above the controls. */
+@media (max-width: 30rem) {
+  .u241-label { flex: 1 1 100%; }
+  .u241-table th:nth-child(1) { width: 40%; }
+}

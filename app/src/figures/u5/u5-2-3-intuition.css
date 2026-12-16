@@ -1,0 +1,35 @@
+/* 5.2.3 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u523 { display: grid; gap: var(--sp-4); min-width: 0; }
+
+.u523-block { display: grid; gap: var(--sp-3); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u523-title { margin: 0; font-weight: var(--fw-strong); }
+.u523-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
+
+/* Focusable scroller keeps the table readable at 320px. */
+.u523-scroll { overflow-x: auto; min-width: 0; }
+.u523-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--surface); }
+.u523-table caption { padding: var(--sp-2) var(--sp-3); text-align: left; font-size: var(--fs-s); color: var(--ink-muted); }
+.u523-table th, .u523-table td { padding: var(--sp-2) var(--sp-3); text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.u523-table thead th { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.u523-table tbody th { text-align: left; font-weight: var(--fw-strong); }
+.u523-table td { font-family: var(--font-mono); }
+
+.u523-turn { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
+.u523-plot { display: block; flex: 0 0 auto; width: 11rem; max-width: 100%; height: auto; background: var(--surface); border-radius: var(--r-m); }
+.u523-axis { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u523-ring { fill: none; stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* Pair as given: dashed, hollow tip. After RoPE: solid, filled tip. Shape and dash carry the difference, not hue. */
+.u523-given { stroke: var(--ink-muted); stroke-width: 2.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.u523-turned { stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.u523-tip-given { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.u523-tip-turned { fill: var(--accent); stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+
+.u523-side { display: grid; gap: var(--sp-2); min-width: 0; flex: 1 1 14rem; }
+.u523-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); margin: 0; }
+.u523-facts dt { color: var(--ink-muted); font-size: var(--fs-s); }
+.u523-facts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.u523-legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: 0; padding: 0; list-style: none; font-size: var(--fs-s); }
+.u523-legend li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.u523-swatch { width: 2rem; height: var(--sp-3); }
+
+.u523-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

@@ -1,0 +1,39 @@
+/* 2.2.4 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the input directly. */
+.u224 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u224-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--sp-3) var(--sp-5); }
+.u224-field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); min-width: 0; }
+.u224-label { flex: 1 0 100%; font-weight: var(--fw-strong); }
+.u224-range { flex: 1 1 8rem; min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
+.u224-num {
+  width: 5.5rem;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Border thickness and the message carry the error, not hue. */
+.u224-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u224-error { flex: 1 0 100%; margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u224-box { display: grid; gap: var(--sp-3); padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); min-width: 0; }
+
+.u224-bars { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u224-bar { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 8.5rem; align-items: center; gap: var(--sp-2); }
+.u224-name { font-size: var(--fs-s); font-weight: var(--fw-strong); }
+.u224-svg { display: block; width: 100%; height: var(--sp-4); }
+.u224-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u224-fill { fill: var(--ink-muted); }
+.u224-fill-pp { fill: var(--accent); }
+.u224-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 36rem) {
+  .u224-bar { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+  .u224-val { text-align: left; }
+}
+
+.u224-chain { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.u224-sum { margin: 0; font-weight: var(--fw-strong); }
+.u224-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

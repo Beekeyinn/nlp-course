@@ -1,8 +1,7 @@
 // 6.1.1 Fundamentals of generative AI: next-token training, the generation loop, temperature, top-k and top-p, context window.
 import { tempSoftmax } from "../core/genai.js";
 import { generativeFigure } from "../units/u6/figures/generative.js";
-import { examSection, f4, mountU6 } from "../units/u6/kit.js";
-import { theoryPart } from "../units/u1/kit.js";
+import { examSection, f4, legacyTheory, mountU6 } from "../units/u6/kit.js";
 import { subject } from "../units/u6/text/u6-1-1.js";
 
 export const css = true;
@@ -31,7 +30,7 @@ export function mount(root, ctx) {
     },
   };
   mountU6(root, ctx, subject, "A generative model writes new text one token at a time, each chosen from a probability distribution that temperature and truncation reshape.", [
-    theoryPart(subject, generativeFigure, { points }),
+    legacyTheory(subject, generativeFigure, { points }),
     examSection(subject, { checks }),
   ]);
 }

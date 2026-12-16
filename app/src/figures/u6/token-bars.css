@@ -1,0 +1,83 @@
+/* TokenBars: next-token distribution. Tokens only (DESIGN 2.2, 4.3, 7.3). Static, no motion.
+   State told by printed word + border/hatch, never hue alone; concept colours stay unused. */
+.tbars-wrap { min-width: 0; }
+.tbars-scroll { max-width: 100%; overflow-x: auto; }
+.tbars { width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.tbars caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.tbars th,
+.tbars td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.tbars thead th,
+.tbars tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
+.tbars tbody th { font-family: var(--font-mono); font-weight: var(--fw-body); overflow-wrap: anywhere; }
+.tbars-cue { margin: var(--sp-2) 0 0; font-size: var(--fs-s); color: var(--ink-muted); }
+
+/* Value then bar. Track min width keeps the bar readable at 320px. */
+.tbars-cell { display: table-cell; background: var(--surface); }
+.tbars-num { display: inline-block; min-width: 4.5ch; margin-right: var(--sp-2); font-family: var(--font-mono); color: var(--ink); }
+.tbars-track {
+  display: inline-block;
+  vertical-align: middle;
+  width: calc(100% - 6.5ch);
+  min-width: 3rem;
+  height: 0.75rem;
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  overflow: hidden;
+}
+.tbars-fill { display: block; height: 100%; background: var(--accent); }
+
+/* Cut: hatched fill AND the word "cut" (the hatch alone is under 3:1, so the chip carries the state). */
+.tbars tr[data-state="cut"] .tbars-fill {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface-2) 0 var(--sp-1),
+    color-mix(in srgb, var(--ink-muted) 40%, var(--surface-2)) var(--sp-1) calc(var(--sp-1) * 2)
+  );
+}
+.tbars tr[data-state="cut"] .tbars-num { color: var(--ink-muted); text-decoration: line-through; }
+.tbars tr[data-state="cut"] > * { background: var(--surface-2); }
+
+.tbars-chip {
+  display: inline-block;
+  padding: 0 var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+}
+.tbars-chip-inline { margin-inline-start: var(--sp-2); }
+/* Cut chip: dashed border, so "cut" differs from "kept" by shape too. */
+.tbars tr[data-state="cut"] .tbars-chip { border-style: dashed; }
+
+/* Chosen: thick accent frame on the row (inset shadow: a border change would resize collapsed rows) + double-line chip. */
+.tbars tr[data-chosen] > * {
+  box-shadow: inset 0 calc(var(--ring-w) * 1.5) 0 0 var(--accent), inset 0 calc(var(--ring-w) * -1.5) 0 0 var(--accent);
+}
+.tbars tr[data-chosen] > :first-child {
+  box-shadow:
+    inset 0 calc(var(--ring-w) * 1.5) 0 0 var(--accent),
+    inset 0 calc(var(--ring-w) * -1.5) 0 0 var(--accent),
+    inset calc(var(--ring-w) * 1.5) 0 0 0 var(--accent);
+}
+.tbars tr[data-chosen] > :last-child {
+  box-shadow:
+    inset 0 calc(var(--ring-w) * 1.5) 0 0 var(--accent),
+    inset 0 calc(var(--ring-w) * -1.5) 0 0 var(--accent),
+    inset calc(var(--ring-w) * -1.5) 0 0 0 var(--accent);
+}
+.tbars tr[data-chosen] .tbars-chip { border-width: calc(var(--ring-w) * 1.5); border-style: double; }
+@media (forced-colors: active) {
+  .tbars tr[data-chosen] > * {
+    outline: calc(var(--ring-w) * 1.5) solid Highlight;
+    outline-offset: calc(var(--ring-w) * -1.5);
+  }
+  .tbars-fill { background: CanvasText; }
+  /* Cut hatch: system colours only, so the stripes survive forced colours (the word "cut" still carries the state). */
+  .tbars tr[data-state="cut"] .tbars-fill {
+    background: repeating-linear-gradient(135deg, Canvas 0 var(--sp-1), CanvasText var(--sp-1) calc(var(--sp-1) * 2));
+  }
+}

@@ -1,0 +1,38 @@
+/* 3.1.1 Intuition figure. Tokens only. No transitions: the figure answers the drag directly. */
+.u311 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+/* Grid item: min-width 0 lets the Matrix scroller shrink to the column instead of widening the page. */
+.u311-bag { min-width: 0; max-width: 100%; }
+
+.u311-controls { display: grid; gap: var(--sp-2); }
+
+.u311-table { width: 100%; border-collapse: collapse; background: var(--surface-2); border-radius: var(--r-m); table-layout: fixed; }
+.u311-table th, .u311-table td { padding: var(--sp-2); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.u311-table thead th { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.u311-table tbody th, .u311-table tfoot th { font-weight: var(--fw-strong); }
+.u311-table tfoot th, .u311-table tfoot td { border-top: 1px solid var(--ink-muted); }
+.u311-table th:nth-child(1) { width: 22%; }
+.u311-table th:nth-child(2) { width: 16%; }
+.u311-table th:nth-child(3) { width: 24%; }
+.u311-n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.u311-share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2); }
+.u311-svg { display: block; width: 100%; height: var(--sp-4); }
+.u311-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u311-fill { fill: var(--accent); }
+
+.u311-reset {
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u311-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Narrow screens: tighter column widths. */
+@media (max-width: 30rem) {
+  .u311-table th:nth-child(1) { width: 20%; }
+  .u311-table th:nth-child(3) { width: 26%; }
+}

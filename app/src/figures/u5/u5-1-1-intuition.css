@@ -1,0 +1,29 @@
+/* 5.1.1 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the control directly. */
+.u511 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u511-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--sp-3); }
+.u511-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Stacked bar. Fill pattern, not hue, tells the parts apart: solid, hatched, solid grey. Printed shares sit in the table. */
+.u511-bar { display: flex; height: var(--sp-5); overflow: hidden; background: var(--surface); border: 1px solid var(--ink-muted); border-radius: var(--r-s); }
+.u511-seg { display: block; flex: 0 0 auto; box-shadow: inset calc(-1 * var(--ring-w)) 0 0 var(--surface); }
+.u511-seg-attn { background: var(--accent); }
+.u511-seg-ff { background: repeating-linear-gradient(45deg, var(--ink-muted) 0 3px, var(--surface) 3px 7px); }
+.u511-seg-emb { background: var(--ink-muted); }
+
+/* Focusable scroller keeps the table readable at 320px. */
+.u511-scroll { overflow-x: auto; min-width: 0; }
+.u511-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--surface); }
+.u511-table caption { padding: var(--sp-2) var(--sp-3); text-align: left; font-size: var(--fs-s); color: var(--ink-muted); }
+.u511-table th, .u511-table td { padding: var(--sp-2) var(--sp-3); text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.u511-table thead th { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.u511-table tbody th, .u511-table tfoot th { text-align: left; font-weight: var(--fw-strong); }
+.u511-table thead th:first-child { text-align: left; }
+.u511-table td { font-family: var(--font-mono); }
+.u511-table tfoot th, .u511-table tfoot td { border-top: 2px solid var(--ink-muted); border-bottom: 0; }
+.u511-swatch { display: inline-block; width: var(--sp-4); height: var(--sp-3); margin-right: var(--sp-2); vertical-align: middle; border: 1px solid var(--ink-muted); border-radius: var(--r-s); }
+
+.u511-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See-it: flow, then the In and Out strip. */
+.u511-see { display: grid; gap: var(--sp-3); min-width: 0; }

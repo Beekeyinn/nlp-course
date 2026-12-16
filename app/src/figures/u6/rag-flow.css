@@ -1,0 +1,2 @@
+/* RagFlow wrapper: lets the flow scroller shrink inside a narrow column; the data strip sits one step below. Tokens only. */
+.rag { display: grid; gap: var(--sp-3); min-width: 0; }

@@ -1,0 +1,178 @@
+// Topic id -> {file, locator}: exact class_materials/ name plus "p. 3", "pp. 1-4", "slide 4", "slides 5-9", "image" or "section: <heading>" (Word).
+// Best first, max 4; [] = no material found, never padded. Shown as "Reference:" under topic headings only.
+export const topicMaterials = {
+  "u1-1": [
+    { file: "1-Complete_NLP_Intro_Classic.pdf", locator: "pp. 2-4" },
+    { file: "1_essentials_of_classical.pdf", locator: "p. 1" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 3-8" },
+  ],
+  "u1-2": [
+    { file: "1-Complete_NLP_Intro_Classic.pdf", locator: "pp. 5-10" },
+    { file: "1_essentials_of_classical.pdf", locator: "pp. 1-3" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 9-13" },
+  ],
+  "u1-3": [
+    { file: "1.1_essentials_of_classical_Nlp.pdf", locator: "pp. 1-4" },
+    { file: "1_essentials_of_classical.pdf", locator: "pp. 3-5" },
+    { file: "1-Complete_NLP_Intro_Classic.pdf", locator: "pp. 11-12" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 14-17" },
+  ],
+  "u1-4": [
+    { file: "1_essentials_of_classical.pdf", locator: "pp. 5-10" },
+    { file: "1-Complete_NLP_Intro_Classic.pdf", locator: "pp. 13-19" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 18-20" },
+    { file: "Assignment_1.pdf", locator: "pp. 1-3" },
+  ],
+  "u2-1": [
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "pp. 1-5" },
+    { file: "2_exercises.pdf", locator: "pp. 1-3" },
+  ],
+  "u2-2": [
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "pp. 5-8" },
+    { file: "N_gram.docx", locator: "section: What is an N-gram?" },
+    { file: "N_gram.docx", locator: "section: Smoothing in NLP (e.g., Laplace, Good-Turing)" },
+    { file: "2_exercises.pdf", locator: "pp. 3-4" },
+  ],
+  "u2-3": [
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "pp. 8-11" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 22-28" },
+    { file: "Word Embeddings in NLP.pdf", locator: "pp. 3-8" },
+    { file: "2_exercises.pdf", locator: "pp. 4-5" },
+  ],
+  "u2-4": [
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "pp. 11-13" },
+    { file: "Word Embeddings in NLP.pdf", locator: "pp. 8-15" },
+    { file: "Complete_SGNS_Lecture_Slides.pptx", locator: "slides 1-10" },
+    { file: "WordtoVec.pptx", locator: "slide 3" },
+  ],
+  "u2-5": [
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "pp. 13-14" },
+    { file: "2.1_word_embedding.pptx", locator: "slides 19-30" },
+    { file: "Word EmbeddingTutorial_carlemelon.pdf", locator: "pp. 5-9" },
+    { file: "2_exercises.pdf", locator: "pp. 5-6" },
+  ],
+  "u2-6": [
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "pp. 14-16" },
+    { file: "Limitation_of_distributional_semantics.pdf", locator: "pp. 1-3" },
+    { file: "Compositionality_Distributional_Semantics.pptx", locator: "slides 1-7" },
+    { file: "Professional_Word_Embeddings_Lecture.pptx", locator: "slide 7" },
+  ],
+  "u3-1": [
+    { file: "RNN_SUPP_01.pdf", locator: "pp. 1-2" },
+    { file: "FFN Dimension 8_ Visual Transformer Guide.png", locator: "image" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "p. 5" },
+  ],
+  "u3-2": [
+    { file: "Intro_to_Neural_Networks_for_NLP_and_RNNs_1.pptx", locator: "slides 6-15" },
+    { file: "RNN_SUPP_01.pdf", locator: "pp. 2-5" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 46-53" },
+    { file: "RNN_SUPP_03_Advance_Code.pdf", locator: "pp. 1-8" },
+  ],
+  "u3-3": [
+    { file: "LSTM.pptx", locator: "slides 6-31" },
+    { file: "Understanding LSTM Networks.pdf", locator: "pp. 2-7" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 53-64" },
+    { file: "RNN_SUPP_02.pdf", locator: "pp. 7-15" },
+  ],
+  "u3-4": [
+    { file: "LSTM Extended.pptx", locator: "slides 2-12" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 65-67" },
+    { file: "Intro_to_Neural_Networks_for_NLP_and_RNNs_1.pptx", locator: "slides 3-5" },
+    { file: "RNN_SUPP_02.pdf", locator: "pp. 3-4" },
+  ],
+  "u4-1": [
+    { file: "Transformer_Lecture_20_Slides.pdf", locator: "pp. 3-4" },
+    { file: "RNN_SUPP_01.pdf", locator: "pp. 7-8" },
+    { file: "LSTM Extended.pptx", locator: "slide 12" },
+    { file: "Transformer_GPT_Gemini_Lecture_Presentation.pptx", locator: "slide 2" },
+  ],
+  "u4-2": [
+    { file: "Transformer_Lecture_20_Slides.pdf", locator: "pp. 14-18" },
+    { file: "Transformer_Lecture_20_Slides.pdf", locator: "pp. 5-11" },
+    { file: "transformer.pdf", locator: "pp. 3-5" },
+    { file: "Trasnformer_visual_intution.png", locator: "image" },
+  ],
+  "u4-3": [
+    { file: "Transformer_Lecture_20_Slides.pdf", locator: "pp. 19-23" },
+    { file: "Transformer_GPT_Gemini_Lecture_Presentation.pptx", locator: "slides 5-8" },
+    { file: "transformer.pdf", locator: "pp. 7-8" },
+    { file: "Trasnformer_visual_intution.png", locator: "image" },
+  ],
+  "u4-4": [
+    { file: "Transformer_Lecture_20_Slides.pdf", locator: "pp. 12-13" },
+    { file: "transformer.pdf", locator: "pp. 5-8" },
+    { file: "Transformer_GPT_Gemini_Lecture_Presentation.pptx", locator: "slide 3" },
+    { file: "FFN Dimension 8_ Visual Transformer Guide.png", locator: "image" },
+  ],
+  "u5-1": [
+    { file: "HuggingFace_TransferLearning_FineTuning_LoRA_Tutorial.pptx", locator: "slides 2-13" },
+    { file: "Transformer_GPT_Gemini_Lecture_Presentation.pptx", locator: "slides 6-8" },
+    { file: "BERT_Overview_Presentation.pptx", locator: "slides 3-5" },
+  ],
+  "u5-2": [
+    { file: "BERT_Overview_Presentation.pptx", locator: "slides 2-8" },
+    { file: "Transformer_GPT_Gemini_Lecture_Presentation.pptx", locator: "slide 7" },
+    { file: "Transformer_Lecture_20_Slides.pdf", locator: "p. 13" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "p. 5" },
+  ],
+  "u5-3": [
+    { file: "Transformer_GPT_Gemini_Lecture_Presentation.pptx", locator: "slides 9-11" },
+    { file: "Transformer_Lecture_20_Slides.pdf", locator: "pp. 25-26" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "p. 6" },
+    { file: "HuggingFace_TransferLearning_FineTuning_LoRA_Tutorial.pptx", locator: "slide 3" },
+  ],
+  "u6-1": [{ file: "Generative_AI_Prompt_Engineering_Tutorial.pptx", locator: "slides 3-14" }],
+  "u6-2": [
+    { file: "RAG_Vector_Databases_Semantic_Search_Tutorial.pptx", locator: "slides 3-17" },
+    { file: "RAG_Vector_Databases_Semantic_Search_Lecture_Notes.docx", locator: "section: 2. End-to-end RAG architecture" },
+    { file: "RAG_Vector_Databases_Semantic_Search_Lecture_Notes.docx", locator: "section: 6. Vector databases and nearest-neighbor search" },
+    { file: "RAG_Retrieval_Metrics_Recall_Precision_MRR_nDCG.pptx", locator: "slides 1-5" },
+  ],
+  "u6-3": [
+    { file: "RAG_Vector_Databases_Semantic_Search_Tutorial.pptx", locator: "slides 12-15" },
+    { file: "RAG_Vector_Databases_Semantic_Search_Lecture_Notes.docx", locator: "section: 9. Prompt augmentation and grounded generation" },
+    { file: "RAG_Vector_Databases_Semantic_Search_Lecture_Notes.docx", locator: "section: 12. Common failure modes and debugging" },
+    { file: "AI_Hallunication.jpg", locator: "image" },
+  ],
+  "u7-1": [
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "pp. 7-8" },
+    { file: "1-Complete_NLP_Intro_Classic.pdf", locator: "p. 4" },
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "p. 5" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "p. 44" },
+  ],
+  "u7-2": [
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "p. 44" },
+    { file: "Embeddings_Fundamentals of NLP.pdf", locator: "p. 65" },
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "p. 13" },
+  ],
+  "u8-1": [
+    { file: "BLEU_Complete_Tutorial.pptx", locator: "slides 1-11" },
+    { file: "BLEU_Score_Detailed_Tutorial.docx", locator: "section: 1. What is BLEU?" },
+    { file: "BLEU_Score_Detailed_Tutorial.docx", locator: "section: 15. Formula cheat sheet" },
+    { file: "RAG_Retrieval_Metrics_Recall_Precision_MRR_nDCG.pptx", locator: "slides 1-2" },
+  ],
+  "u8-2": [],
+  "u8-3": [
+    { file: "bias.jpg", locator: "image" },
+    { file: "Ethical_usecase.jpg", locator: "image" },
+    { file: "2_Statistical NLP Fundamentals.pdf", locator: "pp. 15-16" },
+  ],
+  "u9-1": [
+    { file: "Ethical_usecase.jpg", locator: "image" },
+    { file: "bias.jpg", locator: "image" },
+    { file: "protecting_Data.jpg", locator: "image" },
+    { file: "Data_leakage_risk.jpg", locator: "image" },
+  ],
+  "u9-2": [
+    { file: "Key_risk.jpg", locator: "image" },
+    { file: "AI_Hallunication.jpg", locator: "image" },
+    { file: "misInformation.jpg", locator: "image" },
+    { file: "AI_SAFE_USe.jpg", locator: "image" },
+  ],
+  "u9-3": [
+    { file: "Agentic_AI_Lecture_Presentation.pptx", locator: "slides 3-16" },
+    { file: "Agentic_AI_Tutorial_Lecture_Notes.docx", locator: "section: 1. What makes AI “agentic”?" },
+    { file: "agentic_AI.jpg", locator: "image" },
+    { file: "Transformer_GPT_Gemini_Lecture_Presentation.pptx", locator: "slides 9-10" },
+  ],
+};

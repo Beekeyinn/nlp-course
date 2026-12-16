@@ -1,0 +1,47 @@
+/* 2.3.3 Intuition figure and See layout. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers each edit directly. */
+.u233 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u233-controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-3); }
+.u233-set { margin: 0; padding: var(--sp-2) var(--sp-3) var(--sp-3); min-width: 0; background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-m); }
+.u233-legend { padding: 0 var(--sp-1); font-weight: var(--fw-strong); }
+.u233-fields { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
+.u233-field { display: grid; gap: var(--sp-1); font-size: var(--fs-s); }
+.u233-num {
+  width: 4.5rem;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Border thickness and the message carry the error, not hue. */
+.u233-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u233-error { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u233-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); align-items: start; }
+.u233-plot { display: block; width: 100%; max-width: 22rem; padding: var(--sp-2); background: var(--surface-2); border-radius: var(--r-m); }
+.u233-origin { fill: var(--ink-muted); }
+.u233-arc { stroke: var(--ink-muted); stroke-width: 1px; }
+/* A solid line with a round tip, B dashed with a square tip, and both named: never hue alone. */
+.u233-line-a { stroke: var(--ink); stroke-width: 2px; }
+.u233-tip-a { fill: var(--ink); }
+.u233-line-b { stroke: var(--accent); stroke-width: 2px; stroke-dasharray: 6 3; }
+.u233-tip-b { fill: var(--accent); }
+.u233-tag { fill: var(--ink); font-size: 11px; font-weight: var(--fw-strong); }
+
+.u233-out { display: grid; gap: var(--sp-2); min-width: 0; }
+.u233-read { display: grid; gap: var(--sp-1); margin: 0; }
+.u233-read > div { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-1) var(--sp-2); background: var(--surface-2); border-radius: var(--r-s); }
+.u233-read dt { color: var(--ink-muted); }
+.u233-read dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.u233-svg { display: block; width: 100%; height: var(--sp-4); }
+.u233-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u233-fill { fill: var(--accent); }
+.u233-note { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px dashed var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u233-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See figure: the pipeline above the weights table. */
+.u233-see { display: grid; gap: var(--sp-3); min-width: 0; }

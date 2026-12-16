@@ -1,4 +1,4 @@
-// node:test for js/core/ngram.js. Expected values come from tests/reference/ngram.py (NumPy), one entry per case
+// node:test for js/core/ngram.js. Expected values come from tests/fixtures/reference/ngram.json (NumPy), one entry per case
 // in tests/cases/ngram.json. Tolerance 1e-9. Golden checks at the end use the problem bank's corrected values.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

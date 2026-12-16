@@ -1,0 +1,12 @@
+/* 4.2.2 Intuition figure, slope part. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions. */
+.u422s { display: grid; gap: var(--sp-2); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u422s-title { margin: 0; font-weight: var(--fw-strong); }
+.u422s-svg { display: block; width: 100%; max-width: 28rem; height: auto; }
+.u422s-axis { stroke: var(--ink-muted); stroke-width: 1px; }
+.u422s-curve { fill: none; stroke: var(--c-w); stroke-width: 2px; }
+.u422s-dot { fill: var(--ink); }
+.u422s-list { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u422s-item { display: flex; align-items: baseline; gap: var(--sp-2); }
+.u422s-item > span:last-child { min-width: 0; }
+.u422s-mark { font-size: var(--fs-s); }
+.u422s-n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

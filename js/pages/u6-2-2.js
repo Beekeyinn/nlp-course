@@ -1,8 +1,8 @@
 // 6.2.2 Retrieval-augmented generation: two pipelines, chunking, evidence, prompt, grounded answer, the RAG data flow.
 import { RAG_LABELS, ragFacts, ragFigure, ragFlow, ragSteps } from "../units/u6/figures/rag.js";
 import { trainerPart } from "../units/u1/parts.js";
-import { stepPart, theoryPart } from "../units/u1/kit.js";
-import { examSection, f2, grp, mountU6, trainerOf } from "../units/u6/kit.js";
+import { stepPart } from "../units/u1/kit.js";
+import { examSection, f2, grp, legacyTheory, mountU6, trainerOf } from "../units/u6/kit.js";
 import { subject } from "../units/u6/text/u6-2-2.js";
 
 export const css = true;
@@ -38,7 +38,7 @@ export function mount(root, ctx) {
     },
   };
   mountU6(root, ctx, subject, "RAG answers from evidence: search a document collection first, then have the model write from what was found. The weights never change; the prompt does.", [
-    theoryPart(subject, ragFigure, { points, pitfalls }),
+    legacyTheory(subject, ragFigure, { points, pitfalls }),
     stepPart("dataflow", ragFlow, ragSteps(), (_, i) => RAG_LABELS[i]),
     examSection(subject, { checks, cards: ["var-foundation-rag-3"] }),
     trainerPart(trainerOf(subject)),

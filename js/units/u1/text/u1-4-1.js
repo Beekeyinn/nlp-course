@@ -110,4 +110,126 @@ export const subject = {
       figure: "Same sentence I am here now said by two speakers at two places and times, with the pointing words resolved differently.",
     },
   ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u1-4-1.js. Plain quotes: no TeX here.
+  intuition: {
+    text: "A teacher says: some of the {{students}} students passed. You also hear an extra message, not all passed. Now she adds: in fact all {{students}} did. Nothing clashes, so that message was only implied. Add instead: in fact none did. Now the sentence itself breaks, because it also entails that at least one student passed. Implied meaning can be cancelled; entailed meaning cannot.",
+    figure: "Three radio choices for what the teacher adds (nothing, all of them did, none did) and two meaning rows under the sentence: not all passed (implied) and at least one passed (entailed). Each row prints its state in words: heard, cancelled with no clash, still true, holds or broken. Border style repeats the state; a live line gives the verdict.",
+  },
+  workItOut: {
+    kind: "walk",
+    steps: [
+      {
+        label: "Fix the sentence and the class",
+        calc: "Every student read a book\n{{students}} students are in the class",
+        why: "The words and the structure stay fixed; only the meaning is open.",
+      },
+      {
+        label: "Reading 1: one shared book",
+        calc: "all {{students}} students read the same book\nbooks needed: {{shared}}",
+        why: "Here the word a points to one book that everybody read.",
+      },
+      {
+        label: "Reading 2: a book each",
+        calc: "every student read a different book\nbooks needed: {{each}}",
+        why: "Here a book is chosen again for every student.",
+      },
+      {
+        label: "Compare the readings",
+        calc: "{{each}} - {{shared}} = {{extra}} more books in reading 2",
+        why: "One sentence makes two different claims about the world, so a system needs context to choose.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Start with the sentence: it has {{words}} words." },
+      { caption: "The structure fixes who did what: the students are the readers and a book is what was read." },
+      { caption: "The literal meaning still allows {{readings}} readings: {{shared}} shared book, or {{each}} books with one each." },
+      { caption: "Context adds a clue: the teacher handed one novel to the whole class." },
+      { caption: "The clue keeps the shared reading, so all {{students}} students read {{shared}} book." },
+    ],
+  },
+  check: [
+    {
+      q: "Which pair of uses is the best example of polysemy (related meanings of one word)?",
+      options: [
+        "bank for money and bank of a river",
+        "head of a body and head of a company",
+        "bat the animal and bat in cricket",
+        "lead the metal and lead meaning to guide",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: the two banks are unrelated senses that only share a spelling, which is homonymy.",
+        "Correct: both heads share the idea of the top or the control, so the senses are related. That is polysemy.",
+        "Not correct: the animal and the cricket bat are unrelated senses that only share a spelling, which is homonymy.",
+        "Not correct: the metal and the verb to guide have no shared idea; they only share a spelling, which is homonymy.",
+      ],
+    },
+    {
+      q: "Which pair shows entailment, with the first sentence entailing the second?",
+      options: [
+        "The cat sat on the mat. / The mat sat on the cat.",
+        "Asha bought a car. / Asha bought a red car.",
+        "Asha bought a red car. / Asha bought a car.",
+        "Asha might buy a car. / Asha bought a car.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: swapping cat and mat changes who sat on what, so the second sentence does not follow from the first.",
+        "Not correct: entailment goes one way. A car need not be red, so the second sentence does not follow.",
+        "Correct: whenever a red car was bought, a car was bought. The first entails the second, but not the reverse.",
+        "Not correct: might buy only states a possibility, so it does not make the purchase true.",
+      ],
+    },
+    {
+      q: "A friend asks Can you pass the salt? and you answer Yes without moving. What went wrong?",
+      options: [
+        "You picked the wrong sense of pass, which has several lexical senses.",
+        "You attached a prepositional phrase to the wrong word when parsing.",
+        "You resolved the deictic word you to the wrong person in the room.",
+        "You answered the literal question and missed the request behind it.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: the sense of pass is clear. The trouble is that a question about ability was meant as a request.",
+        "Not correct: the sentence has no prepositional phrase to attach, so parsing is not the problem.",
+        "Not correct: you points to the listener and was resolved correctly. The trouble is the purpose of the question.",
+        "Correct: literally the sentence asks about ability, but in use it requests the salt. That is an indirect speech act, a pragmatic meaning.",
+      ],
+    },
+    {
+      q: "A speaker says Some students passed, then adds In fact all of them did. Nothing is contradicted. What does that show about the extra message not all passed?",
+      options: [
+        "An implicature: extra meaning that can be cancelled without contradiction.",
+        "An entailment: extra meaning that must hold whenever the sentence is true.",
+        "A paraphrase: a second sentence that means exactly the same as the first.",
+        "A deictic reference: meaning that depends on who speaks, where and when.",
+      ],
+      answer: 0,
+      why: [
+        "Correct: adding that all of them passed causes no contradiction, so not all passed was only implied. Implied meaning can be cancelled.",
+        "Not correct: an entailment cannot be cancelled, yet here the extra message was dropped without a clash.",
+        "Not correct: a paraphrase means the same as the original, and not all passed does not say what Some students passed says.",
+        "Not correct: deixis comes from words such as I or here. The extra message comes from how the sentence is used, not from such a word.",
+      ],
+    },
+    {
+      q: "Every student read a book has two readings: in one, all {{input.students}} students read the same book; in the other, each student read a different book. How many more distinct books does the second reading need than the first?",
+      compute: true,
+      options: [
+        "The number of books in the shared reading",
+        "The book-each total minus the shared book",
+        "The book-each total",
+        "The book-each total plus the shared book",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: {{alt.once}} is the number of books in the shared reading. The question asks for how many more the second reading needs.",
+        "Correct: the book-each reading needs {{input.students}} books and the shared reading needs {{shared}}, so it needs {{input.students}} minus {{shared}}, which is {{alt.right}} more.",
+        "Not correct: {{alt.each}} is the whole book-each total. The shared reading already supplies {{shared}} of those books, so the difference is smaller.",
+        "Not correct: {{alt.plus}} adds the shared book to the {{alt.each}} instead of taking it away.",
+      ],
+    },
+  ],
 };

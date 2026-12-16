@@ -1,4 +1,6 @@
-// 1.4.3 Rule-based systems and their limits.
+// 1.4.3 Rule-based systems and their limits. Plain data, no DOM.
+const T = String.raw;
+
 export const subject = {
   id: "u1-4-3",
   title: "Rule-based systems and their limits",
@@ -14,7 +16,7 @@ export const subject = {
       pitfalls: [
         {
           lead: "A simple rule hides a second rule.",
-          text: "The rule remove ing turns playing into play and running into run. Applied literally, running gives runn. A second rule for a doubled consonant is needed, and more rules follow.",
+          text: "The rule remove ing turns playing into play. Applied literally, running gives runn, not run. A second rule for a doubled consonant is needed, and more rules follow.",
         },
         {
           lead: "Order of rules matters.",
@@ -71,8 +73,8 @@ export const subject = {
       ],
       pitfalls: [
         {
-          lead: "Rules are precise but not complete.",
-          text: "They are often right when they fire and silent on many inputs. That is high precision with low recall, which is why coverage is the main limit.",
+          lead: "A rule trades precision against recall.",
+          text: "A narrow rule is usually right when it fires but silent on inputs its author never listed: high precision, low recall. A broad rule such as if good then positive fires on more inputs, negated ones included, so its precision falls. Either way coverage is the main limit.",
         },
       ],
       figure: "Sentence stream where each unseen case turns red, with a counter of rules needed rising per case.",
@@ -108,4 +110,200 @@ export const subject = {
       figure: "Two curves over the number of cases: rule effort rising linearly, learned model error falling with data.",
     },
   ],
+  // New site fields (the old site ignores them). Numbers and sentences are {{placeholders}} filled from app/src/subjects/u1-4-3.js.
+  intuition: {
+    text: T`A rule is an IF and a THEN written by hand. Type a sentence and watch each rule fire or stay silent. The rule if good then positive fires on "{{s.fine}}" and is right. It fires on "{{s.negated}}" too and is wrong, because it cannot see the not. Each exception like this needs one more rule.`,
+    figure: "Text box with a sample picker, then four numbered rule rows (plural, greeting, date, sentiment). Each row shows the IF and THEN, the word Fires or Silent, and what matched. When the text is a stored test sentence, a line gives its correct label and whether the sentiment rule was right.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Write the rule and the correct labels",
+        calc: T`rule: IF the text contains good THEN label it positive
+{{s.sentences.0}}: {{s.gold.0}}
+{{s.sentences.1}}: {{s.gold.1}}
+{{s.sentences.2}}: {{s.gold.2}}
+{{s.sentences.3}}: {{s.gold.3}}
+{{s.sentences.4}}: {{s.gold.4}}`,
+        why: "The correct label is what a person would write; the rule is scored against it.",
+      },
+      {
+        label: "Run the rule on each sentence",
+        calc: T`{{s.sentences.0}}: {{s.said.0}}
+{{s.sentences.1}}: {{s.said.1}}
+{{s.sentences.2}}: {{s.said.2}}
+{{s.sentences.3}}: {{s.said.3}}
+{{s.sentences.4}}: {{s.said.4}}`,
+        why: "The rule looks for the word good and nothing else, so it cannot see the not.",
+      },
+      {
+        label: "Sort the positive calls",
+        calc: T`right positive calls: {{tp}}
+wrong positive calls: {{fp}}
+missed positives: {{fn}}`,
+        why: "A wrong positive call lands on a negative sentence; a missed positive is a positive sentence the rule left silent.",
+      },
+      {
+        label: "Precision",
+        calc: T`$\text{precision}$ = {{tp}} / ({{tp}} + {{fp}}) = {{f.precision}}`,
+        why: "Of everything the rule called positive, this share was right.",
+      },
+      {
+        label: "Recall",
+        calc: T`$\text{recall}$ = {{tp}} / ({{tp}} + {{fn}}) = {{f.recall}}`,
+        why: "Of everything that really is positive, this share was found.",
+      },
+      {
+        label: "Coverage",
+        calc: T`$\text{coverage}$ = {{fired}} / {{n}} = {{f.coverage}}`,
+        why: "Coverage counts how often the rule answers at all, right or wrong.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "The rule is: if the text contains good, label it positive. It will be checked on {{n}} test sentences against their correct labels." },
+      { caption: "\"{{s.sentences.0}}\": the rule says {{s.said.0}}, the correct label is {{s.gold.0}}, so the rule is {{s.verdict.0}}. Wrong so far: {{running.1}}." },
+      { caption: "\"{{s.sentences.1}}\": the rule says {{s.said.1}}, the correct label is {{s.gold.1}}, so the rule is {{s.verdict.1}}. Wrong so far: {{running.2}}." },
+      { caption: "\"{{s.sentences.2}}\": the rule says {{s.said.2}}, the correct label is {{s.gold.2}}, so the rule is {{s.verdict.2}}. Wrong so far: {{running.3}}." },
+      { caption: "\"{{s.sentences.3}}\": the rule says {{s.said.3}}, the correct label is {{s.gold.3}}, so the rule is {{s.verdict.3}}. Wrong so far: {{running.4}}." },
+      { caption: "\"{{s.sentences.4}}\": the rule says {{s.said.4}}, the correct label is {{s.gold.4}}, so the rule is {{s.verdict.4}}. Wrong so far: {{running.5}}." },
+      { caption: "Score the rule: {{tp}} right positive calls, {{fp}} wrong, {{fn}} missed. Precision is {{f.precision}}, recall {{f.recall}}, coverage {{f.coverage}}." },
+    ],
+  },
+  check: [
+    {
+      q: "A rule says: if a review contains good, label it positive. Why does it fail on \"{{s.negated}}\"?",
+      options: [
+        "A rule is not allowed to test for a single word such as good.",
+        "The rule cannot see the negation, so each exception needs a new rule.",
+        "A rule-based system must be trained on labelled data before it runs.",
+        "Good is a stop word, so the rule never sees it in the sentence.",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: a rule can test any word. Testing good is what makes it fire, wrongly, on the negated sentence too.",
+        "Correct: good is in the sentence, so the rule says positive and never sees the not. Patching that case takes another rule, and so on.",
+        "Not correct: hand-written rules need no training data. They only run the IF and THEN their author wrote down.",
+        "Not correct: good is not a stop word, and the rule does see it. That is exactly why it fires on the negated sentence.",
+      ],
+    },
+    {
+      q: "The rule if good then positive calls {{fired}} of the {{n}} test sentences positive, and {{fp}} of those are really negative. Which score do those {{fp}} wrong calls lower?",
+      options: [
+        "Recall: the share of real positives that the rule finds.",
+        "Coverage: the share of sentences the rule answers at all.",
+        "Precision: the share of its positive calls that are right.",
+        "Nothing: the rule still finds every one of the real positives.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: recall asks how many real positives were found. The rule found {{tp}} of the {{realPos}}, so recall stays {{f.recall}}.",
+        "Not correct: coverage counts sentences the rule answers, right or wrong. It answered {{fired}} of {{n}}, which is {{f.coverage}}, whatever the labels are.",
+        "Correct: precision is {{tp}} right calls out of {{fired}} calls, which is {{f.precision}}. The {{fp}} wrong calls pull it down.",
+        "Not correct: finding every real positive only keeps recall at {{f.recall}}. The {{fp}} wrong positive calls still lower precision.",
+      ],
+    },
+    {
+      q: "Why did statistical models take over open-ended tasks such as judging the sentiment of free text?",
+      options: [
+        "They need no data at all, so they cost less to start than rules.",
+        "They stay fully readable, so each output traces to one written rule.",
+        "They never mislabel negated, slang or mixed-language sentences.",
+        "They learn patterns from many examples, so they reach unlisted cases.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: statistical models need large amounts of data. Rules are the approach that needs none.",
+        "Not correct: readability is a strength of rules. Learned models are usually harder to read, so this cannot explain why they took over.",
+        "Not correct: learned models still make mistakes on negation, slang and mixed language. They make fewer of them, but not none.",
+        "Correct: a model trained on many examples can handle sentences no author wrote a rule for, and that is where coverage limits rules.",
+      ],
+    },
+    {
+      q: "A gazetteer lists Kathmandu, Pokhara and Jordan as locations, and a system looks every word up in it. What happens on the sentence Jordan scored a goal?",
+      options: [
+        "It labels Jordan a location, because the lookup ignores the context.",
+        "It labels Jordan a person, because the sentence has a verb after it.",
+        "It leaves Jordan untagged, because the word starts the sentence.",
+        "It asks for training data, because names need a learned model.",
+      ],
+      answer: 0,
+      why: [
+        "Correct: Jordan is in the list, so the lookup tags it a location. Here it is a person, and a list cannot tell the two uses apart.",
+        "Not correct: a lookup does not read the verb, it only checks the word against the list. Using the verb would need extra rules.",
+        "Not correct: where the word sits in the sentence does not matter to a lookup. Jordan is in the list, so it gets a tag.",
+        "Not correct: a gazetteer is a hand-made list and needs no training data. Its weakness is context and names that are not listed.",
+      ],
+    },
+    {
+      q: "A rule says a word that ends in s is plural. The plural words are {{input.plural}} and the singular words are {{input.singular}}. What is the precision of the rule when it looks for plural words?",
+      compute: true,
+      options: [
+        "The share of the rule's plural calls that are wrong",
+        "The share of all words the rule handled correctly",
+        "The share of the rule's plural calls that are right",
+        "The share of real plural words the rule found",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: this is {{alt.fp}} wrong calls out of {{alt.fired}}, the error share, which is the opposite of precision.",
+        "Not correct: this is {{alt.right}} words out of {{alt.n}} handled correctly, which is accuracy. Precision looks only at the words the rule called plural.",
+        "Correct: the rule called {{alt.fired}} words plural and {{alt.tp}} of them are plural, so precision is {{alt.tp}} / {{alt.fired}} = {{f.alt.precision}}.",
+        "Not correct: this is recall, {{alt.tp}} of the {{alt.realPos}} real plural words. Precision divides by the words the rule called plural.",
+      ],
+    },
+  ],
+  trainer: {
+    question:
+      "Explain rule-based NLP systems. Give two examples, state their strengths and limitations, and say why statistical methods took over open-ended tasks.",
+    marks: 10,
+    parts: [
+      {
+        name: "Definition",
+        marks: 2,
+        answer:
+          "A rule-based system processes language with manually defined rules. Each rule is an IF condition on the text and a THEN action, and the system applies the rules in order.",
+        earn: "1 mark for hand-written rules. 1 mark for the IF condition and THEN action applied in order.",
+      },
+      {
+        name: "Examples",
+        marks: 2,
+        answer:
+          "If a word ends in s, classify it as plural. If a sentence contains hello or hi, classify it as a greeting. A regular expression for a date such as {{s.dateMatch}} is a rule over characters, and ELIZA replied to I am X with How long have you been X? by pattern matching.",
+        earn: "1 mark for each example, stated with its IF and THEN.",
+      },
+      {
+        name: "Strengths",
+        marks: 2,
+        answer:
+          "Rules are easy to interpret, need no training data, can be patched directly and suit narrow, well-defined domains such as dates, ids and form checks.",
+        earn: "1 mark for readability or needing no training data. 1 mark for a narrow-domain use.",
+      },
+      {
+        name: "Limitations",
+        marks: 3,
+        tex: T`\text{precision}=\dfrac{\text{TP}}{\text{TP}+\text{FP}},\qquad \text{recall}=\dfrac{\text{TP}}{\text{TP}+\text{FN}}`,
+        inWords: "precision asks how many of the rule's positive calls are right; recall asks how many of the real positives it finds.",
+        answer:
+          "Rules break on cases their author did not foresee. The rule if good then positive finds {{tp}} of the {{realPos}} real positives (recall {{f.recall}}) but also labels {{fp}} negative sentences positive, so its precision is only {{f.precision}}. Each exception needs another rule, rules begin to conflict and each language needs its own set. They also struggle with ambiguity (friendly ends in ly but is not an adverb), slang and mixed-language text.",
+        earn: "1 mark for failure on an unseen case, with an example. 1 mark for the cost: more rules, conflicts, a set per language. 1 mark for ambiguity, slang or mixed language.",
+      },
+      {
+        name: "Conclusion",
+        marks: 1,
+        answer:
+          "Statistical and neural models learn patterns from large corpora, adapt to new data and handle ambiguity through probabilities, so they took over open-ended tasks. Rules remain for narrow, regular tasks, often combined with a learned model.",
+        earn: "1 mark for learning from data replacing hand-written coverage, with rules kept for narrow tasks.",
+      },
+    ],
+    mistakes: [
+      "Calling rule-based systems obsolete: say statistics took over open-ended tasks and rules remain for narrow, regular ones.",
+      "Giving strengths but no limitations, or the reverse: the question asks for both.",
+      "Naming a limitation without a case: say that if good then positive fires on a negated sentence.",
+      "Saying rules are simply inaccurate: a narrow rule is often right when it fires, and the weakness is coverage and context.",
+      "Leaving out the order of rules: when two rules fire on the same word, say which one wins.",
+    ],
+  },
 };

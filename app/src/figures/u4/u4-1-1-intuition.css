@@ -1,0 +1,32 @@
+/* 4.1.1 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u411-stack { display: grid; gap: var(--sp-4); min-width: 0; }
+.u411 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u411-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+
+.u411-rows { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u411-row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 6rem; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u411-name { margin: 0; font-weight: var(--fw-strong); }
+.u411-word { margin-left: var(--sp-2); font-size: var(--fs-xs); font-weight: var(--fw-body); color: var(--ink-muted); }
+.u411-svg { display: block; width: 100%; height: var(--sp-4); }
+.u411-track { fill: var(--surface); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u411-fill { fill: var(--accent); }
+.u411-mid { stroke: var(--ink-muted); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.u411-val { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Axis ends under the bar column; the first column offset matches .u411-row. */
+.u411-scale { position: relative; height: 1.5rem; margin: 0 calc(6rem + var(--sp-2) + var(--sp-3)) 0 calc(9rem + var(--sp-2) + var(--sp-3)); font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-muted); }
+.u411-tick { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.u411-tick:first-child { transform: none; }
+.u411-tick:last-child { transform: translateX(-100%); }
+
+.u411-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Narrow screens: name and value share a line above the bar. */
+@media (max-width: 30rem) {
+  .u411-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .u411-svg { grid-column: 1 / -1; grid-row: 2; }
+  .u411-scale { margin: 0; }
+  /* Labels would collide: keep every other tick (0.001, 0.1, start, 100... via ends and centre). */
+  .u411-tick:nth-child(2), .u411-tick:nth-child(6) { display: none; }
+}

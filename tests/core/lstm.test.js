@@ -1,4 +1,4 @@
-// node:test for js/core/lstm.js. Expected values come from tests/reference/lstm.py (NumPy), one entry per
+// node:test for js/core/lstm.js. Expected values come from tests/fixtures/reference/lstm.json (NumPy), one entry per
 // case in tests/cases/lstm.json. Tolerance 1e-9. Infinity compares as null (the reference writes +-inf as null).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

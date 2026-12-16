@@ -1,4 +1,4 @@
-// node:test for js/core/mockexam.js. Expected: tests/reference/mockexam.py, one per case, tol 1e-9.
+// node:test for js/core/mockexam.js. Expected: tests/fixtures/reference/mockexam.json, one per case, tol 1e-9.
 // Seed invariants and real-pool checks need no reference.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -40,6 +40,11 @@ export const subject = {
       ],
       formula: T`\text{context}=(\hid{h_m},\ \cell{c_m})`,
       inWords: "the encoder's last hidden state and last cell state, copied to the decoder as its starting memory.",
+      symbols: [
+        { sym: "$\\text{context}$", means: "summary of the source sentence passed to the decoder" },
+        { sym: "$h_m$", means: "encoder's last hidden state, step m is the last input step" },
+        { sym: "$c_m$", means: "encoder's last cell state" },
+      ],
       figure: "Two inputs of different lengths, 5 tokens and 50, both squeeze into the same 8-slot vector; the slot count stays the same.",
       pitfalls: [
         {
@@ -78,6 +83,66 @@ export const subject = {
       ],
     },
     {
+      label: "Greedy decoding and beam search",
+      points: [
+        "Greedy decoding picks the likeliest token at each step: fast, but it cannot take back a choice.",
+        "Beam search of width k keeps the k best partial sentences and extends all of them.",
+        "A sentence scores the product of its token probabilities, or the sum of their logs.",
+        "Width 1 is greedy; width k costs about k times as much.",
+      ],
+      formula: T`\mathrm{score}(y)=\sum_{t=1}^{n}\ln P\!\left(y_t\mid y_{<t}\right)`,
+      inWords: "add up the log probability of every token the decoder chose; the beam keeps the k sentences with the highest total.",
+      symbols: [
+        { sym: "$\\mathrm{score}(y)$", means: "total log probability of the candidate sentence y" },
+        { sym: "$\\sum$", means: "add up the terms that follow" },
+        { sym: "$t$", means: "time step, the position in the sequence" },
+        { sym: "$n$", means: "number of tokens in the candidate" },
+        { sym: "$\\ln$", means: "natural logarithm" },
+        { sym: "$P$", means: "probability" },
+        { sym: "$y_t$", means: "token chosen at step t" },
+        { sym: "$y_{<t}$", means: "the tokens chosen before step t" },
+        { sym: "$\\mid$", means: "given, the condition that follows" },
+      ],
+      figure: "A tree of two steps: the greedy path in a solid line, and the k beams in dashed lines with their running probabilities.",
+    },
+    {
+      label: "A beam of 2 by hand",
+      points: [
+        "The first token is {{bw.t1.0}} ({{f.bm.p1.0}}) or {{bw.t1.1}} ({{f.bm.p1.1}}).",
+        "Greedy takes {{bw.t1.0}}, then {{bw.greedyTokens.1}}: {{f.bm.p1.0}} × {{f.bm.greedyP2}} = {{f.bm.greedyProb}}.",
+        "Beam 2 keeps both first tokens and scores all their continuations.",
+        "The best two are “{{bw.best.0}} {{bw.best.1}}” at {{f.bm.bestProb}} and “{{bw.second.0}} {{bw.second.1}}” at {{f.bm.secondProb}}.",
+        "Beam finds the likelier sentence: {{f.bm.bestProb}} is {{f.bm.ratio}} times {{f.bm.greedyProb}}.",
+      ],
+      figure: "A two-level table: first tokens with their probabilities, then the six continuations with their products; the kept two are marked.",
+      pitfalls: [
+        {
+          lead: "Beam search is not exact.",
+          text: "It prunes. A wider beam searches more, but nothing guarantees the most probable sentence.",
+        },
+      ],
+    },
+    {
+      label: "End of sequence and length",
+      points: [
+        "A hypothesis that produces <EOS> is finished and stops growing.",
+        "Every token multiplies in a probability below 1, so raw scores favour short outputs.",
+        "Here “{{bw.t1.0}} <EOS>” is finished at {{f.bm.eosProb}}; it stays in the beam beside unfinished sentences.",
+        "Length normalisation divides the log score by the length, which evens this out.",
+      ],
+      figure: "Two finished hypotheses of different lengths with their raw and per-token scores.",
+    },
+    {
+      label: "Exposure bias",
+      points: [
+        "In training the decoder reads the true previous token (teacher forcing).",
+        "At test time it reads its own previous output.",
+        "One early mistake then leaves it in a state training never showed, and errors can compound.",
+        "Scheduled sampling, mixing in the model's own tokens during training, narrows the gap.",
+      ],
+      figure: "Two decoder chains: the training chain with true tokens as inputs, the test chain with the model's own tokens, one wrong token in red.",
+    },
+    {
       label: "In code",
       points: [
         "The encoder module takes embedded inputs and returns only the final hidden and cell states.",
@@ -106,6 +171,160 @@ export const subject = {
       ],
       figure: "Six small icons each with an input row and a differently sized output row.",
     },
+    {
+      label: "Remember",
+      points: [
+        "Encoder, fixed-size context, decoder: only the final states cross over.",
+        "The context has 2 nₕ numbers whatever the input length: the bottleneck.",
+        "Teacher forcing in training, own tokens at test time: exposure bias.",
+        "Greedy takes the best token; beam search keeps k sentences and is not exact.",
+        "Raw scores favour short outputs; length normalisation corrects it.",
+      ],
+      figure: "A five-line summary card.",
+    },
+  ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u3-4-2.js.
+  // In template literals never write a dollar sign right before {{: the JS parser starts a substitution.
+  intuition: {
+    text: T`The encoder reads every input token, but hands the decoder only its final hidden state and cell state. With $n_h$ = {{nh}} that context holds {{nh}} + {{nh}} = {{ctxSize}} numbers, whether the input has {{shortInput}} tokens or {{longInput}}. So {{longInput}} tokens are squeezed into the same {{ctxSize}} numbers, and long inputs lose detail.`,
+    figure: "Two number boxes with sliders: hidden size and number of input tokens. Two bars on one scale: the input length changes with the tokens, the context vector stays at 2 n_h. Below them one row of round slots for the hidden state and one row of square slots for the cell state. The count of context numbers and the tokens per context number are printed. A second panel has a beam width control (1 to 3): a table per decoding step lists the scored sentences best first with kept or dropped, and a comparison table sets greedy against beam search.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Set the weights and the inputs",
+        calc: T`forget gate: $w_h$ = {{p.fh}}, $w_x$ = {{p.fx}}, bias {{p.fb}}
+input gate: $w_h$ = {{p.ih}}, $w_x$ = {{p.ix}}, bias {{p.ib}}
+candidate: $w_h$ = {{p.Ch}}, $w_x$ = {{p.Cx}}, bias {{p.Cb}}
+output gate: $w_h$ = {{p.oh}}, $w_x$ = {{p.ox}}, bias {{p.ob}}
+inputs: $x_1$ = {{xs.0}}, $x_2$ = {{xs.1}}, $x_3$ = {{xs.2}}
+start: $\hid{h_0}$ = {{h0}}, $\cell{C_0}$ = {{c0}}`,
+        why: "The encoder reads one token at a time and begins with empty memory.",
+      },
+      {
+        label: "Encoder step 1",
+        calc: T`$z$ = [{{enc.0.hPrev}}, {{enc.0.x}}]
+$f_1$ = {{f.enc.0.f}}   $i_1$ = {{f.enc.0.i}}   $\tilde C_1$ = {{f.enc.0.cand}}   $o_1$ = {{f.enc.0.o}}
+$\cell{C_1}$ = $f_1 C_0 + i_1 \tilde C_1$ = {{f.enc.0.c}}
+$\hid{h_1}$ = $o_1 \tanh(C_1)$ = {{f.enc.0.h}}`,
+        why: "The gates decide what to keep and what to write, then the output gate shows part of the cell as the hidden state.",
+      },
+      {
+        label: "Encoder steps 2 and 3",
+        calc: T`step 2 reads [{{f.enc.1.hPrev}}, {{enc.1.x}}]: $\cell{C_2}$ = {{f.enc.1.c}}, $\hid{h_2}$ = {{f.enc.1.h}}
+step 3 reads [{{f.enc.2.hPrev}}, {{enc.2.x}}]: $\cell{C_3}$ = {{f.enc.2.c}}, $\hid{h_3}$ = {{f.enc.2.h}}`,
+        why: "Each step reuses the same weights and overwrites the state with a new pair of the same size.",
+      },
+      {
+        label: "Keep the final states as the context",
+        calc: T`context = ($\hid{h_3}$, $\cell{C_3}$) = ({{f.ctxH}}, {{f.ctxC}})
+with $n_h$ = {{nh}}, the context has {{nh}} + {{nh}} = {{ctxSize}} numbers for {{shortInput}} tokens or {{longInput}}`,
+        why: "Only the last pair crosses to the decoder, so the context size depends on the hidden size, not on the input length.",
+      },
+      {
+        label: "Run the first decoder step",
+        calc: T`start from ({{f.ctxH}}, {{f.ctxC}}), input {{decX}}
+$f$ = {{f.dec.f}}   $i$ = {{f.dec.i}}   $\tilde C$ = {{f.dec.cand}}   $o$ = {{f.dec.o}}
+$\cell{C'_1}$ = $f\,C_3 + i\,\tilde C$ = {{f.dec.c}}
+$\hid{h'_1}$ = $o \tanh(C'_1)$ = {{f.dec.h}}`,
+        why: "The decoder uses the context as its starting memory and then steps like any LSTM.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Encoder step 1 reads the input {{xs.0}} from empty states and gets h1 = {{f.enc.0.h}} and C1 = {{f.enc.0.c}}." },
+      { caption: "Encoder step 2 receives that pair, reads {{xs.1}} and gets h2 = {{f.enc.1.h}} and C2 = {{f.enc.1.c}}. The per-step outputs are discarded." },
+      { caption: "Encoder step 3 reads {{xs.2}} and ends at h3 = {{f.enc.2.h}} and C3 = {{f.enc.2.c}}." },
+      { caption: "The final pair, h3 = {{f.ctxH}} and C3 = {{f.ctxC}}, becomes the context vector: {{ctxSize}} numbers, however many inputs there were." },
+      { caption: "The decoder starts from that context, reads {{decX}} and gets h'1 = {{f.dec.h}} and C'1 = {{f.dec.c}}." },
+      { caption: "A linear layer scores every vocabulary word from the decoder state, and the best word is the first output token." },
+      { caption: "That token, or the true token in training, is fed back as the input of decoder step 2, here {{decX2}}. With the state from step 1 it gives h'2 = {{f.dec2.h}} and C'2 = {{f.dec2.c}}; the loop ends at the end-of-sequence token." },
+    ],
+  },
+  check: [
+    {
+      q: "In an LSTM encoder-decoder, what does the encoder pass to the decoder?",
+      options: [
+        "Its per-step outputs, one for every input token that it has read.",
+        T`Its final hidden and cell states, which form the context vector.`,
+        "Only its first hidden state, since that holds the start of the input.",
+        "Its trained weights, copied so the decoder starts with the same knowledge.",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: the per-step outputs are usually discarded in the basic model, so they never reach the decoder.",
+        T`Correct: the final states $h_m$ and $c_m$ are the only bridge between the two networks.`,
+        "Not correct: the first state has seen only the first token, so it cannot summarise the input; the last state has read all of it.",
+        "Not correct: weights belong to each network and are not sent; what crosses over is the encoder's final state.",
+      ],
+    },
+    {
+      q: T`An LSTM encoder with $n_h$ = {{nh}} reads {{longInput}} tokens. How many numbers are in the context vector $(h_m, c_m)$?`,
+      options: [
+        "{{lenTimesNh}}: {{nh}} numbers for each of the {{longInput}} tokens",
+        "{{nh}}: the hidden state alone, with no cell state",
+        "{{lenTimesCtx}}: {{ctxSize}} numbers for each of the {{longInput}} tokens",
+        "{{ctxSize}}: {{nh}} + {{nh}}, the same as for an input of {{shortInput}} tokens",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: that would keep {{nh}} numbers per token, but the encoder overwrites one state of fixed size at every step.",
+        "Not correct: for an LSTM the cell state is part of the context, so the hidden state alone is only half of it.",
+        "Not correct: the context is one pair of states, not one pair per token, so it does not grow with the {{longInput}} tokens.",
+        "Correct: {{nh}} hidden numbers plus {{nh}} cell numbers make {{ctxSize}}, whatever the input length. That fixed size is the bottleneck.",
+      ],
+    },
+    {
+      q: "How does the decoder begin generating the output sequence?",
+      options: [
+        T`With the context $(h_m, c_m)$ as its starting memory and a start token as input.`,
+        "With zero hidden and cell states and the first source token as its input.",
+        "With the encoder's last output vector and the last source token as input.",
+        "With a weighted blend of all the encoder states, chosen by attention.",
+      ],
+      answer: 0,
+      why: [
+        "Correct: the context is the decoder's initial state, and the start token is its input at step 1.",
+        "Not correct: zero states would throw away everything the encoder read, and the first decoder input is the start token, not the first source token.",
+        "Not correct: the per-step encoder outputs are discarded, and the decoder's first input is the start token, not the last source token.",
+        "Not correct: attention is the later fix for the bottleneck; the basic model passes just the final states.",
+      ],
+    },
+    {
+      q: "What is the bottleneck problem of the basic encoder-decoder model?",
+      options: [
+        "The decoder can produce only one output token, because it gets one vector.",
+        "The encoder can read only inputs that are exactly as long as the output.",
+        "A fixed-size vector holds the whole input, so long inputs lose detail.",
+        "Teacher forcing cannot be used when the encoder and decoder are LSTMs.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: the decoder unrolls that one vector into a whole sequence, one token per step, until it writes the end token.",
+        "Not correct: input and output lengths can differ, which is a main use of the model, so length matching is not the bottleneck.",
+        "Correct: the context has the same {{ctxSize}} numbers for any input, so the start of a long input is the first thing lost. Attention, covered in Unit 4, lets the decoder look back.",
+        "Not correct: teacher forcing works with LSTM decoders; it only means feeding the true previous token during training.",
+      ],
+    },
+    {
+      q: T`A scalar LSTM has (hidden weight, input weight) pairs of ({{p.fh}}, {{p.fx}}) for the forget gate, ({{p.ih}}, {{p.ix}}) for the input gate, ({{p.Ch}}, {{p.Cx}}) for the candidate and ({{p.oh}}, {{p.ox}}) for the output gate, and every bias is {{p.fb}}. It reads $x_1$ = {{input.x}} from zero hidden and cell states. What is $h_1$?`,
+      compute: true,
+      options: [
+        T`$o_1 \tanh(C_1)$, the output gate times the squashed cell state`,
+        T`$o_1 C_1$, the output gate times the cell state without tanh`,
+        T`$C_1$, the cell state itself, which is the long-term memory`,
+        T`$\tilde C_1$, the candidate on its own, before any gate scales it`,
+      ],
+      answer: 0,
+      why: [
+        T`Correct: $i_1$ = {{f.alt.i}} and $\tilde C_1$ = {{f.alt.cand}} give $C_1$ = {{f.alt.c}}, because the forget gate multiplies $C_0$ = {{f.alt.cPrev}}. Then $h_1$ = {{f.alt.o}} times tanh({{f.alt.c}}) = {{f.alt.h}}.`,
+        T`Not correct: this multiplies the output gate {{f.alt.o}} by $C_1$ = {{f.alt.c}} and skips the tanh, so it gives {{f.alt.oTimesC}} instead of {{f.alt.h}}.`,
+        T`Not correct: {{f.alt.c}} is the cell state $C_1$, the long-term memory. The hidden state passes it through tanh and the output gate first.`,
+        T`Not correct: {{f.alt.cand}} is the candidate $\tilde C_1$, before the input gate and the output gate scale it.`,
+      ],
+    },
   ],
   exam: [
     {
@@ -116,19 +335,19 @@ export const subject = {
           ask: "Describe the three components and what each does.",
           marks: 4,
           answer:
-            "The encoder reads the input one token at a time, updating its hidden and cell states, and ignores its per-step outputs. The context vector, the final hidden and cell states, is the only bridge between the two networks and summarises the whole input in a fixed-size vector. The decoder starts from that vector with a start token and generates the output one token at a time until it produces the end-of-sequence token.",
+            "1 mark: the encoder reads the input one token at a time, updating its hidden and cell states, and ignores its per-step outputs. 1 mark: the context vector, the final hidden and cell states, is the only bridge between the two networks and summarises the whole input in a fixed-size vector. 1 mark: the decoder starts from that vector with a start token and generates the output one token at a time. 1 mark: it stops when it produces the end-of-sequence token.",
         },
         {
           ask: "Explain training with teacher forcing and use at test time.",
           marks: 3,
           answer:
-            "Training minimises cross-entropy over the target tokens. With teacher forcing the decoder receives the true previous token as input, which speeds convergence. At test time there is no ground truth, so the decoder feeds back its own previous prediction.",
+            "1 mark: training minimises cross-entropy over the target tokens. 1 mark: with teacher forcing the decoder receives the true previous token as input, which speeds convergence. 1 mark: at test time there is no ground truth, so the decoder feeds back its own previous prediction.",
         },
         {
           ask: "Explain the bottleneck problem and how it was addressed.",
           marks: 3,
           answer:
-            "Compressing the whole input into one fixed-length vector loses information on long inputs, since the network struggles to remember the start by the time it reaches the end. The attention mechanism, for example Bahdanau attention, lets the decoder look back at specific encoder positions instead of using one vector.",
+            "1 mark: compressing the whole input into one fixed-length vector loses information on long inputs. 1 mark: the network struggles to remember the start by the time it reaches the end. 1 mark: the attention mechanism, for example Bahdanau attention, lets the decoder look back at specific encoder positions instead of using one vector.",
         },
       ],
     },
@@ -140,29 +359,90 @@ export const subject = {
           ask: "Explain what the context vector is and why its size does not depend on the input length.",
           marks: 2,
           answer:
-            "It is the encoder's final hidden and cell state, passed to the decoder as its starting memory. Each step overwrites the state at a fixed size, so the final state has 2 nₕ numbers however many tokens were read.",
+            "1 mark: it is the encoder's final hidden and cell state, passed to the decoder as its starting memory. 1 mark: each step overwrites the state at a fixed size, so the final state has 2 nₕ numbers however many tokens were read.",
         },
         {
           ask: "Compute the encoder states (h₁, C₁), (h₂, C₂) and (h₃, C₃).",
           marks: 4,
           answer:
-            "Step 1, [0, 1]: f 0.7311, i 0.6225, C̃ 0.7616, o 0.6225, giving C₁ = 0.4741 and h₁ = 0.2748. Step 2, [0.2748, −1]: f 0.2968, i 0.4439, C̃ −0.6201, o 0.4103, giving C₂ = −0.1346 and h₂ = −0.0549. Step 3, [−0.0549, 0.5]: f 0.6160, i 0.5486, C̃ 0.4179, o 0.5554, giving C₃ = 0.1463 and h₃ = 0.0807.",
+            "1 mark: step 1, [0, 1]: f 0.7311, i 0.6225, C̃ 0.7616, o 0.6225, giving C₁ = 0.4741 and h₁ = 0.2748. 2 marks: step 2, [0.2748, −1]: f 0.2968, i 0.4439, C̃ −0.6201, o 0.4103, giving C₂ = −0.1346 and h₂ = −0.0549. 1 mark: step 3, [−0.0549, 0.5]: f 0.6160, i 0.5486, C̃ 0.4179, o 0.5554, giving C₃ = 0.1463 and h₃ = 0.0807.",
+          check: {
+            label: "Encoder hidden and cell state after each of the three steps (6 numbers)",
+            expectedKey: "encStates",
+            steps: [
+              "Each step reads [previous hidden state, input]. Work out the forget, input, candidate and output values first.",
+              "Then $C$ = $f\\,C_{t-1}$ + $i\\,\\tilde C$ and $h$ = $o \\tanh(C)$. Step 1 gives $C_1$ = {{f.enc.0.c}} and $h_1$ = {{f.enc.0.h}}; list h then C for each step.",
+            ],
+          },
         },
         {
           ask: "State the context vector and compute the decoder's first state for input 0.5.",
           marks: 2,
           answer:
-            "The context is (h₃, C₃) = (0.0807, 0.1463). Decoder step, [0.0807, 0.5]: f 0.6319, i 0.5819, C̃ 0.5232, o 0.5721, giving C′₁ = 0.3969 and h′₁ = 0.2159. Adding the rounded products gives 0.3970, within tolerance.",
+            "1 mark: the context is (h₃, C₃) = (0.0807, 0.1463). 1 mark: decoder step, [0.0807, 0.5]: f 0.6319, i 0.5819, C̃ 0.5232, o 0.5721, giving C′₁ = 0.3969 and h′₁ = 0.2159. Adding the rounded products gives 0.3970, within 0.001 of the exact 0.3969.",
+          check: {
+            label: "Context hidden and cell state, then decoder hidden and cell state (4 numbers)",
+            expectedKey: "ctxDec",
+            steps: [
+              "The context is the encoder's last pair: hidden state {{f.ctxH}} and cell state {{f.ctxC}}.",
+              "Run one more step from that pair with input {{decX}}; give h′₁ before C′₁.",
+            ],
+          },
         },
         {
           ask: "How many numbers are in the context vector when nₕ = 4, for an input of 5 tokens and of 50 tokens?",
           marks: 2,
-          answer: "8 numbers in both cases: 4 for the hidden state and 4 for the cell state. The length of the input does not change it.",
+          answer: "1 mark: 4 for the hidden state and 4 for the cell state, so 8 numbers. 1 mark: the same 8 for 5 tokens and for 50; the length of the input does not change it.",
+          check: {
+            label: "Numbers in the context vector",
+            expectedKey: "ctxSize",
+            steps: ["Hidden state {{nh}} numbers plus cell state {{nh}} numbers."],
+          },
+        },
+      ],
+    },
+    {
+      title: "Greedy decoding and beam search",
+      prompt:
+        "Explain greedy decoding, beam search, the end-of-sequence token and exposure bias. A decoder gives the first token “I” with probability 0.6 and “We” with 0.4. After “I” it gives “am” 0.4, “was” 0.35 and <EOS> 0.25. After “We” it gives “are” 0.9, “were” 0.06 and <EOS> 0.04. Decode two tokens greedily and with beam width 2, and compare. (10 marks)",
+      parts: [
+        {
+          ask: "Explain greedy decoding, beam search, the role of <EOS> and exposure bias.",
+          marks: 4,
+          answer:
+            "1 mark: greedy decoding takes the most likely token at every step and cannot undo an early choice. 1 mark: beam search keeps the k best partial sentences at each step and extends all of them; width 1 is greedy. 1 mark: a hypothesis that produces <EOS> is finished and stops growing; raw scores favour short outputs, so length normalisation is often used. 1 mark: exposure bias is that training feeds the true previous token but test time feeds the model's own, so an early mistake leads to states training never showed.",
+        },
+        {
+          ask: "Compute the probability of the greedy sentence.",
+          marks: 2,
+          answer: "1 mark: greedy takes “I” (0.6) then “am” (0.4). 1 mark: 0.6 × 0.4 = {{f.bm.greedyProb}}.",
+          check: { label: "Probability of the greedy sentence (1 number)", expectedKey: "greedyProb", steps: ["Multiply the best first token, {{f.bm.p1.0}}, by the best token after it, {{f.bm.greedyP2}}."] },
+        },
+        {
+          ask: "With beam width 2, give the probabilities of the two sentences kept after the second step.",
+          marks: 2,
+          answer: "1 mark: both first tokens are kept; “We are” = 0.4 × 0.9 = {{f.bm.bestProb}} and “I am” = 0.6 × 0.4 = {{f.bm.secondProb}}. 1 mark: the other continuations are lower: “I was” {{f.bm.thirdProb}}, “I <EOS>” {{f.bm.eosProb}}.",
+          check: { label: "The two kept sentences, best first (2 numbers)", expectedKey: "beamTwo", steps: ["Multiply each first-token probability by each continuation, then keep the two largest products."] },
+        },
+        {
+          ask: "How many times as probable is the beam answer as the greedy answer?",
+          marks: 2,
+          answer: "1 mark: the beam answer is “We are” at {{f.bm.bestProb}}. 1 mark: {{f.bm.bestProb}} / {{f.bm.greedyProb}} = {{f.bm.ratio}}, so beam found the likelier sentence.",
+          check: { label: "Ratio of beam to greedy probability (1 number)", expectedKey: "beamRatio", steps: ["Divide the best beam probability by the greedy probability."] },
         },
       ],
     },
   ],
   data: {
+    decode: {
+      table: {
+        "": { I: 0.6, We: 0.4 },
+        I: { am: 0.4, was: 0.35, "<EOS>": 0.25 },
+        We: { are: 0.9, were: 0.06, "<EOS>": 0.04 },
+      },
+      k: 2,
+      maxLen: 2,
+    },
     encoder: {
       p: { fh: 0.5, fx: 1, fb: 0, ih: 1, ix: 0.5, ib: 0, Ch: 1, Cx: 1, Cb: 0, oh: 0.5, ox: 0.5, ob: 0 },
       xs: [1, -1, 0.5],
@@ -197,6 +477,8 @@ export const subject = {
       "decoder.step": "lstmScalarRun(data.encoder.p, [decoder.xs[0]], context.h, context.c)[0] -> h 0.2159, c 0.3969",
       "decoder.second": "lstmScalarRun(data.encoder.p, decoder.xs, context.h, context.c)[1] -> h 0.4513, c 0.8616",
       "context.size": "2 * context.nh, the same for context.shortInput and context.longInput",
+      "decode.greedy": "greedyDecode(table, maxLen) from js/core/decoding.js: I am, 0.6 * 0.4 = 0.24",
+      "decode.beam": "beamSearch(table, k, maxLen): kept after step 2 are We are 0.36 and I am 0.24; ratio 0.36 / 0.24 = 1.5",
     },
   },
 };

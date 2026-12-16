@@ -1,4 +1,6 @@
 // 6.1.4 In-context learning. Plain data, no DOM. Theory, pitfalls and one exam item; budget arithmetic only.
+const T = String.raw;
+
 export const subject = {
   id: "u6-1-4",
   title: "In-context learning",
@@ -27,7 +29,7 @@ export const subject = {
       points: [
         "Brown et al. (2020) evaluated GPT-3 in zero-shot, one-shot and few-shot settings.",
         "Performance often improved as examples were added and as the model grew; the trend is qualitative, not exact scores.",
-        "Large causal models can pick up a pattern from the prompt, which is why prompting works on them at all.",
+        "Large causal models can often pick up a pattern from the prompt.",
       ],
       figure: "Line chart with three curves for small, medium and large models, accuracy rising with the number of examples, the largest model steepest.",
     },
@@ -43,7 +45,7 @@ export const subject = {
     {
       label: "In-context learning against fine-tuning",
       points: [
-        "ICL changes no weights, needs only a few examples, costs nothing to set up and forgets after the call, but spends tokens on every request.",
+        "ICL changes no weights, needs only a few examples, costs little to set up and forgets after the call, but spends tokens on every request.",
         "Fine-tuning changes weights, needs more data and training, costs more up front and persists.",
         "A fine-tuned model then needs fewer prompt tokens per call.",
       ],
@@ -53,7 +55,7 @@ export const subject = {
       label: "Limits",
       points: [
         "ICL is bounded by the context window.",
-        "With a 4,096-token window, 30 instruction tokens, a 20-token query, 200 tokens reserved for the answer and 25-token examples, at most 153 examples fit.",
+        "With a 4096-token window, 30 instruction tokens, a 20-token query, 200 tokens reserved for the answer and 25-token examples, at most 153 examples fit.",
         "Results are also sensitive to which examples are chosen and in what order, and the effect does not persist.",
       ],
       figure: "Context-window bar filled by instructions, examples and query; the leftover gap marked as answer space; an order-swap button reshuffles examples and a result badge flickers.",
@@ -77,6 +79,43 @@ export const subject = {
       ],
       figure: "Attention arrows from the query's last token back to the example outputs, thick on the matching label words, with the resulting probability bar shifting.",
     },
+    {
+      label: "How many examples fit",
+      points: [
+        "The window must hold the instructions, the examples and the query, and leave room for the answer.",
+        "Take the window, remove the fixed parts and the reserve, divide by one example and round down.",
+        "The largest count is a ceiling, not a target: a few varied examples usually work better than a full window.",
+      ],
+      formula: T`k_{\max}=\text{floor}\!\left(\dfrac{W-n_{\text{instr}}-n_{\text{query}}-n_{\text{reserve}}}{n_{\text{example}}}\right)`,
+      inWords: "remove everything that is not an example from the window, then count how many whole examples fit in what is left.",
+      symbols: [
+        { sym: T`$k_{\max}$`, means: "largest number of examples that fits" },
+        { sym: T`$W$`, means: "size of the context window in tokens" },
+        { sym: T`$n_{\text{instr}}$`, means: "tokens in the instructions" },
+        { sym: T`$n_{\text{query}}$`, means: "tokens in the new input to answer" },
+        { sym: T`$n_{\text{reserve}}$`, means: "tokens kept free for the model's answer" },
+        { sym: T`$n_{\text{example}}$`, means: "tokens in one example" },
+        { sym: T`$\text{floor}$`, means: "round down to the whole number below" },
+      ],
+      figure: "A window bar with the instruction, query and reserve blocks fixed, and example blocks filling the space between until one more would overflow.",
+      pitfalls: [
+        {
+          lead: "Round down, never up",
+          text: "Room for part of an example is not room for an example. The count is always the whole number below the division.",
+        },
+      ],
+    },
+    {
+      label: "Remember",
+      points: [
+        "In-context learning changes the input, never the weights.",
+        "What the model picks up lasts for one call; send the examples again.",
+        "Examples mostly show the task: label set, input style and answer format.",
+        "Each example costs tokens on every call, and the window caps how many fit.",
+        "Fine-tuning changes weights and persists; ICL is the cheap first try.",
+      ],
+      figure: "A short checklist card.",
+    },
   ],
   exam: [
     {
@@ -87,23 +126,170 @@ export const subject = {
         {
           ask: "Define in-context learning and say what changes.",
           marks: 1,
-          answer: "The model uses instructions and examples in the prompt to do the task; no weights change, only the input.",
+          answer: "1 mark: the model uses instructions and examples in the prompt to do the task, and no weights change, only the input.",
         },
         {
           ask: "Give three differences from fine-tuning.",
           marks: 3,
-          answer: "ICL: no weight update, a handful of examples, nothing persists, tokens spent on every call. Fine-tuning: weights are updated on a labelled set, more data and compute up front, the change persists, and each call needs a shorter prompt. Marks: 1 each for weights, data and cost, and persistence.",
+          answer: "1 mark: weights. ICL updates none; fine-tuning updates them on a labelled set. 1 mark: data and cost. ICL needs a handful of examples and no training; fine-tuning needs more data and compute up front. 1 mark: persistence and tokens. ICL lasts one call and spends tokens on every call; the fine-tuned change persists and each call needs a shorter prompt.",
         },
         {
           ask: "Recommend one and say why.",
           marks: 1,
-          answer: "Start with few-shot ICL: it is fastest and cheapest to test with a few labelled tickets. Move to fine-tuning if volume is high, labels are subtle and per-call token cost or accuracy needs it.",
+          answer: "1 mark: start with few-shot ICL because it is fastest and cheapest to test with a few labelled tickets, and move to fine-tuning if volume is high, labels are subtle and token cost or accuracy needs it.",
         },
+      ],
+    },
+  ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u6-1-4.js.
+  intuition: {
+    text: "The window holds {{window}} tokens. Instructions take {{instr}}, the query {{query}} and {{reserve}} stay free for the answer, so examples of {{example}} tokens each share the {{room}} tokens left: {{fit}} fit. Move the two sliders to see the count change. The weights never change: in the toy model, {{k}} examples lift Negative from {{f.p0.2}} to {{f.p4.2}}.",
+    figure:
+      "Two sliders: the number of examples and the window size. A prompt stack of the instruction, the examples and the query against the window, a line with the prompt tokens, the room and the largest number of examples that fits, and a table of the toy class probabilities.",
+  },
+  workItOut: {
+    kind: "walk",
+    steps: [
+      {
+        label: "State what the examples change",
+        calc: "The weights before the prompt: fixed.\nThe weights after the prompt: the same.\nWhat differs: the input now carries {{k}} examples, so it is {{extra}} tokens longer.",
+        why: "In-context learning changes only the input. Nothing is trained and nothing is stored.",
+      },
+      {
+        label: "List the budget",
+        calc: "window: {{window}} tokens\ninstructions: {{instr}} tokens\nquery: {{query}} tokens\nkept for the answer: {{reserve}} tokens\none example: {{example}} tokens",
+        why: "Every part of the prompt is counted in tokens, and the answer needs room too.",
+      },
+      {
+        label: "Find the room for examples",
+        calc: "{{window}} − {{instr}} − {{query}} − {{reserve}} = {{room}} tokens",
+        why: "Take the fixed parts and the reserve out of the window; what is left is for examples only.",
+      },
+      {
+        label: "Count the examples that fit",
+        calc: "{{room}} / {{example}} = {{s.fitExact}}\nRound down: {{fit}} examples.",
+        why: "Only whole examples can be sent, so the division is rounded down, never up.",
+      },
+      {
+        label: "Check the fit",
+        calc: "{{fit}} × {{example}} = {{used}} tokens used by examples\n{{room}} − {{used}} = {{left}} tokens left over",
+        why: "The leftover is smaller than one example, so one more would overflow the window.",
+      },
+      {
+        label: "Weigh the examples against fine-tuning",
+        calc: "With {{k}} examples each call sends {{few}} tokens; a fine-tuned model sends {{zero}}.\nExtra per call: {{extra}} tokens, so over {{calls}} calls: {{callsExtra}} tokens.",
+        why: "In-context learning pays for its examples on every call. Fine-tuning pays once, up front, and often needs a shorter prompt afterwards.",
+      },
+      {
+        label: "Read the toy pattern",
+        calc: "no examples: Negative {{f.p0.2}}, rambling {{f.p0.3}}\n{{k}} examples: Negative {{f.p4.2}}, rambling {{f.p4.3}}",
+        why: "The toy model is hand-made; read only the direction: the examples show the answer format and the label set.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Put {{k}} labelled examples in the prompt, {{example}} tokens each: {{exTotal}} tokens before the query." },
+      { caption: "The examples show the label set, the input style and the one-word answer format. The labels given are {{s.demoLabels}}." },
+      { caption: "Add the new query of {{query}} tokens. With the {{instr}} instruction tokens, the prompt is {{few}} tokens." },
+      { caption: "The model reads all {{few}} tokens. It is the same model with the same weights: only the input is longer." },
+      { caption: "The toy model now puts Negative at {{f.p4.2}} and rambling at {{f.p4.3}}; with no examples they were {{f.p0.2}} and {{f.p0.3}}." },
+      { caption: "The next call has no examples, so Negative is back to {{f.p0.2}}. To keep the effect the examples must be sent again, at {{extra}} extra tokens per call." },
+    ],
+  },
+  check: [
+    {
+      q: "A few-shot prompt carries {{k}} labelled examples and the model now answers in the right format. What changed inside the model?",
+      options: [
+        "A few of its weights were adjusted by the examples",
+        "Nothing: its weights are the same; the input differs",
+        "Its training data was extended with these examples",
+        "A small adapter was trained and then attached to it",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: no gradient step happens when a prompt is read, so no weight moves.",
+        "Correct: the same weights give a different answer because the input is {{extra}} tokens longer. Nothing is trained.",
+        "Not correct: the examples are context for one call, not training data.",
+        "Not correct: attaching an adapter is fine-tuning. Reading a prompt trains nothing.",
+      ],
+    },
+    {
+      q: "A team gets good answers with {{k}} examples in the prompt. The next request is sent without them. What should they expect?",
+      options: [
+        "The model remembers the examples and answers as before",
+        "The weights were updated, so the improvement is kept",
+        "The request fails until the model has been fine-tuned",
+        "Default behaviour returns; the examples must be sent again",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: a model keeps nothing between calls. The examples were context for one call only.",
+        "Not correct: no weights changed in the first call, so there is no improvement to keep.",
+        "Not correct: the model answers any prompt. The answer is just back to its default.",
+        "Correct: in the toy model, rambling returns from {{f.p4.3}} to {{f.p0.3}} without the examples. Sending them again costs {{extra}} tokens per call.",
+      ],
+    },
+    {
+      q: "Some examples in a prompt have a wrong label, yet the model still follows the pattern. What do examples often teach most?",
+      options: [
+        "Fresh facts that explain why each given label is correct",
+        "A new set of weights tuned for this one task alone",
+        "What the task looks like: its labels, inputs and format",
+        "Which words the model should leave out of later answers",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: the examples rarely add facts. The model's knowledge comes from training.",
+        "Not correct: no weights are produced. The prompt only conditions the next-token probabilities.",
+        "Correct: the examples often tell the model the shape of the task. In the toy model, the rambling class falls from {{f.p0.3}} to {{f.p4.3}} once the format is shown.",
+        "Not correct: examples show what an answer looks like, not words to remove.",
+      ],
+    },
+    {
+      q: "A team fills the window with all {{fit}} examples that fit, yet the results change when the example order changes. What is the best conclusion?",
+      options: [
+        "Order and choice matter, so test a few good examples",
+        "A full window guarantees stable results every time",
+        "The model has memorised the order of the examples",
+        "Fine-tuning has quietly started inside the model",
+      ],
+      answer: 0,
+      why: [
+        "Correct: results are sensitive to which examples are chosen and in what order. A few varied examples checked on held-out cases are safer than a full window.",
+        "Not correct: more examples use more of the {{room}} tokens but guarantee nothing about stability.",
+        "Not correct: nothing is memorised. The order simply conditions the next-token probabilities differently.",
+        "Not correct: no weights move when a prompt is read.",
+      ],
+    },
+    {
+      q: "A window holds {{input.window}} tokens. Instructions take {{input.instructions}}, the query {{input.query}} and {{input.reserve}} stay free for the answer. One example takes {{input.example}} tokens. How many examples fit?",
+      compute: true,
+      options: [
+        "Leave the reserve out of the sum, then divide and round down",
+        "Divide the whole window by the size of one example",
+        "Remove instructions, query and reserve, divide, then round down",
+        "Remove instructions, query and reserve, divide, then round up",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: {{alt.noReserve}} forgets the reserve. The answer needs room too, so it comes out of the window first.",
+        "Not correct: {{alt.wholeWindow}} divides the whole window, but the instructions, query and reserve take space before any example.",
+        "Correct: ({{input.window}} − {{input.instructions}} − {{input.query}} − {{input.reserve}}) / {{input.example}} = {{s.altExact}}, rounded down: {{alt.right}}.",
+        "Not correct: {{alt.roundUp}} examples would use {{alt.roundUpUsed}} tokens with the reserve, over the {{input.window}} window. Round down.",
       ],
     },
   ],
   data: {
     budget: { window: 4096, instructions: 30, query: 20, reserve: 200, example: 25 },
+    // Toy classifier (lm.js promptLogits): demos are class indices 0..2, shown in order.
+    toy: { query: "The battery died after one hour.", demos: [0, 1, 0, 2] },
+    // Window slider for the Intuition figure.
+    windows: { min: 256, max: 8192, step: 256 },
+    // Fine-tuning comparison: calls sent with the same prompt.
+    calls: 1000,
+    // Compute question input. It is not the worked example.
+    examples: { compute: { window: 1024, instructions: 50, example: 40, query: 30, reserve: 200 } },
     computed: {
       maxExamples: "floor((4096 - 30 - 20 - 200) / 25) = 153",
     },

@@ -122,7 +122,7 @@ export function map332() {
     "0.6617": one.ic,
     "1.4390": one.c,
     "0.6068": one.h,
-    "0.9774": Number(fmt(one.o, 4)) * Number(fmt(one.c, 4)), // the hand-rounded product, as the page prints it
+    "0.9773": one.o * one.c, // exact product 0.977349
     "0.3487": path.longLstm,
     "0.0010": path.longRnn,
     "0.9051": one.cand,

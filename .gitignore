@@ -6,3 +6,6 @@ test-results/
 playwright-report/
 notes/raw/
 class_materials/
+dist/
+.vitest/
+.superpowers/

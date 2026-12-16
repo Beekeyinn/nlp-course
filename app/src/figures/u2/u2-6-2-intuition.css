@@ -1,0 +1,34 @@
+/* 2.6.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u262 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u262-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.u262-label { font-weight: var(--fw-strong); }
+.u262-range { flex: 1 1 12rem; min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
+.u262-num {
+  width: 6rem;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Border thickness and the message carry the error, not hue. */
+.u262-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u262-error { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+.u262-mix { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-muted); font-size: var(--fs-s); }
+
+.u262-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--sp-3); }
+.u262-col { min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u262-name { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); }
+
+.u262-bars { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u262-bar { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 4.5rem; align-items: center; gap: var(--sp-2); }
+.u262-key { font-size: var(--fs-s); color: var(--ink-muted); overflow-wrap: anywhere; }
+.u262-svg { display: block; width: 100%; height: var(--sp-4); }
+.u262-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u262-fill { fill: var(--accent); }
+.u262-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+.u262-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

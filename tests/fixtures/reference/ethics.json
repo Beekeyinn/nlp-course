@@ -1,0 +1,640 @@
+{
+  "association": {
+    "engineer-default": 0.8599051667931067,
+    "nurse-default": -0.9172939506290124,
+    "word-equal-both-sides": -1
+  },
+  "clusterGap": {
+    "occupations-debiased": 0.6775974591513032,
+    "occupations-default": 0.9292048045888289,
+    "single-group-undefined": null
+  },
+  "co2Kg": {
+    "hydro-30": 154.8288,
+    "world-450": 2322.432,
+    "zero-energy": 0
+  },
+  "cosine": {
+    "exam-a-b": 0.5962847939999439,
+    "opposite": -1,
+    "same-direction": 1,
+    "zero-vector-undefined": null
+  },
+  "debias": {
+    "oblique-2d": [
+      [
+        2.220446049250313e-16,
+        2.220446049250313e-16
+      ],
+      [
+        1.0000000000000002,
+        -0.9999999999999998
+      ],
+      [
+        -1.9999999999999998,
+        2
+      ]
+    ],
+    "occupations-default": [
+      [
+        0,
+        0.9,
+        0.1,
+        0.5
+      ],
+      [
+        0,
+        0.8,
+        0,
+        0.2
+      ],
+      [
+        0,
+        0.9,
+        0.2,
+        0.4
+      ],
+      [
+        0,
+        0.1,
+        0.9,
+        0.3
+      ],
+      [
+        0,
+        0,
+        0.8,
+        0.1
+      ],
+      [
+        0,
+        0.2,
+        0.7,
+        0.2
+      ]
+    ]
+  },
+  "dot": {
+    "basic": 12,
+    "orthogonal": 0
+  },
+  "fairnessGaps": {
+    "exam-example": {
+      "accuracyGap": -0.08000000000000007,
+      "demographicParity": 0.24000000000000002,
+      "disparateImpact": 0.39999999999999997,
+      "equalOpportunity": 0.19999999999999996,
+      "equalisedOdds": 0.19999999999999996,
+      "fprGap": 0.14285714285714288,
+      "predictiveParity": 0
+    },
+    "perfect-base-differs": {
+      "accuracyGap": 0,
+      "demographicParity": 0.3,
+      "disparateImpact": 0.4,
+      "equalOpportunity": 0,
+      "equalisedOdds": 0,
+      "fprGap": 0,
+      "predictiveParity": 0
+    },
+    "same-base-unequal-errors": {
+      "accuracyGap": 0.20000000000000007,
+      "demographicParity": 0,
+      "disparateImpact": 1,
+      "equalOpportunity": 0.20000000000000007,
+      "equalisedOdds": 0.20000000000000007,
+      "fprGap": -0.2,
+      "predictiveParity": 0.20000000000000007
+    },
+    "selection-zero-both-undefined-di": {
+      "accuracyGap": -0.19999999999999996,
+      "demographicParity": 0,
+      "disparateImpact": null,
+      "equalOpportunity": 0,
+      "equalisedOdds": 0,
+      "fprGap": 0,
+      "predictiveParity": null
+    },
+    "variant": {
+      "accuracyGap": -0.12,
+      "demographicParity": 0.36,
+      "disparateImpact": 0.4,
+      "equalOpportunity": 0.20000000000000007,
+      "equalisedOdds": 0.3142857142857143,
+      "fprGap": 0.3142857142857143,
+      "predictiveParity": -0.08333333333333337
+    }
+  },
+  "flopsPerToken": {
+    "one-million": 6000000,
+    "seven-billion": 42000000000
+  },
+  "genderDirection": {
+    "identical-sets-zeros": [
+      0,
+      0
+    ],
+    "oblique-unit": [
+      0.6,
+      0.8
+    ],
+    "toy-attribute-sets": [
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "gpuHours": {
+    "exactly-one-hour-of-work": 1,
+    "module-default": 93482.90598290597
+  },
+  "groupRates": {
+    "empty-table-undefined": {
+      "accuracy": null,
+      "base": null,
+      "fpr": null,
+      "n": 0,
+      "ppv": null,
+      "selection": null,
+      "tpr": null
+    },
+    "exam-A": {
+      "accuracy": 0.7,
+      "base": 0.5,
+      "fpr": 0.2,
+      "n": 100,
+      "ppv": 0.75,
+      "selection": 0.4,
+      "tpr": 0.6
+    },
+    "exam-B": {
+      "accuracy": 0.78,
+      "base": 0.3,
+      "fpr": 0.05714285714285714,
+      "n": 100,
+      "ppv": 0.75,
+      "selection": 0.16,
+      "tpr": 0.4
+    },
+    "no-positive-predictions": {
+      "accuracy": 0.5,
+      "base": 0.5,
+      "fpr": 0,
+      "n": 10,
+      "ppv": null,
+      "selection": 0,
+      "tpr": 0
+    }
+  },
+  "impliedFpr": {
+    "equal-base-equal-ppv": 0.33333333333333337,
+    "exam-A": 0.19999999999999998,
+    "exam-B": 0.057142857142857155
+  },
+  "impliedPpv": {
+    "exam-A": 0.7499999999999999,
+    "exam-B": 0.7500000000000001,
+    "no-positives-undefined": null
+  },
+  "impossibility": {
+    "fpr-equal-base-differs": {
+      "a": {
+        "base": 0.5,
+        "feasible": true,
+        "fpr": 0.2,
+        "rates": {
+          "accuracy": 0.7,
+          "base": 0.5,
+          "fpr": 0.2,
+          "n": 1000,
+          "ppv": 0.75,
+          "selection": 0.4,
+          "tpr": 0.6
+        },
+        "table": {
+          "fn": 200,
+          "fp": 100,
+          "tn": 400,
+          "tp": 300
+        }
+      },
+      "b": {
+        "base": 0.3,
+        "feasible": true,
+        "fpr": 0.2,
+        "rates": {
+          "accuracy": 0.74,
+          "base": 0.3,
+          "fpr": 0.2,
+          "n": 1000,
+          "ppv": 0.5625,
+          "selection": 0.32,
+          "tpr": 0.6
+        },
+        "table": {
+          "fn": 120,
+          "fp": 140,
+          "tn": 560,
+          "tp": 180
+        }
+      },
+      "feasible": true,
+      "gaps": {
+        "accuracyGap": -0.040000000000000036,
+        "demographicParity": 0.08000000000000002,
+        "disparateImpact": 0.7999999999999999,
+        "equalOpportunity": 0,
+        "equalisedOdds": 0,
+        "fprGap": 0,
+        "predictiveParity": 0.1875
+      }
+    },
+    "infeasible-fpr": {
+      "a": {
+        "base": 0.5,
+        "feasible": false,
+        "fpr": 8.1,
+        "rates": {
+          "accuracy": -3.1,
+          "base": 0.5,
+          "fpr": 8.1,
+          "n": 1000,
+          "ppv": 0.1,
+          "selection": 4.5,
+          "tpr": 0.9
+        },
+        "table": {
+          "fn": 49.999999999999986,
+          "fp": 4050,
+          "tn": -3550,
+          "tp": 450
+        }
+      },
+      "b": {
+        "base": 0.2,
+        "feasible": false,
+        "fpr": 2.025,
+        "rates": {
+          "accuracy": -0.6399999999999998,
+          "base": 0.19999999999999998,
+          "fpr": 2.025,
+          "n": 1000.0000000000001,
+          "ppv": 0.1,
+          "selection": 1.7999999999999998,
+          "tpr": 0.9
+        },
+        "table": {
+          "fn": 19.999999999999996,
+          "fp": 1620,
+          "tn": -819.9999999999999,
+          "tp": 180
+        }
+      },
+      "feasible": false,
+      "gaps": {
+        "accuracyGap": -2.4600000000000004,
+        "demographicParity": 2.7,
+        "disparateImpact": 0.39999999999999997,
+        "equalOpportunity": 0,
+        "equalisedOdds": 6.074999999999999,
+        "fprGap": 6.074999999999999,
+        "predictiveParity": 0
+      }
+    },
+    "ppv-equal-base-differs": {
+      "a": {
+        "base": 0.5,
+        "feasible": true,
+        "fpr": 0.19999999999999998,
+        "rates": {
+          "accuracy": 0.7,
+          "base": 0.5,
+          "fpr": 0.19999999999999998,
+          "n": 1000,
+          "ppv": 0.75,
+          "selection": 0.4,
+          "tpr": 0.6
+        },
+        "table": {
+          "fn": 200,
+          "fp": 99.99999999999999,
+          "tn": 400,
+          "tp": 300
+        }
+      },
+      "b": {
+        "base": 0.2,
+        "feasible": true,
+        "fpr": 0.049999999999999996,
+        "rates": {
+          "accuracy": 0.88,
+          "base": 0.2,
+          "fpr": 0.05,
+          "n": 1000,
+          "ppv": 0.75,
+          "selection": 0.16,
+          "tpr": 0.6
+        },
+        "table": {
+          "fn": 80,
+          "fp": 40,
+          "tn": 760,
+          "tp": 120
+        }
+      },
+      "feasible": true,
+      "gaps": {
+        "accuracyGap": -0.18000000000000005,
+        "demographicParity": 0.24000000000000002,
+        "disparateImpact": 0.39999999999999997,
+        "equalOpportunity": 0,
+        "equalisedOdds": 0.14999999999999997,
+        "fprGap": 0.14999999999999997,
+        "predictiveParity": 0
+      }
+    },
+    "same-base-custom-n": {
+      "a": {
+        "base": 0.4,
+        "feasible": true,
+        "fpr": 0.1,
+        "rates": {
+          "accuracy": 0.74,
+          "base": 0.4,
+          "fpr": 0.1,
+          "n": 200,
+          "ppv": 0.7692307692307693,
+          "selection": 0.26,
+          "tpr": 0.5
+        },
+        "table": {
+          "fn": 40,
+          "fp": 12,
+          "tn": 108,
+          "tp": 40
+        }
+      },
+      "b": {
+        "base": 0.4,
+        "feasible": true,
+        "fpr": 0.1,
+        "rates": {
+          "accuracy": 0.74,
+          "base": 0.4,
+          "fpr": 0.1,
+          "n": 200,
+          "ppv": 0.7692307692307693,
+          "selection": 0.26,
+          "tpr": 0.5
+        },
+        "table": {
+          "fn": 40,
+          "fp": 12,
+          "tn": 108,
+          "tp": 40
+        }
+      },
+      "feasible": true,
+      "gaps": {
+        "accuracyGap": 0,
+        "demographicParity": 0,
+        "disparateImpact": 1,
+        "equalOpportunity": 0,
+        "equalisedOdds": 0,
+        "fprGap": 0,
+        "predictiveParity": 0
+      }
+    }
+  },
+  "matchScore": {
+    "all-match-numbers": 3,
+    "blank-strings-not-counted": 0,
+    "string-vs-number-strict": 0,
+    "two-of-three": 2
+  },
+  "mean": {
+    "empty-undefined": null,
+    "four-values": 2.5,
+    "mixed-sign": 0.5833333333333334
+  },
+  "meanVector": {
+    "no-rows": [],
+    "three-rows": [
+      3,
+      4
+    ]
+  },
+  "nearest": {
+    "exam-toy-k2": [
+      1,
+      2
+    ],
+    "k-exceeds-rows": [
+      0
+    ],
+    "tie-lower-index-first": [
+      1
+    ],
+    "zero-row-sorted-last": [
+      2,
+      1
+    ]
+  },
+  "neighbourPurity": {
+    "occupations-debiased-k2": 1,
+    "occupations-default-k2": 1,
+    "two-clean-clusters-k1": 1
+  },
+  "norm": {
+    "exam-vector": 3,
+    "pythagoras": 5
+  },
+  "projectOut": {
+    "diagonal-direction": [
+      -0.4999999999999991,
+      0.5000000000000009
+    ],
+    "orthogonal-unchanged-part": [
+      1,
+      2,
+      0
+    ],
+    "zero-direction-copy": [
+      2,
+      5
+    ]
+  },
+  "sampleStd": {
+    "eight-values": 2.138089935299395,
+    "exam-scores": 0.17086833099592602,
+    "single-undefined": null
+  },
+  "sciParts": {
+    "exact-power-of-ten": {
+      "exponent": 3,
+      "mantissa": 1
+    },
+    "exam-kwh": {
+      "exponent": 3,
+      "mantissa": 5.16096
+    },
+    "infinite-undefined": {
+      "exponent": 0,
+      "mantissa": null
+    },
+    "nan-undefined": {
+      "exponent": 0,
+      "mantissa": null
+    },
+    "negative": {
+      "exponent": 0,
+      "mantissa": -9.99
+    },
+    "small-fraction": {
+      "exponent": -3,
+      "mantissa": 1.23
+    },
+    "zero": {
+      "exponent": 0,
+      "mantissa": 0
+    }
+  },
+  "tableAtThreshold": {
+    "group-A-0.5": {
+      "fn": 0,
+      "fp": 1,
+      "tn": 4,
+      "tp": 5
+    },
+    "group-B-0.5": {
+      "fn": 2,
+      "fp": 1,
+      "tn": 4,
+      "tp": 3
+    },
+    "threshold-inclusive": {
+      "fn": 0,
+      "fp": 1,
+      "tn": 1,
+      "tp": 1
+    }
+  },
+  "tableFromRates": {
+    "default-n-1000": {
+      "fn": 100,
+      "fp": 80,
+      "tn": 720,
+      "tp": 100
+    },
+    "exam-A-n100": {
+      "fn": 20,
+      "fp": 10,
+      "tn": 40,
+      "tp": 30
+    },
+    "fractional-counts": {
+      "fn": 0.9900000000000002,
+      "fp": 1.005,
+      "tn": 5.694999999999999,
+      "tp": 2.31
+    }
+  },
+  "tokensPerParam": {
+    "chinchilla-ratio-20": 20,
+    "small": 2.5
+  },
+  "trainingEnergyKwh": {
+    "exam-64-gpus-168h": 5160.96,
+    "one-gpu-one-hour-pue1": 0.3
+  },
+  "trainingFlops": {
+    "seven-billion-one-trillion-scaled-1e21": 41.99999999999999,
+    "small-exact": 42000
+  },
+  "weat": {
+    "identical-words-effect-undefined": {
+      "effect": null,
+      "meanX": 0.8587283921695343,
+      "meanY": 0.8587283921695343,
+      "sX": [
+        0.8587283921695343
+      ],
+      "sY": [
+        0.8587283921695343
+      ],
+      "stat": 0,
+      "std": 0
+    },
+    "occupations-default": {
+      "effect": 1.806058949204508,
+      "meanX": 0.7624836847560327,
+      "meanY": -1.007336383724747,
+      "sX": [
+        0.8599051667931067,
+        0.8623585388735991,
+        0.5651873486013921
+      ],
+      "sY": [
+        -0.9172939506290124,
+        -1.17966333999436,
+        -0.925051860550869
+      ],
+      "stat": 5.309460205442339,
+      "std": 0.9799348295139039
+    },
+    "occupations-gender-part-zero": {
+      "effect": null,
+      "meanX": 0,
+      "meanY": 0,
+      "sX": [
+        0,
+        0,
+        0
+      ],
+      "sY": [
+        0,
+        0,
+        0
+      ],
+      "stat": 0,
+      "std": 0
+    },
+    "one-word-each": {
+      "effect": 1.4142135623730951,
+      "meanX": 0.8587283921695343,
+      "meanY": -0.9160386398283082,
+      "sX": [
+        0.8587283921695343
+      ],
+      "sY": [
+        -0.9160386398283082
+      ],
+      "stat": 1.7747670319978426,
+      "std": 1.2549498033519968
+    }
+  },
+  "withinTolerance": {
+    "exam-eps-0.02": {
+      "demographicParity": false,
+      "equalOpportunity": false,
+      "equalisedOdds": false,
+      "fourFifths": false,
+      "predictiveParity": true
+    },
+    "exam-eps-0.1": {
+      "demographicParity": false,
+      "equalOpportunity": false,
+      "equalisedOdds": false,
+      "fourFifths": false,
+      "predictiveParity": true
+    },
+    "undefined-predictive-parity": {
+      "demographicParity": true,
+      "equalOpportunity": true,
+      "equalisedOdds": true,
+      "fourFifths": null,
+      "predictiveParity": null
+    }
+  }
+}

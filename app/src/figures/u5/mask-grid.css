@@ -1,0 +1,81 @@
+/* MaskGrid: who reads whom. Tokens only (DESIGN 2.2, 4.3, 7.3). No motion, no transitions. */
+.mgrid-scroll { max-width: 100%; overflow-x: auto; }
+.mgrid { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.mgrid caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.mgrid th,
+.mgrid td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.mgrid thead th,
+.mgrid tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
+
+/* Row headers (and the corner) stay put while the cells scroll. Collapsed borders do not travel with a sticky cell, so a right hairline is drawn inside it. */
+.mgrid thead th:first-child,
+.mgrid tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--surface-2);
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.mgrid-corner { font-size: var(--fs-xs); font-weight: var(--fw-body); color: var(--ink-muted); white-space: nowrap; }
+.mgrid-cue { margin: var(--sp-2) 0 0; font-size: var(--fs-s); color: var(--ink-muted); }
+
+/* Reads: plain raised cell, the word is the signal. */
+.mgrid-read { background: var(--surface); color: var(--ink); font-family: var(--font-mono); }
+
+/* Blocked: hatching AND the printed word. Stripe = ink-muted 40% over surface-2: clearly off the plain cell. */
+.mgrid .mgrid-block {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface-2) 0 var(--sp-1),
+    color-mix(in srgb, var(--ink-muted) 40%, var(--surface-2)) var(--sp-1) calc(var(--sp-1) * 2)
+  );
+}
+/* Word on a plain chip so letters never sit on the stripes. */
+.mgrid-chip {
+  display: inline-block;
+  padding: 0 var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+/* Target row: thick accent frame on the whole row. The "target" word also marks it.
+   Drawn as inset shadows, not borders: a border change resizes collapsed rows, so showing the frame would shift the page. First cell is the sticky th: keep its right hairline in the list. */
+.mgrid tr[data-target] > * {
+  box-shadow: inset 0 calc(var(--ring-w) * 1.5) 0 0 var(--accent), inset 0 calc(var(--ring-w) * -1.5) 0 0 var(--accent);
+}
+.mgrid tr[data-target] > :first-child {
+  box-shadow:
+    inset 0 calc(var(--ring-w) * 1.5) 0 0 var(--accent),
+    inset 0 calc(var(--ring-w) * -1.5) 0 0 var(--accent),
+    inset calc(var(--ring-w) * 1.5) 0 0 0 var(--accent),
+    inset -1px 0 0 var(--line);
+}
+.mgrid tr[data-target] > :last-child {
+  box-shadow:
+    inset 0 calc(var(--ring-w) * 1.5) 0 0 var(--accent),
+    inset 0 calc(var(--ring-w) * -1.5) 0 0 var(--accent),
+    inset calc(var(--ring-w) * -1.5) 0 0 0 var(--accent);
+}
+/* Forced colours drop box-shadow: outline stays, so the frame survives. */
+@media (forced-colors: active) {
+  .mgrid tr[data-target] > * {
+    outline: calc(var(--ring-w) * 1.5) solid Highlight;
+    outline-offset: calc(var(--ring-w) * -1.5);
+  }
+}
+/* Held: word kept in layout (row height and column width match the shown state), not drawn. */
+.mgrid-mark[data-held] { visibility: hidden; }
+.mgrid-mark {
+  display: inline-block;
+  margin-left: var(--sp-2);
+  padding: 0 var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+}

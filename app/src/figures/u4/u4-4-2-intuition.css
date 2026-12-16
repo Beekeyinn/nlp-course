@@ -1,0 +1,28 @@
+/* 4.4.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the table answers the choice directly. */
+.u442 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u442-controls { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
+.u442-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u442-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u442-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u442-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u442-opt input { margin: 0; accent-color: var(--accent); }
+/* Chosen option: thicker border, not hue alone (the radio dot also shows it). */
+.u442-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+/* The word in the cell carries the meaning; the tint only helps scanning. 30% keeps ink above 4.5:1 in both themes. */
+.u442-cell { display: inline-block; padding: 0 var(--sp-1); color: var(--ink-muted); font-family: var(--font-mono); }
+.u442-cell[data-seen] { background: color-mix(in oklab, var(--c-w) 30%, var(--surface)); color: var(--ink); border-radius: var(--r-s); }
+
+.u442-live { margin: 0; font-weight: var(--fw-strong); }
+.u442-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

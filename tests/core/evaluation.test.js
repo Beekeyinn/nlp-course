@@ -1,4 +1,4 @@
-// node:test for js/core/evaluation.js. Expected values come from tests/reference/evaluation.py (NumPy), one entry per
+// node:test for js/core/evaluation.js. Expected values come from tests/fixtures/reference/evaluation.json (NumPy), one entry per
 // case in tests/cases/evaluation.json. Tolerance 1e-9. Golden checks at the end use the lecturer's and problem bank's printed values.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

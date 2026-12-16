@@ -1,7 +1,6 @@
 // 6.1.4 In-context learning: examples change the input, never the weights; evidence, limits, window budget.
 import { iclFacts, iclFigure } from "../units/u6/figures/icl.js";
-import { theoryPart } from "../units/u1/kit.js";
-import { examSection, grp, mountU6 } from "../units/u6/kit.js";
+import { examSection, grp, legacyTheory, mountU6 } from "../units/u6/kit.js";
 import { subject } from "../units/u6/text/u6-1-4.js";
 
 export const css = true;
@@ -17,7 +16,7 @@ export function mount(root, ctx) {
     ],
   };
   mountU6(root, ctx, subject, "In-context learning adapts a model through the prompt alone. The examples live in the input for one call, so nothing is trained and nothing is kept.", [
-    theoryPart(subject, iclFigure, { points }),
+    legacyTheory(subject, iclFigure, { points }),
     examSection(subject),
   ]);
 }

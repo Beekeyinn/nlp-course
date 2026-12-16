@@ -1,0 +1,23 @@
+/* 3.3.2 stack panel. Tokens only (DESIGN 2.2, 4.3, 7.3). No transitions. */
+.u332s { display: grid; gap: var(--sp-3); min-width: 0; }
+.u332s-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--sp-3); align-items: start; }
+.u332s-check { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); }
+.u332s-check input { width: 1.25rem; height: 1.25rem; }
+
+.u332s-cap { margin: 0; }
+.u332s-layers { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u332s-layer { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u332s-name { font-weight: var(--fw-strong); }
+.u332s-boxes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u332s-box { padding: var(--sp-1) var(--sp-2); background: var(--surface); border: 1px solid var(--ink-muted); border-radius: var(--r-s, var(--r-m)); font-size: var(--fs-s); }
+.u332s-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); text-align: right; }
+
+.u332s-total { display: grid; gap: var(--sp-2); margin: 0; }
+.u332s-total div { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u332s-total dt, .u332s-total dd { margin: 0; }
+.u332s-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+@media (max-width: 30rem) {
+  .u332s-layer { grid-template-columns: minmax(0, 1fr) auto; }
+  .u332s-layer .u332s-boxes { grid-column: 1 / -1; grid-row: 2; }
+}

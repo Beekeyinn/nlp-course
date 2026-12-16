@@ -1,0 +1,33 @@
+/* 5.3.3 Intuition and See-it figures. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the control directly. */
+.u533 { display: grid; gap: var(--sp-4); min-width: 0; }
+
+.u533-block { display: grid; gap: var(--sp-3); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u533-title { margin: 0; font-weight: var(--fw-strong); }
+.u533-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--sp-3); }
+
+.u533-facts { display: grid; gap: var(--sp-2); margin: 0; }
+.u533-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--surface); border-radius: var(--r-m); }
+.u533-row dt { margin: 0; }
+.u533-row dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); overflow-wrap: anywhere; }
+
+/* Held: filled ink-muted. Run: filled accent. Idle: hollow, dashed. Counts are printed, so shape and fill carry the difference, not hue. */
+.u533-bars { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u533-bar { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 4.5rem; align-items: center; gap: var(--sp-2); }
+.u533-key { font-size: var(--fs-s); color: var(--ink-muted); }
+.u533-cells { display: block; width: 100%; max-width: 20rem; height: var(--sp-5); }
+.u533-held { fill: var(--ink-muted); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u533-run { fill: var(--accent); stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u533-idle { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1.5px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.u533-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.u533-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+.u533-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Narrow: label above the squares so the 9rem and 4.5rem columns never squeeze them. */
+@media (max-width: 30rem) {
+  .u533-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .u533-cells { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* See-it: flow, then the In and Out strip. */
+.u533-see { display: grid; gap: var(--sp-3); min-width: 0; }

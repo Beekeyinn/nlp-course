@@ -1,0 +1,23 @@
+/* LayerNet: neurons in columns, weights on edges. Reuses the Flow box, edge and dot rules; tokens only (DESIGN 2.2, 6.6, 7.3). */
+.layernet-node { position: absolute; }
+.layernet-head {
+  position: absolute;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+}
+/* Weight label sits on its edge; the page background behind it keeps the number readable. */
+.layernet-w {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 var(--sp-1);
+  background: var(--bg);
+  border-radius: var(--r-s);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.layernet-w[data-active] { color: var(--ink); font-weight: var(--fw-strong); }

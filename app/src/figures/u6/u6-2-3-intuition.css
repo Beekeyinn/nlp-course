@@ -1,0 +1,48 @@
+/* 6.2.3 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No colour for retrieval roles; printed words, borders and bars carry meaning. */
+.u623 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u623-pick { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u623-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u623-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u623-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u623-opt input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+/* Chosen = inset ring AND the filled radio, so it never rests on colour alone. */
+.u623-opt:has(input:checked) { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--accent); }
+.u623-opt:focus-within { outline: var(--ring-w) solid var(--focus); outline-offset: var(--ring-w); }
+
+/* In top K = solid border; beyond K = dashed border and muted ink; relevant = bold word. Never hue alone. */
+.u623-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-1); }
+.u623-chunk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-m);
+  color: var(--ink-muted);
+}
+.u623-chunk[data-in] { border: 1px solid var(--ink-muted); color: inherit; }
+.u623-chunk[data-rel] span:nth-child(2) { font-weight: var(--fw-strong); }
+.u623-id { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+
+.u623-meter { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: var(--sp-2); }
+.u623-mlabel { font-size: var(--fs-s); color: var(--ink-muted); }
+.u623-svg { display: block; width: 100%; height: var(--sp-4); }
+.u623-track { fill: var(--surface); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u623-fill { fill: var(--accent); }
+.u623-val { grid-column: 2; font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.u623-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+.u623-see { display: grid; gap: var(--sp-3); min-width: 0; }
+.u623-total { margin: 0; font-weight: var(--fw-strong); font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

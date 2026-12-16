@@ -1,0 +1,45 @@
+/* 2.5.1 Intuition figure. Tokens only. A and B differ by line style and tip shape as well as colour (no hue-only meaning). No transitions: the figure answers the drag directly. */
+.u251 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u251-control { display: grid; gap: var(--sp-2); }
+.u251-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.u251-label { font-weight: var(--fw-strong); }
+.u251-range { flex: 1 1 12rem; min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
+.u251-num {
+  width: 6rem;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Border style and the message carry the error, not hue. */
+.u251-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u251-suffix { color: var(--ink-muted); font-size: var(--fs-s); }
+.u251-error { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u251-plot, .u251-meter { display: block; width: 100%; height: auto; background: var(--surface-2); border-radius: var(--r-m); }
+.u251-axis { stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u251-a { stroke: var(--accent); stroke-width: 3.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.u251-b { stroke: var(--ink); stroke-width: 3px; stroke-dasharray: 9 5; vector-effect: non-scaling-stroke; }
+.u251-tipa { fill: var(--accent); stroke: var(--surface-2); stroke-width: 1.5px; }
+.u251-tipb { fill: var(--ink); stroke: var(--surface-2); stroke-width: 1.5px; }
+.u251-arc { fill: none; stroke: var(--ink-muted); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.u251-deg, .u251-tag, .u251-tick { fill: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.u251-deg { font-size: 13px; }
+.u251-tag { font-size: 16px; font-weight: var(--fw-strong); paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; }
+.u251-tick { font-size: 13px; }
+.u251-needle { fill: var(--ink); stroke: var(--surface-2); stroke-width: 1.5px; }
+
+/* Focusable scroller keeps the table readable at 320px. */
+.u251-scroll { overflow-x: auto; min-width: 0; }
+.u251-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.u251-table th, .u251-table td { padding: var(--sp-2) var(--sp-3); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.u251-table thead th { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.u251-table thead th:last-child { text-align: right; }
+.u251-table tbody th { font-weight: var(--fw-strong); }
+.u251-table td { font-family: var(--font-mono); text-align: right; }
+
+.u251-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

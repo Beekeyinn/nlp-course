@@ -1,0 +1,43 @@
+/* 5.3.1 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers each tick directly. */
+.u531 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u531-presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u531-btn {
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+
+.u531-set { display: grid; gap: var(--sp-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.u531-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u531-side { display: grid; gap: var(--sp-2); min-width: 0; }
+.u531-side-title { margin: 0; font-size: var(--fs-s); color: var(--ink-muted); }
+
+.u531-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u531-chip {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 var(--sp-2);
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u531-chip input { grid-row: 1 / span 3; margin: 0; accent-color: var(--accent); }
+/* Ticked chip: thicker border, not hue alone (the checkmark also shows it). Border grows 1px to 3px = ring-w; padding gives it back so the chip never shifts. */
+.u531-chip:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); padding: calc(var(--sp-2) - var(--ring-w)) calc(var(--sp-3) - var(--ring-w)); }
+.u531-word { font-family: var(--font-mono); font-weight: var(--fw-strong); overflow-wrap: anywhere; }
+.u531-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-s); }
+
+.u531-read { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-1) var(--sp-4); margin: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u531-read dt { color: var(--ink-muted); }
+.u531-read dd { margin: 0; font-weight: var(--fw-strong); }
+
+.u531-note { margin: 0; }
+.u531-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

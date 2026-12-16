@@ -1,0 +1,32 @@
+/* 2.1.2 Intuition figure. Tokens only. No transitions: the figure answers typing directly. */
+.u212 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u212-label { font-weight: var(--fw-strong); }
+.u212-field { display: grid; gap: var(--sp-2); }
+.u212-text {
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  min-width: 0;
+}
+.u212-load { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+.u212-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u212-chip { padding: var(--sp-1) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-m); font-family: var(--font-mono); overflow-wrap: anywhere; }
+.u212-empty { margin: 0; color: var(--ink-muted); }
+
+.u212-counts { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0; }
+.u212-counts dt { font-size: var(--fs-s); color: var(--ink-muted); }
+.u212-counts dd { margin: 0; font-family: var(--font-mono); font-size: var(--fs-l); font-variant-numeric: tabular-nums; }
+
+.u212-prob { display: flex; align-items: center; gap: var(--sp-2); }
+.u212-svg { flex: none; display: block; width: 6rem; height: var(--sp-4); }
+.u212-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u212-fill { fill: var(--accent); }
+.u212-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.u212-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

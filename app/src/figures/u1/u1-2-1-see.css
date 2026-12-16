@@ -1,0 +1,28 @@
+/* 1.2.1 See-it. Tokens only. Motion only when animate on. */
+.u121s { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u121s-row { min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u121s-row[data-animate] { animation: u121s-in var(--dur-step) var(--ease-out); }
+.u121s-name { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; }
+
+.u121s-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u121s-chip {
+  padding: var(--sp-1) var(--sp-2);
+  font-family: var(--font-mono);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+}
+/* Dashed + word "repeat": no hue meaning. */
+.u121s-chip[data-repeat] { border-style: dashed; }
+.u121s-tag { font-family: var(--font-sans); font-size: var(--fs-xs); color: var(--ink-muted); }
+.u121s-ord { margin-right: var(--sp-1); font-size: var(--fs-xs); color: var(--ink-muted); }
+
+.u121s-frac { margin: 0 0 var(--sp-2); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.u121s-svg { display: block; width: 100%; height: var(--sp-4); }
+.u121s-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u121s-fill { fill: var(--accent); transform-box: fill-box; transform-origin: left; }
+.u121s-fill[data-animate] { animation: u121s-grow var(--dur-step) var(--ease-out); }
+
+@keyframes u121s-in { from { opacity: 0; transform: translateY(var(--sp-2)); } }
+@keyframes u121s-grow { from { transform: scaleX(0); } }

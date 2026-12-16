@@ -1,0 +1,38 @@
+/* 1.4.3 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers typing directly. */
+.u143 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u143-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); }
+.u143-field { display: grid; gap: var(--sp-1); min-width: 0; }
+.u143-label { font-weight: var(--fw-strong); }
+.u143-input {
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+
+/* Fires = solid accent border AND the word; Silent = dashed muted border AND the word. Same width, so rows never jump. */
+.u143-rules { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u143-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-1) var(--sp-3);
+  align-items: start;
+  padding: var(--sp-3);
+  background: var(--surface-2);
+  border: calc(var(--ring-w) * 1.5) dashed var(--ink-muted);
+  border-radius: var(--r-m);
+}
+.u143-rule[data-fires="true"] { border-style: solid; border-color: var(--accent); }
+.u143-rule-text { min-width: 0; overflow-wrap: anywhere; }
+.u143-no { font-weight: var(--fw-strong); }
+.u143-flag { padding: 0 var(--sp-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); font-weight: var(--fw-strong); }
+.u143-rule[data-fires="true"] .u143-flag { background: var(--surface); }
+.u143-detail { grid-column: 1 / -1; min-width: 0; font-family: var(--font-mono); font-size: var(--fs-s); color: var(--ink-muted); overflow-wrap: anywhere; }
+
+.u143-gold { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); }
+.u143-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

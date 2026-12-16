@@ -1,8 +1,8 @@
 // 6.2.1 Vector databases and semantic search: embeddings, cosine, worked search, exact against ANN, memory, data flow.
 import { searchFlow, searchSteps, SEARCH_LABELS, vectorFacts, vectorFigure } from "../units/u6/figures/vector.js";
 import { trainerPart } from "../units/u1/parts.js";
-import { stepPart, theoryPart } from "../units/u1/kit.js";
-import { bytes, examSection, f4, grp, mountU6, pct, trainerOf } from "../units/u6/kit.js";
+import { stepPart } from "../units/u1/kit.js";
+import { bytes, examSection, f4, grp, legacyTheory, mountU6, pct, trainerOf } from "../units/u6/kit.js";
 import { subject } from "../units/u6/text/u6-2-1.js";
 
 export const css = true;
@@ -58,7 +58,7 @@ export function mount(root, ctx) {
     },
   };
   mountU6(root, ctx, subject, "Semantic search turns text into vectors and finds the nearest ones. An index makes that fast by checking only likely regions, trading a little recall for speed.", [
-    theoryPart(subject, vectorFigure, { points, pitfalls }),
+    legacyTheory(subject, vectorFigure, { points, pitfalls }),
     stepPart("dataflow", searchFlow, searchSteps(), (_, i) => SEARCH_LABELS[i]),
     examSection(subject, { checks, cards: ["var-foundation-rag-1"] }),
     trainerPart(trainerOf(subject)),

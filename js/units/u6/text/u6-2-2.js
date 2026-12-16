@@ -1,5 +1,5 @@
 // 6.2.2 Retrieval-augmented generation (focus topic). Plain data, no DOM.
-// Numbers: js/core/rag.js chunkCount, denseRetrieval, groundedness; toy scores for the handbook example.
+// Numbers: js/core/rag.js chunkCount, retrieve, rerank, groundedness; retrieval.js chunkSpans; generation.js contextBudget. Bound in app/src/subjects/u6-2-2.js.
 const T = String.raw;
 
 export const subject = {
@@ -44,8 +44,16 @@ export const subject = {
         "Overlap keeps continuity at the cost of a bigger index.",
         "A 1,000-word document with chunks of 200 words and overlap 50 moves 150 words each time and gives 7 chunks.",
       ],
-      formula: T`n_{\text{chunks}}=1+\left\lceil\dfrac{L-s}{s-o}\right\rceil=1+\left\lceil\dfrac{1000-200}{200-50}\right\rceil=1+\lceil5.33\rceil=7`,
+      formula: T`n_{\text{chunks}}=1+\operatorname{ceil}\!\left(\dfrac{L-s}{s-o}\right)=1+\operatorname{ceil}\!\left(\dfrac{1000-200}{200-50}\right)=1+\operatorname{ceil}(5.33)=7`,
       inWords: "after the first chunk, each further chunk advances by the size minus the overlap, so count how many strides fit in the rest of the document and round up.",
+      symbols: [
+        { sym: "$n_{\\text{chunks}}$", means: "number of chunks one document gives" },
+        { sym: "$L$", means: "length of the document in words" },
+        { sym: "$s$", means: "chunk size in words" },
+        { sym: "$o$", means: "overlap in words: the words two neighbouring chunks share" },
+        { sym: "$s-o$", means: "the stride: how far each new chunk starts after the one before" },
+        { sym: "$\\operatorname{ceil}$", means: "round up to the next whole number, which counts the short last chunk" },
+      ],
       figure: "A 1,000-word bar cut into overlapping windows of 200 words, each shifted 150 words; overlaps shaded; the last window ends at the document end; a counter reads 7.",
       pitfalls: [
         {
@@ -58,15 +66,15 @@ export const subject = {
       label: "Retrieve the evidence",
       points: [
         "The question “How long do I have to request an assessment review?” is embedded and compared by cosine with every chunk vector.",
-        "Toy scores: C17 0.91, C08 0.79, C31 0.66, C04 0.12.",
+        "Toy tf-idf scores: {{all.0.id}} {{f.all.0.score}}, {{all.1.id}} {{f.all.1.score}}, {{all.2.id}} {{f.all.2.score}}, {{all.3.id}} {{f.all.3.score}}.",
         "The top 3 become evidence; C04, a parking-permit chunk, is left out.",
         "A high score is a signal, not proof the chunk is correct.",
       ],
-      figure: "Query vector and four chunk cards ranked by score (0.91, 0.79, 0.66, 0.12); the top three move into an evidence tray and the parking chunk falls away.",
+      figure: "Query vector and four chunk cards ranked by their computed scores; the top three move into an evidence tray and the parking chunk falls away.",
       pitfalls: [
         {
           lead: "Top-k is a count, not a pass mark",
-          text: "C31 scores 0.66 and enters only because k is 3. With k = 2 it is left out, and with a large k a poor chunk would enter too. Choose k deliberately.",
+          text: "{{all.2.id}} scores {{f.all.2.score}} and enters only because k is {{topK}}. With k = 2 it is left out, and with a large k a poor chunk would enter too. Choose k deliberately.",
         },
       ],
     },
@@ -75,15 +83,15 @@ export const subject = {
       points: [
         "The prompt separates instructions, evidence and question.",
         "Instruction: Answer only from the supplied context. If the answer is not supported, say that the context is insufficient.",
-        "Then labelled chunks such as [C17] and [C08], then the question.",
+        "Then labelled chunks such as [C08] and [C17], then the question.",
         "Clear labels let the model cite and keep evidence apart from instructions.",
       ],
-      figure: "Prompt drawn as three coloured bands: system rule, context blocks with ids [C17] and [C08], and the question at the bottom.",
+      figure: "Prompt drawn as three coloured bands: system rule, context blocks with ids [C08] and [C17], and the question at the bottom.",
     },
     {
       label: "Grounded generation",
       points: [
-        "The model writes an answer conditioned on the chunks and cites them: You have 10 working days from the date the result is released to request a review. The request should include the assessment identifier and a written rationale. [C17; C08].",
+        "The model writes an answer conditioned on the chunks and cites each claim by chunk id. For the review question the supported claims are the 10-working-day window [C17] and what the request must include [C08].",
         "If the evidence is missing, the system should say so rather than guess.",
       ],
       figure: "Answer sentences each linked by a thin line to the chunk that supports them; a sentence with no line is marked red and the system shows abstain.",
@@ -105,7 +113,7 @@ export const subject = {
       pitfalls: [
         {
           lead: "Do not blame the model first",
-          text: "Inspect the retrieved chunks, the corpus and the final prompt before changing the generator. Most failures start in chunking or retrieval.",
+          text: "Inspect the retrieved chunks, the corpus and the final prompt before changing the generator. Failures often start in chunking or retrieval.",
         },
         {
           lead: "Two meanings of Recall@k",
@@ -123,6 +131,225 @@ export const subject = {
       ],
       figure: "Three-row table: RAG, fine-tuning, long context, with columns update cost, citations, collection size.",
     },
+    {
+      label: "The three approaches side by side",
+      points: [
+        "Compare them on the same questions: what changes, how knowledge is updated, whether sources can be cited, and how large a collection each handles.",
+        "The long-context column is a general guide: details vary with the model and the prompt length.",
+      ],
+      table: {
+        caption: "RAG, fine-tuning and long context compared",
+        cols: ["Question", "RAG", "Fine-tuning", "Long context"],
+        rows: [
+          ["What changes", "The prompt: retrieved chunks are added at question time.", "The weights: behaviour and style are trained in.", "The prompt: whole documents are pasted in."],
+          ["Updating knowledge", "Re-index the changed documents; no training.", "Train again, which is slow and costly.", "Paste the new text in; nothing is stored."],
+          ["Citations", "Chunk ids point back to the sources.", "Facts sit in the weights, so there is no source to cite.", "The model can usually quote the passage it used."],
+          ["Collection size", "Scales to very large collections, as only the top chunks enter the prompt.", "Not a document store: it suits behaviour, not lookup.", "Limited by the window, so a large collection does not fit."],
+          ["Main risk", "A wrong or outdated chunk is retrieved.", "New facts are learned unreliably and old ones can drift.", "Cost grows with the prompt, and details can be missed in a very long one."],
+        ],
+      },
+      figure: "A table with the three approaches as columns and five questions as rows; no drawing.",
+    },
+    {
+      label: "How many chunks fit the prompt",
+      points: [
+        "The prompt must hold the rule, the chunks and the question, and still leave room for the answer.",
+        "Every chunk costs its full length in tokens, so k is capped by the window as well as by relevance.",
+        "The tokens kept for the answer are the reserve; context never fills them.",
+      ],
+      formula: T`k_{\max}=\operatorname{floor}\!\left(\dfrac{W-n_{\text{sys}}-n_{\text{q}}-n_{\text{res}}}{n_{\text{chunk}}}\right)`,
+      inWords: "take everything that is not a chunk away from the window, then count how many whole chunks fit in what is left.",
+      symbols: [
+        { sym: "$k_{\\max}$", means: "the largest number of chunks the prompt can hold" },
+        { sym: "$W$", means: "the context window: the most tokens the model reads at once" },
+        { sym: "$n_{\\text{sys}}$", means: "tokens taken by the rule that tells the model how to answer" },
+        { sym: "$n_{\\text{q}}$", means: "tokens taken by the question" },
+        { sym: "$n_{\\text{res}}$", means: "tokens kept free for the answer" },
+        { sym: "$n_{\\text{chunk}}$", means: "tokens in one chunk" },
+        { sym: "$\\operatorname{floor}$", means: "round down to a whole number, because part of a chunk does not fit" },
+      ],
+      pitfalls: [
+        {
+          lead: "Round down, never up",
+          text: "A chunk that only half fits is cut off or left out. Use the whole number below the ratio, and keep the reserve out of the room for context.",
+        },
+      ],
+      figure: "A window bar split into rule, question, reserve and a row of equal chunk blocks that stop at the last whole block.",
+    },
+    {
+      label: "Remember",
+      points: [
+        "RAG searches a collection first, then answers from what it found.",
+        "Each chunk starts one stride on: the size minus the overlap.",
+        "Use one embedding model for chunks and questions.",
+        "Chunks that fit: window minus rule, question and reserve, over chunk size, rounded down.",
+        "RAG reduces hallucination but does not remove it.",
+      ],
+      figure: "Five short lines, no drawing.",
+    },
+  ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u6-2-2.js.
+  intuition: {
+    text: "RAG answers from evidence found at question time. Documents are cut into overlapping chunks: with {{size}}-word chunks and {{overlap}} words of overlap, a {{length}}-word document gives {{count}} chunks. The retriever scores every chunk against the question and keeps the top {{topK}}; the best here is {{retrieved.0.id}}. Those chunks fill the prompt, so a larger k leaves less room. The answer must cite the chunks it used.",
+    figure: "Two controlled panels. Chunking: sliders for chunk size and overlap redraw one bar per window over a 1,000-word line, with the stride, the chunk count and the count for the whole collection printed. Top-k: a slider for k fills the prompt stack with the best k chunks, the running token total and the free room; a prompt over the budget is flagged in words. Every value is printed as text.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Find the stride",
+        calc: T`stride $= s-o$ = {{size}} − {{overlap}} = {{stride}}`,
+        why: "Each new chunk starts this many words after the one before, because the overlap is read twice.",
+      },
+      {
+        label: "Count the chunks of one document",
+        calc: T`$n = 1+\operatorname{ceil}\big((L-s)/(s-o)\big)$
+= 1 + ceil(({{length}} − {{size}}) / {{stride}}) = 1 + ceil({{f.ratio}}) = 1 + {{ceilRatio}} = {{count}}`,
+        why: "The ceiling counts the short last chunk, which starts at word {{lastStart}} and holds {{lastWords}} words.",
+      },
+      {
+        label: "Count the chunks of the collection",
+        calc: T`{{docs}} documents × {{count}} chunks = {{total}} chunks to embed and store`,
+        why: "Each chunk becomes one vector, so the index is the number of chunks long, not the number of documents.",
+      },
+      {
+        label: "Score every chunk against the question",
+        calc: T`{{all.0.id}}: {{f.all.0.score}}
+{{all.1.id}}: {{f.all.1.score}}
+{{all.2.id}}: {{f.all.2.score}}
+{{all.3.id}}: {{f.all.3.score}}`,
+        why: "A toy tf-idf cosine over word counts stands in for an embedding cosine. The best {{topK}} are kept and {{all.3.id}} is left out.",
+      },
+      {
+        label: "Rerank the kept chunks",
+        calc: T`{{reranked.0.id}}: {{m.w}}·{{f.reranked.0.score}} + {{m.w}}·{{f.reranked.0.coverage}} = {{f.reranked.0.rerankScore}}
+{{reranked.1.id}}: {{m.w}}·{{f.reranked.1.score}} + {{m.w}}·{{f.reranked.1.coverage}} = {{f.reranked.1.rerankScore}}
+{{reranked.2.id}}: {{m.w}}·{{f.reranked.2.score}} + {{m.w}}·{{f.reranked.2.coverage}} = {{f.reranked.2.rerankScore}}`,
+        why: "The rerank score is half the retrieval score plus half the share of question words the chunk contains.",
+      },
+      {
+        label: "Build the prompt",
+        calc: T`rule {{rag.prompt.segments.0.tokens}} + {{rag.prompt.segments.1.label}} {{rag.prompt.segments.1.tokens}} + {{rag.prompt.segments.2.label}} {{rag.prompt.segments.2.tokens}} + {{rag.prompt.segments.3.label}} {{rag.prompt.segments.3.tokens}} + question {{rag.prompt.segments.4.tokens}} = {{rag.prompt.total}} tokens`,
+        why: "One token is one word in this toy. The prompt is the rule, the labelled chunks in reranked order, and the question.",
+      },
+      {
+        label: "Check how many full chunks fit",
+        calc: T`$k_{\max}=\operatorname{floor}\big((W-n_{\text{sys}}-n_{\text{q}}-n_{\text{res}})/n_{\text{chunk}}\big)$
+= floor(({{bud.window}} − {{bud.system}} − {{bud.query}} − {{bud.reserve}}) / {{bud.chunk}}) = floor({{f.bud.ratio}}) = {{bud.fit}}`,
+        why: "Full-size chunks of {{bud.chunk}} tokens in a window of {{bud.window}}: the {{bud.fit}} chunks ({{bud.chunkTokens}} tokens) together with the rule, question and reserve use {{bud.used}}, leaving {{bud.spare}}.",
+      },
+      {
+        label: "Generate and cite",
+        calc: T`{{rag.answer.text}}
+cited: {{rag.answer.cites.0}}, {{rag.answer.cites.1}}`,
+        why: "This toy writer copies the best-matching sentences and tags each with its chunk id; a real model writes its own words.",
+      },
+      {
+        label: "Check every claim against the chunks",
+        calc: T`sentence 1: support {{f.rag.grounded.sentences.0.support}} in {{rag.grounded.sentences.0.chunk}}
+sentence 2: support {{f.rag.grounded.sentences.1.support}} in {{rag.grounded.sentences.1.chunk}}
+{{rag.grounded.supportedCount}} of {{rag.grounded.scoredCount}} sentences reach the threshold {{f.rag.grounded.threshold}}
+closed book: {{rag.closed.grounded.supportedCount}} of {{rag.closed.grounded.scoredCount}} supported, best support {{f.rag.closed.grounded.sentences.0.support}}`,
+        why: "Support is the share of a sentence's content words found in its best chunk. The answer from memory alone does not reach the threshold.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "The collection holds {{docs}} documents of {{length}} words each." },
+      { caption: "Each document is cut into {{count}} windows of {{size}} words, {{stride}} words apart, which makes {{total}} chunks." },
+      { caption: "Every one of the {{total}} chunks becomes one vector." },
+      { caption: "The vectors are stored with their chunk text, ready to search." },
+      { caption: "A question arrives: {{question}}" },
+      { caption: "The question is embedded with the same model, so it can be compared with the chunk vectors." },
+      { caption: "Every chunk is scored and the top {{topK}} are kept: {{retrieved.0.id}} {{f.retrieved.0.score}}, {{retrieved.1.id}} {{f.retrieved.1.score}} and {{retrieved.2.id}} {{f.retrieved.2.score}}." },
+      { caption: "The prompt joins the rule, the {{topK}} chunks and the question, {{rag.prompt.total}} tokens in all." },
+      { caption: "The model writes from the context and cites {{rag.answer.cites.0}} and {{rag.answer.cites.1}}." },
+      { caption: "{{rag.grounded.supportedCount}} of {{rag.grounded.scoredCount}} sentences reach the support threshold {{f.rag.grounded.threshold}}, so the answer is kept." },
+    ],
+  },
+  check: [
+    {
+      q: "A policy changed last week and the assistant must use the new text. What does RAG do to make that work?",
+      options: [
+        "It retrains the model on the new policy so that its weights hold the change.",
+        "It re-indexes the changed document so that retrieval can supply the new text.",
+        "It pastes the whole policy library into every prompt so the model remembers it.",
+        "It asks the model to search its own memory harder with a lower temperature.",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: RAG does not retrain the model. The weights stay as they were and only the prompt changes.",
+        "Correct: knowledge sits outside the model, so updating means re-indexing the changed document. The model then gets the new text as evidence at question time.",
+        "Not correct: pasting everything is the long-context route, which costs more and does not scale. RAG puts only the top {{topK}} chunks into the prompt.",
+        "Not correct: temperature changes how the model picks words, not what it knows. A policy that is not in the weights cannot be recalled.",
+      ],
+    },
+    {
+      q: "The chunks are embedded with one model and the question with another. What goes wrong?",
+      options: [
+        "Nothing, because cosine works for any two vectors of the same length.",
+        "The index grows, because two models store more vectors for every chunk.",
+        "The prompt grows, because the question vector adds tokens to the context.",
+        "The scores say little, because each model places text in its own space.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: the same length is not enough. Each model has its own space, so one direction means different things in the two.",
+        "Not correct: the index holds one vector per chunk whichever model made it. The problem is comparing the vectors, not storing them.",
+        "Not correct: the question vector is only used to search. It never enters the prompt as tokens.",
+        "Correct: embed chunks and questions with the same model, so that cosine compares vectors from one space.",
+      ],
+    },
+    {
+      q: "Chunks are {{size}} words with {{overlap}} words of overlap. How far apart do consecutive chunks start, and why?",
+      options: [
+        "{{stride}} words, the size minus the overlap, so each chunk adds that many new words.",
+        "{{size}} words, the chunk size, because each chunk begins where the last one ended.",
+        "{{overlap}} words, the overlap, because chunks are placed by how much they share.",
+        "{{sizePlusOverlap}} words, the size plus the overlap, because the shared words count again.",
+      ],
+      answer: 0,
+      why: [
+        "Correct: the stride is the size minus the overlap, {{size}} − {{overlap}} = {{stride}}. The count then uses that step, with a ceiling for the short last chunk.",
+        "Not correct: starting each chunk where the last ended leaves no overlap at all. With {{overlap}} words of overlap the next chunk starts earlier, {{stride}} words on.",
+        "Not correct: the overlap is the part two neighbours share, not the step between their starts.",
+        "Not correct: adding the shared words pushes chunks apart and leaves gaps. The overlap must be taken away from the step, not added.",
+      ],
+    },
+    {
+      q: "Retrieval returns an outdated policy chunk with the top score, and the answer repeats it with a citation. What does this show?",
+      options: [
+        "The model made the text up, because a cited answer can only be wrong when it is invented.",
+        "The score failed, because a high score always means the chunk is the current policy.",
+        "RAG can still be wrong when retrieval picks a bad chunk, so check versions and retrieval.",
+        "The prompt was too long, because models tend to repeat whichever chunk comes first.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: the model copied what it was given. A citation proves where the text came from, not that the source is current.",
+        "Not correct: a score measures similarity to the question, not whether a chunk is up to date. It is a signal, not proof.",
+        "Correct: RAG reduces hallucination but does not remove it. Add version metadata, filter to the current version and measure retrieval.",
+        "Not correct: the prompt held the top {{topK}} chunks and fitted the window. The failure is the chunk that was chosen, not the length.",
+      ],
+    },
+    {
+      q: "A document has {{input.words}} words. It is cut into chunks of {{input.size}} words with {{input.overlap}} words of overlap. How many chunks does it give?",
+      compute: true,
+      options: [
+        "Divide the length by the chunk size",
+        "Take the stride as the size minus twice the overlap",
+        "Divide the length by the overlap",
+        "Take the stride as the size minus the overlap, then one plus the ceiling of (length minus size) over the stride",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: {{input.words}} / {{input.size}} = {{alt.lengthOverSize}} ignores the overlap and the short last chunk.",
+        "Not correct: taking the overlap off twice gives a stride of {{alt.badStride}} and {{alt.overlapTwice}} chunks. The overlap is taken off once.",
+        "Not correct: {{input.words}} / {{input.overlap}} = {{alt.lengthOverOverlap}} divides by the shared words, which says nothing about how far chunks advance.",
+        "Correct: the stride is {{input.size}} − {{input.overlap}} = {{alt.stride}}, so the count is 1 + ceil(({{input.words}} − {{input.size}}) / {{alt.stride}}) = 1 + ceil({{f.alt.ratio}}) = 1 + {{alt.ceil}} = {{alt.count}}.",
+      ],
+    },
   ],
   exam: [
     {
@@ -133,27 +360,27 @@ export const subject = {
         {
           ask: "Define RAG.",
           marks: 2,
-          answer: "RAG answers a question in two steps. First it retrieves the most relevant chunks from an external document collection. Then a language model generates the answer conditioned on those chunks and cites them. Marks: 1 for retrieval from an external collection, 1 for generation conditioned on the retrieved text.",
+          answer: "1 mark: RAG first retrieves the most relevant chunks from an external document collection. 1 mark: a language model then generates the answer conditioned on those chunks and cites them.",
         },
         {
           ask: "Give the formula.",
           marks: 2,
-          answer: "cos(q, cᵢ) = q·cᵢ / (|q||cᵢ|) to rank chunks, then the answer is the language model applied to the instructions, the top-k chunks and the question. Marks: 1 for cosine similarity, 1 for generation conditioned on the top-k chunks.",
+          answer: "1 mark: chunks are ranked by cosine similarity, cos(q, cᵢ) = q·cᵢ / (|q||cᵢ|). 1 mark: the answer is the language model applied to the instructions, the top-k chunks and the question.",
         },
         {
           ask: "Explain how it reduces hallucination.",
           marks: 3,
-          answer: "A model's knowledge is frozen at training time and can be old or missing; when it does not know it still writes a fluent answer, a hallucination. RAG puts current, relevant evidence in the prompt, tells the model to answer only from it and cite chunk ids, and to say so when the evidence is missing. Updating knowledge means re-indexing, not retraining. It does not remove hallucination: if retrieval returns the wrong chunk, the answer is wrong, so retrieval is measured with Recall@k, MRR and nDCG and answers with a groundedness check. Marks: 1 for stale or missing parametric knowledge, 1 for evidence with citations and abstention, 1 for the limit.",
+          answer: "1 mark: a model's knowledge is frozen at training time and can be old or missing, yet it still writes a fluent answer: a hallucination. 1 mark: RAG puts current, relevant evidence in the prompt, tells the model to answer only from it, cite chunk ids and say so when the evidence is missing; updating knowledge means re-indexing, not retraining. 1 mark: it does not remove hallucination: if retrieval returns the wrong chunk the answer is wrong, so measure retrieval with Recall@k, MRR and nDCG and answers with a groundedness check.",
         },
         {
           ask: "Give a worked example.",
           marks: 2,
-          answer: "Question: How long do I have to request an assessment review? The retriever scores C17 0.91, C08 0.79, C31 0.66, C04 0.12 and passes C17 and C08 to the prompt. The grounded answer: 10 working days from the release of the result, with a written rationale [C17; C08]. Without retrieval a model might say 14 days from memory, with no source. Marks: 1 for the retrieval step with scores, 1 for contrasting the cited answer with the unsupported one.",
+          answer: "1 mark: question: How long do I have to request an assessment review? The retriever scores every chunk against the question and passes the top 3 to the prompt: the chunk with the review limit and the chunk with the request contents; the parking chunk is left out. 1 mark: the grounded answer states the 10 working days and cites its chunk [C17]; without retrieval a model might say 14 days from memory, with no source.",
         },
         {
           ask: "Conclude.",
           marks: 1,
-          answer: "RAG reduces hallucination by grounding answers in retrieved, citable evidence, but its quality is only as good as its retrieval.",
+          answer: "1 mark: RAG reduces hallucination by grounding answers in retrieved, citable evidence, but its quality is only as good as its retrieval.",
         },
       ],
     },
@@ -165,17 +392,27 @@ export const subject = {
         {
           ask: "Explain the trade-off.",
           marks: 2,
-          answer: "Large chunks keep context but retrieve less precisely and fill the prompt with irrelevant text. Small chunks are precise but can split a fact. Overlap preserves continuity across boundaries but creates duplicate evidence and a bigger index.",
+          answer: "1 mark: large chunks keep context but retrieve less precisely and fill the prompt with irrelevant text; small chunks are precise but can split a fact. 1 mark: overlap preserves continuity across boundaries but creates duplicate evidence and a bigger index.",
         },
         {
           ask: "Stride and number of chunks for overlap 50.",
           marks: 2,
-          answer: "Stride = 200 − 50 = 150. Chunks = 1 + ceil((1000 − 200) / 150) = 1 + ceil(5.33) = 1 + 6 = 7.",
+          answer: "1 mark: stride = 200 − 50 = 150. 1 mark: chunks = 1 + ceil((1000 − 200) / 150) = 1 + ceil(5.33) = 1 + 6 = 7.",
+          check: {
+            label: "Stride and number of chunks (2 numbers)",
+            expectedKey: "exChunks",
+            steps: ["The stride is the size minus the overlap: {{size}} − {{overlap}} = {{stride}}.", "Chunks = 1 + ceil(({{length}} − {{size}}) / {{stride}}) = {{count}}."],
+          },
         },
         {
           ask: "Number of chunks for overlap 100.",
           marks: 1,
-          answer: "Stride = 100. Chunks = 1 + ceil(800 / 100) = 9. More overlap gives more chunks, so a bigger index.",
+          answer: "1 mark: stride = 100, so chunks = 1 + ceil(800 / 100) = 9; more overlap gives more chunks, so a bigger index.",
+          check: {
+            label: "Number of chunks with the larger overlap (1 number)",
+            expectedKey: "exChunksAlt",
+            steps: ["The stride is {{size}} − {{overlapAlt}} = {{strideAlt}}.", "Chunks = 1 + ceil(({{length}} − {{size}}) / {{strideAlt}}) = {{countAlt}}."],
+          },
         },
       ],
     },
@@ -187,22 +424,27 @@ export const subject = {
         {
           ask: "Chunking and metadata.",
           marks: 3,
-          answer: "Chunk by section or paragraph, about 200 words with 50 words of overlap. A 1,000-word document gives 7 chunks, so 300 documents give 2,100 chunks. Store document id, title, section, date or version, author and access level so results can be filtered and cited.",
+          answer: "1 mark: chunk by section or paragraph, about 200 words with 50 words of overlap. 1 mark: a 1,000-word document gives 7 chunks, so 300 documents give 2,100 chunks. 1 mark: store document id, title, section, date or version, author and access level so results can be filtered and cited.",
+          check: {
+            label: "Chunks per document and in all (2 numbers)",
+            expectedKey: "exCollection",
+            steps: ["One document gives {{count}} chunks.", "Multiply by the {{docs}} documents."],
+          },
         },
         {
           ask: "Retrieval design.",
           marks: 3,
-          answer: "Use dense (embedding) search for meaning and keyword search such as BM25 for exact terms such as course codes, then combine and rerank. Start with top-k of about 3 to 5 chunks and tune on a test set.",
+          answer: "1 mark: use dense (embedding) search for meaning. 1 mark: add keyword search such as BM25 for exact terms such as course codes, then combine and rerank. 1 mark: start with a top-k of about 3 to 5 chunks and tune it on a test set.",
         },
         {
           ask: "Answering and safety.",
           marks: 2,
-          answer: "Answer only from the chunks, cite chunk ids, and say that the context is insufficient when nothing relevant is found.",
+          answer: "1 mark: answer only from the chunks and cite chunk ids. 1 mark: say that the context is insufficient when nothing relevant is found.",
         },
         {
           ask: "Evaluation and upkeep.",
           marks: 2,
-          answer: "Measure retrieval with Recall@k, MRR and nDCG on a set of test questions, and answers with a groundedness check. Detect stale documents with modified dates or version metadata and re-index when they change.",
+          answer: "1 mark: measure retrieval with Recall@k, MRR and nDCG on a set of test questions, and answers with a groundedness check. 1 mark: detect stale documents with modified dates or version metadata and re-index when they change.",
         },
       ],
     },
@@ -214,12 +456,86 @@ export const subject = {
         {
           ask: "Out-of-date policy.",
           marks: 2,
-          answer: "Stale index or conflicting versions. Fix with version metadata, filtering to the current version and refreshing or deleting old vectors. Check by listing the cited chunk's date.",
+          answer: "1 mark: the stage that failed is a stale index or conflicting versions. 1 mark: fix with version metadata, filtering to the current version and refreshing or deleting old vectors; check by listing the cited chunk's date.",
         },
         {
           ask: "Right chunk missing from the top 5.",
           marks: 3,
-          answer: "Low retrieval recall, from bad chunking, an embedding mismatch or too small a k. Fix with structure-aware chunks and overlap, hybrid search, query rewriting or a larger candidate pool with reranking. Measure Recall@5 on a labelled question set before changing the generator.",
+          answer: "1 mark: the stage that failed is retrieval recall, from bad chunking, an embedding mismatch or too small a k. 1 mark: fix with structure-aware chunks and overlap, hybrid search, query rewriting or a larger candidate pool with reranking. 1 mark: measure Recall@5 on a labelled question set before changing the generator.",
+        },
+      ],
+    },
+    {
+      title: "Design a RAG pipeline with numbers",
+      marks: 10,
+      prompt: "A help desk indexes {{design.docs}} policy documents of {{design.length}} words each. Chunks are {{design.size}} words with {{design.overlap}} words of overlap. The model has a window of {{design.window}} tokens, of which {{design.reserve}} are kept for the answer. The rule takes {{design.system}} tokens and the question {{design.query}}. One token is one word.",
+      parts: [
+        {
+          ask: "Explain why chunks overlap and what the overlap costs.",
+          marks: 2,
+          answer: "1 mark: overlap keeps a fact that straddles a chunk boundary whole in at least one chunk. 1 mark: the cost is duplicate text and a bigger index: {{design.total}} chunks here, against {{design.totalNoOverlap}} with no overlap.",
+        },
+        {
+          ask: "Compute the number of chunks per document and in all.",
+          marks: 2,
+          answer: "1 mark: stride = {{design.size}} − {{design.overlap}} = {{design.stride}}, so chunks per document = 1 + ceil(({{design.length}} − {{design.size}}) / {{design.stride}}) = 1 + ceil({{f.design.ratio}}) = {{design.count}}. 1 mark: {{design.docs}} × {{design.count}} = {{design.total}} chunks.",
+          check: {
+            label: "Chunks per document and in all (2 numbers)",
+            expectedKey: "exDesignChunks",
+            steps: ["The stride is the size minus the overlap: {{design.stride}}.", "Chunks = 1 + ceil(({{design.length}} − {{design.size}}) / {{design.stride}}), then multiply by {{design.docs}}."],
+          },
+        },
+        {
+          ask: "Compute the largest number of chunks that fits in the prompt.",
+          marks: 2,
+          answer: "1 mark: room for chunks = {{design.window}} − {{design.system}} − {{design.query}} − {{design.reserve}} = {{design.room}} tokens. 1 mark: floor({{design.room}} / {{design.size}}) = floor({{f.design.fitRatio}}) = {{design.fit}} chunks.",
+          check: {
+            label: "Largest number of chunks that fits (1 number)",
+            expectedKey: "exDesignFit",
+            steps: ["Take the rule, the question and the reserve off the window.", "Divide what is left by the chunk size and round down."],
+          },
+        },
+        {
+          ask: "A top-k of {{design.k}} is chosen. Compute the prompt length and the tokens still free before the reserve.",
+          marks: 2,
+          answer: "1 mark: prompt = {{design.system}} + {{design.k}} × {{design.size}} + {{design.query}} = {{design.used}} tokens. 1 mark: the prompt may use {{design.window}} − {{design.reserve}} = {{design.budget}} tokens, so {{design.free}} are free and k = {{design.k}} fits.",
+          check: {
+            label: "Prompt length and free tokens (2 numbers)",
+            expectedKey: "exDesignUsed",
+            steps: ["Add the rule, the chunks and the question.", "Subtract that from the window minus the reserve."],
+          },
+        },
+        {
+          ask: "Say what to do if the prompt did not fit.",
+          marks: 2,
+          answer: "1 mark: lower k or the chunk size, or compress the chunks, rather than cutting the end of the prompt, which holds the question. 1 mark: rerank so that the few chunks kept are the best ones.",
+        },
+      ],
+    },
+    {
+      title: "Diagnose a failing RAG assistant",
+      marks: 10,
+      prompt: "A RAG assistant for the course handbook answers “{{question}}” with a confident but wrong deadline. Write an essay that diagnoses the failure stage by stage: what you would inspect, what each finding would mean, how you would fix it and how you would check the fix.",
+      parts: [
+        {
+          ask: "Name the stages that can fail and give one failure of each.",
+          marks: 2,
+          answer: "1 mark: the stages are chunking, retrieval, ranking and prompt building, generation, and the grounding check. 1 mark: one failure each, for example a split fact, the right chunk outside the top k, evidence cut off by the window, a model that ignores the context, a claim with no supporting chunk.",
+        },
+        {
+          ask: "Explain how you would test retrieval first, and what you would change.",
+          marks: 3,
+          answer: "1 mark: list the retrieved chunks and their scores for the failing question; in the example the top {{topK}} are {{retrieved.0.id}}, {{retrieved.1.id}} and {{retrieved.2.id}}. 1 mark: if the chunk with the right deadline is missing from the top k, retrieval failed: fix it with structure-aware chunks, hybrid search or a larger candidate pool with a reranker. 1 mark: measure Recall@k on a labelled question set before and after the change.",
+        },
+        {
+          ask: "Explain what to check if the right chunk was retrieved.",
+          marks: 3,
+          answer: "1 mark: read the final prompt: the chunk must be present, labelled and not cut off by the window. 1 mark: check the instruction forces answers from the context only, with citations and a way to say the context is insufficient. 1 mark: run the groundedness check: a sentence whose support is below the threshold shows the model wrote beyond its evidence.",
+        },
+        {
+          ask: "Explain how to fix the fault and verify the fix.",
+          marks: 2,
+          answer: "1 mark: change one stage at a time and run the same test questions again. 1 mark: report retrieval, answer quality and grounding separately, so the stage that improved is clear.",
         },
       ],
     },
@@ -231,27 +547,32 @@ export const subject = {
       {
         name: "Definition",
         marks: 2,
-        answer: "RAG retrieves the most relevant chunks from an external document collection, then a language model generates the answer conditioned on those chunks and cites them. It supplies evidence at inference time and does not retrain the model. Marks: 1 for retrieving from an external collection, 1 for generating from the retrieved text.",
+        answer: "RAG retrieves the most relevant chunks from an external document collection, then a language model generates the answer conditioned on those chunks and cites them. It supplies evidence at inference time and does not retrain the model.",
+        earn: "1 mark for retrieving from an external collection. 1 mark for generating from the retrieved text.",
       },
       {
         name: "Architecture and formula",
         marks: 2,
-        answer: "Two pipelines: offline (documents, chunk, embed, index) and online (question, query embedding, retrieve top-k, prompt, generate). Chunks are ranked by cos(q, c) = q·c / (|q||c|). Marks: 1 for the two pipelines, 1 for cosine ranking.",
+        answer: "Two pipelines: offline (documents, chunk, embed, index) and online (question, query embedding, retrieve top-k, prompt, generate). Chunks are ranked by cos(q, c) = q·c / (|q||c|).",
+        earn: "1 mark for the two pipelines. 1 mark for cosine ranking.",
       },
       {
         name: "How it reduces hallucination",
         marks: 3,
-        answer: "Model knowledge is frozen and can be stale or missing, and the model still writes a fluent answer. RAG puts relevant evidence in the prompt, instructs the model to answer only from it, cite chunk ids and abstain when evidence is missing, so claims can be checked. Marks: 1 for stale or missing knowledge, 1 for evidence with citations, 1 for abstention.",
+        answer: "Model knowledge is frozen and can be stale or missing, and the model still writes a fluent answer. RAG puts relevant evidence in the prompt, instructs the model to answer only from it, cite chunk ids and abstain when evidence is missing, so claims can be checked.",
+        earn: "1 mark for stale or missing knowledge. 1 mark for evidence with citations. 1 mark for abstention.",
       },
       {
         name: "Worked example",
         marks: 2,
-        answer: "Question: How long do I have to request an assessment review? Scores: C17 0.91, C08 0.79, C31 0.66, C04 0.12. Top chunks C17 and C08 go to the prompt; answer: 10 working days from the release of the result, with a written rationale [C17; C08]. Marks: 1 for the retrieval step with scores, 1 for the cited answer against an unsupported one.",
+        answer: "Question: How long do I have to request an assessment review? Every chunk is scored against the question and the top 3 go to the prompt: the chunk with the review limit and the chunk with the request contents, while the parking chunk is left out. The answer states the 10 working days and cites its chunk [C17]; a closed-book model might say 14 days from memory, with no source.",
+        earn: "1 mark for the retrieval step with the chunks kept and left out. 1 mark for the cited answer against an unsupported one.",
       },
       {
         name: "Limit and conclusion",
         marks: 1,
         answer: "It reduces but does not remove hallucination: wrong or outdated retrieved chunks give wrong answers, so measure Recall@k, MRR, nDCG and groundedness.",
+        earn: "1 mark for saying wrong or outdated chunks still give wrong answers.",
       },
     ],
     mistakes: [
@@ -287,7 +608,7 @@ export const subject = {
         { box: "Vector index", packet: "vectors + text + metadata", caption: "Store vectors with chunk text and metadata." },
         { box: "Query embedding", packet: "question vector 1 x 768", caption: "Online: embed the question with the same model." },
         { box: "Retriever", packet: "top-3 chunks with scores", caption: "Cosine against the index returns C17 0.91, C08 0.79, C31 0.66." },
-        { box: "Prompt builder", packet: "rule + context [C17] [C08] + question", caption: "Instructions, labelled evidence and the question are assembled." },
+        { box: "Prompt builder", packet: "rule + context [C08] [C17] + question", caption: "Instructions, labelled evidence and the question are assembled." },
         { box: "Generator", packet: "answer tokens", caption: "The language model writes an answer conditioned on the context." },
         { box: "Answer with citations", packet: "answer + [C17; C08]", caption: "Claims are linked to the chunks that support them." },
       ],
@@ -298,6 +619,13 @@ export const subject = {
       chunksTotal: "300 * chunkCount(1000, 200, 50) = 2,100",
       chunksAlt: "chunkCount(1000, 200, 100) = 9",
       ranks: "rankOf([0.91, 0.79, 0.66, 0.12]) = [1, 2, 3, 4]",
+    },
+    // New site only. alt = Check compute input; budget = worked context budget (system and query come from the toy prompt); toyWindow = Intuition top-k panel; design = exam problem 5.
+    examples: {
+      alt: { words: 1200, size: 300, overlap: 50 },
+      budget: { window: 1000, reserve: 200 },
+      toyWindow: { window: 100, reserve: 30 },
+      design: { docs: 500, length: 950, size: 300, overlap: 100, window: 3000, system: 100, query: 50, reserve: 500, k: 5 },
     },
   },
 };

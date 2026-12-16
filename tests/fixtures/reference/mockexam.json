@@ -1,0 +1,5892 @@
+{
+  "buildPaper": {
+    "all-weights-zero-falls-back-to-equal": {
+      "coverage": {
+        "attention": 1,
+        "embeddings": 1,
+        "foundation-rag": 1,
+        "heatmaps": 1,
+        "lstm": 1,
+        "preprocessing": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.14285714285714285,
+              "weight": 1
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.14285714285714285,
+              "weight": 1
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.14285714285714285,
+              "weight": 1
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.14285714285714285,
+              "weight": 1
+            },
+            {
+              "module": "evaluation",
+              "p": 0.14285714285714285,
+              "weight": 1
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.14285714285714285,
+              "weight": 1
+            },
+            {
+              "module": "ethics",
+              "p": 0.14285714285714285,
+              "weight": 1
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 7,
+          "u": 0.7202267837710679
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.16666666666666666,
+              "weight": 1
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.16666666666666666,
+              "weight": 1
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.16666666666666666,
+              "weight": 1
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.16666666666666666,
+              "weight": 1
+            },
+            {
+              "module": "evaluation",
+              "p": 0.16666666666666666,
+              "weight": 1
+            },
+            {
+              "module": "ethics",
+              "p": 0.16666666666666666,
+              "weight": 1
+            }
+          ],
+          "picked": "embeddings",
+          "total": 6,
+          "u": 0.03866216051392257
+        },
+        {
+          "candidates": [
+            {
+              "module": "heatmaps",
+              "p": 0.2,
+              "weight": 1
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.2,
+              "weight": 1
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.2,
+              "weight": 1
+            },
+            {
+              "module": "evaluation",
+              "p": 0.2,
+              "weight": 1
+            },
+            {
+              "module": "ethics",
+              "p": 0.2,
+              "weight": 1
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 5,
+          "u": 0.4561921926215291
+        },
+        {
+          "candidates": [
+            {
+              "module": "heatmaps",
+              "p": 0.25,
+              "weight": 1
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.25,
+              "weight": 1
+            },
+            {
+              "module": "evaluation",
+              "p": 0.25,
+              "weight": 1
+            },
+            {
+              "module": "ethics",
+              "p": 0.25,
+              "weight": 1
+            }
+          ],
+          "picked": "heatmaps",
+          "total": 4,
+          "u": 0.07492800964973867
+        }
+      ],
+      "eff": {
+        "attention": 1,
+        "embeddings": 1,
+        "ethics": 1,
+        "evaluation": 1,
+        "foundation-rag": 1,
+        "heatmaps": 1,
+        "lstm": 1,
+        "preprocessing": 1,
+        "tfidf-ngrams": 1
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 2,
+          "problemId": "l-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "embeddings",
+          "n": 3,
+          "problemId": "e-compute-1",
+          "scale": 2,
+          "sourceMarks": 5
+        },
+        {
+          "category": "essay",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 4,
+          "problemId": "f-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "preprocessing",
+          "n": 5,
+          "problemId": "p-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "heatmaps",
+          "n": 6,
+          "problemId": "h-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 3
+    },
+    "exam-seed-1": {
+      "coverage": {
+        "attention": 1,
+        "embeddings": 1,
+        "ethics": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "preprocessing": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183585,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 3.0907,
+          "u": 0.6270739405881613
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.08330787249210714,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.33333333333333337,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.16661574498421428,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "embeddings",
+          "total": 0.9819,
+          "u": 0.002735721180215478
+        },
+        {
+          "candidates": [
+            {
+              "module": "heatmaps",
+              "p": 0.09674748669426374,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.16132465996451803,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.3871082199881727,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.19349497338852747,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.16132465996451803,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 0.8455,
+          "u": 0.5274470399599522
+        },
+        {
+          "candidates": [
+            {
+              "module": "heatmaps",
+              "p": 0.15785411038209185,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.3157082207641837,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.5182,
+          "u": 0.9810509674716741
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 2,
+          "problemId": "l-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "embeddings",
+          "n": 3,
+          "problemId": "e-compute-1",
+          "scale": 2,
+          "sourceMarks": 5
+        },
+        {
+          "category": "essay",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 4,
+          "problemId": "f-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "preprocessing",
+          "n": 5,
+          "problemId": "p-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 6,
+          "problemId": "e-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 1
+    },
+    "exam-seed-42": {
+      "coverage": {
+        "attention": 1,
+        "ethics": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "preprocessing": 1,
+        "tfidf-ngrams": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183585,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 3.0907,
+          "u": 0.6011037519201636
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.08330787249210714,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.33333333333333337,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.16661574498421428,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 0.9819,
+          "u": 0.44829055899754167
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.1249618087381607,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.2499236174763214,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.6546,
+          "u": 0.8524657934904099
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.15785411038209185,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.3157082207641837,
+              "weight": 0.1636
+            }
+          ],
+          "picked": "tfidf-ngrams",
+          "total": 0.5182,
+          "u": 0.6697340414393693
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "preprocessing",
+          "n": 2,
+          "problemId": "p-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "tfidf-ngrams",
+          "n": 3,
+          "problemId": "t-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 4,
+          "problemId": "l-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 5,
+          "problemId": "f-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 6,
+          "problemId": "e-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 42
+    },
+    "five-questions-zero-compute-target": {
+      "coverage": {
+        "attention": 1,
+        "embeddings": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "preprocessing": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183585,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 3.0907,
+          "u": 0.19872891809791327
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.049359484692769774,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.029601215893464573,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.049359484692769774,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05920243178692915,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.7631178982412969,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.049359484692769774,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 2.7634,
+          "u": 0.8512107962742448
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.1249618087381607,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.2499236174763214,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "embeddings",
+          "total": 0.6546,
+          "u": 0.1417661067098379
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 2,
+          "problemId": "l-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "preprocessing",
+          "n": 3,
+          "problemId": "p-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 4,
+          "problemId": "f-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "embeddings",
+          "n": 5,
+          "problemId": "e-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 9
+    },
+    "forced-absent-from-pools-ignored": {
+      "coverage": {
+        "ethics": 1,
+        "evaluation": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "preprocessing": 1,
+        "tfidf-ngrams": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183585,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 3.0907,
+          "u": 0.7342509443406016
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.08330787249210714,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.33333333333333337,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.16661574498421428,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "tfidf-ngrams",
+          "total": 0.9819,
+          "u": 0.32499843230471015
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.16132465996451803,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.09674748669426374,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.3871082199881727,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.19349497338852747,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.16132465996451803,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 0.8455,
+          "u": 0.28529605525545776
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.15785411038209185,
+              "weight": 0.0818
+            },
+            {
+              "module": "evaluation",
+              "p": 0.3157082207641837,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "evaluation",
+          "total": 0.5182,
+          "u": 0.5379551574587822
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.38465877044557245,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.23068245910885501,
+              "weight": 0.0818
+            },
+            {
+              "module": "ethics",
+              "p": 0.38465877044557245,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.3546,
+          "u": 0.8752879470121115
+        }
+      ],
+      "eff": {
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "tfidf-ngrams",
+          "n": 1,
+          "problemId": "t-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "evaluation",
+          "n": 2,
+          "problemId": "v-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 3,
+          "problemId": "e-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 4,
+          "problemId": "l-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 5,
+          "problemId": "f-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "preprocessing",
+          "n": 6,
+          "problemId": "p-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 2
+    },
+    "forced-explicitly-off": {
+      "coverage": {
+        "attention": 1,
+        "ethics": 1,
+        "evaluation": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "tfidf-ngrams": 1
+      },
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.18364277215275127,
+              "weight": 0.818
+            },
+            {
+              "module": "lstm",
+              "p": 0.12248838201288642,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.018364277215275126,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.07347955907774512,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.03672855443055025,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.473430168601127,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 4.4543,
+          "u": 0.6270739405881613
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.34875293114474526,
+              "weight": 0.818
+            },
+            {
+              "module": "lstm",
+              "p": 0.23261564698358558,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.058153911745896396,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.03487529311447453,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.058153911745896396,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.1395438072905564,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.06975058622894906,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.058153911745896396,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "attention",
+          "total": 2.3455,
+          "u": 0.002735721180215478
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.3571849427168576,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.0892962356792144,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.05355155482815057,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.0892962356792144,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.21427168576104746,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.10710310965630114,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.0892962356792144,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "tfidf-ngrams",
+          "total": 1.5275,
+          "u": 0.5274470399599522
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.39220760549205663,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.09805190137301416,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.05880238660053195,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.2352814319603192,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.1176047732010639,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.09805190137301416,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 1.3911,
+          "u": 0.9810509674716741
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.43484498286442974,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.10871124571610744,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.06519486729895593,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.2608591695225951,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.13038973459791187,
+              "weight": 0.1636
+            }
+          ],
+          "picked": "evaluation",
+          "total": 1.2547,
+          "u": 0.9683778982143849
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.5000458253139034,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.12501145632847585,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.0749702135459628,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.299972504811658,
+              "weight": 0.32730000000000004
+            }
+          ],
+          "picked": "lstm",
+          "total": 1.0911,
+          "u": 0.281103502959013
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "tfidf-ngrams",
+          "n": 2,
+          "problemId": "t-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "evaluation",
+          "n": 3,
+          "problemId": "v-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 4,
+          "problemId": "f-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 5,
+          "problemId": "e-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 6,
+          "problemId": "l-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 1
+    },
+    "forced-lstm-only": {
+      "coverage": {
+        "attention": 1,
+        "ethics": 1,
+        "evaluation": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "preprocessing": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.20927674162765114,
+              "weight": 0.818
+            },
+            {
+              "module": "embeddings",
+              "p": 0.03489651290710467,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.020927674162765114,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.03489651290710467,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.08373628060480469,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.04185534832553023,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.539514416557935,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.03489651290710467,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 3.9086999999999996,
+          "u": 0.6270739405881613
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.4544696927607088,
+              "weight": 0.818
+            },
+            {
+              "module": "embeddings",
+              "p": 0.075781987888216,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.045446969276070885,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.075781987888216,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.18184343574643036,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.09089393855214177,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.075781987888216,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "attention",
+          "total": 1.7999000000000003,
+          "u": 0.002735721180215478
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.08330787249210714,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.33333333333333337,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.16661574498421428,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 0.9819,
+          "u": 0.5274470399599522
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.1249618087381607,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.2499236174763214,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.20837152459517264,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.6546,
+          "u": 0.9810509674716741
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.15785411038209185,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.3157082207641837,
+              "weight": 0.1636
+            }
+          ],
+          "picked": "evaluation",
+          "total": 0.5182,
+          "u": 0.9683778982143849
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 1,
+          "problemId": "l-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 2,
+          "problemId": "a-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "evaluation",
+          "n": 3,
+          "problemId": "v-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 4,
+          "problemId": "f-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "preprocessing",
+          "n": 5,
+          "problemId": "p-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 6,
+          "problemId": "e-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 1
+    },
+    "four-questions-two-compute-marks-five": {
+      "coverage": {
+        "attention": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "preprocessing": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183585,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 3.0907,
+          "u": 0.15629516984336078
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.049359484692769774,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.029601215893464573,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.049359484692769774,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05920243178692915,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.7631178982412969,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.049359484692769774,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 2.7634,
+          "u": 0.6251922610681504
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 5,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-3",
+          "scale": 1,
+          "sourceMarks": 5
+        },
+        {
+          "category": "compute",
+          "drawIndex": 3,
+          "marks": 5,
+          "moduleId": "foundation-rag",
+          "n": 2,
+          "problemId": "f-compute-1",
+          "scale": 1,
+          "sourceMarks": 5
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 5,
+          "moduleId": "lstm",
+          "n": 3,
+          "problemId": "l-essay-1",
+          "scale": 0.5,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 2,
+          "marks": 5,
+          "moduleId": "preprocessing",
+          "n": 4,
+          "problemId": "p-essay-1",
+          "scale": 0.5,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 8
+    },
+    "null-seed-defaults-to-1": {
+      "coverage": {
+        "attention": 1,
+        "embeddings": 1,
+        "ethics": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "preprocessing": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183585,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 3.0907,
+          "u": 0.6270739405881613
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.08330787249210714,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.33333333333333337,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.16661574498421428,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "embeddings",
+          "total": 0.9819,
+          "u": 0.002735721180215478
+        },
+        {
+          "candidates": [
+            {
+              "module": "heatmaps",
+              "p": 0.09674748669426374,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.16132465996451803,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.3871082199881727,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.19349497338852747,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.16132465996451803,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 0.8455,
+          "u": 0.5274470399599522
+        },
+        {
+          "candidates": [
+            {
+              "module": "heatmaps",
+              "p": 0.15785411038209185,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.3157082207641837,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.5182,
+          "u": 0.9810509674716741
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 2,
+          "problemId": "l-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "embeddings",
+          "n": 3,
+          "problemId": "e-compute-1",
+          "scale": 2,
+          "sourceMarks": 5
+        },
+        {
+          "category": "essay",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 4,
+          "problemId": "f-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "preprocessing",
+          "n": 5,
+          "problemId": "p-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 6,
+          "problemId": "e-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 1
+    },
+    "string-seed-padded": {
+      "coverage": {
+        "attention": 1,
+        "evaluation": 1,
+        "foundation-rag": 1,
+        "lstm": 1,
+        "preprocessing": 1,
+        "tfidf-ngrams": 1
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183585,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 3.0907,
+          "u": 0.45540769933722913
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.08330787249210714,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.33333333333333337,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.16661574498421428,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.13891434973011507,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "tfidf-ngrams",
+          "total": 0.9819,
+          "u": 0.30849614599719644
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.16132465996451803,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.09674748669426374,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.3871082199881727,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "evaluation",
+              "p": 0.19349497338852747,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.16132465996451803,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "evaluation",
+          "total": 0.8455,
+          "u": 0.6611574492417276
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.20002932981375565,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.11995893826074203,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.4799824021117466,
+              "weight": 0.32730000000000004
+            },
+            {
+              "module": "ethics",
+              "p": 0.20002932981375565,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 0.6819000000000001,
+          "u": 0.6184752183035016
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "embeddings": 0.1364,
+        "ethics": 0.1364,
+        "evaluation": 0.1636,
+        "foundation-rag": 2.1088,
+        "heatmaps": 0.0818,
+        "lstm": 0.5456,
+        "preprocessing": 0.32730000000000004,
+        "tfidf-ngrams": 0.1364
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "tfidf-ngrams",
+          "n": 2,
+          "problemId": "t-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "evaluation",
+          "n": 3,
+          "problemId": "v-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 4,
+          "problemId": "l-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "foundation-rag",
+          "n": 5,
+          "problemId": "f-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "preprocessing",
+          "n": 6,
+          "problemId": "p-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 2026
+    },
+    "two-modules-only-capacity-bound": {
+      "coverage": {
+        "attention": 3,
+        "lstm": 3
+      },
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.5,
+              "weight": 0.5
+            },
+            {
+              "module": "lstm",
+              "p": 0.5,
+              "weight": 0.5
+            }
+          ],
+          "picked": "lstm",
+          "total": 1,
+          "u": 0.9236361971125007
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 1,
+              "weight": 0.5
+            }
+          ],
+          "picked": "attention",
+          "total": 0.5,
+          "u": 0.33304587937891483
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.5,
+              "weight": 0.5
+            },
+            {
+              "module": "lstm",
+              "p": 0.5,
+              "weight": 0.5
+            }
+          ],
+          "picked": "attention",
+          "total": 1,
+          "u": 0.2216679009143263
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 1,
+              "weight": 0.5
+            }
+          ],
+          "picked": "lstm",
+          "total": 0.5,
+          "u": 0.08184101991355419
+        }
+      ],
+      "eff": {
+        "attention": 0.5,
+        "embeddings": 0,
+        "ethics": 0,
+        "evaluation": 0,
+        "foundation-rag": 0,
+        "heatmaps": 0,
+        "lstm": 0.5,
+        "preprocessing": 0,
+        "tfidf-ngrams": 0
+      },
+      "mode": "random",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 2,
+          "problemId": "l-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 3,
+          "problemId": "a-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 4,
+          "problemId": "a-compute-3",
+          "scale": 2,
+          "sourceMarks": 5
+        },
+        {
+          "category": "compute",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 5,
+          "problemId": "l-compute-2",
+          "scale": 2,
+          "sourceMarks": 5
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 6,
+          "problemId": "l-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 4
+    }
+  },
+  "categoryOf": {
+    "compute-category": "compute",
+    "essay-category": "essay",
+    "numeric-type": "compute",
+    "theory-beats-compute-category": "essay",
+    "theory-type": "essay",
+    "untyped": "compute"
+  },
+  "clock": {
+    "59999-ms-rounds-to-one-minute": "01:00",
+    "full-paper-90-minutes": "90:00",
+    "just-under-a-second": "00:01",
+    "negative-clamped": "00:00",
+    "one-and-a-half-seconds": "00:02",
+    "one-minute": "01:00",
+    "one-ms-rounds-up": "00:01",
+    "one-slot-18-minutes": "18:00",
+    "zero": "00:00"
+  },
+  "coverageRows": {
+    "empty-paper-divides-by-one": [
+      {
+        "count": 0,
+        "expected": 0.5,
+        "moduleId": "attention",
+        "share": 0,
+        "weight": 0.5
+      }
+    ],
+    "six-question-paper": [
+      {
+        "count": 2,
+        "expected": 0.9816,
+        "moduleId": "attention",
+        "share": 0.3333333333333333,
+        "weight": 0.1636
+      },
+      {
+        "count": 1,
+        "expected": 0.8184,
+        "moduleId": "lstm",
+        "share": 0.16666666666666666,
+        "weight": 0.1364
+      },
+      {
+        "count": 1,
+        "expected": 0.4092,
+        "moduleId": "embeddings",
+        "share": 0.16666666666666666,
+        "weight": 0.0682
+      },
+      {
+        "count": 1,
+        "expected": 0.2454,
+        "moduleId": "heatmaps",
+        "share": 0.16666666666666666,
+        "weight": 0.0409
+      },
+      {
+        "count": 0,
+        "expected": 0.4092,
+        "moduleId": "tfidf-ngrams",
+        "share": 0,
+        "weight": 0.0682
+      },
+      {
+        "count": 0,
+        "expected": 0.6546000000000001,
+        "moduleId": "preprocessing",
+        "share": 0,
+        "weight": 0.1091
+      },
+      {
+        "count": 0,
+        "expected": 0.4908,
+        "moduleId": "evaluation",
+        "share": 0,
+        "weight": 0.0818
+      },
+      {
+        "count": 0,
+        "expected": 1.5816,
+        "moduleId": "foundation-rag",
+        "share": 0,
+        "weight": 0.2636
+      },
+      {
+        "count": 1,
+        "expected": 0.4092,
+        "moduleId": "ethics",
+        "share": 0.16666666666666666,
+        "weight": 0.0682
+      }
+    ],
+    "subset-of-modules": [
+      {
+        "count": 1,
+        "expected": 0.1364,
+        "moduleId": "lstm",
+        "share": 1,
+        "weight": 0.1364
+      },
+      {
+        "count": 0,
+        "expected": 0.0682,
+        "moduleId": "ethics",
+        "share": 0,
+        "weight": 0.0682
+      }
+    ]
+  },
+  "drawModules": {
+    "capacity-exhausts": {
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.3333333333333333,
+              "weight": 1
+            },
+            {
+              "module": "b",
+              "p": 0.3333333333333333,
+              "weight": 1
+            },
+            {
+              "module": "c",
+              "p": 0.3333333333333333,
+              "weight": 1
+            }
+          ],
+          "picked": "c",
+          "total": 3,
+          "u": 0.7202267837710679
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.5,
+              "weight": 1
+            },
+            {
+              "module": "b",
+              "p": 0.5,
+              "weight": 1
+            }
+          ],
+          "picked": "a",
+          "total": 2,
+          "u": 0.03866216051392257
+        },
+        {
+          "candidates": [
+            {
+              "module": "b",
+              "p": 1,
+              "weight": 1
+            }
+          ],
+          "picked": "b",
+          "total": 1,
+          "u": 0.4561921926215291
+        }
+      ],
+      "picked": [
+        "c",
+        "a",
+        "b"
+      ]
+    },
+    "capacity-two-each-refills": {
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.3333333333333333,
+              "weight": 1
+            },
+            {
+              "module": "b",
+              "p": 0.6666666666666666,
+              "weight": 2
+            }
+          ],
+          "picked": "b",
+          "total": 3,
+          "u": 0.6897749109193683
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 1,
+              "weight": 1
+            }
+          ],
+          "picked": "a",
+          "total": 1,
+          "u": 0.7727432732935995
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.3333333333333333,
+              "weight": 1
+            },
+            {
+              "module": "b",
+              "p": 0.6666666666666666,
+              "weight": 2
+            }
+          ],
+          "picked": "a",
+          "total": 3,
+          "u": 0.21976301027461886
+        },
+        {
+          "candidates": [
+            {
+              "module": "b",
+              "p": 1,
+              "weight": 2
+            }
+          ],
+          "picked": "b",
+          "total": 2,
+          "u": 0.6231788222212344
+        }
+      ],
+      "picked": [
+        "b",
+        "a",
+        "a",
+        "b"
+      ]
+    },
+    "exam-scale-forced-attention-lstm": {
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "attention",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "lstm",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183582,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 3.0907,
+          "u": 0.2881509135477245
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.1389143497301151,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.08330787249210715,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.1389143497301151,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.33333333333333337,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.1666157449842143,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.1389143497301151,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "embeddings",
+          "total": 0.9818999999999999,
+          "u": 0.07566750887781382
+        },
+        {
+          "candidates": [
+            {
+              "module": "heatmaps",
+              "p": 0.09674748669426375,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.16132465996451806,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.3871082199881727,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.1934949733885275,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.16132465996451806,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 0.8454999999999999,
+          "u": 0.5801610664930195
+        },
+        {
+          "candidates": [
+            {
+              "module": "heatmaps",
+              "p": 0.15785411038209185,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.3157082207641837,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.5182,
+          "u": 0.9413604403380305
+        }
+      ],
+      "picked": [
+        "attention",
+        "lstm",
+        "foundation-rag",
+        "embeddings",
+        "preprocessing",
+        "ethics"
+      ]
+    },
+    "exam-seed-1": {
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.18364277215275127,
+              "weight": 0.818
+            },
+            {
+              "module": "lstm",
+              "p": 0.12248838201288642,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.018364277215275126,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.0734795590777451,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.03672855443055025,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.473430168601127,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 4.4543,
+          "u": 0.6270739405881613
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.34875293114474526,
+              "weight": 0.818
+            },
+            {
+              "module": "lstm",
+              "p": 0.23261564698358558,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.058153911745896396,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.03487529311447453,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.058153911745896396,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.13954380729055638,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.06975058622894906,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.058153911745896396,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "attention",
+          "total": 2.3455,
+          "u": 0.002735721180215478
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.35718494271685763,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.08929623567921441,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.05355155482815058,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.08929623567921441,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.21427168576104746,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.10710310965630115,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.08929623567921441,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "tfidf-ngrams",
+          "total": 1.5274999999999999,
+          "u": 0.5274470399599522
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.39220760549205663,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.09805190137301416,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.05880238660053195,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.23528143196031917,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.1176047732010639,
+              "weight": 0.1636
+            },
+            {
+              "module": "ethics",
+              "p": 0.09805190137301416,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 1.3911,
+          "u": 0.9810509674716741
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.43484498286442974,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.10871124571610744,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.06519486729895593,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.260859169522595,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.13038973459791187,
+              "weight": 0.1636
+            }
+          ],
+          "picked": "evaluation",
+          "total": 1.2547,
+          "u": 0.9683778982143849
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.5000458253139034,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.12501145632847585,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.0749702135459628,
+              "weight": 0.0818
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.29997250481165794,
+              "weight": 0.3273
+            }
+          ],
+          "picked": "lstm",
+          "total": 1.0911,
+          "u": 0.281103502959013
+        }
+      ],
+      "picked": [
+        "foundation-rag",
+        "attention",
+        "tfidf-ngrams",
+        "ethics",
+        "evaluation",
+        "lstm"
+      ]
+    },
+    "exam-seed-7": {
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.18364277215275127,
+              "weight": 0.818
+            },
+            {
+              "module": "lstm",
+              "p": 0.12248838201288642,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.018364277215275126,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.0734795590777451,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.03672855443055025,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.473430168601127,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.030622095503221605,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "attention",
+          "total": 4.4543,
+          "u": 0.011704753153026104
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.15004262574595056,
+              "weight": 0.5456
+            },
+            {
+              "module": "embeddings",
+              "p": 0.03751065643648764,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.022495393669389213,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.03751065643648764,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.09000907515881527,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.044990787338778426,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.5799301487776036,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.03751065643648764,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "lstm",
+          "total": 3.6363,
+          "u": 0.06195825757458806
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.026466496262982496,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.10589834018183582,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05293299252596499,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.6823049794544925,
+              "weight": 2.1088
+            },
+            {
+              "module": "ethics",
+              "p": 0.044132397191574725,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 3.0907,
+          "u": 0.97690763277933
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.046169989506820566,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.027688454117726705,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.046169989506820566,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.1107876654368209,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.05537690823545341,
+              "weight": 0.1636
+            },
+            {
+              "module": "foundation-rag",
+              "p": 0.7138069931963579,
+              "weight": 2.1088
+            }
+          ],
+          "picked": "foundation-rag",
+          "total": 2.9543,
+          "u": 0.6990287057124078
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.16132465996451806,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.09674748669426375,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.16132465996451806,
+              "weight": 0.1364
+            },
+            {
+              "module": "preprocessing",
+              "p": 0.3871082199881727,
+              "weight": 0.3273
+            },
+            {
+              "module": "evaluation",
+              "p": 0.1934949733885275,
+              "weight": 0.1636
+            }
+          ],
+          "picked": "preprocessing",
+          "total": 0.8454999999999999,
+          "u": 0.5214452685322613
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "heatmaps",
+              "p": 0.15785411038209185,
+              "weight": 0.0818
+            },
+            {
+              "module": "tfidf-ngrams",
+              "p": 0.2632188344268622,
+              "weight": 0.1364
+            },
+            {
+              "module": "evaluation",
+              "p": 0.3157082207641837,
+              "weight": 0.1636
+            }
+          ],
+          "picked": "heatmaps",
+          "total": 0.5182,
+          "u": 0.4055216880515218
+        }
+      ],
+      "picked": [
+        "attention",
+        "lstm",
+        "ethics",
+        "foundation-rag",
+        "preprocessing",
+        "heatmaps"
+      ]
+    },
+    "forced-capped-by-k": {
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "a",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "b",
+          "total": null,
+          "u": null
+        }
+      ],
+      "picked": [
+        "a",
+        "b"
+      ]
+    },
+    "forced-first-no-rng-then-weighted": {
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "c",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.3333333333333333,
+              "weight": 1
+            },
+            {
+              "module": "b",
+              "p": 0.6666666666666666,
+              "weight": 2
+            }
+          ],
+          "picked": "b",
+          "total": 3,
+          "u": 0.9236361971125007
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 1,
+              "weight": 1
+            }
+          ],
+          "picked": "a",
+          "total": 1,
+          "u": 0.33304587937891483
+        }
+      ],
+      "picked": [
+        "c",
+        "b",
+        "a"
+      ]
+    },
+    "forced-ineligible-ignored": {
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "c",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 1,
+              "weight": 1
+            }
+          ],
+          "picked": "a",
+          "total": 1,
+          "u": 0.6897749109193683
+        }
+      ],
+      "picked": [
+        "c",
+        "a"
+      ]
+    },
+    "forced-respects-capacity": {
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "b",
+              "p": 1,
+              "weight": 1
+            }
+          ],
+          "picked": "b",
+          "total": 1,
+          "u": 0.5257466111797839
+        },
+        {
+          "candidates": [
+            {
+              "module": "b",
+              "p": 1,
+              "weight": 1
+            }
+          ],
+          "picked": "b",
+          "total": 1,
+          "u": 0.002343546599149704
+        }
+      ],
+      "picked": [
+        "b",
+        "b"
+      ]
+    },
+    "forced-two-in-order-given": {
+      "draws": [
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "d",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [],
+          "forced": true,
+          "picked": "b",
+          "total": null,
+          "u": null
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.5,
+              "weight": 1
+            },
+            {
+              "module": "c",
+              "p": 0.5,
+              "weight": 1
+            }
+          ],
+          "picked": "a",
+          "total": 2,
+          "u": 0.15629516984336078
+        },
+        {
+          "candidates": [
+            {
+              "module": "c",
+              "p": 1,
+              "weight": 1
+            }
+          ],
+          "picked": "c",
+          "total": 1,
+          "u": 0.6251922610681504
+        }
+      ],
+      "picked": [
+        "d",
+        "b",
+        "a",
+        "c"
+      ]
+    },
+    "k-zero": {
+      "draws": [],
+      "picked": []
+    },
+    "no-eligible-module": {
+      "draws": [],
+      "picked": []
+    },
+    "seed-zero": {
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.16666666666666666,
+              "weight": 1
+            },
+            {
+              "module": "b",
+              "p": 0.5,
+              "weight": 3
+            },
+            {
+              "module": "c",
+              "p": 0.3333333333333333,
+              "weight": 2
+            }
+          ],
+          "picked": "b",
+          "total": 6,
+          "u": 0.26642920868471265
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.3333333333333333,
+              "weight": 1
+            },
+            {
+              "module": "c",
+              "p": 0.6666666666666666,
+              "weight": 2
+            }
+          ],
+          "picked": "a",
+          "total": 3,
+          "u": 0.0003297457005828619
+        },
+        {
+          "candidates": [
+            {
+              "module": "c",
+              "p": 1,
+              "weight": 2
+            }
+          ],
+          "picked": "c",
+          "total": 2,
+          "u": 0.2232720274478197
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.16666666666666666,
+              "weight": 1
+            },
+            {
+              "module": "b",
+              "p": 0.5,
+              "weight": 3
+            },
+            {
+              "module": "c",
+              "p": 0.3333333333333333,
+              "weight": 2
+            }
+          ],
+          "picked": "a",
+          "total": 6,
+          "u": 0.1462021479383111
+        }
+      ],
+      "picked": [
+        "b",
+        "a",
+        "c",
+        "a"
+      ]
+    },
+    "zero-weight-excluded": {
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.25,
+              "weight": 1
+            },
+            {
+              "module": "c",
+              "p": 0.5,
+              "weight": 2
+            },
+            {
+              "module": "d",
+              "p": 0.25,
+              "weight": 1
+            }
+          ],
+          "picked": "c",
+          "total": 4,
+          "u": 0.5115870486479253
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 0.5,
+              "weight": 1
+            },
+            {
+              "module": "d",
+              "p": 0.5,
+              "weight": 1
+            }
+          ],
+          "picked": "d",
+          "total": 2,
+          "u": 0.5299464082345366
+        },
+        {
+          "candidates": [
+            {
+              "module": "a",
+              "p": 1,
+              "weight": 1
+            }
+          ],
+          "picked": "a",
+          "total": 1,
+          "u": 0.6081185641232878
+        }
+      ],
+      "picked": [
+        "c",
+        "d",
+        "a"
+      ]
+    }
+  },
+  "givenRows": {
+    "empty-given": [],
+    "exam-given-vectors": [
+      {
+        "multiline": false,
+        "name": "w",
+        "text": "[0.1636, 0.1364, 0.2636]"
+      },
+      {
+        "multiline": false,
+        "name": "n",
+        "text": "[5, 4, 8]"
+      }
+    ],
+    "long-string-is-multiline": [
+      {
+        "multiline": true,
+        "name": "note",
+        "text": "\"abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijk\""
+      }
+    ],
+    "matrix-is-multiline": [
+      {
+        "multiline": true,
+        "name": "K",
+        "text": "[1, 0]\n[0, 1]"
+      },
+      {
+        "multiline": true,
+        "name": "V",
+        "text": "[3, 2]\n[1, 4]"
+      }
+    ],
+    "mixed-array": [
+      {
+        "multiline": true,
+        "name": "items",
+        "text": "{a: 1}\n\"x\""
+      }
+    ],
+    "null-given": [],
+    "object-value": [
+      {
+        "multiline": true,
+        "name": "attention",
+        "text": "Q = [2, 1]\nscale = 1.4142"
+      }
+    ],
+    "scalars-booleans-null-and-rounding": [
+      {
+        "multiline": false,
+        "name": "pos",
+        "text": "2"
+      },
+      {
+        "multiline": false,
+        "name": "d",
+        "text": "4"
+      },
+      {
+        "multiline": false,
+        "name": "ok",
+        "text": "yes"
+      },
+      {
+        "multiline": false,
+        "name": "flag",
+        "text": "no"
+      },
+      {
+        "multiline": false,
+        "name": "none",
+        "text": "not defined"
+      },
+      {
+        "multiline": false,
+        "name": "third",
+        "text": "0.333333"
+      },
+      {
+        "multiline": false,
+        "name": "half",
+        "text": "2.5"
+      }
+    ]
+  },
+  "markQuestion": {
+    "essay-fallback-ticked": {
+      "earned": 10,
+      "max": 10,
+      "numeric": null,
+      "rubric": {
+        "earned": 10,
+        "rows": [
+          {
+            "auto": false,
+            "earned": 10,
+            "max": 10
+          }
+        ]
+      }
+    },
+    "essay-fallback-unticked": {
+      "earned": 0,
+      "max": 10,
+      "numeric": null,
+      "rubric": {
+        "earned": 0,
+        "rows": [
+          {
+            "auto": false,
+            "earned": 0,
+            "max": 10
+          }
+        ]
+      }
+    },
+    "foundation-rag-pb-04-numbers-right-no-ticks": {
+      "earned": 4,
+      "max": 10,
+      "numeric": {
+        "earned": 10,
+        "fraction": 1,
+        "hits": 3,
+        "parts": [
+          {
+            "got": [
+              22,
+              2
+            ],
+            "hits": 2,
+            "ok": true,
+            "perValue": [
+              true,
+              true
+            ],
+            "total": 2,
+            "want": [
+              22,
+              2
+            ]
+          },
+          {
+            "got": [
+              1
+            ],
+            "hits": 1,
+            "ok": true,
+            "perValue": [
+              true
+            ],
+            "total": 1,
+            "want": [
+              1
+            ]
+          }
+        ],
+        "total": 3
+      },
+      "rubric": {
+        "earned": 4,
+        "rows": [
+          {
+            "auto": false,
+            "earned": 0,
+            "max": 1.1997600479904018
+          },
+          {
+            "auto": false,
+            "earned": 0,
+            "max": 2.3995200959808036
+          },
+          {
+            "auto": false,
+            "earned": 0,
+            "max": 1.7996400719856027
+          },
+          {
+            "auto": false,
+            "earned": 0,
+            "max": 0.5998800239952009
+          },
+          {
+            "auto": true,
+            "earned": 4,
+            "max": 4.00119976004799
+          }
+        ]
+      }
+    },
+    "mixed-auto-row-right-and-ticks": {
+      "earned": 10,
+      "max": 10,
+      "numeric": {
+        "earned": 10,
+        "fraction": 1,
+        "hits": 1,
+        "parts": [
+          {
+            "got": [
+              2.5
+            ],
+            "hits": 1,
+            "ok": true,
+            "perValue": [
+              true
+            ],
+            "total": 1,
+            "want": [
+              2.5
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "rubric": {
+        "earned": 10,
+        "rows": [
+          {
+            "auto": false,
+            "earned": 2,
+            "max": 2
+          },
+          {
+            "auto": true,
+            "earned": 4,
+            "max": 4
+          },
+          {
+            "auto": false,
+            "earned": 4,
+            "max": 4
+          }
+        ]
+      }
+    },
+    "mixed-auto-row-wrong-number": {
+      "earned": 2,
+      "max": 10,
+      "numeric": {
+        "earned": 0,
+        "fraction": 0,
+        "hits": 0,
+        "parts": [
+          {
+            "got": [
+              9
+            ],
+            "hits": 0,
+            "ok": false,
+            "perValue": [
+              false
+            ],
+            "total": 1,
+            "want": [
+              2.5
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "rubric": {
+        "earned": 2,
+        "rows": [
+          {
+            "auto": false,
+            "earned": 2,
+            "max": 2
+          },
+          {
+            "auto": true,
+            "earned": 0,
+            "max": 4
+          },
+          {
+            "auto": false,
+            "earned": 0,
+            "max": 4
+          }
+        ]
+      }
+    },
+    "mixed-without-numeric-parts": {
+      "earned": 10,
+      "max": 10,
+      "numeric": null,
+      "rubric": {
+        "earned": 10,
+        "rows": [
+          {
+            "auto": false,
+            "earned": 10,
+            "max": 10
+          }
+        ]
+      }
+    },
+    "numeric-all-right": {
+      "earned": 10,
+      "max": 10,
+      "numeric": {
+        "earned": 10,
+        "fraction": 1,
+        "hits": 3,
+        "parts": [
+          {
+            "got": [
+              0.6698,
+              0.3302
+            ],
+            "hits": 2,
+            "ok": true,
+            "perValue": [
+              true,
+              true
+            ],
+            "total": 2,
+            "want": [
+              0.6698,
+              0.3302
+            ]
+          },
+          {
+            "got": [
+              2
+            ],
+            "hits": 1,
+            "ok": true,
+            "perValue": [
+              true
+            ],
+            "total": 1,
+            "want": [
+              2
+            ]
+          }
+        ],
+        "total": 3
+      },
+      "rubric": null
+    },
+    "numeric-one-of-three-rounds-half": {
+      "earned": 3.5,
+      "max": 10,
+      "numeric": {
+        "earned": 3.5,
+        "fraction": 0.3333333333333333,
+        "hits": 1,
+        "parts": [
+          {
+            "got": [
+              0.6698,
+              0.9
+            ],
+            "hits": 1,
+            "ok": false,
+            "perValue": [
+              true,
+              false
+            ],
+            "total": 2,
+            "want": [
+              0.6698,
+              0.3302
+            ]
+          },
+          {
+            "got": [
+              3
+            ],
+            "hits": 0,
+            "ok": false,
+            "perValue": [
+              false
+            ],
+            "total": 1,
+            "want": [
+              2
+            ]
+          }
+        ],
+        "total": 3
+      },
+      "rubric": null
+    },
+    "numeric-skipped": {
+      "earned": 0,
+      "max": 10,
+      "numeric": null,
+      "rubric": null
+    },
+    "numeric-tolerance-half-max": {
+      "earned": 5,
+      "max": 5,
+      "numeric": {
+        "earned": 5,
+        "fraction": 1,
+        "hits": 1,
+        "parts": [
+          {
+            "got": [
+              0.0009
+            ],
+            "hits": 1,
+            "ok": true,
+            "perValue": [
+              true
+            ],
+            "total": 1,
+            "want": [
+              0
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "rubric": null
+    },
+    "rubric-scaled-to-max": {
+      "earned": 4,
+      "max": 5,
+      "numeric": null,
+      "rubric": {
+        "earned": 4,
+        "rows": [
+          {
+            "auto": false,
+            "earned": 1,
+            "max": 1
+          },
+          {
+            "auto": false,
+            "earned": 0,
+            "max": 1
+          },
+          {
+            "auto": false,
+            "earned": 3,
+            "max": 3
+          }
+        ]
+      }
+    },
+    "rubric-sum-zero-uses-one": {
+      "earned": 0,
+      "max": 10,
+      "numeric": null,
+      "rubric": {
+        "earned": 0,
+        "rows": [
+          {
+            "auto": false,
+            "earned": 0,
+            "max": 0
+          }
+        ]
+      }
+    }
+  },
+  "matchPart": {
+    "custom-tolerance": {
+      "got": [
+        0.67
+      ],
+      "hits": 1,
+      "ok": true,
+      "perValue": [
+        true
+      ],
+      "total": 1,
+      "want": [
+        0.6698
+      ]
+    },
+    "empty-text": {
+      "got": [],
+      "hits": 0,
+      "ok": false,
+      "perValue": [
+        false
+      ],
+      "total": 1,
+      "want": [
+        1
+      ]
+    },
+    "empty-want": {
+      "got": [
+        1
+      ],
+      "hits": 0,
+      "ok": false,
+      "perValue": [],
+      "total": 0,
+      "want": []
+    },
+    "exact": {
+      "got": [
+        0.6698,
+        0.3302
+      ],
+      "hits": 2,
+      "ok": true,
+      "perValue": [
+        true,
+        true
+      ],
+      "total": 2,
+      "want": [
+        0.6698,
+        0.3302
+      ]
+    },
+    "extra-value": {
+      "got": [
+        1,
+        2,
+        3
+      ],
+      "hits": 2,
+      "ok": false,
+      "perValue": [
+        true,
+        true
+      ],
+      "total": 2,
+      "want": [
+        1,
+        2
+      ]
+    },
+    "inside-absolute-tolerance": {
+      "got": [
+        0.66985,
+        0.33025
+      ],
+      "hits": 2,
+      "ok": true,
+      "perValue": [
+        true,
+        true
+      ],
+      "total": 2,
+      "want": [
+        0.6698,
+        0.3302
+      ]
+    },
+    "missing-value": {
+      "got": [
+        0.6698
+      ],
+      "hits": 1,
+      "ok": false,
+      "perValue": [
+        true,
+        false
+      ],
+      "total": 2,
+      "want": [
+        0.6698,
+        0.3302
+      ]
+    },
+    "outside-tolerance": {
+      "got": [
+        0.672,
+        0.3302
+      ],
+      "hits": 1,
+      "ok": false,
+      "perValue": [
+        false,
+        true
+      ],
+      "total": 2,
+      "want": [
+        0.6698,
+        0.3302
+      ]
+    },
+    "relative-tolerance-large-value": {
+      "got": [
+        1000000.5
+      ],
+      "hits": 1,
+      "ok": true,
+      "perValue": [
+        true
+      ],
+      "total": 1,
+      "want": [
+        1000000
+      ]
+    },
+    "strings-case-insensitive": {
+      "got": [
+        "nlp",
+        "python",
+        "coffee"
+      ],
+      "hits": 3,
+      "ok": true,
+      "perValue": [
+        true,
+        true,
+        true
+      ],
+      "total": 3,
+      "want": [
+        "NLP",
+        "python",
+        "coffee"
+      ]
+    },
+    "strings-order-matters": {
+      "got": [
+        "python",
+        "nlp"
+      ],
+      "hits": 0,
+      "ok": false,
+      "perValue": [
+        false,
+        false
+      ],
+      "total": 2,
+      "want": [
+        "NLP",
+        "Python"
+      ]
+    },
+    "unicode-minus": {
+      "got": [
+        -0.4161
+      ],
+      "hits": 1,
+      "ok": true,
+      "perValue": [
+        true
+      ],
+      "total": 1,
+      "want": [
+        -0.4161
+      ]
+    }
+  },
+  "mockProblems": {
+    "mock-score-1": [
+      [
+        40
+      ],
+      [
+        5
+      ]
+    ],
+    "mock-selection-1": [
+      [
+        0.818,
+        0.5456,
+        2.1088
+      ],
+      [
+        0.2355719387167377,
+        0.1571247552125331,
+        0.6073033060707292
+      ]
+    ],
+    "mock-weak-1": [
+      [
+        0.5456,
+        0.659,
+        0.0682
+      ],
+      [
+        2
+      ]
+    ]
+  },
+  "normalizeProblem": {
+    "auto-row-matches-computation-word": {
+      "autoRow": 0,
+      "category": "compute",
+      "expected": [
+        [
+          0.5
+        ]
+      ],
+      "given": [],
+      "marks": 10,
+      "mode": "mixed",
+      "parts": [
+        "Weights"
+      ],
+      "rubric": [
+        {
+          "marks": 5,
+          "part": "Computation of weights"
+        },
+        {
+          "marks": 5,
+          "part": "Reason"
+        }
+      ],
+      "rubricIsFallback": false,
+      "tag": "",
+      "title": "m2"
+    },
+    "essay-with-model-answer": {
+      "autoRow": -1,
+      "category": "essay",
+      "expected": [],
+      "given": [],
+      "marks": 10,
+      "mode": "essay",
+      "parts": [],
+      "rubric": [
+        {
+          "marks": 3,
+          "part": "Why"
+        },
+        {
+          "marks": 7,
+          "part": "Example"
+        }
+      ],
+      "rubricIsFallback": false,
+      "tag": "",
+      "title": "e1"
+    },
+    "mixed-with-auto-row": {
+      "autoRow": 1,
+      "category": "essay",
+      "expected": [
+        [
+          1,
+          1
+        ]
+      ],
+      "given": [],
+      "marks": 10,
+      "mode": "mixed",
+      "parts": [
+        "Value"
+      ],
+      "rubric": [
+        {
+          "marks": 2,
+          "part": "Definition"
+        },
+        {
+          "marks": 4,
+          "part": "Worked numeric"
+        },
+        {
+          "marks": 4,
+          "part": "Conclusion"
+        }
+      ],
+      "rubricIsFallback": false,
+      "tag": "",
+      "title": "m1"
+    },
+    "mixed-without-auto-row": {
+      "autoRow": 2,
+      "category": "compute",
+      "expected": [
+        [
+          22
+        ]
+      ],
+      "given": [],
+      "marks": 10,
+      "mode": "mixed",
+      "parts": [
+        "Count"
+      ],
+      "rubric": [
+        {
+          "marks": 5,
+          "part": "Definition"
+        },
+        {
+          "marks": 5,
+          "part": "Reason"
+        },
+        {
+          "marks": 6.67,
+          "part": "Numeric answers (auto-marked)"
+        }
+      ],
+      "rubricIsFallback": false,
+      "tag": "",
+      "title": "m3"
+    },
+    "numeric-two-parts": {
+      "autoRow": -1,
+      "category": "compute",
+      "expected": [
+        [
+          0.5,
+          0.25
+        ],
+        [
+          3
+        ]
+      ],
+      "given": [
+        {
+          "multiline": false,
+          "name": "w",
+          "text": "[1, 2]"
+        }
+      ],
+      "marks": 5,
+      "mode": "numeric",
+      "parts": [
+        "first",
+        "second"
+      ],
+      "rubric": null,
+      "rubricIsFallback": false,
+      "tag": "",
+      "title": "Two parts"
+    },
+    "own-parts-win-over-answer-for-theory": {
+      "autoRow": -1,
+      "category": "essay",
+      "expected": [
+        [
+          2
+        ]
+      ],
+      "given": [],
+      "marks": 10,
+      "mode": "numeric",
+      "parts": [
+        "A"
+      ],
+      "rubric": null,
+      "rubricIsFallback": false,
+      "tag": "",
+      "title": "s2"
+    },
+    "single-answer-function-becomes-one-part": {
+      "autoRow": -1,
+      "category": "compute",
+      "expected": [
+        [
+          4,
+          5
+        ]
+      ],
+      "given": [],
+      "marks": 10,
+      "mode": "numeric",
+      "parts": [
+        "Answer"
+      ],
+      "rubric": null,
+      "rubricIsFallback": false,
+      "tag": "",
+      "title": "s1"
+    },
+    "theory-without-model-answer-falls-back": {
+      "autoRow": -1,
+      "category": "essay",
+      "expected": [],
+      "given": [],
+      "marks": 10,
+      "mode": "essay",
+      "parts": [],
+      "rubric": [
+        {
+          "marks": 10,
+          "part": "Overall (self-mark against the topic)"
+        }
+      ],
+      "rubricIsFallback": true,
+      "tag": "",
+      "title": "e2"
+    },
+    "throwing-part-gives-empty-answer": {
+      "autoRow": -1,
+      "category": "compute",
+      "expected": [
+        [],
+        [
+          7
+        ]
+      ],
+      "given": [],
+      "marks": 5,
+      "mode": "numeric",
+      "parts": [
+        "broken",
+        "ok"
+      ],
+      "rubric": null,
+      "rubricIsFallback": false,
+      "tag": "",
+      "title": "x1"
+    }
+  },
+  "normalizeSeed": {
+    "blank-string": null,
+    "fraction-floors": 3,
+    "infinity-string": null,
+    "integer": 42,
+    "largest-uint32": 4294967295,
+    "negative-takes-abs": 5,
+    "not-a-number": null,
+    "null": null,
+    "padded-string": 7,
+    "scientific-string": 1000,
+    "spaces-only": null,
+    "wraps-at-2-pow-32": 1,
+    "zero": 0
+  },
+  "pacing": {
+    "beyond-time-clamped": {
+      "elapsedMs": 6000000,
+      "expectedDone": 5,
+      "fraction": 1,
+      "remainingMs": 0,
+      "slot": 5,
+      "slotEndMin": 90,
+      "slotLeftMs": 0,
+      "slotStartMin": 72,
+      "status": "time up",
+      "timeUp": true
+    },
+    "custom-60-min-20-slot": {
+      "elapsedMs": 2700000,
+      "expectedDone": 2,
+      "fraction": 0.75,
+      "remainingMs": 900000,
+      "slot": 3,
+      "slotEndMin": 60,
+      "slotLeftMs": 900000,
+      "slotStartMin": 40,
+      "status": "behind",
+      "timeUp": false
+    },
+    "mid-second-slot-ahead": {
+      "elapsedMs": 1500000,
+      "expectedDone": 1,
+      "fraction": 0.2777777777777778,
+      "remainingMs": 3900000,
+      "slot": 2,
+      "slotEndMin": 36,
+      "slotLeftMs": 660000,
+      "slotStartMin": 18,
+      "status": "ahead",
+      "timeUp": false
+    },
+    "negative-elapsed-clamped": {
+      "elapsedMs": 0,
+      "expectedDone": 0,
+      "fraction": 0,
+      "remainingMs": 5400000,
+      "slot": 1,
+      "slotEndMin": 18,
+      "slotLeftMs": 1080000,
+      "slotStartMin": 0,
+      "status": "on pace",
+      "timeUp": false
+    },
+    "slot-boundary-behind": {
+      "elapsedMs": 1080000,
+      "expectedDone": 1,
+      "fraction": 0.2,
+      "remainingMs": 4320000,
+      "slot": 2,
+      "slotEndMin": 36,
+      "slotLeftMs": 1080000,
+      "slotStartMin": 18,
+      "status": "behind",
+      "timeUp": false
+    },
+    "slot-boundary-on-pace": {
+      "elapsedMs": 1080000,
+      "expectedDone": 1,
+      "fraction": 0.2,
+      "remainingMs": 4320000,
+      "slot": 2,
+      "slotEndMin": 36,
+      "slotLeftMs": 1080000,
+      "slotStartMin": 18,
+      "status": "on pace",
+      "timeUp": false
+    },
+    "start-ahead": {
+      "elapsedMs": 0,
+      "expectedDone": 0,
+      "fraction": 0,
+      "remainingMs": 5400000,
+      "slot": 1,
+      "slotEndMin": 18,
+      "slotLeftMs": 1080000,
+      "slotStartMin": 0,
+      "status": "ahead",
+      "timeUp": false
+    },
+    "start-on-pace": {
+      "elapsedMs": 0,
+      "expectedDone": 0,
+      "fraction": 0,
+      "remainingMs": 5400000,
+      "slot": 1,
+      "slotEndMin": 18,
+      "slotLeftMs": 1080000,
+      "slotStartMin": 0,
+      "status": "on pace",
+      "timeUp": false
+    },
+    "time-up-exact": {
+      "elapsedMs": 5400000,
+      "expectedDone": 5,
+      "fraction": 1,
+      "remainingMs": 0,
+      "slot": 5,
+      "slotEndMin": 90,
+      "slotLeftMs": 0,
+      "slotStartMin": 72,
+      "status": "time up",
+      "timeUp": true
+    }
+  },
+  "parseNumbers": {
+    "bad-token-is-nan": [
+      null,
+      2,
+      null
+    ],
+    "bracket-list": [
+      2.34,
+      2.66
+    ],
+    "comma-list": [
+      0.6698,
+      0.3302
+    ],
+    "empty": [],
+    "en-dash-minus": [
+      -0.5
+    ],
+    "fractions": [
+      0.5,
+      -0.75
+    ],
+    "lone-percent-is-dropped": [
+      12.5
+    ],
+    "null-text": [],
+    "percent-attached": [
+      50
+    ],
+    "scientific": [
+      0.001,
+      250
+    ],
+    "semicolons-and-spaces": [
+      1,
+      2,
+      3
+    ],
+    "unicode-minus": [
+      -0.4161
+    ]
+  },
+  "retryPaper": {
+    "single-module-runs-out": {
+      "coverage": {
+        "embeddings": 2
+      },
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 1,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "embeddings",
+          "total": 0.1364,
+          "u": 0.7202267837710679
+        },
+        {
+          "candidates": [
+            {
+              "module": "embeddings",
+              "p": 1,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "embeddings",
+          "total": 0.1364,
+          "u": 0.03866216051392257
+        }
+      ],
+      "eff": {
+        "embeddings": 0.1364
+      },
+      "mode": "retry",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "embeddings",
+          "n": 1,
+          "problemId": "e-compute-1",
+          "scale": 2,
+          "sourceMarks": 5
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "embeddings",
+          "n": 2,
+          "problemId": "e-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 3
+    },
+    "three-modules-repeats-allowed": {
+      "coverage": {
+        "attention": 2,
+        "ethics": 2,
+        "lstm": 2
+      },
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.5453333333333333,
+              "weight": 0.818
+            },
+            {
+              "module": "lstm",
+              "p": 0.3637333333333333,
+              "weight": 0.5456
+            },
+            {
+              "module": "ethics",
+              "p": 0.09093333333333332,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "attention",
+          "total": 1.5,
+          "u": 0.19872891809791327
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 0.8,
+              "weight": 0.5456
+            },
+            {
+              "module": "ethics",
+              "p": 0.2,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.6819999999999999,
+          "u": 0.8512107962742448
+        },
+        {
+          "candidates": [
+            {
+              "module": "lstm",
+              "p": 1,
+              "weight": 0.5456
+            }
+          ],
+          "picked": "lstm",
+          "total": 0.5456,
+          "u": 0.1417661067098379
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.5453333333333333,
+              "weight": 0.818
+            },
+            {
+              "module": "lstm",
+              "p": 0.3637333333333333,
+              "weight": 0.5456
+            },
+            {
+              "module": "ethics",
+              "p": 0.09093333333333332,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "lstm",
+          "total": 1.5,
+          "u": 0.8216717173345387
+        },
+        {
+          "candidates": [
+            {
+              "module": "attention",
+              "p": 0.8570829840737636,
+              "weight": 0.818
+            },
+            {
+              "module": "ethics",
+              "p": 0.14291701592623637,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "attention",
+          "total": 0.9543999999999999,
+          "u": 0.7238044005353004
+        },
+        {
+          "candidates": [
+            {
+              "module": "ethics",
+              "p": 1,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.1364,
+          "u": 0.6888616101350635
+        }
+      ],
+      "eff": {
+        "attention": 0.818,
+        "ethics": 0.1364,
+        "lstm": 0.5456
+      },
+      "mode": "retry",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "a-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 2,
+          "problemId": "l-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 3,
+          "problemId": "a-compute-1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 4,
+          "problemId": "e-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 5,
+          "problemId": "e-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 6,
+          "problemId": "l-essay-1",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 9
+    },
+    "unknown-module-filtered": {
+      "coverage": {
+        "ethics": 2
+      },
+      "draws": [
+        {
+          "candidates": [
+            {
+              "module": "ethics",
+              "p": 1,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.1364,
+          "u": 0.5257466111797839
+        },
+        {
+          "candidates": [
+            {
+              "module": "ethics",
+              "p": 1,
+              "weight": 0.1364
+            }
+          ],
+          "picked": "ethics",
+          "total": 0.1364,
+          "u": 0.002343546599149704
+        }
+      ],
+      "eff": {
+        "ethics": 0.1364
+      },
+      "mode": "retry",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 1,
+          "problemId": "e-compute-2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "ethics",
+          "n": 2,
+          "problemId": "e-essay-2",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": 6
+    }
+  },
+  "roundHalf": {
+    "already-half": 2.5,
+    "below-quarter-rounds-down": 0,
+    "near-ten": 10,
+    "negative-tie-goes-up": -0.5,
+    "quarter-rounds-up": 0.5,
+    "three-point-seven": 3.5,
+    "three-quarters-rounds-up": 0.5,
+    "three-quarters-tie": 1,
+    "two-point-two-six": 2.5,
+    "whole": 1,
+    "zero": 0
+  },
+  "samplePaper": {
+    "full-21-11-2025": {
+      "coverage": {
+        "attention": 3,
+        "embeddings": 1,
+        "heatmaps": 1,
+        "lstm": 1
+      },
+      "draws": [],
+      "eff": {},
+      "missing": [],
+      "mode": "sample",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "exam-q1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 2,
+          "problemId": "exam-q2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 3,
+          "problemId": "exam-q3",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 4,
+          "problemId": "exam-q4",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "embeddings",
+          "n": 5,
+          "problemId": "exam-q5",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 5,
+          "marks": 10,
+          "moduleId": "heatmaps",
+          "n": 6,
+          "problemId": "exam-q6",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": null
+    },
+    "heatmaps-question-missing": {
+      "coverage": {
+        "attention": 3,
+        "embeddings": 1,
+        "lstm": 1
+      },
+      "draws": [],
+      "eff": {},
+      "missing": [
+        {
+          "moduleId": "heatmaps",
+          "n": 6,
+          "problemId": "exam-q6"
+        }
+      ],
+      "mode": "sample",
+      "questions": [
+        {
+          "category": "compute",
+          "drawIndex": 0,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 1,
+          "problemId": "exam-q1",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 1,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 2,
+          "problemId": "exam-q2",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "compute",
+          "drawIndex": 2,
+          "marks": 10,
+          "moduleId": "attention",
+          "n": 3,
+          "problemId": "exam-q3",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 3,
+          "marks": 10,
+          "moduleId": "lstm",
+          "n": 4,
+          "problemId": "exam-q4",
+          "scale": 1,
+          "sourceMarks": 10
+        },
+        {
+          "category": "essay",
+          "drawIndex": 4,
+          "marks": 10,
+          "moduleId": "embeddings",
+          "n": 5,
+          "problemId": "exam-q5",
+          "scale": 1,
+          "sourceMarks": 10
+        }
+      ],
+      "seed": null
+    }
+  },
+  "scorePaper": {
+    "all-six-attempted": {
+      "counted": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "max": 50,
+      "notCounted": [
+        5
+      ],
+      "perQuestion": [
+        {
+          "earned": 8,
+          "lost": 2,
+          "max": 10,
+          "moduleId": "m1",
+          "n": 1,
+          "status": "counted"
+        },
+        {
+          "earned": 6.5,
+          "lost": 3.5,
+          "max": 10,
+          "moduleId": "m2",
+          "n": 2,
+          "status": "counted"
+        },
+        {
+          "earned": 9,
+          "lost": 1,
+          "max": 10,
+          "moduleId": "m3",
+          "n": 3,
+          "status": "counted"
+        },
+        {
+          "earned": 7,
+          "lost": 3,
+          "max": 10,
+          "moduleId": "m4",
+          "n": 4,
+          "status": "counted"
+        },
+        {
+          "earned": 5.5,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m5",
+          "n": 5,
+          "status": "not-counted"
+        },
+        {
+          "earned": 9.5,
+          "lost": 0.5,
+          "max": 10,
+          "moduleId": "m6",
+          "n": 6,
+          "status": "counted"
+        }
+      ],
+      "skipped": [],
+      "total": 40
+    },
+    "all-skipped": {
+      "counted": [],
+      "max": 50,
+      "notCounted": [],
+      "perQuestion": [
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m1",
+          "n": 1,
+          "status": "skipped"
+        },
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m2",
+          "n": 2,
+          "status": "skipped"
+        },
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m3",
+          "n": 3,
+          "status": "skipped"
+        },
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m4",
+          "n": 4,
+          "status": "skipped"
+        },
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m5",
+          "n": 5,
+          "status": "skipped"
+        },
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m6",
+          "n": 6,
+          "status": "skipped"
+        }
+      ],
+      "skipped": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "total": 0
+    },
+    "attempt-three": {
+      "counted": [
+        1,
+        3,
+        6
+      ],
+      "max": 30,
+      "notCounted": [
+        2,
+        4,
+        5
+      ],
+      "perQuestion": [
+        {
+          "earned": 8,
+          "lost": 2,
+          "max": 10,
+          "moduleId": "m1",
+          "n": 1,
+          "status": "counted"
+        },
+        {
+          "earned": 6.5,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m2",
+          "n": 2,
+          "status": "not-counted"
+        },
+        {
+          "earned": 9,
+          "lost": 1,
+          "max": 10,
+          "moduleId": "m3",
+          "n": 3,
+          "status": "counted"
+        },
+        {
+          "earned": 7,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m4",
+          "n": 4,
+          "status": "not-counted"
+        },
+        {
+          "earned": 5.5,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m5",
+          "n": 5,
+          "status": "not-counted"
+        },
+        {
+          "earned": 9.5,
+          "lost": 0.5,
+          "max": 10,
+          "moduleId": "m6",
+          "n": 6,
+          "status": "counted"
+        }
+      ],
+      "skipped": [],
+      "total": 26.5
+    },
+    "one-skipped-five-counted": {
+      "counted": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "max": 50,
+      "notCounted": [],
+      "perQuestion": [
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m1",
+          "n": 1,
+          "status": "skipped"
+        },
+        {
+          "earned": 6.5,
+          "lost": 3.5,
+          "max": 10,
+          "moduleId": "m2",
+          "n": 2,
+          "status": "counted"
+        },
+        {
+          "earned": 9,
+          "lost": 1,
+          "max": 10,
+          "moduleId": "m3",
+          "n": 3,
+          "status": "counted"
+        },
+        {
+          "earned": 7,
+          "lost": 3,
+          "max": 10,
+          "moduleId": "m4",
+          "n": 4,
+          "status": "counted"
+        },
+        {
+          "earned": 5.5,
+          "lost": 4.5,
+          "max": 10,
+          "moduleId": "m5",
+          "n": 5,
+          "status": "counted"
+        },
+        {
+          "earned": 9.5,
+          "lost": 0.5,
+          "max": 10,
+          "moduleId": "m6",
+          "n": 6,
+          "status": "counted"
+        }
+      ],
+      "skipped": [
+        1
+      ],
+      "total": 37.5
+    },
+    "short-awards-default-to-zero": {
+      "counted": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "max": 50,
+      "notCounted": [
+        6
+      ],
+      "perQuestion": [
+        {
+          "earned": 9,
+          "lost": 1,
+          "max": 10,
+          "moduleId": "m1",
+          "n": 1,
+          "status": "counted"
+        },
+        {
+          "earned": 0,
+          "lost": 10,
+          "max": 10,
+          "moduleId": "m2",
+          "n": 2,
+          "status": "counted"
+        },
+        {
+          "earned": 0,
+          "lost": 10,
+          "max": 10,
+          "moduleId": "m3",
+          "n": 3,
+          "status": "counted"
+        },
+        {
+          "earned": 0,
+          "lost": 10,
+          "max": 10,
+          "moduleId": "m4",
+          "n": 4,
+          "status": "counted"
+        },
+        {
+          "earned": 0,
+          "lost": 10,
+          "max": 10,
+          "moduleId": "m5",
+          "n": 5,
+          "status": "counted"
+        },
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m6",
+          "n": 6,
+          "status": "not-counted"
+        }
+      ],
+      "skipped": [],
+      "total": 9
+    },
+    "tie-lower-number-counts": {
+      "counted": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "max": 50,
+      "notCounted": [
+        6
+      ],
+      "perQuestion": [
+        {
+          "earned": 5,
+          "lost": 5,
+          "max": 10,
+          "moduleId": "m1",
+          "n": 1,
+          "status": "counted"
+        },
+        {
+          "earned": 5,
+          "lost": 5,
+          "max": 10,
+          "moduleId": "m2",
+          "n": 2,
+          "status": "counted"
+        },
+        {
+          "earned": 5,
+          "lost": 5,
+          "max": 10,
+          "moduleId": "m3",
+          "n": 3,
+          "status": "counted"
+        },
+        {
+          "earned": 5,
+          "lost": 5,
+          "max": 10,
+          "moduleId": "m4",
+          "n": 4,
+          "status": "counted"
+        },
+        {
+          "earned": 5,
+          "lost": 5,
+          "max": 10,
+          "moduleId": "m5",
+          "n": 5,
+          "status": "counted"
+        },
+        {
+          "earned": 5,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m6",
+          "n": 6,
+          "status": "not-counted"
+        }
+      ],
+      "skipped": [],
+      "total": 25
+    },
+    "two-skipped-four-attempted": {
+      "counted": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "max": 50,
+      "notCounted": [],
+      "perQuestion": [
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m1",
+          "n": 1,
+          "status": "skipped"
+        },
+        {
+          "earned": 4,
+          "lost": 6,
+          "max": 10,
+          "moduleId": "m2",
+          "n": 2,
+          "status": "counted"
+        },
+        {
+          "earned": 3,
+          "lost": 7,
+          "max": 10,
+          "moduleId": "m3",
+          "n": 3,
+          "status": "counted"
+        },
+        {
+          "earned": 0,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m4",
+          "n": 4,
+          "status": "skipped"
+        },
+        {
+          "earned": 2.5,
+          "lost": 7.5,
+          "max": 10,
+          "moduleId": "m5",
+          "n": 5,
+          "status": "counted"
+        },
+        {
+          "earned": 10,
+          "lost": 0,
+          "max": 10,
+          "moduleId": "m6",
+          "n": 6,
+          "status": "counted"
+        }
+      ],
+      "skipped": [
+        1,
+        4
+      ],
+      "total": 19.5
+    }
+  },
+  "syllabusShares": {
+    "object-passthrough": {
+      "lstm": 0.1364
+    },
+    "rows-missing-weight": {
+      "a": 0,
+      "b": 0.25
+    },
+    "syllabus-rows": {
+      "attention": 0.1636,
+      "embeddings": 0.0682,
+      "ethics": 0.0682,
+      "evaluation": 0.0818,
+      "foundation-rag": 0.2636,
+      "heatmaps": 0.0409,
+      "lstm": 0.1364,
+      "preprocessing": 0.1091,
+      "tfidf-ngrams": 0.0682
+    }
+  },
+  "weakTopics": {
+    "exam-scale-priority-order": [
+      {
+        "lost": 4,
+        "moduleId": "attention",
+        "priority": 0.6544,
+        "questions": [
+          1
+        ],
+        "weight": 0.1636
+      },
+      {
+        "lost": 2.5,
+        "moduleId": "lstm",
+        "priority": 0.34099999999999997,
+        "questions": [
+          2
+        ],
+        "weight": 0.1364
+      },
+      {
+        "lost": 1,
+        "moduleId": "foundation-rag",
+        "priority": 0.2636,
+        "questions": [
+          3
+        ],
+        "weight": 0.2636
+      }
+    ],
+    "nothing-lost": [],
+    "same-module-merged": [
+      {
+        "lost": 4.5,
+        "moduleId": "attention",
+        "priority": 0.7362,
+        "questions": [
+          1,
+          4
+        ],
+        "weight": 0.1636
+      }
+    ],
+    "ties-broken-by-lost": [
+      {
+        "lost": 2,
+        "moduleId": "attention",
+        "priority": 0.5,
+        "questions": [
+          2
+        ],
+        "weight": 0.25
+      },
+      {
+        "lost": 1,
+        "moduleId": "lstm",
+        "priority": 0.5,
+        "questions": [
+          1
+        ],
+        "weight": 0.5
+      }
+    ]
+  },
+  "weightMap": {
+    "object-passthrough": {
+      "attention": 0.3
+    },
+    "rows-missing-fields": {
+      "a": 0,
+      "b": 0.5,
+      "c": 2
+    },
+    "syllabus-rows": {
+      "attention": 0.818,
+      "embeddings": 0.1364,
+      "ethics": 0.1364,
+      "evaluation": 0.1636,
+      "foundation-rag": 2.1088,
+      "heatmaps": 0.0818,
+      "lstm": 0.5456,
+      "preprocessing": 0.32730000000000004,
+      "tfidf-ngrams": 0.1364
+    }
+  }
+}

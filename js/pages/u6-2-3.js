@@ -2,8 +2,8 @@
 import { metricsFacts, metricsFigure, ndcgSteps } from "../units/u6/figures/metrics.js";
 import { steppedFigure } from "../units/u1/figures/rows.js";
 import { trainerPart } from "../units/u1/parts.js";
-import { stepPart, theoryPart } from "../units/u1/kit.js";
-import { examSection, f2, f4, mountU6, trainerOf } from "../units/u6/kit.js";
+import { stepPart } from "../units/u1/kit.js";
+import { examSection, f2, f4, legacyTheory, mountU6, trainerOf } from "../units/u6/kit.js";
 import { subject } from "../units/u6/text/u6-2-3.js";
 
 export const css = true;
@@ -77,7 +77,7 @@ export function mount(root, ctx) {
     },
   };
   mountU6(root, ctx, subject, "Retrieval metrics score the ranked list before the model writes anything. Recall asks what was missed, precision asks what was noise, MRR the first hit, nDCG the order.", [
-    theoryPart(subject, metricsFigure, { points, pitfalls }),
+    legacyTheory(subject, metricsFigure, { points, pitfalls }),
     stepPart("step", steppedFigure(ndcgSteps), ndcgSteps()),
     examSection(subject, { checks, cards: ["deck-rag-metrics-1", "deck-rag-metrics-2", "deck-rag-metrics-3", "var-evaluation-3"] }),
     trainerPart(trainerOf(subject)),

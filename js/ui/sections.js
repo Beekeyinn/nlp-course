@@ -1,5 +1,5 @@
 // Template scaffolding + exam helpers. Content args marked `html` are trusted authoring strings.
-import { parseNumbersAll } from "../core/answers.js";
+import { checkAnswer } from "../shared/answer.js";
 import { h, uid } from "./dom.js";
 import { fmtAny } from "./format.js";
 import { formula, tex } from "./katex.js";
@@ -172,22 +172,8 @@ export function choice(parent, { q, options, why = "" }) {
 
 // ---- exam checker ----
 
-/** checkAnswer(input, expected, tol=1e-3): input string or numbers, expected number|nested numbers|function. DOM-free. */
-// Returns {ok, results:[{ok,got,want,diff}], got, want, error?}; tolerance is absolute per number.
-// String input: parseNumbersAll (thousands commas, fractions, %, unicode minus); reading with the expected length wins.
-export function checkAnswer(input, expected, tol = 1e-3) {
-  const want = [].concat(typeof expected === "function" ? expected() : expected).flat(Infinity);
-  let got;
-  if (typeof input === "string") {
-    const readings = parseNumbersAll(input);
-    got = readings.find((r) => r.length === want.length) ?? readings[0];
-  } else got = [].concat(input).flat(Infinity);
-  const fail = (error) => ({ ok: false, error, results: [], got, want });
-  if (!got.length || got.some(Number.isNaN)) return fail("Enter numbers separated by commas.");
-  if (got.length !== want.length) return fail(`Expected ${want.length} number${want.length > 1 ? "s" : ""}, got ${got.length}.`);
-  const results = want.map((w, i) => ({ want: w, got: got[i], diff: Math.abs(got[i] - w), ok: Math.abs(got[i] - w) <= tol }));
-  return { ok: results.every((r) => r.ok), results, got, want };
-}
+// Moved to shared/answer.js; re-exported.
+export { checkAnswer } from "../shared/answer.js";
 
 /** checker(root, {label, expected, tol=1e-3, steps=[]}): answer box + "Reveal next step". Returns the form element. */
 // expected: number|numbers|function (evaluated at check time, keeps answers live). step: html string | {text, tex} | function.

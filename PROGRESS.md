@@ -60,3 +60,27 @@ Source of truth for task state: `.claude/task-queue/tasks.json` (not edited here
 - [ ] Open, visible class-material wording: `js/units/focus/topic-page.js:16` and `js/units/focus/text/topics.js:79`, `:93` still cite the sample paper (DECISIONS D12 amendment).
 - [ ] Open, consolidation: `pitfalls: "Pitfalls"` title entries in `js/ui/sections.js` (lines 15 and 33) are unused; `trainerPart` is defined in `js/units/u1/parts.js` and `js/units/u5/kit.js`; `js/units/u3/bind.js` and `js/units/u4/bind.js` are copies; `--beat-min-h` token is stale and unused.
 - [ ] Open, browser check of the rebuilt behaviour: data-flow centring and swipe cue, formula edge fade, beat heights, at 375px and 1440px in both themes. R-9 notes record a data-flow check at three viewports and one stacked-formula check; the rest is not recorded.
+
+## Note on the React app (2026-12-15)
+
+The checklist above tracks the old static site. For units 1 to 5 the React app in `app/` is the current site: 61 subjects are registered, and the state of the app is in `docs/PROJECT_FLOW.md`. The open items for the React app are listed in `DESIGN.md` 11.1 and in `CLAUDE.md` under "Pending cutover". The checklist above is kept as history and is not updated for the React app.
+
+## Unit 5 migration (2026-12-15 to 2026-12-16)
+
+Unit 5, Foundation Models and Large Language Models, is on the React app. It has ten subjects (5.1.1 to 5.3.3), each with its text, bind module, intuition figure, See-it figure, Check, and tests. The registry holds 61 subjects, all in units 1 to 5. Units 6 to 9 (33 subjects) still open on the old site. The concept map at `#/u5` has ten nodes and eleven edges. Three topic quizzes load: `u5-1-check` (20 questions), `u5-2-check` (15) and `u5-3-check` (15).
+
+The work followed `docs/superpowers/plans/2026-12-15-unit5-migration.md`. The ledger of dispatches, reviews and rulings is `.superpowers/sdd/2026-12-15-unit5-migration/progress.md`. Four shared figure components were built first in `app/src/figures/u5/`: `MaskGrid`, `LoraFlow`, `FamilyFlow` and `RlhfFlow`. The subjects were then written and checked against their sources, with every number recomputed from `js/core`. Each was then tested, and the set was checked in a real browser at 1280, 375 and 320 pixels in both themes, with reduced motion.
+
+Final gates: the build passed. The bundle test passed with the entry at 361,000 bytes raw and 113,743 gzipped, under the ceilings of 700,000 and 215,000. Node tests: 2111 passed, 0 failed, 1 skipped. Vitest: 199 of 199 files and 7289 tests passed, with 2 expected failures (`it.fails` pins). App Playwright: 438 passed, 0 failed. Legacy Playwright passed earlier (481), and no legacy file has changed since. Axe found no violation in any browser run.
+
+Decisions and rulings are in `DECISIONS.md` D14 to D20. The design changes are in `DESIGN.md`: the four component rows in 7.3, the reworded blocked-cell sentence in 7.3, the Unit 5 entry in Section 11 (R95), and the open items in 11.1.
+
+Open items, also listed in `DESIGN.md` 11.1:
+- The React Flow attribution notice logs in development. The owner must confirm the licence route.
+- The Exam and Practise reveal prints whole numbers at four decimals (`fmtAny`). Two `it.fails` pins (5.1.2 and 5.1.4) wait for the fix.
+- `MaskGrid` has no width limit. Unit 5 patches the two subjects that place it in an auto track.
+- Unit 5 pages show no sub-topic numbers and no "Where:" lists, because the numbering gate matches units 1 to 4 only and the Unit 5 text has no `symbols` fields.
+- The keyed Check answer sits in position B or C in most sets, and in a few questions it is the longest option by a few percent. Both were left for a later pass, because moving options shifts every "why" index.
+- Some concepts repeat across Check sets, and the Chinchilla ratio and power law are covered by one question only. Swapping questions would need full re-pins and re-reviews, so this stays.
+
+Exam additions were deferred (D20). Outside Unit 5, two unit tests (`u1-4-2-figures` entity count, `subjectview` softmax) failed only under load and passed alone. They were not changed.

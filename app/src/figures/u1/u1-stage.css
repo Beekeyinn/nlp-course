@@ -1,0 +1,16 @@
+/* Shared See-it layout for the Unit 1 algorithm figures: Flow, then the data under it. Tokens only. */
+.u1s { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u1s-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u1s-chip {
+  padding: var(--sp-1) var(--sp-2);
+  font-family: var(--font-mono);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+}
+/* Dashed border plus a printed word: the mark is never hue alone. */
+.u1s-chip[data-mark] { border-style: dashed; }
+.u1s-tag { font-family: var(--font-sans); font-size: var(--fs-xs); color: var(--ink-muted); }
+.u1s-row { min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u1s-name { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; }

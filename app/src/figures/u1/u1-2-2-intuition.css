@@ -1,0 +1,54 @@
+/* 1.2.2 Intuition figure. Tokens only. No transitions: the figure answers the drag directly. */
+.u122 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u122-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.u122-label { font-weight: var(--fw-strong); }
+.u122-range { flex: 1 1 12rem; min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
+.u122-num {
+  width: 6rem;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+/* Border thickness and the message carry the error, not hue. */
+.u122-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u122-error { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u122-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--sp-3); }
+.u122-panel { min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u122-name { margin: 0 0 var(--sp-2); font-size: var(--fs-m); font-weight: var(--fw-strong); }
+.u122-note { margin: var(--sp-2) 0 0; font-size: var(--fs-s); color: var(--ink-muted); }
+
+.u122-bars { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u122-bar { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 2.5rem 3.5rem; align-items: center; gap: var(--sp-2); }
+.u122-pair { font-family: var(--font-mono); font-size: var(--fs-s); overflow-wrap: anywhere; }
+.u122-svg { display: block; width: 100%; height: var(--sp-4); overflow: visible; } /* picked outline is centred on the edge */
+.u122-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u122-fill { fill: var(--accent); }
+/* The picked bar is outlined and tagged with a word, so hue never carries it alone. */
+.u122-bar[data-pick] .u122-fill { stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.u122-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.u122-tag { font-size: var(--fs-xs); color: var(--ink-muted); }
+.u122-bar[data-pick] .u122-tag { color: var(--ink); font-weight: var(--fw-strong); }
+
+.u122-words { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u122-word { display: grid; grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr); align-items: center; gap: var(--sp-2); }
+.u122-new { padding-top: var(--sp-2); border-top: 1px dashed var(--ink-muted); }
+.u122-wname { font-size: var(--fs-s); color: var(--ink-muted); }
+.u122-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.u122-chip {
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+}
+/* Merged symbol: thick outline and bold, not hue. */
+.u122-chip[data-merged] { border: calc(var(--ring-w) * 1.5) solid var(--ink); font-weight: var(--fw-strong); }
+
+.u122-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

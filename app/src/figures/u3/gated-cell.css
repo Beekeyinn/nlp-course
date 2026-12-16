@@ -1,0 +1,2 @@
+/* Cell drawing plus its In -> Out strip: one column, the strip sits under the diagram. */
+.gated-cell { display: grid; gap: var(--sp-3); min-width: 0; }

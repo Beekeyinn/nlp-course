@@ -1,8 +1,7 @@
 // 6.3.1 Hallucination: what it is, two kinds, causes, a closed-book example, a groundedness check, detection, mitigation, impact.
 import { hallucinationFacts, hallucinationFigure } from "../units/u6/figures/trust.js";
 import { trainerPart } from "../units/u1/parts.js";
-import { theoryPart } from "../units/u1/kit.js";
-import { examSection, f2, f4, mountU6, trainerOf } from "../units/u6/kit.js";
+import { examSection, f2, f4, legacyTheory, mountU6, trainerOf } from "../units/u6/kit.js";
 import { subject } from "../units/u6/text/u6-3-1.js";
 
 export const css = true;
@@ -29,7 +28,7 @@ export function mount(root, ctx) {
     },
   };
   mountU6(root, ctx, subject, "A hallucination is a fluent claim the evidence does not support. Spot it by checking claims against sources, and reduce it with evidence, abstention and review.", [
-    theoryPart(subject, hallucinationFigure, { points }),
+    legacyTheory(subject, hallucinationFigure, { points }),
     examSection(subject, { checks }),
     trainerPart(trainerOf(subject)),
   ]);

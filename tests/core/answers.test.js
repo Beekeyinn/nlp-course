@@ -1,4 +1,4 @@
-// node:test for js/core/answers.js. Expected values: tests/reference/answers.py, cases in tests/cases/answers.json.
+// node:test for js/core/answers.js. Expected values: tests/fixtures/reference/answers.json, cases in tests/cases/answers.json.
 // Tolerance 1e-9; NaN maps to null on both sides. Plain asserts at the bottom are hand-checked.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

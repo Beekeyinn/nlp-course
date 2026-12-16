@@ -1,0 +1,31 @@
+/* 3.3.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the input directly. */
+.u332-stack { display: grid; gap: var(--sp-5); min-width: 0; }
+.u332 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u332-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sp-3); }
+.u332-ctl { display: grid; gap: var(--sp-2); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u332-gates { display: grid; gap: var(--sp-2); margin: 0; padding: var(--sp-3); list-style: none; background: var(--surface-2); border-radius: var(--r-m); }
+.u332-gate { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) 4.5rem; align-items: center; gap: var(--sp-2); }
+.u332-name { font-size: var(--fs-s); }
+.u332-note { display: block; color: var(--ink-muted); font-size: var(--fs-xs); }
+.u332-svg { display: block; width: 100%; height: var(--sp-4); }
+.u332-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* Red (shut) to yellow-green (open) by the gate value; the printed number carries it too. */
+.u332-gatefill { fill: color-mix(in oklch, var(--c-gate-lo), var(--c-gate-hi) calc(var(--g) * 100%)); }
+.u332-candfill { fill: var(--accent); }
+.u332-zero { stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u332-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+.u332-belt { width: 100%; border-collapse: collapse; background: var(--surface-2); border-radius: var(--r-m); }
+.u332-belt th, .u332-belt td { padding: var(--sp-2) var(--sp-3); text-align: left; border-bottom: 1px solid var(--line); }
+.u332-belt thead th { color: var(--ink-muted); font-size: var(--fs-xs); font-weight: var(--fw-body); }
+.u332-belt tbody th { font-weight: var(--fw-body); font-size: var(--fs-s); }
+.u332-belt td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.u332-belt thead th:last-child { text-align: right; }
+
+.u332-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+@media (max-width: 30rem) {
+  .u332-gate { grid-template-columns: minmax(0, 1fr) 4.5rem; }
+  .u332-gate .u332-name { grid-column: 1 / -1; }
+}

@@ -46,7 +46,7 @@ export const subject = {
     {
       label: "Where it is inserted",
       points: [
-        "LoRA is commonly inserted into the attention projections $\\texttt{q\\_proj}$ and $\\texttt{v\\_proj}$.",
+        "LoRA is commonly inserted into the attention projections q_proj and v_proj.",
         "A 32-layer model with d = 4096, both projections adapted at r = 8, trains 32 × 2 × 65,536 = 4,194,304 numbers.",
         "Those matrices hold 1,073,741,824 numbers.",
       ],
@@ -59,20 +59,20 @@ export const subject = {
       label: "Rank and scale",
       points: [
         "A product through r numbers has rank at most r, so LoRA assumes the useful change is low rank.",
-        "The rank r sets capacity and parameter count: start at 8 to 16 and raise it if the model underfits.",
+        "The rank r sets capacity and parameter count. Hu et al. 2021 compared ranks from 1 to 64 and report that a small r already worked well on the tasks they tested.",
         "Alpha scales the update; dropout regularises it.",
       ],
       formula: T`\operatorname{rank}(BA)\le r`,
       inWords: "the update can only live in an r-dimensional space, which is why a small r is enough when the change needed is simple.",
       pitfalls: [
-        { lead: "Rank is not the matrix size.", text: "r is the inner width of the two thin matrices. A larger r gives more capacity and more parameters; it never exceeds min(d, k) in a useful way." },
+        { lead: "Rank is not the matrix size.", text: "r is the inner width of the two thin matrices. A larger r gives more capacity and more parameters, but the rank of B A is at most the smallest of r, d and k." },
       ],
       figure: "Slider for r from 1 to 64 moving two readouts together: trainable parameters rising linearly, and capacity bar widening.",
     },
     {
       label: "Start, train, merge",
       points: [
-        "B starts at zero and A at small random values, so ΔW is zero and the model begins exactly as the base.",
+        "B starts at zero and A at random values, so ΔW is zero and the model begins exactly as the base.",
         "Only B and A get gradients.",
         "After training, add ΔW into W0 for no extra inference cost, or keep the adapter separate and swap it per task.",
       ],
@@ -83,13 +83,175 @@ export const subject = {
       points: [
         "Start with LoRA for large models.",
         "Move to full fine-tuning only when you have a clear quality reason and the resources.",
-        "LoRA is often close to full fine-tuning and tends to preserve base behaviour better.",
+        "LoRA is often close to full fine-tuning. While the adapter stays unmerged, the base weights are unchanged and dropping the adapter gives the base model back.",
         "QLoRA adds quantisation of the base.",
       ],
       pitfalls: [
         { lead: "LoRA is not guaranteed to match full fine-tuning.", text: "It is often close and much cheaper. Say often close, not equal." },
       ],
       figure: "Two-column comparison, full fine-tuning against LoRA, rows: memory, checkpoint size per task, adaptation strength, drift from base.",
+    },
+  ],
+  // New site fields (old site ignores them). {{placeholders}} fill from app/src/subjects/u5-1-4.js.
+  intuition: {
+    text: T`LoRA freezes the big matrix and trains two thin ones beside it. At $d$ = {{single.d}} and $r$ = {{single.r}}, that is {{c.single.perMatrix}} numbers against the matrix's {{c.single.frozen}}, or {{f.single.pct}}%. Double $r$ and the count doubles. Double $d$ and the share halves, because the count grows with $d$ but the matrix grows with $d$ squared. The update $B A$ has rank at most $r$.`,
+    figure: "Slider and number box for the rank r (1 to 16) and for the matrix side d. Two log-scale bars, the frozen matrix and the LoRA update, with their counts printed; the share and the rank of a small demo update are printed below.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Set up the small example",
+        calc: T`$x$ = {{s.x}}
+$W_0$ = {{s.W0}}
+$B$ = {{s.B}}
+$A$ = {{s.A}}
+$\alpha$ = {{lora.alpha}}, $r$ = {{lora.r}}`,
+        why: "$W_0$ is frozen; only $B$ and $A$ are the trainable matrices. Their numbers are set by hand so the arithmetic is easy to follow.",
+      },
+      {
+        label: "Frozen lane",
+        calc: T`$W_0 x$ = {{s.base}}`,
+        why: "The pretrained matrix acts on the input exactly as it did before.",
+      },
+      {
+        label: "Adapter lane, first factor",
+        calc: T`$A x$ = {{s.ax}}`,
+        why: "$A$ squeezes the input down to a column of $r$ numbers.",
+      },
+      {
+        label: "Adapter lane, second factor",
+        calc: T`$B (A x)$ = {{s.bax}}`,
+        why: "$B$ spreads those $r$ numbers back out to the output size.",
+      },
+      {
+        label: "Scale the update",
+        calc: T`$\alpha / r$ = {{lora.alpha}} / {{lora.r}} = {{ex.scale}}
+update = {{ex.scale}} · {{s.bax}} = {{s.update}}`,
+        why: "The scale sets how strongly the update counts.",
+      },
+      {
+        label: "Add the two lanes",
+        calc: T`$h$ = {{s.base}} + {{s.update}} = {{s.h}}`,
+        why: "The output is the frozen result plus the update.",
+      },
+      {
+        label: "Merge into one matrix",
+        calc: T`$\Delta W$ = {{ex.scale}} · $B A$ = {{s.delta}}
+$W'$ = $W_0$ + $\Delta W$ = {{s.merged}}
+$W' x$ = {{s.hMerged}}
+rank of $\Delta W$ = {{ex.rank}}, in a {{ex.d}} by {{ex.k}} matrix`,
+        why: "The merged matrix gives the same output as the two lanes, so inference needs no extra step.",
+      },
+      {
+        label: "Count one matrix",
+        calc: T`$B$ holds {{single.d}}·{{single.r}} = {{c.single.dr}}
+$A$ holds {{single.r}}·{{single.k}} = {{c.single.rk}}
+LoRA trains {{c.single.dr}} + {{c.single.rk}} = {{c.single.perMatrix}}
+$W_0$ holds {{single.d}}·{{single.k}} = {{c.single.frozen}}
+share = {{c.single.perMatrix}} / {{c.single.frozen}} = {{f.single.pct}}%`,
+        why: "Two thin factors cost far fewer numbers than the matrix they update.",
+      },
+      {
+        label: "Count the whole model",
+        calc: T`{{whole.layers}} layers · {{whole.targets}} matrices · {{c.single.perMatrix}} = {{c.whole.total}}
+the adapted matrices hold {{c.whole.adapted}}`,
+        why: "Quote the total for the matrices you adapt, together with the layer count.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: T`Start with the input column $x$ = {{s.x}}.` },
+      { caption: T`The frozen lane multiplies $W_0$ by $x$ and gives {{s.base}}.` },
+      { caption: T`The adapter lane multiplies $A$ by $x$ and gives {{s.ax}}.` },
+      { caption: T`Multiplying that column by $B$ gives {{s.bax}}.` },
+      { caption: T`Scale by $\alpha / r$ = {{lora.alpha}} / {{lora.r}} = {{ex.scale}} to get the update {{s.update}}.` },
+      { caption: T`Add the two lanes: {{s.base}} + {{s.update}} = {{s.h}}.` },
+      { caption: T`Fold the update into $W_0$ to get $W'$; $W' x$ is {{s.hMerged}}, the same as $h$.` },
+    ],
+  },
+  check: [
+    {
+      q: "During LoRA fine-tuning, which weights are updated?",
+      options: [
+        "Every weight in $W_0$, along with the two thin matrices",
+        "Only $B$ and $A$, while the pretrained $W_0$ stays frozen",
+        "Only the bias terms, while $B$ and $A$ stay fixed",
+        "Only $W_0$, after $B$ and $A$ have been fixed first",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: $W_0$ is frozen and gets no gradient. Training it as well would be full fine-tuning, which LoRA avoids.",
+        "Correct: gradients reach only $B$ and $A$. Freezing $W_0$ is what keeps the trainable count small.",
+        "Not correct: the trainable weights of LoRA are $B$ and $A$, not the biases.",
+        "Not correct: $W_0$ never trains, and $B$ and $A$ are exactly the part that does.",
+      ],
+    },
+    {
+      q: T`Why does LoRA start with $B$ set to zero?`,
+      options: [
+        "So the product $B A$ has the full rank of $W_0$ from the start",
+        "So training can change only $A$ and leave $B$ alone throughout",
+        "So the scale $\\alpha / r$ can be skipped while the model trains",
+        "So $\\Delta W$ is zero and the model begins as the base model",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: with $B$ at zero the product is the zero matrix, whose rank is zero, not the rank of $W_0$.",
+        "Not correct: both matrices get gradients. $B$ simply starts from zero and grows as training moves it.",
+        "Not correct: the scale $\\alpha / r$ still multiplies $B A$ at every step. At the start it multiplies zero.",
+        "Correct: with $B$ at zero, $\\Delta W$ is zero, so the first output equals $W_0 x$ and training starts from the base model.",
+      ],
+    },
+    {
+      q: T`In the worked example the merged matrix $W'$ = $W_0$ + $\Delta W$ is applied to $x$ = {{s.x}}. What does $W' x$ give?`,
+      options: [
+        "{{s.hMerged}}, the same vector the two lanes give",
+        "{{s.base}}, the output of the frozen lane alone",
+        "{{s.update}}, the output of the adapter lane alone",
+        "{{s.twice}}, with the update counted twice",
+      ],
+      answer: 0,
+      why: [
+        "Correct: $W'$ is {{s.merged}}, and applying it to $x$ gives {{s.hMerged}}, the same as {{s.base}} + {{s.update}}.",
+        "Not correct: {{s.base}} is $W_0 x$ only. The merged matrix also contains $\\Delta W$, so the update is included.",
+        "Not correct: {{s.update}} is $\\Delta W x$ only. The merged matrix also contains $W_0$, so the frozen part is included.",
+        "Not correct: {{s.twice}} adds the update twice. Merging adds $\\Delta W$ to $W_0$ once, which gives {{s.h}}.",
+      ],
+    },
+    {
+      q: T`LoRA with $r$ = {{e1.r}} is added to a {{e1.d}} by {{e1.k}} matrix. What is the largest rank the update $B A$ can have?`,
+      options: [
+        "{{e1.d}}, the full size of the matrix",
+        "The rank $r$, the inner width",
+        "{{e1.twoR}}, since $B$ and $A$ each add {{e1.r}}",
+        "{{e1.perMatrix}}, the count of trained numbers",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: {{e1.d}} is the size of the matrix. $B A$ passes through only {{e1.r}} numbers, so its rank cannot reach {{e1.d}}.",
+        "Correct: every column of $B A$ is a mix of the {{e1.r}} columns of $B$, so the rank is at most {{e1.r}}, far below {{e1.d}}.",
+        "Not correct: the two factors do not add their widths. They share the inner width {{e1.r}}, so the limit stays {{e1.r}}.",
+        "Not correct: {{e1.perMatrix}} counts trained numbers, not a rank. Rank counts independent rows or columns.",
+      ],
+    },
+    {
+      q: T`A frozen matrix has {{input.d}} rows and {{input.k}} columns, and LoRA uses rank {{input.r}}. How many numbers does LoRA train for this one matrix?`,
+      compute: true,
+      options: [
+        "Only the numbers in $B$, rows times rank",
+        "Both factors, with the columns taken as the rows",
+        "Both factors: rows times rank plus rank times columns",
+        "Every number in the frozen matrix",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: {{alt.dr}} counts $B$ only, {{input.d}}·{{input.r}}. $A$ adds {{input.r}}·{{input.k}} = {{alt.rk}} more.",
+        "Not correct: {{alt.kAsD}} counts both factors with {{input.d}} columns. The matrix has {{input.k}} columns, so $A$ holds {{alt.rk}}, not {{alt.dr}}.",
+        "Correct: $B$ holds {{input.d}}·{{input.r}} = {{alt.dr}} and $A$ holds {{input.r}}·{{input.k}} = {{alt.rk}}, so LoRA trains {{alt.right}}, about {{f.alt.pct}}% of the {{alt.whole}} numbers in the matrix.",
+        "Not correct: {{alt.whole}} is every number in the matrix, {{input.d}}·{{input.k}}. LoRA freezes the matrix and trains only the thin factors.",
+      ],
     },
   ],
   exam: [
@@ -107,11 +269,13 @@ export const subject = {
           ask: "How many numbers are in W0, and how many does LoRA train?",
           marks: 2,
           answer: "W0: 1024 × 1024 = 1,048,576. LoRA: d·r + r·k = 1024·4 + 4·1024 = 4,096 + 4,096 = 8,192.",
+          check: { label: "Numbers in W0, then numbers LoRA trains (2 numbers)", expectedKey: "exam1Counts", steps: ["W0 is d × k.", "B and A together: d·r + r·k."] },
         },
         {
           ask: "What share of W0 is that?",
           marks: 1,
           answer: "8,192 / 1,048,576 = 0.0078125, which is 0.78125%.",
+          check: { label: "Share of W0 trained, in percent (1 number)", expectedKey: "exam1SharePct", tol: 0.01, steps: ["Divide the trained count by the numbers in W0.", "Multiply by 100 for percent."] },
         },
       ],
     },
@@ -124,16 +288,24 @@ export const subject = {
           ask: "Trainable numbers for one matrix and for one layer.",
           marks: 2,
           answer: "One matrix: 768·16 + 16·768 = 12,288 + 12,288 = 24,576. One layer has two adapted matrices: 2 × 24,576 = 49,152.",
+          check: { label: "Numbers trained in one matrix, then in one layer (2 numbers)", expectedKey: "exam2Matrix", steps: ["One matrix: d·r + r·k.", "A layer adapts two matrices (query and value)."] },
         },
         {
           ask: "Total trainable numbers, and the numbers in the matrices being adapted.",
           marks: 2,
           answer: "Trainable: 12 × 49,152 = 589,824. Adapted matrices: 12 × 2 × 768 × 768 = 14,155,776.",
+          check: { label: "Total trainable numbers, then numbers in the adapted matrices (2 numbers)", expectedKey: "exam2Totals", steps: ["Trainable: one layer's count times the number of layers.", "Adapted: layers × 2 × d × k."] },
         },
         {
           ask: "Share of the adapted matrices that is trained, and the effect of halving r.",
           marks: 1,
           answer: "589,824 / 14,155,776 = 0.041667, about 4.17%. Halving r to 8 halves the trainable count to 294,912, about 2.08%.",
+          check: {
+            label: "Share of the adapted matrices trained in percent, then the trainable count when r is halved (2 numbers)",
+            expectedKey: "exam2ShareHalf",
+            tol: 0.01,
+            steps: ["Trainable / adapted, times 100.", "The count is linear in r, so half r gives half the count."],
+          },
         },
       ],
     },
@@ -143,6 +315,15 @@ export const subject = {
     wholeModelSlide: { d: 4096, k: 4096, r: 8, targets: 2, layers: 32 },
     exam1: { d: 1024, k: 1024, r: 4 },
     exam2: { d: 768, k: 768, r: 16, targets: 2, layers: 12 },
+    // Worked 3 x 3 case for Work it out and See it: small integers, alpha / r = 2. x is a k x 1 column.
+    examples: {
+      lora: { x: [[1], [2], [1]], W0: [[1, 0, 2], [0, 1, 1], [2, 1, 0]], B: [[1, 0], [0, 1], [2, 1]], A: [[1, 2, 0], [0, 1, 1]], alpha: 4, r: 2 },
+      demo: { size: 6, maxRank: 16 }, // rank readout of the Intuition figure
+    },
+    // Published constants (cite is author metadata, never rendered).
+    facts: {
+      rankRange: { value: [1, 64], unit: "adapter ranks compared", cite: "Hu et al. 2021, arXiv 2106.09685, Table 6" },
+    },
     computed: {
       frozen4096: "loraSummary({d:4096,k:4096,r:8}).frozen = 16,777,216",
       lora4096: "loraParams(4096, 4096, 8) = 65,536",

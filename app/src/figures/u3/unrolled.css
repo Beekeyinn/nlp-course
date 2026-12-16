@@ -1,0 +1,2 @@
+/* Unrolled chain figures: Flow, then the In -> Out strip. Tokens only. */
+.unrolled { display: grid; gap: var(--sp-3); min-width: 0; }

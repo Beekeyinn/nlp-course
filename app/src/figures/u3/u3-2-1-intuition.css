@@ -1,0 +1,25 @@
+/* 3.2.1 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u321 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+/* Grid item: min-width 0 lets the Matrix scroller shrink to the column instead of widening the page. */
+.u321-compare { min-width: 0; max-width: 100%; }
+
+.u321-controls { display: grid; gap: var(--sp-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.u321-controls legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+
+.u321-chain { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.u321-cell { display: grid; gap: var(--sp-2); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u321-title { margin: 0; font-weight: var(--fw-strong); }
+.u321-vals { display: grid; gap: var(--sp-1); margin: 0; }
+.u321-vals > div { display: flex; justify-content: space-between; gap: var(--sp-2); }
+.u321-vals dt { color: var(--ink-muted); font-size: var(--fs-s); }
+.u321-vals dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.u321-svg { display: block; width: 100%; height: var(--sp-4); }
+.u321-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u321-fill { fill: var(--accent); }
+.u321-mid { stroke: var(--ink-muted); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+
+.u321-memory { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); font-variant-numeric: tabular-nums; }
+.u321-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+

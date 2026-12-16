@@ -1,0 +1,253 @@
+/* Figures: See it, Flow, MathPanel, FigureBoundary. Tokens only (DESIGN 5, 6.4, 6.6, 7.3). */
+
+/* See it */
+.seeit {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+.seeit-stage { min-width: 0; }
+.seeit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.seeit-count { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.seeit-speed { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.seeit-speed select { padding: 0 var(--sp-2); }
+.seeit-speed select:disabled { color: var(--ink-muted); cursor: default; }
+.seeit-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+.seeit-caption { max-width: var(--w-prose); margin: 0; }
+.seeit-progress { display: flex; gap: var(--sp-1); }
+.seeit-progress span { flex: 1; height: var(--sp-1); background: var(--line); border-radius: var(--r-s); }
+.seeit-progress span[data-on] { background: var(--accent); }
+
+/* Inactive ends: dimmed, still focusable and clickable (handler is a no-op). */
+.seeit .ctl[aria-disabled="true"] { color: var(--ink-muted); border-color: var(--line); cursor: default; }
+.seeit .ctl[aria-disabled="true"]:hover { background: var(--surface); }
+
+/* Figure error */
+.figure-error {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+
+/* Flow: xyflow variables mapped onto tokens so it follows the theme. Our rules are unlayered, xyflow's are in @layer. */
+.flow { display: grid; gap: var(--sp-2); min-width: 0; }
+.flow-scroll { max-width: 100%; overflow-x: auto; }
+.flow-canvas { position: relative; }
+.flow .react-flow {
+  --xy-background-color: transparent;
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-color: var(--ink);
+  color-scheme: inherit;
+  background: transparent;
+}
+/* Pan is off; xyflow's touch-action:none would block swipe-scrolling the diagram and the page. */
+.flow .react-flow__pane { touch-action: auto; }
+
+.flow-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  font-size: var(--fs-s);
+  line-height: var(--lh-tight);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* xyflow sets pointer-events:none on non-selectable nodes; the click must reach the box, not the pane. */
+.flow-box { pointer-events: auto; }
+button.flow-box { cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+button.flow-box:hover { background: var(--surface); }
+/* Active = thicker border AND accent, so it never rests on colour alone. */
+.flow-box[aria-current="step"] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+.flow-label { font-weight: var(--fw-strong); }
+.flow-sub { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-muted); }
+
+/* State (only on boxes with reachedAt): idle = dashed border, done = solid border plus a check mark, active = thick accent (above). */
+.flow-box[data-state="idle"] { border-style: dashed; }
+.flow-box[data-state="done"] { border-style: solid; }
+.flow-done { position: absolute; top: 1px; right: var(--sp-1); font-size: var(--fs-xs); font-weight: var(--fw-strong); color: var(--ink); line-height: 1; }
+
+/* Body: live numbers inside the box. Grid cells print every value; the marked cell is bold and framed, not just tinted. */
+.flow-body { display: grid; justify-items: center; gap: var(--sp-1); width: 100%; margin-top: var(--sp-1); }
+.flow-line { display: block; color: var(--ink); font-family: var(--font-mono); font-size: var(--fs-xs); line-height: var(--lh-tight); }
+.flow-grid { display: grid; gap: 2px; font-family: var(--font-mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.flow-cell { display: block; padding: 1px var(--sp-1); color: var(--ink); background: var(--surface); border-radius: var(--r-s); text-align: right; line-height: var(--lh-tight); }
+.flow-cell[data-hi] { font-weight: var(--fw-strong); box-shadow: inset 0 0 0 var(--ring-w) var(--accent); }
+
+/* Group: dashed frame behind a set of boxes, badge in its top strip. Decorative; the sr-only list names it. */
+.flow-groups { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.flow-group { position: absolute; border: 1px dashed var(--ink-muted); border-radius: var(--r-l); }
+.flow-group-badge {
+  position: absolute;
+  top: var(--sp-1);
+  right: var(--sp-2);
+  padding: 0 var(--sp-1);
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+}
+
+.flow-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.flow-overlay svg { display: block; max-width: none; }
+.flow-edge { fill: none; stroke: var(--ink-muted); stroke-width: 1px; }
+.flow-edge[data-route="skip"] { stroke-dasharray: 6 4; }
+.flow-edge[data-active] { stroke: var(--accent); stroke-width: calc(var(--ring-w) * 1.5); }
+.flow-arrow { fill: var(--ink-muted); }
+.flow-arrow-on { fill: var(--accent); }
+/* Label sits beside the edge line, never on it, so the moving dot (on the line) cannot cover it. */
+.flow-packet {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - var(--sp-2)));
+  padding: 0 var(--sp-1);
+  background: var(--bg);
+  border-radius: var(--r-s);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.flow-packet[data-side="right"] { transform: translate(var(--sp-2), -50%); }
+.flow-packet[data-side="below"] { transform: translate(-50%, var(--sp-2)); }
+.flow-packet[data-side="left"] { transform: translate(calc(-100% - var(--sp-2)), -50%); }
+.flow-packet[data-active] { color: var(--ink); font-weight: var(--fw-strong); }
+.flow-dot {
+  position: absolute;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  transform: translate(-50%, -50%);
+  background: var(--accent);
+  border: var(--ring-w) solid var(--bg);
+  border-radius: 50%;
+}
+/* L1: moves only the packet, transform only, one step long. */
+.flow-dot-move { animation: flow-dot var(--dur-step) var(--ease-out) both; }
+@keyframes flow-dot {
+  from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); }
+  to { transform: translate(-50%, -50%); }
+}
+/* Curved edge: the dot rides the path (offset-path). Without support it rests at the arrow tip, like reduced motion. */
+.flow-dot-path { left: var(--lx); top: var(--ly); }
+@supports (offset-path: path("M0 0L1 1")) {
+  .flow-dot-path { left: 0; top: 0; transform: none; offset-path: var(--op); offset-distance: var(--rest); offset-rotate: 0deg; }
+  .flow-dot-path.flow-dot-move { animation: flow-dot-path var(--dur-step) var(--ease-out) both; }
+}
+@keyframes flow-dot-path { from { offset-distance: 0px; } }
+/* StepData: In -> Out strip. Wraps on narrow screens; the arrow is decoration. */
+.stepdata { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.stepdata-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); min-width: 0; margin: 0; }
+.stepdata-side dt { color: var(--ink-muted); font-size: var(--fs-s); font-weight: var(--fw-strong); }
+.stepdata-side dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.stepdata-name { color: var(--ink-muted); }
+.stepdata-arrow { color: var(--ink-muted); }
+.flow-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* MathPanel */
+.mathpanel {
+  width: min(var(--w-prose), calc(100% - var(--sp-5)));
+  max-height: 85dvh;
+  padding: 0;
+  overflow: auto;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+}
+.mathpanel::backdrop { background: color-mix(in srgb, var(--bg) 75%, transparent); }
+.mathpanel-body { padding: var(--sp-4); }
+.mathpanel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+
+/* Network: reuses the Flow canvas rules; a node is a link. */
+.flow-box.net-node { color: var(--ink); text-decoration: none; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+.net-node:hover { background: var(--surface); }
+/* Current = thicker border AND accent, so it never rests on colour alone. */
+.net-node[aria-current="page"] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+/* Flex summary loses the native marker, so it draws its own (as .disc in exam.css). */
+.net-list > summary { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; list-style: none; font-weight: var(--fw-strong); }
+.net-list > summary::-webkit-details-marker { display: none; }
+.net-list > summary::before { content: "▸"; content: "▸" / ""; flex: none; color: var(--ink-muted); }
+.net-list[open] > summary::before { content: "▾"; content: "▾" / ""; }
+.net-list > ul { margin: 0; padding-left: var(--sp-5); max-width: var(--w-prose); }
+.net-list > ul > li { padding-block: var(--sp-1); }
+
+/* Matrix: a real table. Only the wrapper scrolls, and it is focusable only while it does. */
+.matrix-scroll { max-width: 100%; overflow-x: auto; }
+.matrix { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.matrix caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.matrix th,
+.matrix td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.matrix thead th,
+.matrix tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
+.matrix tbody td { background: var(--surface); }
+/* Filled cell: label token chosen per theme in heat.js (fillLabel) for 4.5:1 on the mixed fill. */
+.matrix tbody td[data-fill] { background: color-mix(in srgb, var(--fill-concept) var(--fill-mix), var(--surface-2)); color: var(--fill-label-dark); }
+[data-theme="light"] .matrix tbody td[data-fill] { color: var(--fill-label-light); }
+/* Collapsed borders: the wider one wins, so the marked cell stays boxed on all four sides. */
+.matrix td[data-highlight] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+.matrix-mark { padding: 0 var(--sp-1); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+
+/* Timeline: a real ordered list. Rail and dots are decorative pseudo-elements. No motion. */
+/* Horizontal is the base; the vertical blocks below apply under 40rem (unless forced horizontal) or when forced vertical. */
+.timeline-scroll { max-width: 100%; padding: var(--sp-1); overflow-x: auto; }
+.timeline { display: flex; margin: 0; padding: 0; list-style: none; }
+.timeline > li { position: relative; flex: 1 0 calc(var(--sp-6) * 5); min-width: 0; padding: var(--sp-5) var(--sp-4) 0 0; }
+.timeline > li::before { content: ""; position: absolute; top: var(--sp-2); left: 0; right: 0; border-top: var(--ring-w) solid var(--line); }
+.timeline > li::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--sp-2) + var(--ring-w) / 2);
+  left: var(--sp-2);
+  box-sizing: border-box;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  background: var(--surface);
+  border: var(--ring-w) solid var(--ink-muted);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.timeline > li:last-child::before { right: auto; width: var(--sp-2); }
+/* Current = bigger, thicker accent ring AND the words "Now viewing", so it never rests on colour alone. */
+.timeline > li[aria-current="true"]::after { width: var(--sp-4); height: var(--sp-4); border: calc(var(--ring-w) * 2) solid var(--accent); }
+
+.tl-year { display: flex; align-items: center; min-height: var(--tap-min); color: var(--ink-muted); font-size: var(--fs-s); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; }
+.tl-body { display: grid; gap: var(--sp-1); justify-items: start; min-width: 0; }
+.tl-label { display: flex; align-items: center; min-height: var(--tap-min); font-weight: var(--fw-strong); overflow-wrap: anywhere; }
+.tl-label a { display: inline-flex; align-items: center; min-height: var(--tap-min); }
+.tl-now { padding: 0 var(--sp-1); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+.tl-text { max-width: var(--w-prose); margin: 0; font-size: var(--fs-s); line-height: var(--lh-body); }
+
+/* Vertical: year left of label, rail down the left edge. Same rules twice: media query cannot share a selector list with the forced attribute. */
+@media (max-width: 39.99rem) {
+  .timeline:not([data-orientation="horizontal"]) { flex-direction: column; }
+  .timeline:not([data-orientation="horizontal"]) > li { flex: none; display: grid; grid-template-columns: calc(var(--sp-6) * 2) minmax(0, 1fr); column-gap: var(--sp-3); align-items: start; padding: 0 0 var(--sp-5) var(--sp-5); }
+  .timeline:not([data-orientation="horizontal"]) > li::before { top: 0; bottom: 0; left: var(--sp-2); right: auto; border-top: 0; border-left: var(--ring-w) solid var(--line); }
+  .timeline:not([data-orientation="horizontal"]) > li::after { top: calc(var(--tap-min) / 2); left: calc(var(--sp-2) + var(--ring-w) / 2); }
+  .timeline:not([data-orientation="horizontal"]) > li:last-child { padding-bottom: 0; }
+  .timeline:not([data-orientation="horizontal"]) > li:last-child::before { bottom: auto; width: auto; height: calc(var(--tap-min) / 2); }
+}
+.timeline[data-orientation="vertical"] { flex-direction: column; }
+.timeline[data-orientation="vertical"] > li { flex: none; display: grid; grid-template-columns: calc(var(--sp-6) * 2) minmax(0, 1fr); column-gap: var(--sp-3); align-items: start; padding: 0 0 var(--sp-5) var(--sp-5); }
+.timeline[data-orientation="vertical"] > li::before { top: 0; bottom: 0; left: var(--sp-2); right: auto; border-top: 0; border-left: var(--ring-w) solid var(--line); }
+.timeline[data-orientation="vertical"] > li::after { top: calc(var(--tap-min) / 2); left: calc(var(--sp-2) + var(--ring-w) / 2); }
+.timeline[data-orientation="vertical"] > li:last-child { padding-bottom: 0; }
+.timeline[data-orientation="vertical"] > li:last-child::before { bottom: auto; width: auto; height: calc(var(--tap-min) / 2); }

@@ -1,4 +1,4 @@
-// node:test for js/core/tfidf.js. Expected values come from tests/reference/tfidf.py (NumPy), one entry per case
+// node:test for js/core/tfidf.js. Expected values come from tests/fixtures/reference/tfidf.json (NumPy), one entry per case
 // in tests/cases/tfidf.json. Tolerance 1e-9. Golden checks at the end use the lecturer's and problem bank's printed values.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

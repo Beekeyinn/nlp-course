@@ -1,0 +1,32 @@
+/* 5.3.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u532 { display: grid; gap: var(--sp-4); min-width: 0; }
+
+.u532-block { display: grid; gap: var(--sp-3); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u532-title { margin: 0; font-weight: var(--fw-strong); }
+.u532-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
+
+.u532-bars { display: grid; gap: var(--sp-2); margin: 0; padding: var(--sp-3); list-style: none; background: var(--surface); border-radius: var(--r-m); }
+.u532-bar { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 4rem; align-items: center; gap: var(--sp-2); }
+.u532-key { font-size: var(--fs-s); }
+/* The words "more likely" mark the larger bar; accent fill only repeats it. */
+.u532-mark { margin-left: var(--sp-1); padding: 0 var(--sp-1); background: var(--surface); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-xs); font-weight: var(--fw-strong); white-space: nowrap; }
+/* Off mark keeps its space (visibility:hidden also leaves the accessibility tree), so the rows never jump while a slider moves. */
+.u532-mark[data-off] { visibility: hidden; }
+.u532-svg { display: block; width: 100%; height: var(--sp-4); }
+.u532-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* Probabilities are not attention weights: no concept hue. The number beside the bar carries the value. */
+.u532-fill { fill: var(--ink-muted); }
+.u532-bar[data-top] .u532-fill { fill: var(--accent); }
+.u532-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+.u532-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); margin: 0; }
+.u532-facts dt { color: var(--ink-muted); font-size: var(--fs-s); }
+.u532-facts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.u532-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Narrow: name above its bar so the bar keeps its width. */
+@media (max-width: 30rem) {
+  .u532-bar { grid-template-columns: minmax(0, 1fr) 4rem; }
+  .u532-key { grid-column: 1 / -1; }
+}

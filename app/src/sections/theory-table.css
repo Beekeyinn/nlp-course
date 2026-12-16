@@ -1,0 +1,8 @@
+/* Theory comparison table. Tokens only (DESIGN 2.2). The scroller is focusable; the focus ring comes from global :focus-visible. */
+.theory-table-scroll { max-width: 100%; margin-block: var(--sp-3); overflow-x: auto; }
+.theory-table { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
+.theory-table caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.theory-table th,
+.theory-table td { min-width: 12ch; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.theory-table thead th { background: var(--surface-2); font-weight: var(--fw-strong); }
+.theory-table td { background: var(--surface); color: var(--ink); }

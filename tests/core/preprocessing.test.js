@@ -1,5 +1,5 @@
 // node:test for js/core/preprocessing.js (re-exports unicode.js, bpe.js, hmm.js). Expected values come from
-// tests/reference/preprocessing.py, one entry per case in tests/cases/preprocessing.json. Tolerance 1e-9.
+// tests/fixtures/reference/preprocessing.json, one entry per case in tests/cases/preprocessing.json. Tolerance 1e-9.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";

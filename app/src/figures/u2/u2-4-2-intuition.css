@@ -1,0 +1,73 @@
+/* 2.4.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the input directly. */
+.u242 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u242-controls { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
+.u242-field { display: grid; gap: var(--sp-1); min-width: 0; }
+.u242-field-text { flex: 1 1 14rem; }
+.u242-label { padding: 0; font-weight: var(--fw-strong); }
+.u242-text,
+.u242-num {
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+.u242-text { width: 100%; min-width: 0; }
+.u242-num { width: 5rem; }
+/* Border thickness and the message carry the error, not hue. */
+.u242-text[aria-invalid="true"],
+.u242-num[aria-invalid="true"] { border-width: calc(var(--ring-w) * 1.5); border-style: dashed; }
+.u242-cbox { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.u242-range { flex: 1 1 9rem; min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
+
+.u242-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+.u242-error { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u242-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u242-set legend { margin-bottom: var(--sp-2); }
+.u242-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u242-chip {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 var(--sp-2);
+  min-height: var(--tap);
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u242-chip input { grid-row: 1 / span 2; margin: 0; accent-color: var(--accent); }
+.u242-word { font-family: var(--font-mono); font-weight: var(--fw-strong); }
+.u242-role { font-size: var(--fs-xs); color: var(--ink-muted); }
+/* Role shows by outline style and the printed word, never hue alone: target thick solid, context solid, outside dashed. */
+.u242-chip[data-role="target"] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+.u242-chip[data-role="context"] { border-style: solid; }
+.u242-chip[data-role="outside"] { border-style: dashed; background: var(--surface); }
+
+.u242-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sp-3); }
+.u242-card { min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u242-name { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); }
+.u242-pairs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-2); padding: 0; list-style: none; }
+.u242-pair {
+  display: inline-block;
+  padding: 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+}
+.u242-flow { margin: 0 0 var(--sp-2); }
+.u242-none { margin: 0 0 var(--sp-2); color: var(--ink-muted); }
+.u242-count { margin: 0; font-family: var(--font-mono); font-size: var(--fs-s); font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+
+.u242-facts { display: grid; gap: var(--sp-2); margin: 0; }
+.u242-facts > div { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.u242-facts dt { font-weight: var(--fw-strong); }
+.u242-facts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

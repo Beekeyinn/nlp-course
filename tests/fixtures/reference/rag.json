@@ -1,0 +1,1921 @@
+{
+  "buildRagPrompt": {
+    "two-context-blocks": "Answer only from the context. If it is not there, say the context is insufficient.\n\nContext:\n[C1] The review request must be made within 10 working days of the result.\n[C3] Results are published in the student portal after the review period.\n\nQuestion: How long do I have to request a review?"
+  },
+  "chunkCount": {
+    "exact-size": 1,
+    "fits-in-one": 1,
+    "no-overlap": 2,
+    "one-word-over": 2,
+    "overlap-clamped": 7,
+    "pb-1000-200-50": 7,
+    "size-3point7-floors-to-3": 5,
+    "size-half-gives-zero": 0,
+    "size-zero-gives-zero": 0
+  },
+  "chunkDocs": {
+    "size-zero-gives-empty": [],
+    "size3-no-overlap": [
+      {
+        "doc": "D1",
+        "end": 3,
+        "id": "C1",
+        "overlap": 0,
+        "start": 0,
+        "text": "one two three",
+        "words": [
+          "one",
+          "two",
+          "three"
+        ]
+      },
+      {
+        "doc": "D1",
+        "end": 6,
+        "id": "C2",
+        "overlap": 0,
+        "start": 3,
+        "text": "four five six",
+        "words": [
+          "four",
+          "five",
+          "six"
+        ]
+      },
+      {
+        "doc": "D1",
+        "end": 9,
+        "id": "C3",
+        "overlap": 0,
+        "start": 6,
+        "text": "seven eight nine",
+        "words": [
+          "seven",
+          "eight",
+          "nine"
+        ]
+      },
+      {
+        "doc": "D1",
+        "end": 10,
+        "id": "C4",
+        "overlap": 0,
+        "start": 9,
+        "text": "ten",
+        "words": [
+          "ten"
+        ]
+      },
+      {
+        "doc": "D3",
+        "end": 3,
+        "id": "C5",
+        "overlap": 0,
+        "start": 0,
+        "text": "alpha beta gamma",
+        "words": [
+          "alpha",
+          "beta",
+          "gamma"
+        ]
+      }
+    ],
+    "size4-overlap2-skips-empty-doc": [
+      {
+        "doc": "D1",
+        "end": 4,
+        "id": "C1",
+        "overlap": 0,
+        "start": 0,
+        "text": "one two three four",
+        "words": [
+          "one",
+          "two",
+          "three",
+          "four"
+        ]
+      },
+      {
+        "doc": "D1",
+        "end": 6,
+        "id": "C2",
+        "overlap": 2,
+        "start": 2,
+        "text": "three four five six",
+        "words": [
+          "three",
+          "four",
+          "five",
+          "six"
+        ]
+      },
+      {
+        "doc": "D1",
+        "end": 8,
+        "id": "C3",
+        "overlap": 2,
+        "start": 4,
+        "text": "five six seven eight",
+        "words": [
+          "five",
+          "six",
+          "seven",
+          "eight"
+        ]
+      },
+      {
+        "doc": "D1",
+        "end": 10,
+        "id": "C4",
+        "overlap": 2,
+        "start": 6,
+        "text": "seven eight nine ten",
+        "words": [
+          "seven",
+          "eight",
+          "nine",
+          "ten"
+        ]
+      },
+      {
+        "doc": "D3",
+        "end": 3,
+        "id": "C5",
+        "overlap": 0,
+        "start": 0,
+        "text": "alpha beta gamma",
+        "words": [
+          "alpha",
+          "beta",
+          "gamma"
+        ]
+      }
+    ]
+  },
+  "chunkWords": {
+    "empty-words": [
+      []
+    ],
+    "nine-4-2-short-tail": [
+      [
+        "w1",
+        "w2",
+        "w3",
+        "w4"
+      ],
+      [
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      [
+        "w5",
+        "w6",
+        "w7",
+        "w8"
+      ],
+      [
+        "w7",
+        "w8",
+        "w9"
+      ]
+    ],
+    "no-overlap": [
+      [
+        "w1",
+        "w2"
+      ],
+      [
+        "w3",
+        "w4"
+      ],
+      [
+        "w5"
+      ]
+    ],
+    "overlap-clamped-to-size-minus-one": [
+      [
+        "w1",
+        "w2",
+        "w3"
+      ],
+      [
+        "w2",
+        "w3",
+        "w4"
+      ],
+      [
+        "w3",
+        "w4",
+        "w5"
+      ]
+    ],
+    "size-zero-gives-empty": [],
+    "ten-4-2": [
+      [
+        "w1",
+        "w2",
+        "w3",
+        "w4"
+      ],
+      [
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      [
+        "w5",
+        "w6",
+        "w7",
+        "w8"
+      ],
+      [
+        "w7",
+        "w8",
+        "w9",
+        "w10"
+      ]
+    ]
+  },
+  "closedBookAnswer": {
+    "exam-results": {
+      "overlap": 3,
+      "text": "Exam results are normally released two weeks after the exam."
+    },
+    "no-overlap-fallback": {
+      "overlap": 0,
+      "text": "I am not sure, but I think it depends on the university."
+    },
+    "parking-permits": {
+      "overlap": 3,
+      "text": "Parking permits are usually renewed every year."
+    },
+    "review-days": {
+      "overlap": 3,
+      "text": "Most universities allow a grade review within 14 days of the result."
+    }
+  },
+  "constants": {
+    "PARAMETRIC_MEMORY": [
+      "Most universities allow a grade review within 14 days of the result.",
+      "Parking permits are usually renewed every year.",
+      "Exam results are normally released two weeks after the exam."
+    ],
+    "STOPWORDS": [
+      "a",
+      "about",
+      "after",
+      "an",
+      "and",
+      "are",
+      "as",
+      "at",
+      "be",
+      "been",
+      "by",
+      "can",
+      "did",
+      "do",
+      "does",
+      "for",
+      "from",
+      "had",
+      "has",
+      "have",
+      "how",
+      "i",
+      "if",
+      "in",
+      "is",
+      "it",
+      "its",
+      "may",
+      "me",
+      "my",
+      "of",
+      "on",
+      "or",
+      "so",
+      "than",
+      "that",
+      "the",
+      "then",
+      "these",
+      "this",
+      "those",
+      "to",
+      "was",
+      "we",
+      "were",
+      "what",
+      "when",
+      "which",
+      "who",
+      "will",
+      "with",
+      "you",
+      "your"
+    ]
+  },
+  "contentTokens": {
+    "curly-apostrophe": [
+      "exam",
+      "isn’t",
+      "easy",
+      "it's",
+      "3",
+      "hours"
+    ],
+    "empty": [],
+    "question": [
+      "long",
+      "request",
+      "assessment",
+      "review"
+    ],
+    "stopwords-only": []
+  },
+  "dcgAt": {
+    "pb-eval-08": 8.930676558073394,
+    "var-eval-3": 1.5177825608059992
+  },
+  "dcgTerms": {
+    "pb-eval-08": [
+      {
+        "discount": 1,
+        "gain": 7,
+        "rank": 1,
+        "rel": 3,
+        "term": 7
+      },
+      {
+        "discount": 1.584962500721156,
+        "gain": 0,
+        "rank": 2,
+        "rel": 0,
+        "term": 0
+      },
+      {
+        "discount": 2,
+        "gain": 3,
+        "rank": 3,
+        "rel": 2,
+        "term": 1.5
+      },
+      {
+        "discount": 2.321928094887362,
+        "gain": 1,
+        "rank": 4,
+        "rel": 1,
+        "term": 0.43067655807339306
+      }
+    ],
+    "short-K": [
+      {
+        "discount": 1,
+        "gain": 0,
+        "rank": 1,
+        "rel": 0,
+        "term": 0
+      },
+      {
+        "discount": 1.584962500721156,
+        "gain": 1,
+        "rank": 2,
+        "rel": 1,
+        "term": 0.6309297535714575
+      },
+      {
+        "discount": 2,
+        "gain": 1,
+        "rank": 3,
+        "rel": 1,
+        "term": 0.5
+      }
+    ]
+  },
+  "deadlineCheck": {
+    "deadline-today-urgent": {
+      "action": "draft",
+      "deadline": 22,
+      "draft": true,
+      "needsApproval": true,
+      "open": true,
+      "remaining": 0,
+      "urgent": true
+    },
+    "exactly-threshold-urgent": {
+      "action": "draft",
+      "deadline": 22,
+      "draft": true,
+      "needsApproval": true,
+      "open": true,
+      "remaining": 3,
+      "urgent": true
+    },
+    "expired-not-open": {
+      "action": "closed",
+      "deadline": 22,
+      "draft": false,
+      "needsApproval": false,
+      "open": false,
+      "remaining": -1,
+      "urgent": false
+    },
+    "not-yet-urgent": {
+      "action": "report",
+      "deadline": 22,
+      "draft": false,
+      "needsApproval": false,
+      "open": true,
+      "remaining": 8,
+      "urgent": false
+    },
+    "pb-foundation-rag-4-urgent": {
+      "action": "draft",
+      "deadline": 22,
+      "draft": true,
+      "needsApproval": true,
+      "open": true,
+      "remaining": 2,
+      "urgent": true
+    }
+  },
+  "denseRetrieval": {
+    "k-default": {
+      "cosines": [
+        0.7071067811865475,
+        1,
+        0
+      ],
+      "dots": [
+        1,
+        2,
+        0
+      ],
+      "norms": [
+        1.4142135623730951,
+        2,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "qNorm": 1,
+      "top": [
+        1,
+        0
+      ]
+    },
+    "pb-foundation-rag-1": {
+      "cosines": [
+        0.9486832980505138,
+        0.7071067811865475,
+        0
+      ],
+      "dots": [
+        3,
+        3,
+        0
+      ],
+      "norms": [
+        2.23606797749979,
+        3,
+        1.4142135623730951
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "qNorm": 1.4142135623730951,
+      "top": [
+        0,
+        1
+      ]
+    },
+    "tie-keeps-index-order": {
+      "cosines": [
+        0.7071067811865475,
+        0.7071067811865475,
+        0.9999999999999998
+      ],
+      "dots": [
+        1,
+        1,
+        4
+      ],
+      "norms": [
+        1,
+        1,
+        2.8284271247461903
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "qNorm": 1.4142135623730951,
+      "top": [
+        2,
+        0,
+        1
+      ]
+    }
+  },
+  "exactSearch": {
+    "k-of-9": [
+      {
+        "d": 2.062622357395171,
+        "i": 0
+      },
+      {
+        "d": 2.1843589888701453,
+        "i": 3
+      },
+      {
+        "d": 2.4175195085451056,
+        "i": 6
+      }
+    ],
+    "nearest-5-of-60": [
+      {
+        "d": 0.5914010338352311,
+        "i": 55
+      },
+      {
+        "d": 0.7010040748409013,
+        "i": 8
+      },
+      {
+        "d": 0.9655580697880591,
+        "i": 1
+      },
+      {
+        "d": 1.152389245152906,
+        "i": 31
+      },
+      {
+        "d": 1.205938489453878,
+        "i": 26
+      }
+    ]
+  },
+  "groundedAnswer": {
+    "abstain-no-overlap": {
+      "abstain": true,
+      "cites": [],
+      "sentences": [],
+      "text": "The retrieved context does not contain the answer."
+    },
+    "one-sentence-cap": {
+      "abstain": false,
+      "cites": [
+        "C1"
+      ],
+      "sentences": [
+        {
+          "cite": "C1",
+          "complete": true,
+          "overlap": 2,
+          "ri": 0,
+          "si": 0,
+          "text": "The review request must be made within 10 working days of the result."
+        }
+      ],
+      "text": "The review request must be made within 10 working days of the result. [C1]"
+    },
+    "parking-single-hit": {
+      "abstain": false,
+      "cites": [
+        "C2"
+      ],
+      "sentences": [
+        {
+          "cite": "C2",
+          "complete": true,
+          "overlap": 1,
+          "ri": 0,
+          "si": 0,
+          "text": "Parking permits are renewed every year at the office."
+        }
+      ],
+      "text": "Parking permits are renewed every year at the office. [C2]"
+    },
+    "review-question-two-sentences": {
+      "abstain": false,
+      "cites": [
+        "C1",
+        "C3"
+      ],
+      "sentences": [
+        {
+          "cite": "C1",
+          "complete": true,
+          "overlap": 2,
+          "ri": 0,
+          "si": 0,
+          "text": "The review request must be made within 10 working days of the result."
+        },
+        {
+          "cite": "C3",
+          "complete": true,
+          "overlap": 1,
+          "ri": 1,
+          "si": 0,
+          "text": "Results are published in the student portal after the review period."
+        }
+      ],
+      "text": "The review request must be made within 10 working days of the result. [C1] Results are published in the student portal after the review period. [C3]"
+    }
+  },
+  "groundedness": {
+    "lower-threshold-admits-partial": {
+      "fraction": 1,
+      "scoredCount": 2,
+      "sentences": [
+        {
+          "chunk": "C1",
+          "missing": [
+            "requested"
+          ],
+          "noContent": false,
+          "sentence": "The review must be requested within 10 working days .",
+          "support": 0.8571428571428571,
+          "supported": true,
+          "tokens": [
+            "review",
+            "must",
+            "requested",
+            "within",
+            "10",
+            "working",
+            "days"
+          ]
+        },
+        {
+          "chunk": "C2",
+          "missing": [
+            "free",
+            "sundays"
+          ],
+          "noContent": false,
+          "sentence": "Parking is free on Sundays.",
+          "support": 0.3333333333333333,
+          "supported": true,
+          "tokens": [
+            "parking",
+            "free",
+            "sundays"
+          ]
+        }
+      ],
+      "supportedCount": 2,
+      "threshold": 0.3
+    },
+    "no-chunks": {
+      "fraction": 0,
+      "scoredCount": 1,
+      "sentences": [
+        {
+          "chunk": null,
+          "missing": [
+            "review",
+            "free"
+          ],
+          "noContent": false,
+          "sentence": "The review is free.",
+          "support": 0,
+          "supported": false,
+          "tokens": [
+            "review",
+            "free"
+          ]
+        }
+      ],
+      "supportedCount": 0,
+      "threshold": 0.6
+    },
+    "one-supported-one-not": {
+      "fraction": 0.5,
+      "scoredCount": 2,
+      "sentences": [
+        {
+          "chunk": "C1",
+          "missing": [
+            "requested"
+          ],
+          "noContent": false,
+          "sentence": "The review must be requested within 10 working days .",
+          "support": 0.8571428571428571,
+          "supported": true,
+          "tokens": [
+            "review",
+            "must",
+            "requested",
+            "within",
+            "10",
+            "working",
+            "days"
+          ]
+        },
+        {
+          "chunk": "C2",
+          "missing": [
+            "free",
+            "sundays"
+          ],
+          "noContent": false,
+          "sentence": "Parking is free on Sundays.",
+          "support": 0.3333333333333333,
+          "supported": false,
+          "tokens": [
+            "parking",
+            "free",
+            "sundays"
+          ]
+        }
+      ],
+      "supportedCount": 1,
+      "threshold": 0.6
+    },
+    "stopword-only-sentence-not-scored": {
+      "fraction": "NaN",
+      "scoredCount": 0,
+      "sentences": [
+        {
+          "chunk": null,
+          "missing": [],
+          "noContent": true,
+          "sentence": "The of and.",
+          "support": "NaN",
+          "supported": null,
+          "tokens": []
+        }
+      ],
+      "supportedCount": 0,
+      "threshold": 0.6
+    }
+  },
+  "hitRateAtK": {
+    "hit-at-two": 1,
+    "miss-at-one": 0
+  },
+  "idcgAt": {
+    "allRels-adds-missed-relevant": 1.6309297535714575,
+    "allRels-textbook-grades": 8.892789260714373,
+    "pb-eval-08": 9.392789260714373,
+    "var-eval-3": 2.1309297535714578
+  },
+  "idealRels": {
+    "pb-eval-08": [
+      3,
+      2,
+      1,
+      0
+    ]
+  },
+  "indexMemory": {
+    "768d-pq96": {
+      "flat": 3072000000,
+      "pq": 96000000,
+      "ratio": 32
+    },
+    "small": {
+      "flat": 16000,
+      "pq": 2000,
+      "ratio": 8
+    }
+  },
+  "ivfSearch": {
+    "probe-1-of-6": {
+      "candidates": [
+        4,
+        10,
+        16,
+        22,
+        28,
+        34,
+        40,
+        46,
+        52,
+        58
+      ],
+      "probed": [
+        3
+      ],
+      "scanned": 10,
+      "top": [
+        {
+          "d": 0.7408849553191545,
+          "i": 16
+        },
+        {
+          "d": 0.9740908713019425,
+          "i": 10
+        },
+        {
+          "d": 1.07626325586554,
+          "i": 52
+        }
+      ]
+    },
+    "probe-2-of-6": {
+      "candidates": [
+        0,
+        5,
+        6,
+        11,
+        12,
+        17,
+        18,
+        23,
+        24,
+        29,
+        30,
+        35,
+        36,
+        41,
+        42,
+        47,
+        48,
+        53,
+        54,
+        59
+      ],
+      "probed": [
+        0,
+        4
+      ],
+      "scanned": 20,
+      "top": [
+        {
+          "d": 0.10492051999216652,
+          "i": 6
+        },
+        {
+          "d": 0.3171094261215592,
+          "i": 36
+        },
+        {
+          "d": 0.4422181954706832,
+          "i": 42
+        },
+        {
+          "d": 0.485753495051656,
+          "i": 12
+        },
+        {
+          "d": 0.5255016675884246,
+          "i": 0
+        }
+      ]
+    },
+    "probe-all-6": {
+      "candidates": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "probed": [
+        5,
+        2,
+        1,
+        0,
+        4,
+        3
+      ],
+      "scanned": 60,
+      "top": [
+        {
+          "d": 0.5914010338352311,
+          "i": 55
+        },
+        {
+          "d": 0.7010040748409013,
+          "i": 8
+        },
+        {
+          "d": 0.9655580697880591,
+          "i": 1
+        },
+        {
+          "d": 1.152389245152906,
+          "i": 31
+        }
+      ]
+    }
+  },
+  "kmeans": {
+    "default-iters": {
+      "assign": [
+        0,
+        3,
+        1,
+        2,
+        0,
+        3,
+        1,
+        2,
+        0,
+        3,
+        1,
+        2,
+        0,
+        3,
+        1,
+        2,
+        0,
+        3,
+        1,
+        2,
+        0,
+        3,
+        1,
+        2
+      ],
+      "centroids": [
+        [
+          3.0923522223767326,
+          0.016506926950265215
+        ],
+        [
+          -3.41592772757062,
+          0.23963115675911117
+        ],
+        [
+          -0.16535783057839162,
+          -2.7486542732620194
+        ],
+        [
+          -0.43837058261593315,
+          3.2995854785528778
+        ]
+      ]
+    },
+    "six-clusters": {
+      "assign": [
+        0,
+        5,
+        2,
+        1,
+        3,
+        4,
+        0,
+        5,
+        2,
+        1,
+        3,
+        4,
+        0,
+        5,
+        2,
+        1,
+        3,
+        4,
+        0,
+        5,
+        2,
+        1,
+        3,
+        4,
+        0,
+        5,
+        2,
+        1,
+        3,
+        4,
+        0,
+        5,
+        2,
+        1,
+        3,
+        0,
+        0,
+        5,
+        2,
+        1,
+        3,
+        4,
+        0,
+        5,
+        2,
+        1,
+        3,
+        4,
+        0,
+        5,
+        2,
+        1,
+        3,
+        4,
+        0,
+        5,
+        2,
+        1,
+        3,
+        4
+      ],
+      "centroids": [
+        [
+          2.91959638589357,
+          -0.5007906766034149
+        ],
+        [
+          -2.674065907986248,
+          -0.18345559355754074
+        ],
+        [
+          -1.7707164660851107,
+          2.8224464260945528
+        ],
+        [
+          -1.5297136349983698,
+          -2.5624406428090287
+        ],
+        [
+          1.5514156825015812,
+          -2.392522990703488
+        ],
+        [
+          1.5506826070629518,
+          2.561613890103918
+        ]
+      ]
+    },
+    "three-clusters": {
+      "assign": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2
+      ],
+      "centroids": [
+        [
+          2.886450137799874,
+          -0.1474138446031826
+        ],
+        [
+          -1.5569642751373955,
+          2.566766117546854
+        ],
+        [
+          -1.4745576690655973,
+          -2.4942080510886524
+        ]
+      ]
+    },
+    "two-centres-three-iters": {
+      "assign": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "centroids": [
+        [
+          2.8408390694646943,
+          -0.3379108944068302
+        ],
+        [
+          -2.9970914934431114,
+          -0.04366995546409831
+        ]
+      ]
+    }
+  },
+  "makePoints": {
+    "defaults-n60": [
+      [
+        3.085182262692934,
+        -0.5185518149237617
+      ],
+      [
+        0.8961802055435915,
+        2.640606865223209
+      ],
+      [
+        -1.596317598564041,
+        2.8562174578429627
+      ],
+      [
+        -4.0129452539579855,
+        -0.268440890587302
+      ],
+      [
+        -1.9880323987308763,
+        -2.0998658956947813
+      ],
+      [
+        1.8255135751015898,
+        -2.35619478548975
+      ],
+      [
+        2.911496277250827,
+        0.056350746001841895
+      ],
+      [
+        1.7016746480575153,
+        2.047841041818476
+      ],
+      [
+        -0.614736278041237,
+        3.3369065469882635
+      ],
+      [
+        -1.910216026014954,
+        -0.2317032141946376
+      ],
+      [
+        -0.8735356665932585,
+        -2.5689681395264974
+      ],
+      [
+        0.9842147187863384,
+        -1.9614747032002273
+      ],
+      [
+        2.6464119275551923,
+        -0.3330644576950002
+      ],
+      [
+        1.7195333248211144,
+        2.0152397635189443
+      ],
+      [
+        -1.7629616939543327,
+        3.1215149723650475
+      ],
+      [
+        -2.1978799467109953,
+        0.3498745986624189
+      ],
+      [
+        -0.7329960745575567,
+        -2.8921701724870226
+      ],
+      [
+        2.1728201926986035,
+        -1.7973607860659813
+      ],
+      [
+        3.785194501491046,
+        -1.4981705553984137
+      ],
+      [
+        2.6077796452343325,
+        2.257575995513877
+      ],
+      [
+        -2.4169230304781992,
+        3.59444711917636
+      ],
+      [
+        -2.6600556122536085,
+        -0.39822693047258495
+      ],
+      [
+        -2.4314090811902096,
+        -2.5551714162543613
+      ],
+      [
+        1.5811487502283295,
+        -1.8788371375966415
+      ],
+      [
+        3.8433137614365895,
+        -0.6896011332666879
+      ],
+      [
+        2.4526452098083587,
+        3.080552537899993
+      ],
+      [
+        -1.2059341589595922,
+        3.003231810749696
+      ],
+      [
+        -2.671874673330076,
+        -0.651429457397889
+      ],
+      [
+        -1.7823895110702326,
+        -2.437645183965326
+      ],
+      [
+        1.3945739950989446,
+        -1.7202518362223245
+      ],
+      [
+        2.930076446305917,
+        -1.4929082300396124
+      ],
+      [
+        1.1254514636376136,
+        3.247709457510282
+      ],
+      [
+        -1.8664838051378054,
+        1.9230812078650767
+      ],
+      [
+        -3.001503094366425,
+        -0.6386593741814437
+      ],
+      [
+        -1.132804950430005,
+        -2.232315393172379
+      ],
+      [
+        1.7037214338827726,
+        -1.008140967395071
+      ],
+      [
+        2.692668434970351,
+        -0.07813896129058368
+      ],
+      [
+        1.1334146264377614,
+        2.3385921914171126
+      ],
+      [
+        -2.5576068150082527,
+        1.683798731408189
+      ],
+      [
+        -3.20429929347681,
+        0.12165102231056137
+      ],
+      [
+        -1.5033837550506486,
+        -2.073077483392665
+      ],
+      [
+        0.5632272937722897,
+        -2.1034659689613298
+      ],
+      [
+        2.7058973992946864,
+        0.33024323257822896
+      ],
+      [
+        2.1026779040126287,
+        1.8984901080625365
+      ],
+      [
+        -2.0308209608236703,
+        2.9713713191056175
+      ],
+      [
+        -2.2210531507076694,
+        -1.1502171345406322
+      ],
+      [
+        -1.7076041032746299,
+        -3.916083221276681
+      ],
+      [
+        1.9593891613321477,
+        -3.311812792837058
+      ],
+      [
+        3.5086512244508006,
+        -0.1660966428556637
+      ],
+      [
+        1.3938815834825669,
+        3.547993144466187
+      ],
+      [
+        -1.5317345464358496,
+        2.5565679805802053
+      ],
+      [
+        -2.7080099229050254,
+        1.0964861582527614
+      ],
+      [
+        -1.0737923118057902,
+        -3.0728880445139635
+      ],
+      [
+        1.3643457082284625,
+        -3.32065438460822
+      ],
+      [
+        2.3029465754981517,
+        -0.11061865835284017
+      ],
+      [
+        0.37358745959403517,
+        2.5415377956085634
+      ],
+      [
+        -2.1236457734481258,
+        3.1773271148641085
+      ],
+      [
+        -2.152822106138931,
+        -0.0638907134266595
+      ],
+      [
+        -2.071188497280489,
+        -1.7762214778066125
+      ],
+      [
+        2.1175077472675246,
+        -3.08265452134986
+      ]
+    ],
+    "small-12": [
+      [
+        3.085182262692934,
+        -0.5185518149237617
+      ],
+      [
+        0.8961802055435915,
+        2.640606865223209
+      ],
+      [
+        -1.596317598564041,
+        2.8562174578429627
+      ],
+      [
+        -4.0129452539579855,
+        -0.268440890587302
+      ],
+      [
+        -1.9880323987308763,
+        -2.0998658956947813
+      ],
+      [
+        1.8255135751015898,
+        -2.35619478548975
+      ],
+      [
+        2.911496277250827,
+        0.056350746001841895
+      ],
+      [
+        1.7016746480575153,
+        2.047841041818476
+      ],
+      [
+        -0.614736278041237,
+        3.3369065469882635
+      ],
+      [
+        -1.910216026014954,
+        -0.2317032141946376
+      ],
+      [
+        -0.8735356665932585,
+        -2.5689681395264974
+      ],
+      [
+        0.9842147187863384,
+        -1.9614747032002273
+      ]
+    ],
+    "three-clusters": [
+      [
+        2.614548552711294,
+        -0.28360584299241887
+      ],
+      [
+        -1.6833840853954385,
+        2.4283264357895096
+      ],
+      [
+        -2.0918327691678824,
+        -2.4302218663046813
+      ],
+      [
+        2.8259631781439998,
+        -0.19886724215822432
+      ],
+      [
+        -1.850991651635328,
+        2.5721924884146734
+      ],
+      [
+        -0.9575949842462308,
+        -2.2040566730586186
+      ],
+      [
+        3.2188386825443276,
+        0.0402315513410954
+      ],
+      [
+        -1.1365170883814202,
+        2.6997794284363796
+      ],
+      [
+        -1.3742452537826786,
+        -2.8483456139026577
+      ]
+    ]
+  },
+  "mrr": {
+    "one-miss-counts-zero": 0.16666666666666666,
+    "pb-eval-07-ranks": 0.5833333333333334,
+    "var-eval-3-ranks": 0.5666666666666667
+  },
+  "ndcgAt": {
+    "allRels-missed-lowers-ndcg": 0.6131471927654584,
+    "allRels-textbook-grades": 0.3373519727104165,
+    "k1-miss": 0,
+    "pb-eval-08": 0.9508013338940989,
+    "perfect-order": 1,
+    "var-eval-3": 0.7122630665145961
+  },
+  "parseDocs": {
+    "blank-line-blocks": [
+      {
+        "id": "D1",
+        "text": "Doc one line."
+      },
+      {
+        "id": "D2",
+        "text": "Doc two\nsecond line."
+      },
+      {
+        "id": "D3",
+        "text": "Doc three."
+      }
+    ],
+    "empty": [],
+    "single-block": [
+      {
+        "id": "D1",
+        "text": "Only one block, no blank lines."
+      }
+    ]
+  },
+  "precisionAtK": {
+    "pb-eval-06": 0.4,
+    "var-eval-3": 0.6
+  },
+  "probeCurve": {
+    "six-cells": [
+      {
+        "nprobe": 1,
+        "recall": 0.6,
+        "scanned": 10
+      },
+      {
+        "nprobe": 2,
+        "recall": 1,
+        "scanned": 20
+      },
+      {
+        "nprobe": 3,
+        "recall": 1,
+        "scanned": 30
+      },
+      {
+        "nprobe": 4,
+        "recall": 1,
+        "scanned": 41
+      },
+      {
+        "nprobe": 5,
+        "recall": 1,
+        "scanned": 50
+      },
+      {
+        "nprobe": 6,
+        "recall": 1,
+        "scanned": 60
+      }
+    ],
+    "three-cells": [
+      {
+        "nprobe": 1,
+        "recall": 1,
+        "scanned": 3
+      },
+      {
+        "nprobe": 2,
+        "recall": 1,
+        "scanned": 6
+      },
+      {
+        "nprobe": 3,
+        "recall": 1,
+        "scanned": 9
+      }
+    ]
+  },
+  "rankOf": {
+    "distinct": [
+      3,
+      1,
+      2
+    ],
+    "negatives-and-tie": [
+      4,
+      1,
+      3,
+      2
+    ],
+    "ties-by-index": [
+      1,
+      2,
+      3
+    ]
+  },
+  "recallAtK": {
+    "one-of-two-found": 0.5,
+    "pb-eval-06": 1,
+    "var-eval-3": 0.75
+  },
+  "recallOf": {
+    "full": 1,
+    "half": 0.5,
+    "none": 0
+  },
+  "reciprocalRank": {
+    "first": 1,
+    "no-hit": 0,
+    "var-eval-3": 0.5
+  },
+  "relevantIn": {
+    "pb-var-eval-3": 3,
+    "top-two-of-pb-eval-06": 1
+  },
+  "rerank": {
+    "reorders-by-coverage": [
+      {
+        "coverage": 0.6666666666666666,
+        "id": "C1",
+        "index": 0,
+        "newRank": 1,
+        "rank": 2,
+        "rerankScore": 0.5083333333333333,
+        "score": 0.35
+      },
+      {
+        "coverage": 0.3333333333333333,
+        "id": "C3",
+        "index": 2,
+        "newRank": 2,
+        "rank": 3,
+        "rerankScore": 0.26666666666666666,
+        "score": 0.2
+      },
+      {
+        "coverage": 0,
+        "id": "C2",
+        "index": 1,
+        "newRank": 3,
+        "rank": 1,
+        "rerankScore": 0.05,
+        "score": 0.1
+      }
+    ],
+    "tie-keeps-old-rank": [
+      {
+        "coverage": 0,
+        "id": "C4",
+        "index": 3,
+        "newRank": 1,
+        "rank": 1,
+        "rerankScore": 0.1,
+        "score": 0.2
+      },
+      {
+        "coverage": 0,
+        "id": "C1",
+        "index": 0,
+        "newRank": 2,
+        "rank": 2,
+        "rerankScore": 0.1,
+        "score": 0.2
+      }
+    ]
+  },
+  "retrieve": {
+    "idf-zero-only-query": {
+      "anyHit": false,
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "scores": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tokens": [
+        "the",
+        "the"
+      ],
+      "top": [
+        {
+          "id": "C1",
+          "index": 0,
+          "rank": 1,
+          "score": 0
+        },
+        {
+          "id": "C2",
+          "index": 1,
+          "rank": 2,
+          "score": 0
+        },
+        {
+          "id": "C3",
+          "index": 2,
+          "rank": 3,
+          "score": 0
+        }
+      ],
+      "unknown": []
+    },
+    "no-overlap-anyhit-false": {
+      "anyHit": false,
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "scores": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tokens": [
+        "zebra",
+        "quantum"
+      ],
+      "top": [
+        {
+          "id": "C1",
+          "index": 0,
+          "rank": 1,
+          "score": 0
+        },
+        {
+          "id": "C2",
+          "index": 1,
+          "rank": 2,
+          "score": 0
+        },
+        {
+          "id": "C3",
+          "index": 2,
+          "rank": 3,
+          "score": 0
+        }
+      ],
+      "unknown": [
+        "zebra",
+        "quantum"
+      ]
+    },
+    "parking-k2": {
+      "anyHit": true,
+      "order": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "scores": [
+        0,
+        0.39223227027636803,
+        0,
+        0
+      ],
+      "tokens": [
+        "parking",
+        "permit",
+        "renewal"
+      ],
+      "top": [
+        {
+          "id": "C2",
+          "index": 1,
+          "rank": 1,
+          "score": 0.39223227027636803
+        },
+        {
+          "id": "C1",
+          "index": 0,
+          "rank": 2,
+          "score": 0
+        }
+      ],
+      "unknown": [
+        "permit",
+        "renewal"
+      ]
+    },
+    "review-question-k3": {
+      "anyHit": true,
+      "order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "scores": [
+        0.3492151478847891,
+        0,
+        0.0816496580927726,
+        0
+      ],
+      "tokens": [
+        "how",
+        "long",
+        "do",
+        "i",
+        "have",
+        "to",
+        "request",
+        "a",
+        "review"
+      ],
+      "top": [
+        {
+          "id": "C1",
+          "index": 0,
+          "rank": 1,
+          "score": 0.3492151478847891
+        },
+        {
+          "id": "C3",
+          "index": 2,
+          "rank": 2,
+          "score": 0.0816496580927726
+        },
+        {
+          "id": "C2",
+          "index": 1,
+          "rank": 3,
+          "score": 0
+        }
+      ],
+      "unknown": [
+        "how",
+        "long",
+        "do",
+        "i",
+        "have",
+        "to",
+        "a"
+      ]
+    },
+    "sklearn-variant": {
+      "anyHit": true,
+      "order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "scores": [
+        0.3721143049319212,
+        0,
+        0.15978534418852836,
+        0
+      ],
+      "tokens": [
+        "how",
+        "long",
+        "do",
+        "have",
+        "to",
+        "request",
+        "review"
+      ],
+      "top": [
+        {
+          "id": "C1",
+          "index": 0,
+          "rank": 1,
+          "score": 0.3721143049319212
+        },
+        {
+          "id": "C3",
+          "index": 2,
+          "rank": 2,
+          "score": 0.15978534418852836
+        },
+        {
+          "id": "C2",
+          "index": 1,
+          "rank": 3,
+          "score": 0
+        }
+      ],
+      "unknown": [
+        "how",
+        "long",
+        "do",
+        "have",
+        "to"
+      ]
+    }
+  },
+  "splitSentences": {
+    "empty": [],
+    "no-terminal-punctuation": [
+      "No terminal punctuation here"
+    ],
+    "two-or-more-with-decimal": [
+      "First sentence here.",
+      "Second one is short!",
+      "Does the third hold?",
+      "It has 3.5 points."
+    ]
+  }
+}

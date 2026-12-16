@@ -1,0 +1,28 @@
+/* 3.1.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u312 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u312-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--sp-3); }
+
+.u312-sum { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.u312-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+
+.u312-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); }
+.u312-plot { margin: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); min-width: 0; }
+.u312-plot-name { margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u312-note { margin-left: var(--sp-2); font-size: var(--fs-xs); font-weight: var(--fw-body); color: var(--ink-muted); }
+.u312-svg { display: block; width: 100%; height: auto; }
+.u312-mark { stroke: var(--ink-muted); stroke-width: 1px; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.u312-axis { stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u312-curve { fill: none; stroke: var(--accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.u312-guide { stroke: var(--ink); stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.u312-dot { fill: var(--ink); stroke: var(--surface-2); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.u312-out { margin: var(--sp-2) 0 0; font-family: var(--font-mono); }
+
+.u312-fold { padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u312-fold-title { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); }
+.u312-list { display: grid; gap: var(--sp-2); margin: 0; }
+.u312-list > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-3); }
+.u312-list dt { color: var(--ink); }
+.u312-list dd { margin: 0; }
+
+.u312-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

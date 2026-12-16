@@ -1,4 +1,4 @@
-// node:test for js/core/rag.js. Expected values come from tests/reference/rag.py (NumPy), one entry per case in
+// node:test for js/core/rag.js. Expected values come from tests/fixtures/reference/rag.json (NumPy), one entry per case in
 // tests/cases/rag.json. Tolerance 1e-9. Property, NaN-edge and problem-bank checks sit below the reference cover.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -1,0 +1,65 @@
+/* 1.4.2 Intuition figure. Tokens only. Entity type = printed word + outline style, never colour. No transitions. */
+.u142 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u142-picks { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); }
+.u142-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); min-width: 0; max-width: 100%; }
+.u142-pick label { font-weight: var(--fw-strong); }
+.u142-select {
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+}
+.u142-reset { align-self: flex-end; }
+
+/* Entity box: outline STYLE names the type (solid PER, dashed ORG, dotted LOC, double DATE); the word sits on top of it. */
+.u142-strip { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u142-seg {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border: calc(var(--ring-w) * 2) solid transparent;
+  border-radius: var(--r-m);
+}
+.u142-seg[data-ent] { border-color: var(--ink-muted); border-style: solid; }
+.u142-seg[data-ent="ORG"] { border-style: dashed; }
+.u142-seg[data-ent="LOC"] { border-style: dotted; }
+.u142-seg[data-ent="DATE"] { border-style: double; }
+.u142-etype { font-size: var(--fs-xs); font-weight: var(--fw-strong); letter-spacing: 0.04em; }
+
+.u142-toks { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u142-tok {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--surface-2);
+  border: calc(var(--ring-w) * 1.5) solid transparent;
+  border-radius: var(--r-s);
+}
+/* A B tag: thick accent edge AND the B in its tag text (and the running count when counting). */
+.u142-tok[data-b] { border-color: var(--accent); }
+.u142-word { overflow-wrap: anywhere; }
+.u142-tag, .u142-count { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-muted); }
+.u142-count { font-weight: var(--fw-strong); color: var(--ink); }
+
+.u142-count-line, .u142-note { margin: 0; }
+.u142-ents { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u142-ents .u142-etype { margin-right: var(--sp-1); padding: 0 var(--sp-2); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); }
+/* Warning = dashed edge AND the word "Problem", not hue. */
+.u142-warn {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  list-style: none;
+  background: var(--surface-2);
+  border: 1px dashed var(--ink-muted);
+  border-radius: var(--r-s);
+  font-size: var(--fs-s);
+}
+.u142-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

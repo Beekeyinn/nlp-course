@@ -1,0 +1,53 @@
+/* PromptStack: prompt segments + window bar. Tokens only. Roles = printed word + border style, never hue (no attention colours). No motion. */
+.pstack { margin: 0; min-width: 0; font-size: var(--fs-s); }
+.pstack-title { margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.pstack-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.pstack-seg { min-width: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--r-s); }
+.pstack-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); }
+.pstack-role { font-weight: var(--fw-strong); }
+.pstack-count, .pstack-run { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pstack-run { margin-left: auto; color: var(--ink-muted); font-size: var(--fs-xs); }
+.pstack-total { color: var(--ink); font-weight: var(--fw-strong); }
+.pstack-text { margin: var(--sp-1) 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* One border style per role, same in the list and on the bar. */
+.pstack-seg[data-role="instruction"] { border: 4px solid var(--ink); }
+.pstack-seg[data-role="example"] { border: 2px dashed var(--ink); }
+.pstack-seg[data-role="query"] { border: 5px double var(--ink); }
+.pstack-seg[data-role="context"] { border: 2px dotted var(--ink); }
+.pstack-seg[data-role="output"] { border: 1px solid var(--ink-muted); border-left: 8px solid var(--ink); }
+
+.pstack-meter { margin-top: var(--sp-3); }
+.pstack-bar { position: relative; display: flex; height: var(--sp-5); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-s); overflow: hidden; }
+/* Fill width = exact share of the bar. The role border is drawn by ::before inside the clipped box, so a thin segment can never grow past its share (a real border would add its own width). */
+.pstack-fill { position: relative; z-index: 1; flex: none; height: 100%; overflow: hidden; background: var(--surface); }
+.pstack-fill::before { content: ""; position: absolute; inset: 0; box-sizing: border-box; border: 2px solid var(--ink); }
+.pstack-fill[data-role="instruction"]::before { border: 3px solid var(--ink); }
+.pstack-fill[data-role="example"]::before { border: 2px dashed var(--ink); }
+.pstack-fill[data-role="query"]::before { border: 4px double var(--ink); }
+.pstack-fill[data-role="context"]::before { border: 2px dotted var(--ink); }
+.pstack-fill[data-role="output"]::before { border: 1px solid var(--ink-muted); border-left: 6px solid var(--ink); }
+/* Reserve: hatched, the same hatching idiom as blocked cells. Absolute: pinned to the window end. */
+.pstack-reserve {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 var(--sp-1), color-mix(in srgb, var(--ink-muted) 40%, var(--surface-2)) var(--sp-1) calc(var(--sp-1) * 2));
+}
+/* Window end when the prompt overflows: a solid ink line. */
+.pstack-edge { position: absolute; z-index: 2; top: 0; bottom: 0; width: 0; border-left: 3px solid var(--ink); }
+
+.pstack-sum { margin: var(--sp-2) 0 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pstack-sum[data-over] { font-weight: var(--fw-strong); }
+.pstack-facts { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: var(--sp-2) 0 0; }
+.pstack-facts div { display: flex; gap: var(--sp-2); }
+.pstack-facts dt { color: var(--ink-muted); }
+.pstack-facts dd { margin: 0; font-family: var(--font-mono); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; }
+.pstack-flag { margin: var(--sp-2) 0 0; padding: var(--sp-2) var(--sp-3); border: 2px solid var(--ink); border-radius: var(--r-s); background: var(--surface-2); font-weight: var(--fw-strong); }
+
+@media (forced-colors: active) {
+  .pstack-seg, .pstack-edge { border-color: CanvasText; }
+  .pstack-fill::before { border-color: CanvasText; }
+  /* Reserve hatch in system colours: the gradient above mixes theme tokens, which forced colours may flatten. */
+  .pstack-reserve { background: repeating-linear-gradient(135deg, Canvas 0 var(--sp-1), CanvasText var(--sp-1) calc(var(--sp-1) * 2)); }
+}

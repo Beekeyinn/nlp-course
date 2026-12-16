@@ -1,0 +1,26 @@
+/* 4.2.3 W_O mixing panel. Tokens only (DESIGN 2.2, 7.3). Weights use the fixed weight colour; every number is printed. */
+.u423x { display: grid; gap: var(--sp-3); min-width: 0; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
+.u423x-pick { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin: 0; padding: 0; border: 0; }
+.u423x-pick legend { padding: 0; margin-bottom: var(--sp-1); font-weight: var(--fw-strong); }
+.u423x-radio { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); }
+.u423x-heads { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.u423x-head { min-width: 0; padding: var(--sp-3); background: var(--surface); border-radius: var(--r-s); }
+.u423x-name { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); }
+.u423x-weights { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-2); padding: 0; list-style: none; }
+.u423x-w { display: grid; grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr) 4rem; align-items: center; gap: var(--sp-2); }
+.u423x-key { font-size: var(--fs-s); color: var(--ink-muted); }
+.u423x-svg { display: block; width: 100%; height: var(--sp-4); }
+.u423x-track { fill: var(--surface-2); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u423x-fill { fill: var(--c-w); }
+.u423x-val,
+.u423x-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.u423x-val { text-align: right; }
+.u423x-num { font-weight: var(--fw-strong); }
+.u423x-out { margin: 0; }
+.u423x-mix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.u423x-row { margin: 0; }
+.u423x-wo { border-collapse: collapse; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.u423x-wo caption { padding-bottom: var(--sp-1); text-align: left; font-size: var(--fs-s); color: var(--ink-muted); }
+.u423x-wo td { padding: var(--sp-1) var(--sp-3); text-align: right; background: var(--surface); border: 1px solid var(--line); }
+.u423x-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+@media (max-width: 22rem) { .u423x-w { grid-template-columns: minmax(0, 1fr) 4rem; } .u423x-w .u423x-svg { grid-column: 1 / -1; grid-row: 2; } }

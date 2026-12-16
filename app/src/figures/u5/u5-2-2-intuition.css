@@ -1,0 +1,33 @@
+/* 5.2.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+/* Tracks capped at container width: auto track took MaskGrid min-content (~418px) and widened page. */
+.u522 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
+.u522 > * { min-width: 0; }
+
+.u522-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); min-width: 0; }
+.u522-grid > * { min-width: 0; }
+.u522-open { margin: 0; font-size: var(--fs-s); color: var(--ink-muted); }
+.u522-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+.u522-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+
+.u522-cap { margin: 0; }
+
+.u522-bars { display: grid; gap: var(--sp-2); margin: 0; padding: var(--sp-3); list-style: none; background: var(--surface-2); border-radius: var(--r-m); }
+.u522-bar { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 4rem; align-items: center; gap: var(--sp-2); }
+.u522-key { font-size: var(--fs-s); }
+/* The word "top" marks the largest bar; accent fill only repeats it. */
+.u522-mark { margin-left: var(--sp-1); padding: 0 var(--sp-1); background: var(--surface); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+.u522-svg { display: block; width: 100%; height: var(--sp-4); }
+.u522-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* Probabilities are not attention weights: no concept hue. Number beside the bar carries the value. */
+.u522-fill { fill: var(--ink-muted); }
+.u522-bar[data-top] .u522-fill { fill: var(--accent); }
+.u522-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+.u522-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Narrow: word above its bar so the bar keeps its width. */
+@media (max-width: 30rem) {
+  .u522-bar { grid-template-columns: minmax(0, 1fr) 4rem; }
+  .u522-key { grid-column: 1 / -1; }
+}

@@ -1,0 +1,30 @@
+/* 6.1.3 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the drag directly. */
+.u613 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
+.u613 > * { min-width: 0; }
+
+.u613-controls { display: grid; gap: var(--sp-3); }
+.u613-result { margin: 0; }
+.u613-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Probabilities are not attention weights: no concept hue. The printed number carries the value. */
+.u613-meter { display: grid; gap: var(--sp-1); }
+.u613-svg { display: block; width: 100%; height: var(--sp-4); }
+.u613-track { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u613-fill { fill: var(--accent); }
+.u613-mark { stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.u613-legend { font-size: var(--fs-xs); color: var(--ink-muted); }
+
+.u613-table { width: 100%; border-collapse: collapse; background: var(--surface-2); border-radius: var(--r-m); }
+.u613-table caption { padding: var(--sp-2) var(--sp-3); text-align: start; font-weight: var(--fw-strong); }
+.u613-table th, .u613-table td { padding: var(--sp-1) var(--sp-3); text-align: start; border-top: 1px solid var(--line); }
+.u613-table td:nth-child(2) { text-align: end; }
+/* The word "selected" marks the row; the inset rule only repeats it. */
+.u613-table tr[data-on] { box-shadow: inset var(--sp-1) 0 0 var(--accent); font-weight: var(--fw-strong); }
+
+.u613-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See-it: every step's data strip shares one cell, so only the current one is seen or read. */
+.u613-see { display: grid; gap: var(--sp-3); min-width: 0; }
+.u613-data { display: grid; min-width: 0; }
+.u613-data-step { grid-area: 1 / 1; min-width: 0; }
+.u613-data-step:not([data-on]) { visibility: hidden; }

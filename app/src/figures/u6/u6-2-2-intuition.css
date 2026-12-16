@@ -1,0 +1,28 @@
+/* 6.2.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). Retrieval is not attention: no concept hue. No transitions. */
+.u622 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
+.u622 > * { min-width: 0; }
+.u622-h { margin: 0; font-size: var(--fs-m); font-weight: var(--fw-strong); }
+.u622-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
+.u622-panel { display: grid; gap: var(--sp-2); padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); min-width: 0; }
+.u622-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+.u622-wins { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u622-win { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 11rem; align-items: center; gap: var(--sp-2); }
+.u622-wname { font-size: var(--fs-s); }
+.u622-wsvg { display: block; width: 100%; height: var(--sp-3); }
+.u622-wtrack { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u622-wfill { fill: var(--ink-muted); }
+/* The short last window gets the accent fill and the words "short last chunk": colour never stands alone. */
+.u622-win[data-short] .u622-wfill { fill: var(--accent); }
+.u622-wrange { font-family: var(--font-mono); font-size: var(--fs-s); font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.u622-sum { margin: 0; }
+
+.u622-kept { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); margin: 0; }
+.u622-chip { padding: 0 var(--sp-2); background: var(--surface); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-s); }
+
+.u622-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* Narrow: window name and range stack over the bar so the bar keeps its width. */
+@media (max-width: 30rem) {
+  .u622-win { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

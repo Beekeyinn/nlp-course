@@ -1,4 +1,6 @@
 // 2.6.2 Limits of static embeddings. Toy features are invented; the mechanism is the point.
+const T = String.raw;
+
 export const subject = {
   id: "u2-6-2",
   title: "Limits of static embeddings",
@@ -6,8 +8,10 @@ export const subject = {
     {
       label: "Six limitations",
       points: [
-        "Polysemy: one word, several senses. Homonymy: same spelling, unrelated meanings.",
-        "No world knowledge and no true reasoning.",
+        "Polysemy: one word, several related senses.",
+        "Homonymy: same spelling, unrelated meanings.",
+        "No world knowledge.",
+        "No true reasoning.",
         "Bias copied from the text.",
         "Context independence: a static vector ignores the sentence the word sits in.",
       ],
@@ -102,4 +106,147 @@ export const subject = {
       idiomDie: "cosine(mean, die): 0",
     },
   },
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u2-6-2.js.
+  intuition: {
+    text: "One static vector has to serve every sense of a word. Take a finance sense and a river sense that share no features: their cosine is {{senseCos}}. Use each sense half the time and the single vector sits at cosine {{f.blendFin}} from both, so it describes neither sense well. Move the weight toward one sense and watch the two cosines and the ranking of the neighbour words change.",
+    figure: "Slider (and number box) for the share of the finance sense in the one static vector, 0 to 100 percent. Two bars show the cosine of the blend with the finance sense and with the river sense. Below, the five neighbour words are re-ranked by cosine with the blend, each bar printing its number. A live line names the closest word.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Write the two sense vectors",
+        calc: T`features: {{s.features}}
+finance = [{{finance.0}}, {{finance.1}}, {{finance.2}}, {{finance.3}}]
+river = [{{river.0}}, {{river.1}}, {{river.2}}, {{river.3}}]`,
+        why: "Each sense gets its own vector, with invented feature values that show the mechanism.",
+      },
+      {
+        label: "Compare the two senses",
+        calc: T`finance · river = {{senseDot}}
+$\cos$(finance, river) = {{senseDot}} / ({{f.financeLen}} · {{f.riverLen}}) = {{senseCos}}`,
+        why: "A cosine of zero means no shared features: the two senses point in unrelated directions.",
+      },
+      {
+        label: "Blend them into one vector",
+        calc: T`{{share}} · finance + {{rest}} · river
+= [{{blend.0}}, {{blend.1}}, {{blend.2}}, {{blend.3}}]`,
+        why: "One static vector mixes the senses in the proportion they are used, here half and half.",
+      },
+      {
+        label: "Measure the blend against each sense",
+        calc: T`|blend| = {{f.blendLen}}
+$\cos$(blend, finance) = {{f.blendDotFin}} / ({{f.blendLen}} · {{f.financeLen}}) = {{f.blendFin}}
+$\cos$(blend, river) = {{f.blendDotRiv}} / ({{f.blendLen}} · {{f.riverLen}}) = {{f.blendRiv}}`,
+        why: "The two cosines are equal because the senses get equal weight and have the same length.",
+      },
+      {
+        label: "Rank the neighbour words",
+        calc: T`$\cos$(blend, river) = {{f.near.river}}
+$\cos$(blend, loan) = {{f.near.loan}}
+$\cos$(blend, shore) = {{f.near.shore}}
+$\cos$(blend, money) = {{f.near.money}}
+$\cos$(blend, tree) = {{f.near.tree}}`,
+        why: "Money, loan, river and shore land close together, so the blend favours neither sense.",
+      },
+      {
+        label: "Average the parts of an idiom",
+        calc: T`({{s.part0}} + {{s.part1}}) / 2 = [{{idiomMean.0}}, {{idiomMean.1}}, {{idiomMean.2}}, {{idiomMean.3}}, {{idiomMean.4}}, {{idiomMean.5}}]
+$\cos$(mean, {{s.meaning}}) = {{idiomDie}}`,
+        why: "The mean points between the literal words, not toward the meaning of the phrase.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Two senses of one word, finance and river, have cosine {{senseCos}}: they share no features." },
+      { caption: "One static vector mixes them {{share}} and {{rest}}: [{{blend.0}}, {{blend.1}}, {{blend.2}}, {{blend.3}}], at cosine {{f.blendFin}} from each sense." },
+      { caption: "Ranked by cosine with the blend, {{s.nearest}} comes first at {{f.nearTop}} and {{s.farthest}} last at {{f.nearLow}}." },
+      { caption: "Now an idiom: average the vectors of {{s.part0}} and {{s.part1}} into [{{idiomMean.0}}, {{idiomMean.1}}, {{idiomMean.2}}, {{idiomMean.3}}, {{idiomMean.4}}, {{idiomMean.5}}]." },
+      { caption: "The mean has cosine {{idiomDie}} with {{s.meaning}}, so the parts alone do not give the meaning of the phrase." },
+    ],
+  },
+  check: [
+    {
+      q: "A static embedding gives bank a single vector. Why is that a problem for the river bank and the money bank?",
+      options: [
+        "The vector has too few dimensions to store two separate meanings.",
+        "One vector blends the two senses, so neither is matched well.",
+        "Static vectors cannot be compared with each other using cosine.",
+        "Seeing both senses makes the word too frequent to train on.",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: every word gets a vector of the same size. The trouble is that two senses share one vector, not that the vector is short.",
+        "Correct: one vector must serve both senses, so it ends up between them. In the toy example the senses have cosine {{senseCos}} and the blend sits at {{f.blendFin}} from each.",
+        "Not correct: cosine works on any two vectors of the same length, static or not. The problem is what the one vector stands for.",
+        "Not correct: frequency is not the issue. The vector is shared by the senses whether the word is common or rare.",
+      ],
+    },
+    {
+      q: "The vectors of kick and bucket are averaged to stand for kick the bucket, which means die. The mean has cosine {{idiomDie}} with die. What does that show?",
+      options: [
+        "The die vector was trained badly and must be rebuilt later.",
+        "A phrase vector needs more dimensions than a word vector does.",
+        "Averaging cannot be done on vectors of two different words.",
+        "An idiom's meaning is not built from its separate parts.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: the die vector is fine. The zero cosine comes from kick and bucket, which share no features with die.",
+        "Not correct: the mean already has {{idiomDims}} numbers, the same as its parts. More dimensions would not make kick and bucket point at die.",
+        "Not correct: any vectors of the same length can be averaged. Here the mean is [{{idiomMean.0}}, {{idiomMean.1}}, {{idiomMean.2}}, {{idiomMean.3}}, {{idiomMean.4}}, {{idiomMean.5}}].",
+        "Correct: the mean points between kick and bucket (cosine {{f.idiomKick}} with kick), not toward die. Idioms break compositionality.",
+      ],
+    },
+    {
+      q: "Birds can fly and penguins are birds, so a model built from word co-occurrence may infer that penguins fly. Which limitation is this?",
+      options: [
+        "Polysemy: one word that carries several related senses",
+        "Homonymy: one spelling shared by unrelated words",
+        "Missing world knowledge: statistics instead of facts",
+        "Context independence: the same vector in every sentence",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: penguin does not have several senses here. The error comes from facts the model lacks.",
+        "Not correct: no spelling is shared by two unrelated words in this example. The error is about what is known of penguins.",
+        "Correct: the model counts words that appear together and has no explicit fact that penguins are an exception to birds flying.",
+        "Not correct: context independence is about one vector for a word in every sentence. The penguin error is about missing facts, not about which sentence the word sits in.",
+      ],
+    },
+    {
+      q: "Which change addresses context independence, where bank always gets the same vector?",
+      options: [
+        "A contextual model, such as BERT, that reads the sentence",
+        "Using longer one-hot vectors for each word in the vocabulary",
+        "Removing the stop words from the text before training starts",
+        "A smaller window when training the vectors with Word2Vec",
+      ],
+      answer: 0,
+      why: [
+        "Correct: a contextual model computes a different vector for each use of bank, from the whole sentence, so the two bank sentences get different vectors.",
+        "Not correct: a one-hot vector is still one fixed vector per word, so it cannot depend on the sentence either.",
+        "Not correct: stop words are removed from the text, but every remaining word still gets one fixed vector.",
+        "Not correct: a smaller window changes which neighbours are counted, but the result is still one vector per word.",
+      ],
+    },
+    {
+      q: "Two senses of a word sit at [1, 0] and [0, 1]. One static vector weights them {{input.firstSense}} and {{input.secondSense}}. What is the cosine of that vector with the first sense?",
+      compute: true,
+      options: [
+        "The cosine with the second sense",
+        "The cosine of an evenly mixed vector with the first sense",
+        "The weight given to the first sense",
+        "The cosine of the blend with the first sense",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: {{f.alt.cosSecond}} is the cosine with the second sense. The question asks about the first sense, which has the larger weight.",
+        "Not correct: {{f.alt.even}} is the cosine of an evenly mixed vector. Here the first sense counts more, so the blend leans toward it.",
+        "Not correct: {{input.firstSense}} is the weight, not the cosine. The cosine divides the dot product by the lengths of both vectors, and the blend is not a unit vector.",
+        "Correct: the blend is [{{f.alt.blend.0}}, {{f.alt.blend.1}}]. Its dot product with the first sense is {{f.alt.dot}} and its length is {{f.alt.len}}, so the cosine is {{f.alt.dot}} / {{f.alt.len}} = {{f.alt.cosFirst}}.",
+      ],
+    },
+  ],
 };

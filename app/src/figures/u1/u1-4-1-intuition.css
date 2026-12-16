@@ -1,0 +1,30 @@
+/* 1.4.1 Intuition figure. Tokens only. No transitions: the figure answers the choice directly. */
+.u141 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u141-said { margin: 0; font-weight: var(--fw-strong); }
+.u141-tag { margin-right: var(--sp-2); padding: 0 var(--sp-1); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-xs); }
+
+.u141-adds { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin: 0; padding: 0; border: 0; min-width: 0; }
+.u141-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u141-add { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; }
+.u141-add input { accent-color: var(--accent); }
+
+.u141-rows { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u141-row { display: grid; grid-template-columns: minmax(0, 1fr) 10rem 11rem; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-m); }
+.u141-row p { margin: 0; }
+.u141-name { font-weight: var(--fw-strong); }
+.u141-kind { color: var(--ink-muted); font-size: var(--fs-s); }
+.u141-state { font-weight: var(--fw-strong); }
+/* State = border style AND the word beside it: solid thick holds, dashed cancelled, double broken. */
+.u141-row[data-mark="on"] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+.u141-row[data-mark="cancel"] { border: calc(var(--ring-w) * 1.5) dashed var(--ink-muted); }
+.u141-row[data-mark="cancel"] .u141-name { text-decoration: line-through; }
+.u141-row[data-mark="broken"] { border: calc(var(--ring-w) * 3) double var(--ink-muted); }
+
+.u141-verdict { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-s); }
+
+/* Narrow screens: name on top, kind and state share the line below. */
+@media (max-width: 36rem) {
+  .u141-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .u141-name { grid-column: 1 / -1; }
+}

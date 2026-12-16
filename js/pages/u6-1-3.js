@@ -2,8 +2,8 @@
 import { cotFacts, cotFigure, cotSteps } from "../units/u6/figures/cot.js";
 import { steppedFigure } from "../units/u1/figures/rows.js";
 import { trainerPart } from "../units/u1/parts.js";
-import { join, stepPart, theoryPart } from "../units/u1/kit.js";
-import { examSection, f2, mountU6, pct, trainerOf } from "../units/u6/kit.js";
+import { join, stepPart } from "../units/u1/kit.js";
+import { examSection, f2, legacyTheory, mountU6, pct, trainerOf } from "../units/u6/kit.js";
 import { subject } from "../units/u6/text/u6-1-3.js";
 
 export const css = true;
@@ -32,7 +32,7 @@ export function mount(root, ctx) {
     },
   };
   mountU6(root, ctx, subject, "Chain-of-thought prompting asks for the steps before the answer. It helps linked multi-step problems, costs tokens, and never guarantees the steps are right.", [
-    theoryPart(subject, cotFigure, { points }),
+    legacyTheory(subject, cotFigure, { points }),
     stepPart("step", steppedFigure(cotSteps), cotSteps()),
     examSection(subject, { checks }),
     trainerPart(trainerOf(subject)),

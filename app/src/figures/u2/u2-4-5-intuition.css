@@ -1,0 +1,36 @@
+/* 2.4.5 Intuition figure. Tokens only. Edge pieces: heavy border AND the < or > character, never hue alone. */
+.u245 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u245-label { font-weight: var(--fw-strong); }
+.u245-field { display: grid; gap: var(--sp-2); }
+.u245-text {
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  min-width: 0;
+}
+.u245-text[aria-invalid="true"] { border-style: dashed; }
+.u245-load { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u245-error { margin: 0; font-weight: var(--fw-strong); }
+
+.u245-sizes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); margin: 0; padding: 0; border: 0; min-width: 0; }
+.u245-sizes .u245-label { padding: 0; margin-right: var(--sp-2); }
+.u245-size { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; }
+.u245-size input { accent-color: var(--accent); }
+
+.u245-group { display: grid; gap: var(--sp-2); }
+.u245-name { margin: 0; font-weight: var(--fw-strong); }
+.u245-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.u245-chip { padding: var(--sp-1) var(--sp-3); font-family: var(--font-mono); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-m); overflow-wrap: anywhere; }
+.u245-chip[data-edge] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+.u245-none, .u245-empty { margin: 0; color: var(--ink-muted); }
+
+.u245-counts { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0; }
+.u245-counts dt { font-size: var(--fs-s); color: var(--ink-muted); }
+.u245-counts dd { margin: 0; font-family: var(--font-mono); font-size: var(--fs-l); font-variant-numeric: tabular-nums; }
+.u245-sum { margin: 0; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.u245-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

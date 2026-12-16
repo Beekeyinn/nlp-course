@@ -1,0 +1,31 @@
+/* Unit overview. Tokens only (DESIGN 6.10). Spacing between top-level blocks comes from .page. */
+.unit-head > * + * { margin-top: var(--sp-2); }
+.unit-intro,
+.unit-note { max-width: var(--w-prose); color: var(--ink-muted); }
+.unit section > * + * { margin-top: var(--sp-3); }
+.unit-topics { display: grid; gap: var(--sp-5); }
+.unit-topic { padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.unit-topic h3 { font-size: var(--fs-m); }
+/* Stub topic title: h3 for outline, keeps old h2 size. */
+.unit-stub-topic { font-size: var(--fs-l); }
+.topics-count { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.unit-subjects { margin: 0; padding: 0; list-style: none; }
+.unit-subjects li { position: relative; display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding-inline: var(--sp-5) var(--sp-2); border-radius: var(--r-s); }
+/* Important row (R91): faint gold tint and a dot in the reserved left gutter (all rows reserve it, so numbers line up). */
+.unit-subjects li[data-important] { background: var(--imp-tint); }
+.unit-subjects li > .imp-dot { position: absolute; inset-inline-start: var(--sp-2); top: 50%; translate: 0 -50%; }
+.unit-check { display: inline-flex; align-items: center; min-height: var(--tap); }
+.unit-no { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.unit-ref,
+.topic-ref { max-width: var(--w-prose); color: var(--ink-muted); font-size: var(--fs-s); overflow-wrap: anywhere; }
+.unit-ref-label,
+.topic-ref-label { font-weight: 600; }
+/* Reference chips: type word in ink on a coloured marker (shape only), then file and locator. */
+.topic-ref { margin-top: var(--sp-1); }
+.topic-ref-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
+.ref-chip { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); max-width: 100%; padding: var(--sp-1) var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-s, 6px); background: var(--surface); color: var(--ink); }
+.ref-type { display: inline-flex; align-items: center; gap: var(--sp-1); font-weight: 600; color: var(--ink); }
+.ref-type::before { content: ""; width: 0.75em; height: 0.75em; border-radius: 2px; background: var(--ref-c); flex: none; }
+.ref-file { overflow-wrap: anywhere; min-width: 0; }
+.ref-loc { color: var(--ink-muted); }
+.source-count { margin-left: var(--sp-2); color: var(--ink-muted); font-size: var(--fs-s); font-weight: 400; white-space: nowrap; }

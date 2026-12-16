@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "/Users/bikinshrestha/Personal/masters/NLP/learning/.superpowers/brainstorm/84027-1797145578/content/design-direction.html"
+        ],
+        "createdAt": "2026-12-13T07:08:12.524Z",
+        "reason": "Claude: throwaway brainstorm mockup thumbnails in .superpowers/, not shipped UI"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "/Users/bikinshrestha/Personal/masters/NLP/learning/.superpowers/brainstorm/84027-1797145578/content/design-direction.html"
+        ],
+        "createdAt": "2026-12-13T07:08:12.542Z",
+        "reason": "Claude: throwaway brainstorm mockup thumbnails in .superpowers/, not shipped UI"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "/Users/bikinshrestha/Personal/masters/NLP/learning/.superpowers/brainstorm/84027-1797145578/content/design-v2.html"
+        ],
+        "createdAt": "2026-12-13T07:12:25.188Z",
+        "reason": "Claude: throwaway brainstorm mockup in .superpowers/, not shipped UI; real build gets WCAG AA review"
+      }
+    ]
+  }
+}

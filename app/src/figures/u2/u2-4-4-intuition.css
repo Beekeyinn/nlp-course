@@ -1,0 +1,74 @@
+/* 2.4.4 Intuition figure and See strip. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No transitions: the figure answers the choice directly. */
+.u244 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u244-controls { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
+.u244-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u244-legend-label { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u244-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u244-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u244-opt input { margin: 0; accent-color: var(--accent); }
+/* Chosen option: thicker border, not hue alone (the radio dot also shows it). */
+.u244-opt:has(input:checked) { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+
+.u244-scroll { max-width: 100%; overflow-x: auto; }
+.u244-map { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.u244-map caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u244-map th,
+.u244-map td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.u244-map thead th,
+.u244-map tbody th,
+.u244-map tfoot th { background: var(--surface-2); font-weight: var(--fw-strong); }
+.u244-map .u244-total { background: var(--surface); font-family: var(--font-mono); }
+
+/* Count 0..top mixes 0..50% of the weight purple into the surface, so the printed number stays readable (>= 4.5:1) in both themes. */
+.u244-cell { background: color-mix(in oklab, var(--c-w) var(--heat, 0%), var(--surface-2)); color: var(--ink); font-family: var(--font-mono); }
+.u244-cell[data-on],
+.u244-map th[data-on] { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--accent); }
+.u244-mark {
+  display: inline-block;
+  margin-left: var(--sp-1);
+  padding: 0 var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+}
+
+.u244-key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0; font-size: var(--fs-s); color: var(--ink-muted); }
+/* Each end label stays on one line, so "Pale = 0" never breaks apart. */
+.u244-end { white-space: nowrap; }
+.u244-ramp {
+  flex: 0 1 10rem;
+  height: var(--sp-3);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+  /* Stops follow the sqrt heat scale: 0, .25, .5, .75, 1 of the top count mix 0, 25, 35.4, 43.3, 50 percent. */
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--c-w) 0%, var(--surface-2)),
+    color-mix(in oklab, var(--c-w) 25%, var(--surface-2)) 25%,
+    color-mix(in oklab, var(--c-w) 35.4%, var(--surface-2)) 50%,
+    color-mix(in oklab, var(--c-w) 43.3%, var(--surface-2)) 75%,
+    color-mix(in oklab, var(--c-w) 50%, var(--surface-2))
+  );
+}
+
+.u244-readout { margin: 0; font-size: var(--fs-s); }
+.u244-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* See-it strip under the pipeline: one pair, sentence by sentence. */
+.u244-strip { margin-top: var(--sp-3); }
+.u244-sentence { font-weight: var(--fw-body); }

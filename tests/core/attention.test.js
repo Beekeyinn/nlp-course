@@ -1,4 +1,4 @@
-// node:test for js/core/attention.js. Expected values come from tests/reference/attention.py (NumPy),
+// node:test for js/core/attention.js. Expected values come from tests/fixtures/reference/attention.json (NumPy),
 // one entry per case in tests/cases/attention.json. Tolerance 1e-9.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
