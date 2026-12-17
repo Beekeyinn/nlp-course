@@ -22,55 +22,6 @@
       "blast_radius": "per-subject figure files, registry",
       "release_when": "pilot passes review and user confirms",
       "note": "u4-2-1 and u4-2-2 Blend strips done and committed (96d02ef); u2-3-3 3D and Flow motion upgrade deferred"
-    },
-    {
-      "id": "WQ-3",
-      "title": "Units 2,3,5,6 content",
-      "task": "one unit per pass, reviewed before next",
-      "owner": "sonnet high",
-      "status": "done",
-      "depends_on": [
-        "WQ-2"
-      ],
-      "blast_radius": "js/units/u2,u3,u5,u6",
-      "release_when": "per-unit review",
-      "note": "unit 3 first, then 5, 6, 2"
-    },
-    {
-      "id": "WQ-4",
-      "title": "Units 7,8,9 content",
-      "task": "one unit per pass",
-      "owner": "sonnet high",
-      "status": "done",
-      "depends_on": [
-        "WQ-3"
-      ],
-      "blast_radius": "js/units/u7,u8,u9",
-      "release_when": "per-unit review"
-    },
-    {
-      "id": "WQ-5",
-      "title": "Units 1 content (last: bind files may be dirty elsewhere)",
-      "task": "as above",
-      "owner": "sonnet high",
-      "status": "done",
-      "depends_on": [
-        "WQ-4"
-      ],
-      "blast_radius": "js/units/u1",
-      "release_when": "per-unit review"
-    },
-    {
-      "id": "WQ-9",
-      "title": "Make question required, full gate, docs, CLAUDE.md state fix",
-      "task": "validator required; yarn test, test:bundle; DESIGN 11.1; CLAUDE.md says 94 subjects/9 units migrated",
-      "owner": "haiku docs + tests",
-      "status": "done",
-      "depends_on": [
-        "WQ-5"
-      ],
-      "blast_radius": "validate.js, docs",
-      "release_when": "gate green"
     }
   ]
 }
