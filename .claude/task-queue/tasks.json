@@ -11,24 +11,6 @@
   ],
   "tasks": [
     {
-      "id": "R-8",
-      "title": "Exam focus page + sample papers",
-      "status": "pending",
-      "depends_on": [
-        "R-10",
-        "R-5",
-        "R-6"
-      ],
-      "blast_radius": "js/pages/focus-*, js/curriculum.js, mock-exam pool"
-    },
-    {
-      "id": "P1",
-      "title": "React foundation + Unit 4 pilot (plan 1)",
-      "status": "pending",
-      "depends_on": [],
-      "notes": "Awaiting user plan review + execution method. Task 3 has a DESIGN.md Section 1 approval gate."
-    },
-    {
       "id": "VZ-6",
       "title": "Viz rollout (5 more 3D subjects + motion upgrades)",
       "task": "u2-3-3, u2-4-1, u2-4-2, u4-2-1, u4-2-4 as 3D; one task per subject.",
