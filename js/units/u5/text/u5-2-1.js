@@ -12,6 +12,17 @@ export const subject = {
         "It stacks only encoder blocks, so every token attends to every other token.",
         "The output is one contextual vector per token, which suits understanding tasks such as classification, tagging and retrieval, not generation.",
       ],
+      formula: T`\text{reads}=n\times n
+a_{ij}=\mathrm{softmax}_j\!\Big(\dfrac{x_i\cdot x_j}{\sqrt{d_{\mathrm{model} } }}\Big),\qquad h_i=\sum_j a_{ij}\,x_j`,
+      inWords: "every token reads every token, n by n reads in all; each output vector blends the input vectors, weighted by how well the two tokens match.",
+      symbols: [
+        { sym: "$n$", means: "number of tokens in the input" },
+        { sym: "$i, j$", means: "positions of two tokens: i is the one reading, j the one read" },
+        { sym: "$x_i, x_j$", means: "input vectors of tokens i and j" },
+        { sym: "$a_{ij}$", means: "attention weight: the share of its reading that token i gives to token j" },
+        { sym: "$d_{\\mathrm{model} }$", means: "model width: the length of each token vector" },
+        { sym: "$h_i$", means: "output vector of token i, the blend of the input vectors" },
+      ],
       pitfalls: [
         { lead: "BERT is not a generator.", text: "It predicts hidden words from both sides. Use a decoder-only model such as GPT to write text." },
       ],
@@ -24,8 +35,14 @@ export const subject = {
         "Each token's input is the sum of three vectors: token embedding, segment embedding (A or B) and position embedding.",
         "The final vector at [CLS] summarises the pair and feeds a classifier.",
       ],
-      formula: T`x_i=E_{\text{token}}(w_i)+E_{\text{segment}}(s_i)+E_{\text{position}}(i)`,
+      formula: T`x_i=E_{\mathrm{token} }(w_i)+E_{\mathrm{segment} }(s_i)+E_{\mathrm{position} }(i)`,
       inWords: "three lookup tables are added, so each input vector carries what the word is, which sentence it is in and where it sits.",
+      symbols: [
+        { sym: "$x_i$", means: "input vector of token i" },
+        { sym: "$E_{\\mathrm{token} }(w_i)$", means: "row of the token table for the word $w_i$ at position i" },
+        { sym: "$E_{\\mathrm{segment} }(s_i)$", means: "row of the segment table: A or B, the sentence token i is in" },
+        { sym: "$E_{\\mathrm{position} }(i)$", means: "row of the position table for position i" },
+      ],
       figure: "Three stacked rows of small vectors (token, segment, position) adding down into one input row; the [CLS] slot at the left highlighted.",
     },
     {
@@ -34,6 +51,16 @@ export const subject = {
         "Masked language modelling hides about 15% of tokens and predicts them: “The cat sat on the [MASK]” has the answer “mat”.",
         "Next-sentence prediction (NSP) asks whether sentence B follows sentence A.",
         "Together they teach word-level and sentence-pair relations.",
+      ],
+      formula: T`z_c=h_i\cdot e_c,\qquad p=\mathrm{softmax}(z)`,
+      inWords: "score each candidate word by matching its vector against the output at the [MASK]; softmax turns the scores into probabilities.",
+      symbols: [
+        { sym: "$h_i$", means: "output vector at the [MASK] position i" },
+        { sym: "$c$", means: "a candidate word from the word list" },
+        { sym: "$e_c$", means: "vector of the candidate word c" },
+        { sym: "$z_c$", means: "score of the candidate word c" },
+        { sym: "$z$", means: "all the scores, one per candidate word" },
+        { sym: "$p$", means: "probabilities of the candidate words, adding up to 1" },
       ],
       figure: "Left: sentence with [MASK] and mat arriving as the prediction. Right: two sentences with a yes/no badge for whether B follows A.",
     },
@@ -55,8 +82,19 @@ export const subject = {
         "That count leaves out biases, norm weights, the position and segment tables and the pooler. The published size is about 110 million.",
         "BERT-large has 24 layers, width 1024 and 16 heads, about 340 million.",
       ],
-      formula: T`d_{head}=\dfrac{d_{model}}{h}=\dfrac{768}{12}=64`,
-      inWords: "the model width is split evenly across the heads, so each head works on a 64-number slice.",
+      formula: T`d_{\mathrm{head} }=\dfrac{d_{\mathrm{model} } }{H}=\dfrac{768}{12}=64
+P\approx L\,(4\,d_{\mathrm{model} }^{2}+2\,d_{\mathrm{model} }\,d_{\mathrm{ff} })
+{}+V\,d_{\mathrm{model} }`,
+      inWords: "the model width is split evenly across the heads, so each head works on a 64-number slice; the count adds attention, feed-forward and embedding numbers.",
+      symbols: [
+        { sym: "$d_{\\mathrm{head} }$", means: "width of one attention head" },
+        { sym: "$d_{\\mathrm{model} }$", means: "model width: the length of each token vector" },
+        { sym: "$H$", means: "number of attention heads" },
+        { sym: "$P$", means: "counted number of weights in the model" },
+        { sym: "$L$", means: "number of layers" },
+        { sym: "$d_{\\mathrm{ff} }$", means: "feed-forward width: the size of the wide hidden layer" },
+        { sym: "$V$", means: "vocabulary size: the number of tokens in the word list" },
+      ],
       pitfalls: [
         { lead: "Base versus large.", text: "Base is 12 layers, 768 wide, 12 heads, about 110 million. Large is 24, 1024, 16, about 340 million. Do not swap them." },
       ],
@@ -96,6 +134,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`One BERT token has the toy rows token {{s.token}}, segment {{s.segment}} and position {{s.position}}. Add the three rows entry by entry to get the input vector $x_i$, as whole numbers. Further parts follow.`,
     steps: [
       {
         label: "Look up the three rows",
@@ -106,52 +145,86 @@ position row: {{s.position}}`,
       },
       {
         label: "Add the rows",
+        formula: T`x_i=E_{\mathrm{token} }(w_i)+E_{\mathrm{segment} }(s_i)+E_{\mathrm{position} }(i)`,
+        inWords: "add the three rows entry by entry; the sum keeps the length of its rows.",
         calc: T`{{input.token.0}} + {{input.segment.0}} + {{input.position.0}} = {{x.0}}
 {{input.token.1}} + {{input.segment.1}} + {{input.position.1}} = {{x.1}}
 {{input.token.2}} + {{input.segment.2}} + {{input.position.2}} = {{x.2}}
 {{input.token.3}} + {{input.segment.3}} + {{input.position.3}} = {{x.3}}
-input vector $x$ = {{s.x}}`,
-        why: "The sum is element by element, so the input vector keeps the length of its rows.",
+input vector $x_i$ = {{s.x}}`,
+        why: "Trap: do not join the rows end to end. That would make a vector three times as long; adding keeps the width fixed.",
       },
       {
+        ask: T`Run the toy encoder on “{{s.sentence}}”: score one token, then note the [MASK] weights, output row and best word.`,
         label: "Hide a word and read both sides",
+        formula: T`\text{reads}=n\times n`,
+        inWords: "every token reads every token, so the grid has n rows of n reads.",
         calc: T`The last word is replaced by [MASK]: {{s.sentence}}
+$n$ = {{n}} tokens
+toy input rows $x_j$ = word row + position encoding, with no segment row
 Full grid: {{n}} × {{n}} = {{pairs}} reads, so no cell is blocked.`,
         why: "BERT reads every position, so the hidden word can use the tokens around it.",
       },
       {
         label: "Read the [MASK] row",
-        calc: T`attention weights of token {{n}}: {{s.maskWeights}}
-output row $h$ = {{s.hidden}}`,
-        why: "Only the [MASK] row is used to guess the hidden word.",
+        formula: T`a_{ij}=\mathrm{softmax}_j\!\Big(\dfrac{x_i\cdot x_j}{\sqrt{d_{\mathrm{model} } }}\Big)
+h_i=\sum_j a_{ij}\,x_j`,
+        inWords: "match token i against every token, scale, and turn the scores into weights; the output is the weighted blend of the vectors.",
+        calc: T`$i$ = {{n}}, the [MASK] token; toy vector width {{toyWidth}} (BERT-base has $d_{\mathrm{model} }$ = {{dModel}})
+$x_1$ = {{s.rows.0}}
+$x_2$ = {{s.rows.1}}
+$x_3$ = {{s.rows.2}}
+$x_4$ = {{s.rows.3}}
+$x_5$ = {{s.rows.4}}
+$x_6$ = {{s.rows.5}}, the [MASK] row
+score for token 1: $x_6 \cdot x_1$ / √{{toyWidth}} = {{s.dot1}} / {{s.rootW}} = {{s.score1}}
+values from the toy run: attention weights of token {{n}} = {{s.maskWeights}}
+values from the toy run: output row $h_i$ = {{s.hidden}}`,
+        why: "The other five scores are found the same way, then softmax makes the weights. Only the [MASK] row is used to guess the hidden word.",
       },
       {
         label: "Score every word",
-        calc: T`$h \cdot$ each of the {{famVocab}} toy word vectors
+        formula: T`z_c=h_i\cdot e_c`,
+        inWords: "multiply the output row by a candidate's vector entry by entry, then add.",
+        calc: T`$h_i \cdot e_c$ for each of the {{famVocab}} toy word vectors
 largest score: {{fam.best}} = {{f.bestLogit}}`,
         why: "The dot product is large when two vectors have large entries in the same places.",
       },
       {
         label: "Turn the scores into probabilities",
+        formula: T`p=\mathrm{softmax}(z)`,
+        inWords: "raise e to each score and divide by the total, so the probabilities add up to 1.",
         calc: T`softmax over the {{famVocab}} scores
 {{fam.best}}: {{f.pBest}}`,
         why: "The toy vectors are hand-set, so this shows the steps and not what BERT has learned.",
       },
       {
+        ask: T`Split the width {{dModel}} among {{heads}} heads, then count BERT-base: {{layers}} layers, feed-forward width {{dff}}, {{c.vocab}} vocabulary tokens.`,
         label: "Split the width among the heads",
-        calc: T`$d_{head}$ = {{dModel}} / {{heads}} = {{headWidth}}`,
+        formula: T`d_{\mathrm{head} }=\dfrac{d_{\mathrm{model} } }{H}`,
+        inWords: "divide the model width by the number of heads.",
+        calc: T`$d_{\mathrm{model} }$ = {{dModel}}, $H$ = {{heads}} heads
+$d_{\mathrm{head} }$ = {{dModel}} / {{heads}} = {{headWidth}}`,
         why: "Each head works on an equal slice of the width.",
       },
       {
         label: "Count the numbers in one layer",
-        calc: T`attention: 4·{{dModel}}·{{dModel}} = {{c.attn}}
+        formula: T`4\,d_{\mathrm{model} }^{2}+2\,d_{\mathrm{model} }\,d_{\mathrm{ff} }`,
+        inWords: "four square attention matrices plus two feed-forward matrices, each counted as rows times columns.",
+        calc: T`$d_{\mathrm{model} }$ = {{dModel}}, $d_{\mathrm{ff} }$ = {{dff}}
+attention: 4·{{dModel}}·{{dModel}} = {{c.attn}}
 feed-forward: 2·{{dModel}}·{{dff}} = {{c.ff}}
 one layer: {{c.attn}} + {{c.ff}} = {{c.perLayer}}`,
-        why: "Attention holds four square matrices and the feed-forward block holds two wide ones.",
+        why: "Trap: this is one layer only, so the whole-model count multiplies it by the number of layers. Biases and norm weights are left out.",
       },
       {
+        ask: T`Compare the count with the published size of BERT-base, about {{publishedMillions.base}} million.`,
         label: "Count the whole model",
-        calc: T`{{layers}} layers: {{layers}}·{{c.perLayer}} = {{c.body}}
+        formula: T`P\approx L\,(4\,d_{\mathrm{model} }^{2}+2\,d_{\mathrm{model} }\,d_{\mathrm{ff} })
+{}+V\,d_{\mathrm{model} }`,
+        inWords: "layers times one layer's numbers, plus one vector of model width for every vocabulary token.",
+        calc: T`$L$ = {{layers}}, $V$ = {{c.vocab}}
+{{layers}} layers: {{layers}}·{{c.perLayer}} = {{c.body}}
 word embeddings: {{c.vocab}}·{{dModel}} = {{c.emb}}
 counted total: {{c.body}} + {{c.emb}} = {{c.total}}
 published size, about {{publishedMillions.base}} million`,

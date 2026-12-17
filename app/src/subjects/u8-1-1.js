@@ -109,6 +109,9 @@ export function bind(subject) {
       diag: M.map((r, i) => r[i]).join(" + "),
       fpA: col(0).join(" + "),
       fnA: rowOf(0).join(" + "),
+      // the same sums for every class, in class order
+      fps: M.map((_, j) => col(j).join(" + ")),
+      fns: M.map((_, i) => rowOf(i).join(" + ")),
       f1s: cls.map((c) => `${trim4(c.f)} (${c.name})`).join(", "),
       f1sum: cls.map((c) => trim4(c.f)).join(" + "),
     },

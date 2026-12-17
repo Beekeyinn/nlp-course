@@ -35,9 +35,13 @@ export const subject = {
       formula: T`\sum_{j}\attn{A}_{ij}=1\quad\text{for every row }i`,
       inWords: "every query has one unit of attention to share out among the keys.",
       symbols: [
-        { sym: "$\\sum_{j}$", means: "add up over every key j" },
+        { sym: "$\\sum_{j}, \\sum_{l}$", means: "add up over every key" },
         { sym: "$\\attn{A}_{ij}$", means: "attention weight from query i to key j" },
         { sym: "$i$", means: "row: the asking token" },
+        { sym: "$\\q{q}_i, \\k{k}_j$", means: "query vector of token i and key vector of token j" },
+        { sym: "$s_{ij}, s_{il}$", means: "score of query i against key j, or against key l" },
+        { sym: "$d_k$", means: "width of each query and key vector" },
+        { sym: "$e$", means: "Euler's number, used to turn scores into positive numbers" },
       ],
       figure: "One row highlighted, its three cells shown as segments of a bar that always fills to exactly 1.",
     },
@@ -145,6 +149,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A sentence has the tokens {{tokens.0}}, {{tokens.1}}, {{tokens.2}}, with $\q{Q}$ = {{m.Q}}, $\k{K}$ = {{m.K}} and $d_k$ = {{dk}}. For the token {{tokens.2}}, find the scores, the scaled scores and the softmax weights to four decimals. Shade each cell on a fixed 0-to-1 scale and name the deepest. Add the row, and total the {{tokens.0}} column over all rows.`,
     steps: [
       {
         label: "Pick the asking token and the keys",
@@ -156,6 +161,8 @@ $\k{k}_3$ = [{{K.2.0}}, {{K.2.1}}] ({{tokens.2}})`,
       },
       {
         label: "Score the query against every key",
+        formula: T`s_{ij}=\q{q}_i\cdot\k{k}_j`,
+        inWords: "multiply query i by key j entry by entry, then add. Do it for every key.",
         calc: T`$\q{q}_3\cdot\k{k}_1$ = {{Q.2.0}}·{{K.0.0}} + {{Q.2.1}}·{{K.0.1}} = {{row3Scores.0}}
 $\q{q}_3\cdot\k{k}_2$ = {{Q.2.0}}·{{K.1.0}} + {{Q.2.1}}·{{K.1.1}} = {{row3Scores.1}}
 $\q{q}_3\cdot\k{k}_3$ = {{Q.2.0}}·{{K.2.0}} + {{Q.2.1}}·{{K.2.1}} = {{row3Scores.2}}`,
@@ -163,6 +170,8 @@ $\q{q}_3\cdot\k{k}_3$ = {{Q.2.0}}·{{K.2.0}} + {{Q.2.1}}·{{K.2.1}} = {{row3Scor
       },
       {
         label: "Scale the scores",
+        formula: T`\dfrac{s_{ij}}{\sqrt{d_k}}`,
+        inWords: "divide every score by the square root of the key size.",
         calc: T`$d_k$ = {{dk}}, so $\sqrt{d_k}$ = {{f.sqrtDk}}
 {{row3Scores.0}} / {{f.sqrtDk}} = {{f.row3Scaled.0}}
 {{row3Scores.1}} / {{f.sqrtDk}} = {{f.row3Scaled.1}}
@@ -171,6 +180,8 @@ $\q{q}_3\cdot\k{k}_3$ = {{Q.2.0}}·{{K.2.0}} + {{Q.2.1}}·{{K.2.1}} = {{row3Scor
       },
       {
         label: "Turn the row into weights",
+        formula: T`\attn{A}_{ij}=\dfrac{e^{s_{ij}/\sqrt{d_k}}}{\sum_{l}e^{s_{il}/\sqrt{d_k}}}`,
+        inWords: "raise e to each scaled score in the row, then divide by the row total, so the row adds up to 1.",
         calc: T`$e^{{{f.row3Scaled.0}}}$ = {{f.exps.0}}
 $e^{{{f.row3Scaled.1}}}$ = {{f.exps.1}}
 $e^{{{f.row3Scaled.2}}}$ = {{f.exps.2}}
@@ -182,6 +193,8 @@ $\attn{a}_3$ = {{f.exps.2}} / {{f.expSum}} = {{f.row3Weights.2}}`,
       },
       {
         label: "Colour each cell",
+        formula: T`t_{ij}=\attn{A}_{ij}`,
+        inWords: "on a fixed scale from 0 to 1 the shade of a cell is its weight, so a deeper cell means more attention.",
         calc: T`$t$ = weight, on a scale from 0 (pale) to 1 (deep)
 {{tokens.0}}: $t$ = {{f.row3Weights.0}}
 {{tokens.1}}: $t$ = {{f.row3Weights.1}}
@@ -191,9 +204,12 @@ deepest cell: {{row3Top}}`,
       },
       {
         label: "Read the row and the column",
+        formula: T`\sum_{j}\attn{A}_{ij}=1`,
+        inWords: "the weights of one row add up to 1. A column has no such rule, so its total can be any size.",
         calc: T`{{f.row3Weights.0}} + {{f.row3Weights.1}} + {{f.row3Weights.2}} = {{f.row3Sum}}
 row {{tokens.2}}: most weight on {{row3Top}}
-column {{tokens.0}} over all rows: {{f.mapColSums.0}}`,
+row 1 (q = [{{Q.0.0}}, {{Q.0.1}}]) and row 2 (q = [{{Q.1.0}}, {{Q.1.1}}]) are scored the same way against the same keys: {{tokens.0}} weights {{f.mapWeights.0.0}} and {{f.mapWeights.1.0}}
+column {{tokens.0}} over all rows: row 1 {{f.mapWeights.0.0}} + row 2 {{f.mapWeights.1.0}} + row 3 {{f.mapWeights.2.0}} = {{f.mapColSums.0}}`,
         why: "A row always adds up to one, but a column total can be any size, so read along the row.",
       },
     ],

@@ -65,6 +65,7 @@ export function bind(subject) {
     V,
     plusOne,
     total: C + V,
+    addkDen: C + kSmall * V, // add-k history count: 3 + 0.1 x 5
     mle,
     lap,
     addk,
@@ -100,6 +101,7 @@ export function bind(subject) {
   // Display words (strings, documented: tests skip them): token as the author wrote it, vocabulary order.
   const written = new Map(bg.sentences.join(" ").split(/\s+/).map((t) => [t.toLowerCase(), t]));
   const s = {
+    corpus: [...bg.sentences],
     vocab: vocab.map((w) => written.get(w) ?? w),
     history: written.get(hist) ?? hist,
     addkAi7: addk[bg.words[bg.words.length - 1]].toFixed(7), // 7 dp: 3 x this = 0.0857; 4-dp 0.0286 x 3 = 0.0858

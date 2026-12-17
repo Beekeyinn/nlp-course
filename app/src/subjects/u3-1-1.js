@@ -1,6 +1,6 @@
 // 3.1.1 binding (takes the loaded text subject, so the text stays out of the entry chunk): raw numbers at top level, 4-dp strings under values.f, count strings under values.c.
-// Recomputed from subject.data with the core: js/units/u3/calc.js imports every Unit 3 text file, so it is not allowed here.
-import { softmax, softmaxParts } from "../../../js/core/attention.js";
+// Recomputed from subject.data with the core; imports no unit text file.
+import { roundTo, softmax, softmaxParts } from "../../../js/core/attention.js";
 import { sigmoid } from "../../../js/core/lstm.js";
 import { countMatrix, tokenize, vocabulary } from "../../../js/core/tfidf.js";
 import { fmtTree } from "./fmt-tree.js";
@@ -55,8 +55,10 @@ export function bind(subject) {
     classes: logits.length,
     exps: parts.exps,
     expSum: parts.sum,
+    handSum: roundTo(sum(parts.exps.map((x) => roundTo(x, 4))), 4), // total of the exponentials as written by hand, each to 4 dp
     probs: parts.weights,
     probSum: sum(parts.weights),
+    handProbSum: roundTo(sum(parts.weights.map((x) => roundTo(x, 4))), 4), // the four printed shares added by hand
     // Distractors for the first-class question: raw share, sigmoid of the second score, equal shares.
     rawShare: logits[0] / sum(logits),
     sigmoidOne: sigmoid(logits[1]),

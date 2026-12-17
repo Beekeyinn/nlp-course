@@ -127,6 +127,7 @@ export const subject = {
         { sym: "$w$", means: "window size: how many tokens each token may read" },
         { sym: "$d$", means: "width of each token vector" },
         { sym: "$\\text{window cost}$", means: "work done when each token reads only its window" },
+        { sym: "$i$", means: "position of the query token, counted from 1" },
       ],
       figure: "An 8 by 8 grid with a band of three cells along the diagonal.",
     },
@@ -219,6 +220,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A layer reads $n$ = {{nShort}} tokens of width $d$ = {{d}}. Count the sequential steps and the operations of self-attention ($n^2 d$) and of recurrence ($nd^2$), and say which is cheaper. Find the attention share of a full layer to four decimals. Repeat the operations at $n$ = {{nLong}} and give the ratio attention : recurrence. Further parts follow.`,
     steps: [
       {
         label: "Pick the sizes",
@@ -228,54 +230,77 @@ $d$ = {{d}} numbers per token`,
       },
       {
         label: "Count the steps",
+        formula: T`\text{longest path}=n-1\ \text{(recurrent)},\qquad 1\ \text{(attention)}`,
+        inWords: "a recurrent signal crosses n minus 1 steps between the first and last token; attention reaches any token in one.",
         calc: `recurrent: {{nShort}} sequential steps, longest path {{pathShort}}
 attention: 1 step, longest path 1`,
         why: "Recurrence must finish one token before the next, but attention reads all tokens together.",
       },
       {
         label: "Cost of attention",
+        formula: T`n^{2}d`,
+        inWords: "one score for each of the n by n pairs, each built from d numbers.",
         calc: `$n^2 d$ = {{nShort}}·{{nShort}}·{{d}} = {{c.attnShort}}`,
         why: "One score for every pair of tokens, each built from d numbers.",
       },
       {
         label: "Cost of recurrence",
+        formula: T`nd^{2}`,
+        inWords: "n steps, each multiplying a width d vector by a d by d matrix.",
         calc: `$n d^2$ = {{nShort}}·{{d}}·{{d}} = {{c.recShort}}`,
         why: "Each of the n steps multiplies a width d vector by a d by d matrix.",
       },
       {
         label: "Compare at this length",
+        formula: T`n^{2}d<nd^{2}\ \text{exactly when}\ n<d`,
+        inWords: "attention is cheaper than recurrence exactly when n is below d.",
         calc: `{{c.attnShort}} against {{c.recShort}}
 $n$ = {{nShort}} is below $d$ = {{d}}`,
         why: "Attention is cheaper only while n is below d.",
       },
       {
         label: "Stretch the length",
+        formula: T`\dfrac{n^{2}d}{nd^{2}}=\dfrac{n}{d}`,
+        inWords: "attention over recurrence is n divided by d.",
         calc: `$n$ = {{nLong}}: $n^2 d$ = {{c.attnLong}}, $n d^2$ = {{c.recLong}}
-{{c.attnLong}} / {{c.recLong}} = {{ratioLong}}`,
+{{nLong}}·{{nLong}}·{{d}} = {{c.attnLong}}, {{nLong}}·{{d}}·{{d}} = {{c.recLong}}
+{{c.attnLong}} / {{c.recLong}} = {{ratioLong}}, so attention : recurrence = {{ratioLong}} : 1`,
         why: "Now n is above d, so attention costs more than recurrence.",
       },
       {
+        ask: T`Find the memory of the score tables for $n$ = {{memN}} tokens, $h$ = {{memHeads}} heads and $b$ = {{memBytes}} bytes per number.`,
         label: "Memory of the score tables",
-        calc: `$n^2 h b$ = {{memN}}·{{memN}}·{{memHeads}}·{{memBytes}} = {{c.scoreBytesBig}} bytes
+        formula: T`n^{2}\cdot h\cdot b\ \text{bytes}`,
+        inWords: "one n by n table per head, b bytes per number.",
+        calc: `$n$ = {{memN}}, $h$ = {{memHeads}} heads, $b$ = {{memBytes}} bytes per number
+$n^2 h b$ = {{memN}}·{{memN}}·{{memHeads}}·{{memBytes}} = {{c.scoreBytesBig}} bytes
 {{c.scoreBytesBig}} bytes = {{f.scoreGiBBig}} GiB`,
         why: "One n by n table for each head, b bytes for each number.",
       },
       {
         label: "A full layer: both terms and the attention share",
+        formula: T`\text{attention share}=\dfrac{n^{2}d}{n^{2}d+nd^{2}}=\dfrac{n}{n+d}`,
+        inWords: "attention's part of the layer total; it passes one half when n passes d.",
         calc: `$n^2 d$ = {{c.attnShort}} and $n d^2$ = {{c.recShort}}
 total = {{c.attnShort}} + {{c.recShort}} = {{c.fullShort}}
 share = {{c.attnShort}} / {{c.fullShort}} = {{f.shareShort}}, the same as $n/(n+d)$ = {{nShort}} / ({{nShort}} + {{d}})`,
         why: "Attention's share of the layer grows with n and reaches one half when n equals d.",
       },
       {
+        ask: T`Count the pairs a causal sliding window reads, for $n$ = {{winN}} tokens and window $w$ = {{winW}}, then compare with the full causal and full grids.`,
         label: "Sliding window: count the pairs",
+        formula: T`\sum_{i=1}^{n}\min(i,w)`,
+        inWords: "token i reads the smaller of i and w tokens in a causal window; add the rows.",
         calc: `$n$ = {{winN}} tokens, window $w$ = {{winW}}
 tokens read per row: {{winRows.0}}, {{winRows.1}}, {{winRows.2}}, {{winRows.3}}, {{winRows.4}}, {{winRows.5}}, {{winRows.6}}, {{winRows.7}}
 sum = {{winPairs}}; full causal $n(n+1)/2$ = {{winCausal}}; full $n^2$ = {{winFull}}`,
         why: "The first rows have fewer than w tokens before them, so the window only fills from row w on.",
       },
       {
+        ask: T`Find the key-value cache for $L$ = {{memLayers}} layers, $n$ = {{memN}}, $d_k$ = {{kvHeadDim}} and $b$ = {{memBytes}}, with {{kvGroups.0}}, {{kvGroups.1}} and {{kvGroups.2}} key-value sets.`,
         label: "Grouped-query attention: the key-value cache",
+        formula: T`\text{KV cache}=2\cdot L\cdot n\cdot g\cdot d_k\cdot b\ \text{bytes}`,
+        inWords: "keys and values, for L layers and n tokens, g sets of width d_k, b bytes each.",
         calc: `$2 L n g d_k b$ with $L$ = {{memLayers}}, $n$ = {{memN}}, $d_k$ = {{kvHeadDim}}, $b$ = {{memBytes}}
 {{kvGroups.0}} sets: {{c.kvBytes.0}} bytes = {{c.kvMiB.0}} MiB
 {{kvGroups.1}} sets: {{c.kvBytes.1}} bytes = {{c.kvMiB.1}} MiB

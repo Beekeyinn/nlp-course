@@ -291,18 +291,21 @@ describe("content rules", () => {
     expect(subject.theory.filter((t) => t.label === "Remember")).toHaveLength(1);
   });
 
-  it("the only formula is in 'Measure the gap': it has an In words line and symbols, each symbol's TeX is in the formula, and no typed digit", () => {
+  it("two formulas, 'Why it works at all' (the line's score) and 'Measure the gap': each has an In words line and symbols, and each symbol's TeX is in its formula; the gap formula has no typed digit", () => {
     const formulas = subject.theory.filter((t) => t.formula !== undefined);
-    expect(formulas.map((t) => t.label)).toEqual(["Measure the gap"]);
-    const f0 = formulas[0];
-    expect(f0.inWords).toMatch(/\S/);
+    expect(formulas.map((t) => t.label)).toEqual(["Why it works at all", "Measure the gap"]);
+    const f0 = formulas[1];
     expect(f0.formula).not.toMatch(/\d/);
     expect(f0.symbols).toHaveLength(5);
-    for (const sym of f0.symbols) {
-      expect(sym.sym, f0.label).toMatch(/^\$.+\$$/);
-      expect(sym.means, f0.label).toMatch(/\S/);
-      const tex = sym.sym.slice(1, -1);
-      expect(f0.formula.includes(tex), `${tex} is not in the formula`).toBe(true);
+    expect(formulas[0].symbols).toHaveLength(4);
+    for (const t of formulas) {
+      expect(t.inWords).toMatch(/\S/);
+      for (const sym of t.symbols) {
+        expect(sym.sym, t.label).toMatch(/^\$.+\$$/);
+        expect(sym.means, t.label).toMatch(/\S/);
+        // "x,\ y" names two symbols; each part must be in the formula.
+        for (const part of sym.sym.slice(1, -1).split(/,\\ ?/)) expect(t.formula.includes(part.trim()), `${part} is not in the formula`).toBe(true);
+      }
     }
   });
 

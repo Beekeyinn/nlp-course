@@ -50,6 +50,15 @@ export const subject = {
           text: "The number of entities equals the number of B tags, not the number of non-O tokens. In the worked example that is 4 entities from 6 non-O tokens.",
         },
       ],
+      formula: T`n_B+n_I+n_O=n\qquad \#\text{entities}=n_B`,
+      inWords: "every token has one tag, so the three tag counts add up to the token count; each entity opens with exactly one B.",
+      symbols: [
+        { sym: "$n_B$", means: "number of tokens tagged B, the first word of an entity" },
+        { sym: "$n_I$", means: "number of tokens tagged I, a later word inside an entity" },
+        { sym: "$n_O$", means: "number of tokens tagged O, outside every entity" },
+        { sym: "$n$", means: "number of tokens in the sentence" },
+        { sym: "$\\#\\text{entities}$", means: "number of entities found" },
+      ],
       figure: "Twelve token boxes with tag chips under them; entities bracketed above and counters 4 B, 2 I, 6 O.",
     },
     {
@@ -122,49 +131,70 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`BIO-tag the sentence {{s.appleSentence}} Treat Inc. as one token and the final full stop as one token. Use the types {{s.tagTypes}}. Give the tag of each token, then count the B, I and O tags and the entities. Two more parts follow.`,
     steps: [
       {
         label: "Tag every token",
         calc: `Sentence: {{s.appleSentence}}
-{{apple.n}} tokens, tagged: {{s.tags}}`,
+{{apple.n}} tokens, tagged: {{s.tagged}}`,
         why: "B opens an entity, I continues it and O is outside every entity.",
       },
       {
         label: "Count the tags",
+        formula: T`n_B+n_I+n_O=n`,
+        inWords: "the tokens tagged B, I and O together make up all the tokens.",
         calc: `B: {{apple.counts.B}}   I: {{apple.counts.I}}   O: {{apple.counts.O}}
 {{apple.counts.B}} + {{apple.counts.I}} + {{apple.counts.O}} = {{apple.n}} tokens`,
-        why: "Every token has exactly one tag, so the three counts add up to the token count.",
+        why: "A total that differs from the token count means a token was skipped or tagged twice, so it checks step 1.",
       },
       {
         label: "Read off the entities",
+        formula: T`\#\text{entities}=n_B`,
+        inWords: "each entity opens with exactly one B, so counting the B tags counts the entities.",
         calc: `Entities = number of B tags = {{apple.entities}}
 {{s.entities}}
 Tokens that are not O: {{apple.nonO}}`,
-        why: "Each B opens one entity, so the entity count is the B count, not the number of tokens that are not O.",
+        why: "Counting the tokens that are not O gives {{apple.nonO}}, too many: a two-word name has one B and one I but is one entity.",
       },
       {
+        ask: "Part 2: with the senses and stop words listed in this step, apply simplified Lesk to the word {{dep.target}}.",
         label: "List the context words",
-        calc: `Sentence: {{s.depSentence}}
+        calc: `Sense 1: {{senses.0.gloss}}
+Sense 2: {{senses.1.gloss}}
+Stop words: {{s.stopWords}}
+Sentence: {{s.depSentence}}
 Remove the stop words and the target {{dep.target}}
 Context: {{s.depContext}}`,
         why: "Stop words and the target word would create overlaps that mean nothing.",
       },
       {
         label: "Count the overlap with each gloss",
+        formula: T`\text{score}(s)
+=\big|\,\text{context}\cap\text{gloss}(s)\,\big|`,
+        inWords: "the score of sense s is the number of words that the context and the gloss of s both hold.",
         calc: `Sense 1 shares {{s.depShared1}}: overlap {{dep.score1}}
 Sense 2 shares {{s.depShared2}}: overlap {{dep.score2}}`,
-        why: "The overlap of a sense is the number of context words its gloss also holds.",
+        why: "A context word counts only when the gloss holds the very same word; a word that merely resembles it does not match yet.",
       },
       {
         label: "Choose the larger",
+        formula: T`\hat s=\arg\max_{s}\ \text{score}(s)`,
+        inWords: "choose the sense whose gloss shares the most words with the context.",
         calc: `{{dep.score1}} > {{dep.score2}}, so sense {{dep.chosenNo}} wins`,
-        why: "Simplified Lesk picks the sense with the largest overlap.",
+        why: "If the senses tie, or every score is zero, Lesk has no clear winner, because glosses are short.",
       },
       {
+        ask: "Part 3: match word forms with a stemmer, then give the overlap of each sense again.",
         label: "Match word forms",
+        formula: T`\text{score}(s)
+=\big|\,\text{stem}(\text{context})
+\quad\cap\,\text{stem}(\text{gloss}(s))\,\big|`,
+        inWords: "the same count, made on stems instead of words, so two forms of one word match.",
         calc: `{{s.depStemPair}} share the stem {{s.depStemWord}}
+Sense 1: {{dep.score1}} ({{s.depShared1}}) + {{dep.gain}} ({{s.depStemWord}}) = {{dep.stem1}}
+Sense 2 still shares nothing: {{dep.stem2}}
 The overlaps become {{dep.stem1}} and {{dep.stem2}}`,
-        why: "A stemmer reduces both words to one stem, so they count as one match.",
+        why: "Say whether you used a stemmer, because it changes the scores: sense 1 rises from {{dep.score1}} to {{dep.stem1}}.",
       },
     ],
   },

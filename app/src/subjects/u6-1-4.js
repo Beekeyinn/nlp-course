@@ -79,6 +79,8 @@ export function bind(subject) {
     callsExtra: calls * (few - zero),
     p0: byK[0].probs,
     p4: byK[k].probs,
+    // Size of the move from no examples to k examples, per class (direction in s).
+    shift: { neg: Math.abs(byK[k].probs[2] - byK[0].probs[2]), ramb: Math.abs(byK[k].probs[3] - byK[0].probs[3]) },
     byK: byK.map((b) => ({ n: b.n, total: b.total, probs: b.probs, top: b.top })),
     wins,
     grid,
@@ -88,6 +90,8 @@ export function bind(subject) {
   const s = {
     classes: [...PROMPT_CLASSES],
     query: q,
+    negDir: byK[k].probs[2] >= byK[0].probs[2] ? "up" : "down",
+    rambDir: byK[k].probs[3] >= byK[0].probs[3] ? "up" : "down",
     fitExact: (room / example).toFixed(2),
     altExact: (aRoom / A.example).toFixed(2),
     demoLabels: demos.map((c) => PROMPT_CLASSES[c]).join(", "),

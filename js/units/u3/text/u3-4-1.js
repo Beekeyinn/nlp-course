@@ -174,19 +174,25 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A language model gave the {{n}} correct words of a sentence the probabilities $p_1$ = {{f.probs.0}}, $p_2$ = {{f.probs.1}} and $p_3$ = {{f.probs.2}}. Find the sentence probability $P$, the cost $-\ln p_t$ of each word, the loss $L$ and the loss per word $\bar L$. Give four decimals. The printed costs may add to a different last digit than the exact total: state the exact $L$.`,
     steps: [
       {
         label: "Read the probabilities",
-        calc: T`$p_1$ = {{f.probs.0}}   $p_2$ = {{f.probs.1}}   $p_3$ = {{f.probs.2}}`,
+        calc: T`$p_1$ = {{f.probs.0}}   $p_2$ = {{f.probs.1}}   $p_3$ = {{f.probs.2}}
+$n$ = {{n}} words`,
         why: "Each number says how likely the model thought the true next word was.",
       },
       {
         label: "Multiply for the sentence probability",
+        formula: T`P=\prod_{t=1}^{n}p_t`,
+        inWords: "multiply the probability the model gave to each correct word.",
         calc: T`$P$ = {{f.probs.0}} × {{f.probs.1}} × {{f.probs.2}} = {{f.product}}`,
         why: "A sentence is a chain of words, so its chance is the product of the chances of its words.",
       },
       {
         label: "Take the cost of each word",
+        formula: T`-\ln p_t`,
+        inWords: "a word costs minus the natural log of the probability the model gave it.",
         calc: T`$-\ln$ {{f.probs.0}} = {{f.losses.0}}
 $-\ln$ {{f.probs.1}} = {{f.losses.1}}
 $-\ln$ {{f.probs.2}} = {{f.losses.2}}`,
@@ -194,12 +200,16 @@ $-\ln$ {{f.probs.2}} = {{f.losses.2}}`,
       },
       {
         label: "Add the costs",
+        formula: T`L=-\sum_{t=1}^{n}\ln p_t=-\ln P`,
+        inWords: "add the costs of all the words; the total is also minus the log of the sentence probability.",
         calc: T`$L$ = {{f.losses.0}} + {{f.losses.1}} + {{f.losses.2}} = {{f.lossSum}}
 check: $-\ln$ {{f.product}} = {{f.nllProduct}}`,
         why: "Adding the costs matches taking minus the log of the product. Each cost is shown to four decimals, so adding the printed values gives {{f.lossRoundedSum}}; the exact sum is {{f.lossSum}}.",
       },
       {
         label: "Average over the words",
+        formula: T`\bar L=\dfrac{L}{n}`,
+        inWords: "divide the total loss by the number of words.",
         calc: T`$\bar L$ = {{f.lossSum}} / {{n}} = {{f.lossMean}}`,
         why: "Dividing by the number of words makes sentences of different lengths comparable.",
       },

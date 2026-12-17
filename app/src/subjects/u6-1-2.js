@@ -87,6 +87,7 @@ export function bind(subject) {
     budget: window - reserve,
     room,
     fit,
+    fitMore: fit + 1,
     usedFull: promptTokens(sizes, fit) + reserve,
     overFull: promptTokens(sizes, fit + 1) + reserve,
     left: room - fit * example,
@@ -94,6 +95,8 @@ export function bind(subject) {
     p0: byK[0].probs,
     p2: byK[2].probs,
     p4: byK[k].probs,
+    // Size of the move from zero-shot to k examples, per class (direction in s).
+    shift: { neg: Math.abs(byK[k].probs[2] - byK[0].probs[2]), ramb: Math.abs(byK[k].probs[3] - byK[0].probs[3]) },
     byK: byK.map((b) => ({ n: b.n, total: b.total, ratio: b.total / zero, extra: b.total - zero, probs: b.probs, top: b.top })),
     bal: D.balance,
     alt,
@@ -106,6 +109,8 @@ export function bind(subject) {
   const s = {
     classes: [...PROMPT_CLASSES],
     query: q,
+    negDir: byK[k].probs[2] >= byK[0].probs[2] ? "up" : "down",
+    rambDir: byK[k].probs[3] >= byK[0].probs[3] ? "up" : "down",
     fitExact: (room / example).toFixed(2),
     dzFitExact: (dzRoom / Z.example).toFixed(2),
     dzLabels: [...Z.labels],

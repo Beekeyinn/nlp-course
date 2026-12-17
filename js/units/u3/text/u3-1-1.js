@@ -62,7 +62,7 @@ export const subject = {
         "Sigmoid gives one yes-or-no probability. A linear layer gives a free number.",
         "Scores [2, 1, 0] become [0.6652, 0.2447, 0.0900] under softmax.",
       ],
-      formula: T`\mathrm{softmax}(z)_k=\dfrac{e^{z_k}}{\sum_{j}e^{z_j}}`,
+      formula: T`p_k=\mathrm{softmax}(z)_k=\dfrac{e^{z_k}}{\sum_{j}e^{z_j}}`,
       inWords: "exponentiate each score, then divide by the total so the results are positive and add up to 1.",
       symbols: [
         { sym: "$\\mathrm{softmax}$", means: "turns scores into probabilities that add up to 1" },
@@ -71,6 +71,7 @@ export const subject = {
         { sym: "$z_j$", means: "score of option j, one term of the total" },
         { sym: "$\\sum$", means: "add up the terms that follow" },
         { sym: "$j$", means: "index running over all options" },
+        { sym: "$p_k, p_j$", means: "share (probability) given to option k, or to option j" },
       ],
       figure: "Three bars for scores 2, 1, 0 morph into three bars of heights 0.6652, 0.2447, 0.0900 that together fill a unit-length stack.",
       pitfalls: [
@@ -123,6 +124,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A network's last layer gives {{classes}} raw class scores: {{logits.0}}, {{logits.1}} and {{logits.2}}. Compute the softmax share of every class, to four decimals, and show that the shares add up to 1, allowing one digit of rounding. Trap: raise $e$ to each score first; do not divide the raw scores by their total.`,
     steps: [
       {
         label: "Pick the scores",
@@ -132,6 +134,8 @@ one raw score for each of the {{classes}} classes`,
       },
       {
         label: "Raise e to each score",
+        formula: T`e^{z_k}`,
+        inWords: "raise e to the power of the score of class k, once for every class.",
         calc: T`$e^{{{logits.0}}}$ = {{f.exps.0}}
 $e^{{{logits.1}}}$ = {{f.exps.1}}
 $e^{{{logits.2}}}$ = {{f.exps.2}}`,
@@ -139,11 +143,15 @@ $e^{{{logits.2}}}$ = {{f.exps.2}}`,
       },
       {
         label: "Add them up",
+        formula: T`\sum_{j}e^{z_j}`,
+        inWords: "add the exponentials of all the scores into one total.",
         calc: "sum = {{f.exps.0}} + {{f.exps.1}} + {{f.exps.2}} = {{f.expSum}}",
-        why: "The sum is the total that every share is measured against.",
+        why: "The sum is the total that every share is measured against. Adding the rounded exponentials by hand gives {{f.handSum}}, against the exact {{f.expSum}}; the shares agree at four decimals either way.",
       },
       {
         label: "Divide each by the sum",
+        formula: T`p_k=\dfrac{e^{z_k}}{\sum_{j}e^{z_j}}`,
+        inWords: "the share of a class is its exponential divided by the total of all the exponentials.",
         calc: T`$p_1$ = {{f.exps.0}} / {{f.expSum}} = {{f.probs.0}}
 $p_2$ = {{f.exps.1}} / {{f.expSum}} = {{f.probs.1}}
 $p_3$ = {{f.exps.2}} / {{f.expSum}} = {{f.probs.2}}`,
@@ -151,7 +159,9 @@ $p_3$ = {{f.exps.2}} / {{f.expSum}} = {{f.probs.2}}`,
       },
       {
         label: "Check the shares",
-        calc: "{{f.probs.0}} + {{f.probs.1}} + {{f.probs.2}} = {{f.probSum}}",
+        formula: T`\sum_{j}p_j=1`,
+        inWords: "add the share of every class and compare the total with one.",
+        calc: "{{f.probs.0}} + {{f.probs.1}} + {{f.probs.2}} adds to {{f.handProbSum}} by hand, {{f.probSum}} unrounded",
         why: "The shares add up to one, and the largest score owns the largest share. The printed shares are rounded, so adding them by hand can land one digit off; {{f.probSum}} is the unrounded sum.",
       },
     ],

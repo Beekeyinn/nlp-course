@@ -25,13 +25,16 @@ export const subject = {
         "A 224 × 224 image with 16 × 16 patches gives (224 / 16)² = 14² = 196 patch tokens.",
         "Three such images give 588 tokens, so images cost context length quickly.",
       ],
-      formula: T`n_{\text{patches}}=\dfrac{H}{m}\times\dfrac{W}{m}`,
-      inWords: "the number of image tokens is the image area divided by the patch area.",
+      formula: T`n_{\text{patches}}=\dfrac{H}{m}\times\dfrac{W}{m}\qquad
+n_{\text{total}}=I\,n_{\text{patches}}`,
+      inWords: "the number of image tokens is the image area divided by the patch area; several images multiply that count by the number of images.",
       symbols: [
         { sym: "$n_{\\text{patches}}$", means: "the number of patch tokens one image gives" },
         { sym: "$H$", means: "the image height in pixels" },
         { sym: "$W$", means: "the image width in pixels" },
         { sym: "$m$", means: "the side of one square patch in pixels; it divides both the height and the width" },
+        { sym: "$I$", means: "the number of images in the prompt" },
+        { sym: "$n_{\\text{total}}$", means: "the number of patch tokens all the images give together" },
         { sym: "$\\times$", means: "multiply the patches along the height by the patches along the width" },
       ],
       figure: "A 224 by 224 image with a 14 by 14 grid drawn over it; one patch is pulled out and becomes a token in a row.",
@@ -46,6 +49,13 @@ export const subject = {
         "With 8 experts and the top 2 chosen, 2/8 = 0.25 of the feed-forward parameters run per token.",
         "Capacity grows without running everything.",
         "Multimodality and MoE solve different problems.",
+      ],
+      formula: T`f=\dfrac{k}{E}`,
+      inWords: "the share of the layer's experts, and so of its expert parameters, that run for one token.",
+      symbols: [
+        { sym: "$f$", means: "the fraction of the layer's expert parameters that run for one token" },
+        { sym: "$k$", means: "the number of experts the router picks for one token" },
+        { sym: "$E$", means: "the number of experts the layer holds" },
       ],
       figure: "A token entering a router that lights two of eight expert boxes and combines their outputs; the other six stay grey.",
       pitfalls: [
@@ -115,27 +125,40 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A prompt holds {{img.images}} images, each {{img.height}} × {{img.width}} pixels, cut into square patches of {{img.patch}} × {{img.patch}} pixels. Each patch is one token. Find the patches along each side, the tokens of one image and the tokens of all {{img.images}} images. A second part follows.`,
     steps: [
       {
         label: "Count the patches along each side",
-        calc: T`{{img.height}} / {{img.patch}} = {{perSide.h}}
+        formula: T`\dfrac{H}{m}\qquad\dfrac{W}{m}`,
+        inWords: "divide the height, then the width, by the side of one patch.",
+        calc: T`$H$ = {{img.height}}, $W$ = {{img.width}}, $m$ = {{img.patch}}
+{{img.height}} / {{img.patch}} = {{perSide.h}}
 {{img.width}} / {{img.patch}} = {{perSide.w}}`,
         why: "The image is cut into whole squares, so the patch side must divide both the height and the width.",
       },
       {
         label: "Multiply the two counts",
+        formula: T`n_{\text{patches}}=\dfrac{H}{m}\times\dfrac{W}{m}`,
+        inWords: "multiply the patches down by the patches across to count the tokens of one image.",
         calc: T`{{perSide.h}} × {{perSide.w}} = {{perImage}} tokens per image`,
-        why: "Every patch is one token, and the grid has one patch for each pair of a row and a column.",
+        why: "A patch twice as wide halves both counts, so the tokens fall by a factor of four, not two.",
       },
       {
         label: "Add the other images",
-        calc: T`{{img.images}} × {{perImage}} = {{total}} tokens`,
-        why: "Each image adds its own patch tokens to the context, so the cost grows with every picture.",
+        formula: T`n_{\text{total}}=I\,n_{\text{patches}}`,
+        inWords: "every image adds its own patches, so multiply the tokens of one image by the number of images.",
+        calc: T`$I$ = {{img.images}}
+$n_{\text{total}}$ = {{img.images}} × {{perImage}} = {{total}} tokens`,
+        why: "These tokens share the context window with the text, so a few images already use up much of the room.",
       },
       {
+        ask: T`Part 2: a mixture-of-experts router picks the top {{moe.topK}} of {{moe.experts}} experts for a token. What fraction of that layer's parameters runs?`,
         label: "Find the share of experts that run",
-        calc: T`{{moe.topK}} / {{moe.experts}} = {{n.moe.fraction}}`,
-        why: "The router picks the top {{moe.topK}} of the {{moe.experts}} feed-forward experts for a token, so only that share of that layer's parameters runs for it.",
+        formula: T`f=\dfrac{k}{E}`,
+        inWords: "divide the experts the router picks by the experts the layer holds.",
+        calc: T`$k$ = {{moe.topK}}, $E$ = {{moe.experts}}
+$f$ = {{moe.topK}} / {{moe.experts}} = {{n.moe.fraction}}`,
+        why: "Capacity grows with all {{moe.experts}} experts, but the work per token grows only with the {{moe.topK}} picked. Every expert still takes memory.",
       },
     ],
   },

@@ -47,6 +47,13 @@ export const subject = {
         "Then the model answers or chooses the next tool.",
         "Good tools have clear names, typed arguments, least-privilege permissions and explicit error behaviour.",
       ],
+      formula: T`d=s+a`,
+      inWords: "the deadline day is the start day plus the number of days allowed.",
+      symbols: [
+        { sym: "$d$", means: "the deadline day the tool returns" },
+        { sym: "$s$", means: "the start day, the first argument of the call" },
+        { sym: "$a$", means: "the number of days allowed, the second argument of the call" },
+      ],
       figure: "A sequence from user goal to model to runtime to observation and back, with a tool schema card beside it.",
     },
     {
@@ -133,45 +140,64 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`An agent task succeeds only if every one of its steps succeeds, and the steps are independent. Each step succeeds with probability $p$ = {{n.p.lo}}. Find the chance that all steps succeed for $n$ = {{n.runs.0.n}}, {{n.runs.1.n}} and {{n.runs.2.n}} steps. Then raise $p$ to {{n.p.hi}} and find the chance for {{n.runs.3.n}} steps, and compare the two rates over {{n.runs.3.n}} steps. Give four decimals. A second part follows.`,
     steps: [
       {
         label: "Write the rule for independent steps",
-        calc: T`$\text{success} = p^{n}$`,
-        why: "Every step has to succeed, and independent chances multiply, so the chance that all n steps succeed is p multiplied by itself n times.",
+        formula: T`P(\text{all steps succeed})=p^{\,n}`,
+        inWords: "every step must succeed, so multiply the chance of one step by itself once for each step.",
+        calc: T`$p$ = {{n.p.lo}} for one step, {{n.p.hi}} for the raised rate
+$n$ = {{n.runs.0.n}}, {{n.runs.1.n}} or {{n.runs.2.n}} steps
+$P(\text{all steps succeed})$ = $p^{n}$`,
+        why: "Independence is what lets the chances multiply. If one failure made the next step likelier to fail, the rule would not hold.",
       },
       {
         label: "Take five steps at the first success rate",
-        calc: "${{n.runs.0.p}}^{{{n.runs.0.n}}}$ = {{n.runs.0.value}}",
+        formula: T`P=p^{\,n}`,
+        inWords: "raise the chance of one step to the power of the number of steps.",
+        calc: "$p$ = {{n.runs.0.p}}, $n$ = {{n.runs.0.n}}\n$P$ = ${{n.runs.0.p}}^{{{n.runs.0.n}}}$ = {{n.runs.0.value}}",
         why: "Five steps already lose a good share of the runs, although each step is reliable on its own.",
       },
       {
         label: "Take ten steps at the same rate",
-        calc: "${{n.runs.1.p}}^{{{n.runs.1.n}}}$ = {{n.runs.1.value}}",
+        formula: T`P=p^{\,n}`,
+        inWords: "the same rule with twice as many steps, so the chance falls much faster than the step count rises.",
+        calc: "$p$ = {{n.runs.1.p}}, $n$ = {{n.runs.1.n}}\n$P$ = ${{n.runs.1.p}}^{{{n.runs.1.n}}}$ = {{n.runs.1.value}}",
         why: "Doubling the steps does not double the loss, it squares the chance: the success of ten steps is the success of five, multiplied by itself.",
       },
       {
         label: "Take twenty steps at the same rate",
-        calc: "${{n.runs.2.p}}^{{{n.runs.2.n}}}$ = {{n.runs.2.value}}",
+        formula: T`P=p^{\,n}`,
+        inWords: "the same rule once more, with the steps doubled again.",
+        calc: "$p$ = {{n.runs.2.p}}, $n$ = {{n.runs.2.n}}\n$P$ = ${{n.runs.2.p}}^{{{n.runs.2.n}}}$ = {{n.runs.2.value}}",
         why: "A long run at this rate fails more often than it succeeds.",
       },
       {
         label: "Raise the success rate of each step",
-        calc: "${{n.runs.3.p}}^{{{n.runs.3.n}}}$ = {{n.runs.3.value}}",
+        formula: T`P=p^{\,n}`,
+        inWords: "the same rule with a larger p and the ten steps of before.",
+        calc: "$p$ = {{n.runs.3.p}}, $n$ = {{n.runs.3.n}}\n$P$ = ${{n.runs.3.p}}^{{{n.runs.3.n}}}$ = {{n.runs.3.value}}",
         why: "A slightly more reliable step changes the whole run: the same ten steps now succeed far more often.",
       },
       {
         label: "Compare the two rates over the same steps",
-        calc: T`{{n.runs.1.n}} steps: {{n.runs.1.value}} at {{n.runs.1.p}}, {{n.runs.3.value}} at {{n.runs.3.p}}`,
+        calc: T`{{n.runs.1.n}} steps: {{n.runs.1.value}} at $p$ = {{n.runs.1.p}}, {{n.runs.3.value}} at $p$ = {{n.runs.3.p}}`,
         why: "Long chains need very reliable steps, checks between steps, or fewer steps.",
       },
       {
+        ask: T`Part 2: find the deadline, day {{task.start}} plus {{task.days}} days, then the success chance of the {{trace.count}}-step run shown in See it at $p$ = {{n.p.lo}}.`,
         label: "Find the deadline with the tool",
-        calc: T`{{task.start}} + {{task.days}} = {{task.deadline}}`,
-        why: "The model proposes calling the deadline tool with the start day and the allowed days. The runtime adds them and returns the day as an observation.",
+        formula: T`d=s+a`,
+        inWords: "the deadline day is the start day plus the number of days allowed.",
+        calc: T`$s$ = {{task.start}}, $a$ = {{task.days}}
+$d$ = {{task.start}} + {{task.days}} = {{task.deadline}}`,
+        why: "The model proposes calling the deadline tool with these two numbers. The runtime adds them and returns the day as an observation.",
       },
       {
         label: "Count the steps of that run and apply the rule",
-        calc: "{{trace.count}} steps at {{n.p.lo}}: ${{n.p.lo}}^{{{trace.count}}}$ = {{n.trace.last.success}}",
+        formula: T`P(\text{all steps succeed})=p^{\,n}`,
+        inWords: "raise the chance of one step to the power of the number of steps the run has.",
+        calc: "$n$ = {{trace.count}}, $p$ = {{n.p.lo}}\n$P$ = ${{n.p.lo}}^{{{trace.count}}}$ = {{n.trace.last.success}}",
         why: "Each stage after the goal is one step that can go wrong: three decisions, two tool calls, two state updates and the hold at the gate. The run looks short, yet roughly one run in three would meet an error.",
       },
     ],

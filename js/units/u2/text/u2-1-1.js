@@ -44,6 +44,15 @@ export const subject = {
         "AI, NLP and Python each get 1/3 in this tiny corpus.",
         "The same idea powers keyboard prediction, autocomplete, speech recognition and spell checking.",
       ],
+      formula: T`P(w_2\mid w_1)=\dfrac{\text{count}(w_1\,w_2)}{\text{count}(w_1)}
+\text{count}(w_1)=\sum_{w}\text{count}(w_1\,w)`,
+      inWords: "the chance of the next word is its pair count over the count of the word before it, and that count is the sum of the pair counts.",
+      symbols: [
+        { sym: "$P(w_2\\mid w_1)$", means: "probability that the second word comes next, given the first" },
+        { sym: "$w_1, w_2$", means: "first and second word of a pair" },
+        { sym: "$\\text{count}(\\cdot)$", means: "how many times that word or pair appears in the corpus" },
+        { sym: "$\\sum_{w}$", means: "add up over every word w that can follow the first word" },
+      ],
       figure: "A text box reading 'I love ___' with three candidate chips; each chip's width is its learned probability, all equal at 0.3333.",
     },
     {
@@ -82,6 +91,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A model is trained on three sentences, with no start or end markers: {{s.corpus.0}}; {{s.corpus.1}}; {{s.corpus.2}}. Count word pairs only. Find $P(\text{love}\mid\text{I})$ as a pair count over a first-word count, to four decimals. Further parts follow.`,
     steps: [
       {
         label: "Write down the three sentences",
@@ -92,23 +102,36 @@ Sentence 3: {{s.corpus.2}}`,
       },
       {
         label: "Count the pairs that start with I",
+        formula: T`\text{count}(w_1)
+=\sum_{w}\text{count}(w_1\,w)`,
+        inWords: "the count of a first word is the total of its pair counts, taken over every word that can follow it.",
         calc: T`Pairs that start with I: {{iPairs}}
 Of those, the pair $\text{I love}$: {{countILove}}`,
         why: "A pair is two words side by side; only pairs that start with the given word count.",
       },
       {
         label: "Divide to get the probability",
-        calc: T`$P(\text{love}\mid\text{I})$ = {{countILove}} / {{iPairs}} = {{pLoveGivenI}}`,
-        why: "The share of pairs starting with I that continue with love.",
+        formula: T`P(w_2\mid w_1)
+=\dfrac{\text{count}(w_1\,w_2)}{\text{count}(w_1)}`,
+        inWords: "of the pairs that start with the first word, the share that continue with the second.",
+        calc: T`$P(\text{love}\mid\text{I})$ = {{countILove}} / {{iPairs}} = {{f.pLoveGivenI}}`,
+        why: "A probability of one means love is the only word seen after I in these sentences, not that it always follows I.",
       },
       {
+        ask: T`Part 2: find the probability of each word that follows $\text{love}$, to four decimals.`,
         label: "Count what follows love",
+        formula: T`\text{count}(w_1)
+=\sum_{w}\text{count}(w_1\,w)`,
+        inWords: "here the first word is love: add the pair counts for AI, NLP and Python.",
         calc: T`Pairs that start with love: {{lovePairs}}
 love AI: {{afterLoveCounts.0}}   love NLP: {{afterLoveCounts.1}}   love Python: {{afterLoveCounts.2}}`,
         why: "Each sentence adds one pair that starts with love.",
       },
       {
         label: "Divide each count",
+        formula: T`P(w_2\mid w_1)
+=\dfrac{\text{count}(w_1\,w_2)}{\text{count}(w_1)}`,
+        inWords: "the same division, once for each word that follows love.",
         calc: T`$P(\text{AI}\mid\text{love})$ = {{afterLoveCounts.0}} / {{lovePairs}} = {{f.afterLove.0}}
 $P(\text{NLP}\mid\text{love})$ = {{afterLoveCounts.1}} / {{lovePairs}} = {{f.afterLove.1}}
 $P(\text{Python}\mid\text{love})$ = {{afterLoveCounts.2}} / {{lovePairs}} = {{f.afterLove.2}}`,

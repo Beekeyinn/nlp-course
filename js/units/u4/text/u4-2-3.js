@@ -101,6 +101,9 @@ export const subject = {
         { sym: "$e$", means: "Euler's number, used to turn scores into positive numbers" },
         { sym: "$\\Rightarrow$", means: "which leads to" },
         { sym: "$\\v{v}$", means: "the token's value vector" },
+        { sym: "$x$", means: "the token's embedding, one number in this example" },
+        { sym: "$W_Q, W_K, W_V$", means: "one head's weights for the query, key and value" },
+        { sym: "$\\q{q}, \\k{k}$", means: "the head's query and key for the token" },
       ],
       pitfalls: [
         {
@@ -174,6 +177,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A transformer has 2 attention heads of dimension 1. The token embedding is the scalar $x$ = {{x}}. Head 1 has $W_Q$ = {{heads.0.wq}}, $W_K$ = {{heads.0.wk}}, $W_V$ = {{heads.0.wv}}. Head 2 has $W_Q$ = {{heads.1.wq}}, $W_K$ = {{heads.1.wk}}, $W_V$ = {{heads.1.wv}}. Compute each head's attention output, then concatenate them. No $W_O$ is given. The token attends only to itself, so say what softmax gives.`,
     steps: [
       {
         label: "Pick the token and the head weights",
@@ -184,6 +188,8 @@ head 2: $W_Q$ = {{heads.1.wq}}, $W_K$ = {{heads.1.wk}}, $W_V$ = {{heads.1.wv}}`,
       },
       {
         label: "Project x in each head",
+        formula: T`\q{q}=xW_Q,\qquad \k{k}=xW_K,\qquad \v{v}=xW_V`,
+        inWords: "multiply the token by the head's three weights to get its query, key and value.",
         calc: T`head 1: $\q{q}$ = {{x}}·{{heads.0.wq}} = {{q3Heads.0.q}}
 head 1: $\k{k}$ = {{x}}·{{heads.0.wk}} = {{q3Heads.0.k}}
 head 1: $\v{v}$ = {{x}}·{{heads.0.wv}} = {{q3Heads.0.v}}
@@ -194,24 +200,32 @@ head 2: $\v{v}$ = {{x}}·{{heads.1.wv}} = {{q3Heads.1.v}}`,
       },
       {
         label: "Score each head",
+        formula: T`s=\q{q}\cdot\k{k}`,
+        inWords: T`multiply the query by the key. With dimension 1, dividing by $\sqrt{d_k}$ = 1 changes nothing.`,
         calc: T`head 1: $\q{q}\cdot\k{k}$ = {{q3Heads.0.q}}·{{q3Heads.0.k}} = {{q3Heads.0.score}}
 head 2: $\q{q}\cdot\k{k}$ = {{q3Heads.1.q}}·{{q3Heads.1.k}} = {{q3Heads.1.score}}`,
         why: "The token is scored against itself, because it is the only key.",
       },
       {
         label: "Softmax over the single score",
+        formula: T`\mathrm{softmax}([s])=\dfrac{e^{s}}{e^{s}}`,
+        inWords: "one number divided by itself is 1, whatever the score is.",
         calc: T`head 1: $e^{{{q3Heads.0.score}}}$ / $e^{{{q3Heads.0.score}}}$ = {{q3Heads.0.weight}}
 head 2: $e^{{{q3Heads.1.score}}}$ / $e^{{{q3Heads.1.score}}}$ = {{q3Heads.1.weight}}`,
         why: "One number divided by itself is one, so the size of the score does not matter.",
       },
       {
         label: "Blend the value",
+        formula: T`\mathrm{head}=\mathrm{softmax}([s])\cdot\v{v}`,
+        inWords: "the weight times the value. A weight of 1 keeps the whole value.",
         calc: T`head 1: {{q3Heads.0.weight}}·{{q3Heads.0.v}} = {{q3Heads.0.output}}
 head 2: {{q3Heads.1.weight}}·{{q3Heads.1.v}} = {{q3Heads.1.output}}`,
         why: "Weight one keeps the whole value, so each head returns its own v.",
       },
       {
         label: "Join the head outputs",
+        formula: T`\mathrm{Concat}(\mathrm{head}_1,\mathrm{head}_2)=[\mathrm{head}_1,\mathrm{head}_2]`,
+        inWords: "place the head outputs side by side in one row.",
         calc: T`Concat({{head1}}, {{head2}}) = [{{concat.0}}, {{concat.1}}]`,
         why: "The outputs sit side by side. No $W_O$ is given, so nothing mixes them.",
       },
@@ -317,7 +331,7 @@ head 2: {{q3Heads.1.weight}}·{{q3Heads.1.v}} = {{q3Heads.1.output}}`,
           ask: "Why do transformers use multi-head attention instead of a single head? Explain how multiple heads improve representational power.",
           marks: 4,
           answer:
-            "1 mark: one head makes one softmax, so each token gets a single blend of values and one attention pattern. 1 mark: each head has its own $W_Q$, $W_K$, $W_V$, so it compares tokens in a different subspace, for example syntax in one head and meaning in another. 1 mark: the concatenation keeps all the views and $W_O$ mixes them. 1 mark: with $d_k$ = $d_{\\text{model}}$ / h the parameters and FLOPs match one full-width head.",
+            "1 mark: one head makes one softmax, so each token gets a single blend of values and one attention pattern. 1 mark: each head has its own $W_Q$, $W_K$, $W_V$, so it compares tokens in a different subspace, for example syntax in one head and meaning in another. 1 mark: the concatenation keeps all the views and $W_O$ mixes them. 1 mark: with $d_k$ = $d_{\\mathrm{model}}$ / h the parameters and FLOPs match one full-width head.",
         },
         {
           ask: "A transformer has 2 attention heads (attention dimension 1), x = 3. Head 1: $W_Q$ = 2, $W_K$ = 1, $W_V$ = 1. Head 2: $W_Q$ = 1, $W_K$ = 2, $W_V$ = 3. Compute q, k, v and the score of each head.",
@@ -390,7 +404,7 @@ head 2: {{q3Heads.1.weight}}·{{q3Heads.1.v}} = {{q3Heads.1.output}}`,
       prompt: "Shapes and parameters. (10 marks)",
       parts: [
         {
-          ask: "A model has $d_{\\text{model}}$ = 512 and h = 8 heads. Give $d_k$, assuming $d_k$ = $d_{\\text{model}}$ / h.",
+          ask: "A model has $d_{\\mathrm{model}}$ = 512 and h = 8 heads. Give $d_k$, assuming $d_k$ = $d_{\\mathrm{model}}$ / h.",
           marks: 2,
           answer: "$d_k$ = 512 / 8 = 64.",
           check: { label: "Size of each key vector", expectedKey: "dk" },
@@ -412,7 +426,7 @@ head 2: {{q3Heads.1.weight}}·{{q3Heads.1.v}} = {{q3Heads.1.output}}`,
       prompt: "One token with matrices and an output matrix. (10 marks)",
       parts: [
         {
-          ask: "One token x = {{m.woneX}} ($d_{\\text{model}}$ = 2), two heads with $d_k$ = $d_v$ = 1. Head 1: $W_Q$ = {{m.woneHead0Wq}}, $W_K$ = {{m.woneHead0Wk}}, $W_V$ = {{m.woneHead0Wv}}. Head 2: $W_Q$ = {{m.woneHead1Wq}}, $W_K$ = {{m.woneHead1Wk}}, $W_V$ = {{m.woneHead1Wv}}. Give the output of each head.",
+          ask: "One token x = {{m.woneX}} ($d_{\\mathrm{model}}$ = 2), two heads with $d_k$ = $d_v$ = 1. Head 1: $W_Q$ = {{m.woneHead0Wq}}, $W_K$ = {{m.woneHead0Wk}}, $W_V$ = {{m.woneHead0Wv}}. Head 2: $W_Q$ = {{m.woneHead1Wq}}, $W_K$ = {{m.woneHead1Wk}}, $W_V$ = {{m.woneHead1Wv}}. Give the output of each head.",
           marks: 3,
           answer: "1 mark: one token, so each softmax is over one score and the weight is 1. 1 mark: head 1 value = x · $W_V$ = {{f.wone.heads.0.output}}. 1 mark: head 2 value = {{f.wone.heads.1.output}}, so the head outputs are {{f.wone.heads.0.output}} and {{f.wone.heads.1.output}}.",
           check: { label: "Output of head 1, then of head 2 (2 numbers)", expectedKey: "woneOutputs", steps: ["With one token the weight is 1, so each head returns its own value x · $W_V$."] },
@@ -426,7 +440,7 @@ head 2: {{q3Heads.1.weight}}·{{q3Heads.1.v}} = {{q3Heads.1.output}}`,
         {
           ask: "State the shape of the concatenated row and of $W_O$, and say why the product is defined.",
           marks: 3,
-          answer: "1 mark: the concatenated row is 1 by 2 (h · $d_v$ = 2 · 1). 1 mark: $W_O$ is 2 by 2, (h · $d_v$) by $d_{\\text{model}}$. 1 mark: the inner sizes match (2 and 2), and the result is 1 by $d_{\\text{model}}$.",
+          answer: "1 mark: the concatenated row is 1 by 2 (h · $d_v$ = 2 · 1). 1 mark: $W_O$ is 2 by 2, (h · $d_v$) by $d_{\\mathrm{model}}$. 1 mark: the inner sizes match (2 and 2), and the result is 1 by $d_{\\mathrm{model}}$.",
         },
       ],
     },
@@ -434,7 +448,7 @@ head 2: {{q3Heads.1.weight}}·{{q3Heads.1.v}} = {{q3Heads.1.output}}`,
       prompt: "Two tokens with matrices and an output matrix. (10 marks)",
       parts: [
         {
-          ask: "X = {{m.woX}} (two tokens, $d_{\\text{model}}$ = 2). Two heads with $d_k$ = 1. Head 1: $W_Q$ = {{m.woHead0Wq}}, $W_K$ = {{m.woHead0Wk}}, $W_V$ = {{m.woHead0Wv}}. Token 2 is the query. Give the scores and the weights of head 1.",
+          ask: "X = {{m.woX}} (two tokens, $d_{\\mathrm{model}}$ = 2). Two heads with $d_k$ = 1. Head 1: $W_Q$ = {{m.woHead0Wq}}, $W_K$ = {{m.woHead0Wk}}, $W_V$ = {{m.woHead0Wv}}. Token 2 is the query. Give the scores and the weights of head 1.",
           marks: 3,
           answer: "1 mark: q = [0, 1] · $W_Q$ = {{f.wo.heads.0.q}}. 1 mark: keys {{m.woHead0K}}, so the scores are [{{f.wo.heads.0.scores.0}}, {{f.wo.heads.0.scores.1}}] (no scaling since $d_k$ = 1). 1 mark: softmax gives [{{f.wo.heads.0.weights.0}}, {{f.wo.heads.0.weights.1}}].",
           check: { label: "Head 1: scores, then weights (4 numbers)", expectedKey: "woHead1Scores", steps: ["The scores are q times each key; softmax turns the two scores into weights."] },
@@ -481,7 +495,7 @@ head 2: {{q3Heads.1.weight}}·{{q3Heads.1.v}} = {{q3Heads.1.output}}`,
         name: "Why several heads",
         marks: 3,
         answer:
-          "One head makes one softmax, so each token gets a single blend of values and one attention pattern. Separate projections let each head compare tokens in a different subspace, for example syntax in one head and meaning in another, and the concatenation keeps them all. With $d_k$ = $d_{\\text{model}}$ / h the parameters and FLOPs match one full-width head (score memory grows with h), but the model can represent more relations at once. $W_O$ lets later layers combine them.",
+          "One head makes one softmax, so each token gets a single blend of values and one attention pattern. Separate projections let each head compare tokens in a different subspace, for example syntax in one head and meaning in another, and the concatenation keeps them all. With $d_k$ = $d_{\\mathrm{model}}$ / h the parameters and FLOPs match one full-width head (score memory grows with h), but the model can represent more relations at once. $W_O$ lets later layers combine them.",
         earn: "1 mark for one head giving one pattern. 1 mark for different subspaces and relations. 1 mark for the same parameters and FLOPs with more representational power.",
       },
       {

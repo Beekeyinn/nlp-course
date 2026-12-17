@@ -59,6 +59,14 @@ export const subject = {
         "Wiegreffe and Pinter (2019) replied that the answer depends on what we mean by explanation.",
         "Practical view: attention is a clue to inspect, not proof of a reason.",
       ],
+      formula: T`z=\sum_j a_j\,v_j`,
+      inWords: "the output adds each value row times its weight, so quite different weights can add up to the same output.",
+      symbols: [
+        { sym: "$z$", means: "the output of one attention step, a vector" },
+        { sym: "$a_j$", means: "the attention weight on value row j" },
+        { sym: "$v_j$", means: "value row j, a vector" },
+        { sym: "$j$", means: "one value row; the sum runs over every row" },
+      ],
       pitfalls: [
         { lead: "A bright word is not always the cause.", text: "Attention shows where weight went. Deleting that word may change nothing, so test it before you say it caused the answer." },
       ],
@@ -305,6 +313,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A model labels the review “{{sentence.text}}” as {{sentence.prediction}} with probability {{n.del.full}}. An explainer names “{{top}}” as the top word. Removing it gives {{n.del.withoutTop}}, and keeping only it gives {{n.del.onlyTop}}. Find the comprehensiveness and the sufficiency of “{{top}}”, and say whether the rationale is faithful. Further part: two attention weightings that give one output.`,
     steps: [
       {
         label: "Start from the review and its prediction",
@@ -321,36 +330,46 @@ top word: {{top}}`,
       {
         label: "Remove the word and run the model again",
         calc: T`text: {{t.without}}
-P(negative) = {{n.del.withoutTop}}`,
+P(negative) = {{n.del.withoutTop}} (given)`,
         why: "If the model needed the word, the probability of the original class should fall.",
       },
       {
         label: "Comprehensiveness: the drop when the word is removed",
+        formula: T`\text{comprehensiveness}=
+p(x)-p(x\ \text{without}\ r)`,
+        inWords: "the probability on the full text minus the probability after the named word is removed.",
         calc: T`{{n.del.full}} - {{n.del.withoutTop}} = {{n.deletion.comprehensiveness}}`,
         why: "A large drop means the model relied on the word.",
       },
       {
         label: "Keep only the word and run the model again",
         calc: T`text: {{top}}
-P(negative) = {{n.del.onlyTop}}`,
+P(negative) = {{n.del.onlyTop}} (given)`,
         why: "If the word is the reason, it should carry most of the prediction on its own.",
       },
       {
         label: "Sufficiency: the drop when only the word is kept",
+        formula: T`\text{sufficiency}=p(x)-p(r)`,
+        inWords: "the probability on the full text minus the probability when only the named word is kept.",
         calc: T`{{n.del.full}} - {{n.del.onlyTop}} = {{n.deletion.sufficiency}}`,
         why: "A small drop means the word alone nearly gives the prediction.",
       },
       {
         label: "Read the two numbers together",
         calc: T`comprehensiveness = {{n.deletion.comprehensiveness}}
-sufficiency = {{n.deletion.sufficiency}}`,
+sufficiency = {{n.deletion.sufficiency}}
+high drop on removal, low drop when kept alone: the rationale is faithful`,
         why: "A faithful rationale has a high comprehensiveness and a low sufficiency. One number alone is not enough to say so.",
       },
       {
+        ask: T`Part 2: from the value rows and the two weightings listed in this step, find the output under each weighting.`,
         label: "Show that attention weights can differ and give one output",
+        formula: T`z=\sum_j a_j\,v_j`,
+        inWords: "multiply each value row by its weight and add the rows; do it once for each weighting.",
         calc: T`value rows: A = {{t.att.a}}, B = {{t.att.b}}, D = {{t.att.d}}
-weights {{t.att.w1}} on A, B, D: output {{t.att.out1}}
-weights {{t.att.w2}} on A, B, D: output {{t.att.out2}}`,
+weightings: {{t.att.w1}} and {{t.att.w2}}
+weights {{t.att.w1}}: {{n.att.w1.0}}·{{t.att.a}} + {{n.att.w1.1}}·{{t.att.b}} + {{n.att.w1.2}}·{{t.att.d}} = {{t.att.out1}}
+weights {{t.att.w2}}: {{n.att.w2.0}}·{{t.att.a}} + {{n.att.w2.1}}·{{t.att.b}} + {{n.att.w2.2}}·{{t.att.d}} = {{t.att.out2}}`,
         why: "Very different weights give the same output, so a bright cell shows where weight went and not what caused the answer. That is why the deletion test is needed.",
       },
     ],

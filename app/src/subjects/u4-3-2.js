@@ -13,6 +13,9 @@ const ALT_ROW = 1;
 // Worked example and figures start on the middle token.
 const ASK = 1;
 
+// One matrix as text, entries as given: [[1, 0], [0, 1]].
+const mat = (M) => `[${M.map((r) => `[${r.join(", ")}]`).join(", ")}]`;
+
 export function bind(subject) {
   const ex = subject.data.examples;
   const c = c432(ex);
@@ -120,5 +123,5 @@ export function bind(subject) {
   const optionKeys = Object.keys(keyed);
   const options = Object.values(keyed);
 
-  return { values: { ...raw, f: fmtTree(raw, { plainIntegers: false }), m: { lmProbs: `[${lm.probs.map((p) => fmt(p)).join(", ")}]` } }, compute: { input: { scores: [...ALT.scores], dk: ALT.dk }, options, optionKeys, labels: { scores: "scores", dk: "key size" } } };
+  return { values: { ...raw, f: fmtTree(raw, { plainIntegers: false }), m: { lmProbs: `[${lm.probs.map((p) => fmt(p)).join(", ")}]`, Q: mat(tri.Q), V: mat(tri.V) } }, compute: { input: { scores: [...ALT.scores], dk: ALT.dk }, options, optionKeys, labels: { scores: "scores", dk: "key size" } } };
 }

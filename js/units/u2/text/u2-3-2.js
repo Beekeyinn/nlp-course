@@ -57,7 +57,8 @@ export const subject = {
         "Frequent everywhere gives 0 because IDF is 0.",
         "Rare but absent from this document also gives 0 because TF is 0.",
       ],
-      formula: T`\mathrm{TF\text{-}IDF}(t,d)=\mathrm{TF}(t,d)\times\mathrm{IDF}(t)`,
+      formula: T`\mathrm{TF\text{-}IDF}(t,d)
+=\mathrm{TF}(t,d)\times\mathrm{IDF}(t)`,
       inWords: "how often here, times how unusual across all documents.",
       symbols: [
         { sym: "$\\mathrm{TF\\text{-}IDF}(t,d)$", means: "weight of word t in document d, high when frequent here but rare elsewhere" },
@@ -121,6 +122,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A collection has $N$ = {{N}} documents: Doc 1 “{{docs.0}}”, Doc 2 “{{docs.1}}” and Doc 3 “{{docs.2}}”. Find the TF, the IDF and the TF-IDF of NLP in Doc 1 to four decimals. Use $\log_{10}$, divide the count by the words of that document, and take the log of $N$ over $\mathrm{DF}$. Further parts follow.`,
     steps: [
       {
         label: "Take the document and the word",
@@ -131,6 +133,8 @@ The collection has $N$ = {{N}} documents`,
       },
       {
         label: "Work out TF",
+        formula: T`\mathrm{TF}(t,d)=\dfrac{\text{count of }t\text{ in }d}{\text{words in }d}`,
+        inWords: "divide how often the word occurs in this document by the number of words the document has.",
         calc: T`$\mathrm{TF}$ = {{nlp.count}} / {{nlp.len}} = {{f.nlp.tf}}`,
         why: "TF is the share of this document's words that the word makes up.",
       },
@@ -141,20 +145,30 @@ The collection has $N$ = {{N}} documents`,
       },
       {
         label: "Work out IDF",
+        formula: T`\mathrm{IDF}(t)=\log_{10}\dfrac{N}{\mathrm{DF}(t)}`,
+        inWords: "divide the number of documents by the number that contain the word, then take the base-ten log.",
         calc: T`$\mathrm{IDF}$ = $\log_{10}$ ({{N}} / {{nlp.df}}) = {{f.nlp.idf}}`,
         why: "The fewer documents contain the word, the larger its IDF.",
       },
       {
         label: "Multiply the two",
+        formula: T`\mathrm{TF\text{-}IDF}(t,d)
+=\mathrm{TF}(t,d)\times\mathrm{IDF}(t)`,
+        inWords: "multiply the word's share of this document by how rare the word is across the collection.",
         calc: T`$\mathrm{TF\text{-}IDF}$ = {{f.nlp.tf}} × {{f.nlp.idf}} = {{f.nlp.w}}`,
         why: "The product is high only when the word is common here and rare elsewhere.",
       },
       {
+        ask: "Part 2: find the TF, the IDF and the TF-IDF of AI in Doc 3.",
         label: "Repeat for AI in Doc 3",
-        calc: T`$\mathrm{TF}$ = {{ai3.count}} / {{ai3.len}} = {{f.ai3.tf}}
-$\mathrm{DF}$ = {{ai3.df}}, so $\mathrm{IDF}$ = $\log_{10}$ ({{N}} / {{ai3.df}}) = {{f.ai3.idf}}
+        formula: T`\mathrm{TF}(t,d)=\dfrac{\text{count of }t\text{ in }d}{\text{words in }d}\qquad\mathrm{IDF}(t)=\log_{10}\dfrac{N}{\mathrm{DF}(t)}\qquad\mathrm{TF\text{-}IDF}=\mathrm{TF}\times\mathrm{IDF}`,
+        inWords: "the same three moves for a new word and document: its share of the document, its rarity, then the product.",
+        calc: T`Doc 3 = {{docs.2}}, which has {{ai3.len}} words; AI occurs {{ai3.count}} time in it
+$\mathrm{TF}$ = {{ai3.count}} / {{ai3.len}} = {{f.ai3.tf}}
+AI is in {{ai3.df}} of {{N}} documents, so $\mathrm{DF}$ = {{ai3.df}}
+$\mathrm{IDF}$ = $\log_{10}$ ({{N}} / {{ai3.df}}) = {{f.ai3.idf}}
 $\mathrm{TF\text{-}IDF}$ = {{f.ai3.tf}} × {{f.ai3.idf}} = {{f.ai3.w}}`,
-        why: "AI is in more documents than NLP, so its IDF and its score are smaller.",
+        why: "AI is in more documents than NLP, so its IDF and its score are smaller, though its TF is the same.",
       },
     ],
   },

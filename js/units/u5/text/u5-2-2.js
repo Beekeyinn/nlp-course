@@ -24,8 +24,19 @@ export const subject = {
         "Each factor conditions on all earlier words, so one network handles any text length.",
         "Training and generation both use this same quantity.",
       ],
-      formula: T`P(x_1,\dots,x_T)=\prod_{t=1}^{T}P(x_t\mid x_1,\dots,x_{t-1})`,
-      inWords: "the chance of a whole sentence is the product of the chance of each word given the words before it.",
+      formula: T`P(x_1,\dots,x_T)=\prod_{t=1}^{T}P(x_t\mid x_1,\dots,x_{t-1})
+p_t=P(x_t\mid x_{<t})`,
+      inWords: "the chance of a whole sentence is the product of the chance of each word given the words before it. Each factor is $p_t$.",
+      symbols: [
+        { sym: "$P$", means: "probability of a word or of a whole text" },
+        { sym: "$x_1,\\dots,x_T$", means: "the words of the text, in order" },
+        { sym: "$x_t$", means: "the word at position t" },
+        { sym: "$x_{<t}$", means: "all the words before position t" },
+        { sym: "$t$", means: "position of a word, counted from the start" },
+        { sym: "$T$", means: "number of words in the text" },
+        { sym: "$p_t$", means: "chance of the word at position t given the words before it, $P(x_t\\mid x_{<t})$" },
+        { sym: "$\\prod$", means: "multiply the terms for t from 1 to T" },
+      ],
       figure: "Words The peptide is active in a row, each carrying a probability badge, multiplied left to right into a single product.",
     },
     {
@@ -33,12 +44,20 @@ export const subject = {
       points: [
         "The whole training text is known, so the model predicts every next token in parallel under the causal mask.",
         "In an illustrative distribution, create has probability 62% after Generative AI can.",
-        "If the true word is create the loss is −ln 0.62 = 0.4780; if it is analyze (4%), −ln 0.04 = 3.2189.",
+        "If the true word is create the loss is -ln 0.62 = 0.4780; if it is analyze (4%), -ln 0.04 = 3.2189.",
       ],
-      formula: T`\mathcal{L}=-\ln p(x_t^{\text{true}}\mid x_{<t})`,
-      inWords: "the loss is large when the model gave the true next word a small probability.",
+      formula: T`\mathcal{L}=-\ln p(x_t^{\text{true}}\mid x_{<t})
+\mathcal{L}_t=-\ln p\quad\text{at position }t`,
+      inWords: "the loss is large when the model gave the true next word a small probability. The same loss at position t is $\\mathcal{L}_t$.",
+      symbols: [
+        { sym: "$\\mathcal{L}$", means: "loss of one true next word" },
+        { sym: "$\\mathcal{L}_t$", means: "loss of the word at position t" },
+        { sym: "$p$", means: "probability the model gave the true next word" },
+        { sym: "$x_t^{\\text{true} }$", means: "the true word at position t" },
+        { sym: "$\\ln$", means: "natural logarithm" },
+      ],
       pitfalls: [
-        { lead: "The loss is −ln p of the true word.", text: "A probability of 0.62 gives loss 0.4780; 0.04 gives 3.2189. Do not use the raw probability as the loss." },
+        { lead: "The loss is -ln p of the true word.", text: "A probability of 0.62 gives loss 0.4780; 0.04 gives 3.2189. Do not use the raw probability as the loss." },
       ],
       figure: "Bar chart for the five candidate words with the true word outlined; its bar height sets the size of a red loss bar beside it.",
     },
@@ -49,6 +68,12 @@ export const subject = {
         "Pick one token by sampling, append it and repeat.",
         "Each step reruns the forward pass, so generation is sequential.",
         "A KV cache stores earlier keys and values to avoid recomputing them.",
+      ],
+      formula: T`x_t=\arg\max_{w}P(w\mid x_{<t})`,
+      inWords: "greedy choice: take the word with the highest next-word probability and append it. Sampling draws from the same probabilities instead.",
+      symbols: [
+        { sym: "$w$", means: "any word of the vocabulary" },
+        { sym: "$\\arg\\max_w$", means: "the word w that gives the largest value" },
       ],
       pitfalls: [
         { lead: "Training is parallel, generation is not.", text: "Teacher forcing predicts all positions at once; generation must produce one token at a time. That is why long answers cost time." },
@@ -61,6 +86,15 @@ export const subject = {
         "The formula on this page counts 123.5 million parameters for GPT-2 small. Its model card lists about 124 million.",
         "GPT-3 (2020) has 175 billion.",
         "A large causal model can perform new tasks from a prompt alone, with examples or none; that behaviour is the basis of Unit 6.",
+      ],
+      formula: T`N=n_{\mathrm{layers}}\,(4d^{2}+2d\,d_{\mathrm{ff} })+V\,d`,
+      inWords: "each layer holds four attention matrices and two feed-forward matrices; add one token table of one row per word.",
+      symbols: [
+        { sym: "$N$", means: "number of weights counted" },
+        { sym: "$n_{\\mathrm{layers} }$", means: "number of decoder layers" },
+        { sym: "$d$", means: "width of each token vector" },
+        { sym: "$d_{\\mathrm{ff} }$", means: "width of the hidden feed-forward layer" },
+        { sym: "$V$", means: "number of words in the vocabulary" },
       ],
       figure: "Size ladder: GPT-2 small, GPT-3 as bubbles on a log axis; a prompt box beside GPT-3 labelled no weight update.",
     },
@@ -94,9 +128,12 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A toy word-pair table gives the next-word chances {{f.chain.0.p}}, {{f.chain.1.p}}, {{f.chain.2.p}} and {{f.chain.3.p}} for the text “{{chainSentence}}”, the first word coming after the start. Find the probability of the whole text, then the loss $-\ln p$ of each word, their sum and their mean. Give four decimals. Multiply and add the printed four-decimal values, and say how the unrounded values differ.`,
     steps: [
       {
         label: "Write the text as next-word steps",
+        formula: T`P(x_1,\dots,x_T)=\prod_{t=1}^{T}P(x_t\mid x_{<t})`,
+        inWords: "split the chance of the whole text into one factor per word, each given the words before it.",
         calc: T`Words: {{chainSentence}}
 P({{chain.0.word}} | start) · P({{chain.1.word}} | {{chain.0.word}}) · P({{chain.2.word}} | {{chain.1.word}}) · P({{chain.3.word}} | {{chain.2.word}})`,
         why: "The chain rule gives one next-word step per word. The probabilities here come from a toy table of word-pair counts, not from a trained network.",
@@ -111,44 +148,63 @@ P({{chain.3.word}} | {{chain.2.word}}) = {{f.chain.3.p}}`,
       },
       {
         label: "Multiply for the probability of the whole text",
+        formula: T`P=\prod_{t=1}^{T}p_t`,
+        inWords: "multiply the next-word chances of all the words to get the chance of the whole text.",
         calc: T`{{f.chain.0.p}} · {{f.chain.1.p}} · {{f.chain.2.p}} · {{f.chain.3.p}} = {{f.chainProduct}}`,
-        why: "The chance of the whole text is the product of the next-word chances. The four factors above are rounded to four decimals before multiplying, so unrounded factors can change the last digit.",
+        why: "Trap: the four factors above are rounded to four decimals before multiplying, so unrounded factors can change the last digit: they give {{f.chainProductExact}}, against {{f.chainProduct}} by hand.",
       },
       {
         label: "Teacher forcing: the loss of each word",
-        calc: T`$-\ln$ {{f.chain.0.p}} = {{f.chain.0.loss}}
-$-\ln$ {{f.chain.1.p}} = {{f.chain.1.loss}}
-$-\ln$ {{f.chain.2.p}} = {{f.chain.2.loss}}
-$-\ln$ {{f.chain.3.p}} = {{f.chain.3.loss}}
+        formula: T`\mathcal{L}_t=-\ln p_t
+\text{mean}=\dfrac1T\sum_{t=1}^{T}\mathcal{L}_t`,
+        inWords: "each word costs minus the natural log of its probability; the mean divides the total by the number of words.",
+        calc: T`{{chain.0.word}}: $-\ln$ {{f.chain.0.p}} = {{f.chain.0.loss}}
+{{chain.1.word}}: $-\ln$ {{f.chain.1.p}} = {{f.chain.1.loss}}
+{{chain.2.word}}: $-\ln$ {{f.chain.2.p}} = {{f.chain.2.loss}}
+{{chain.3.word}}: $-\ln$ {{f.chain.3.p}} = {{f.chain.3.loss}}
 Sum = {{f.chainLossSum}}, mean over {{chainCount}} words = {{f.chainLossMean}}`,
-        why: "The causal mask hides later words, so all four words are scored in one pass with the true earlier words given. The four losses add to minus the log of the product, up to rounding: the printed product {{f.chainProduct}} is itself rounded, and minus the log of it is {{f.chainProductLoss}}, against the sum {{f.chainLossSum}}.",
+        why: "The causal mask hides later words, so all four words are scored in one pass with the true earlier words given. The four losses add to minus the log of the product, up to rounding: the printed product {{f.chainProduct}} is itself rounded, and minus the log of it is {{f.chainProductLoss}}, against the sum {{f.chainLossSum}}. Unrounded chances give a sum of {{f.chainLossSumExact}}.",
       },
       {
+        ask: T`After {{next.context}}, the distribution gives create {{f.p.create}} and analyze {{f.p.analyze}}. Find the loss if each one is the true next word.`,
         label: "Score a word from the illustrative distribution",
+        formula: T`\mathcal{L}=-\ln p`,
+        inWords: "the loss of the true word is minus the natural log of the probability the model gave it.",
         calc: T`After {{next.context}}, create has probability {{f.p.create}}: $-\ln$ {{f.p.create}} = {{f.loss.create}}
 analyze has probability {{f.p.analyze}}: $-\ln$ {{f.p.analyze}} = {{f.loss.analyze}}`,
-        why: "A true word that got a small probability costs more. These probabilities are illustrative, not the output of a trained model.",
+        why: "Trap: only the probability of the true word enters the loss; the other candidates do not. These probabilities are illustrative, not the output of a trained model.",
       },
       {
+        ask: T`With the toy table, start from the word “{{greedy.0.from}}”, pick the top word {{greedyN}} times, each after the last word, and write the text.`,
         label: "Generate: pick the top word, append it, repeat",
-        calc: T`after {{greedy.0.from}}: top word {{greedy.0.word}}, {{f.greedy.0.p}}
-after {{greedy.1.from}}: top word {{greedy.1.word}}, {{f.greedy.1.p}}
-after {{greedy.2.from}}: top word {{greedy.2.word}}, {{f.greedy.2.p}}
-after {{greedy.3.from}}: top word {{greedy.3.word}}, {{f.greedy.3.p}}
+        formula: T`x_t=\arg\max_{w}P(w\mid x_{t-1})`,
+        inWords: "take the word with the highest chance after the last word and append it. This toy reads only the last word.",
+        calc: T`after {{greedy.0.from}}: {{greedy.0.word}} {{f.greedy.0.p}} (top), then {{greedy.0.second.word}} {{f.greedy.0.second.p}}
+after {{greedy.1.from}}: {{greedy.1.word}} {{f.greedy.1.p}} (top), then {{greedy.1.second.word}} {{f.greedy.1.second.p}}
+after {{greedy.2.from}}: {{greedy.2.word}} {{f.greedy.2.p}} (top), then {{greedy.2.second.word}} {{f.greedy.2.second.p}}
+after {{greedy.3.from}}: {{greedy.3.word}} {{f.greedy.3.p}} (top), then {{greedy.3.second.word}} {{f.greedy.3.second.p}}
 Text so far: {{greedySentence}}`,
         why: "This toy looks only at the last word, so {{greedyEnd}} is followed by {{greedyNext}} again and the run repeats.",
       },
       {
+        ask: T`Count the weights of GPT-2 small: {{gpt2.layers}} layers, width {{gpt2.dModel}}, feed-forward width {{gpt2.dff}}, vocabulary {{c.gpt2Vocab}}. Ignore biases, norms and positions.`,
         label: "Count the parameters of GPT-2 small",
-        calc: T`Attention per layer: 4 · {{gpt2.dModel}} · {{gpt2.dModel}} = {{c.gpt2Attn}}
+        formula: T`\text{attention}=4\,d^{2}
+\text{feed-forward}=2\,d\,d_{\mathrm{ff} }
+N=n_{\mathrm{layers}}\,(4d^{2}+2d\,d_{\mathrm{ff} })
+{}+V\,d`,
+        inWords: "four width-by-width matrices for attention, two width-by-feed-forward-width matrices for the feed-forward layer, times the layers, plus one token table.",
+        calc: T`$d$ = {{gpt2.dModel}}, $d_{\mathrm{ff} }$ = {{gpt2.dff}}, $n_{\mathrm{layers} }$ = {{gpt2.layers}}, $V$ = {{c.gpt2Vocab}}
+Attention per layer: 4 · {{gpt2.dModel}} · {{gpt2.dModel}} = {{c.gpt2Attn}}
 Feed-forward per layer: 2 · {{gpt2.dModel}} · {{gpt2.dff}} = {{c.gpt2Ff}}
 Per layer: {{c.gpt2Attn}} + {{c.gpt2Ff}} = {{c.gpt2PerLayer}}
 {{gpt2.layers}} layers: {{gpt2.layers}} · {{c.gpt2PerLayer}} = {{c.gpt2Body}}
 Token table: {{c.gpt2Vocab}} · {{gpt2.dModel}} = {{c.gpt2Emb}}
 Total: {{c.gpt2Body}} + {{c.gpt2Emb}} = {{c.gpt2Total}}`,
-        why: "Attention holds four square matrices, the feed-forward layer two wide ones, and the token table one row per word. Biases, norm weights and positions are left out.",
+        why: "Trap: each matrix counts rows times columns. Biases, norm weights and positions are left out, so the total sits a little below the model card.",
       },
       {
+        ask: T`Compare the count with the model card figure for GPT-2 small, about {{s.gpt2PubM}} million.`,
         label: "Set it beside the model card figure",
         calc: T`Counted by the formula: {{c.gpt2Total}}
 Listed on the model card for GPT-2 small: about {{s.gpt2PubM}} million`,

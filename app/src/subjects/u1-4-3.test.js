@@ -10,7 +10,7 @@ import { subject } from "../../../js/units/u1/text/u1-4-3.js";
 import { EXAM_REF, RAW_TEX, SLIDE_REF, refHits } from "../../../tests/lib/patterns.js";
 import { validateLegacy, validateSubject } from "../../../tests/content/validate.js";
 import { bind } from "./u1-4-3.js";
-import { texts, strLeaves } from "../test/subjectContract.js";
+import { texts, strLeaves, symbolCount } from "../test/subjectContract.js";
 
 // Independent reference: stream and word lists typed here, not imported from the bind module.
 const STREAM_REF = [
@@ -274,8 +274,8 @@ describe("content: check, fill, wording", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    // 3 inline $...$ in workItOut (precision, recall, coverage) + 1 trainer tex. Writer said "4 segments" plus tex: off by one.
-    expect(maths).toBe(4);
+    // 3 inline $...$ in workItOut (P, R, C) + 1 trainer tex + 1 Theory formula + 3 step formulas + the Theory symbols.
+    expect(maths).toBe(8 + symbolCount(subject));
   });
 
   it("the step calc strings fill to the bound values (precision 0.5000 and recall 1.0000 appear)", () => {

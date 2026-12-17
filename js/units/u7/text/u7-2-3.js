@@ -13,15 +13,25 @@ export const subject = {
         "In UTF-8 each Devanagari code point costs 3 bytes and a space 1; this is a property of UTF-8, not of the language.",
         "A byte-level tokenizer must first merge those bytes back.",
       ],
-      formula: T`\text{fertility}=\dfrac{\#\text{tokens}}{\#\text{words}},\qquad \text{bytes}=3\times\#\text{Devanagari code points}`,
-      inWords: "the average number of tokens per word; a language costs more when its text has a higher fertility.",
+      formula: T`\text{fertility}=\dfrac{\#\text{tokens}}{\#\text{words}},\qquad \text{bytes}=3\times\#\text{code points}\qquad s=w-1\qquad c=\sum_i c_i\qquad g=\sum_i g_i\qquad B=3\,c+s\qquad F=\dfrac{t}{w}`,
+      inWords: "the average number of tokens per word; a language costs more when its text has a higher fertility. The lines after the first two use letters and add the spaces.",
       symbols: [
         { sym: "$\\text{fertility}$", means: "the average number of tokens the tokenizer spends on one word" },
         { sym: "$\\#\\text{tokens}$", means: "how many tokens the tokenizer produces for the whole text" },
         { sym: "$\\#\\text{words}$", means: "how many words the same text has, counted by splitting on spaces" },
         { sym: "$\\text{bytes}$", means: "the UTF-8 size of the Devanagari letters and signs only; spaces are extra, one byte each" },
         { sym: "$3$", means: "the bytes UTF-8 spends on one Devanagari code point" },
-        { sym: "$\\#\\text{Devanagari code points}$", means: "how many Devanagari letters and signs the text holds, spaces not counted" },
+        { sym: "$\\#\\text{code points}$", means: "how many Devanagari letters and signs the text holds, spaces not counted" },
+        { sym: "$w$", means: "the number of words in the sentence" },
+        { sym: "$s$", means: "the number of spaces between the words: one fewer than the words" },
+        { sym: "$c_i$", means: "the code points of word i, spaces not counted" },
+        { sym: "$g_i$", means: "the grapheme clusters of word i" },
+        { sym: "$\\sum_i$", means: "add the terms over every word i" },
+        { sym: "$c$", means: "the code points of all the letters of the sentence, spaces not counted" },
+        { sym: "$g$", means: "the grapheme clusters of all the letters of the sentence, spaces not counted" },
+        { sym: "$B$", means: "the UTF-8 bytes of the whole sentence, spaces included" },
+        { sym: "$t$", means: "the number of tokens the tokenizer produces for the sentence" },
+        { sym: "$F$", means: "fertility: tokens per word" },
       ],
       figure: "Nepali word नेपाल split into code-point cards grouped by grapheme cluster, each card showing its UTF-8 bytes.",
     },
@@ -85,6 +95,14 @@ export const subject = {
         "Splitting on spaces gives separate word types for each form, so a word-level vocabulary grows and many forms are rare.",
         "Subword or morphological splitting keeps नेपाल plus a suffix, sharing statistics across the forms.",
       ],
+      formula: T`V_{\mathrm{word}}=m\,(k+1)\qquad V_{\mathrm{sub}}=m+k`,
+      inWords: "a word-level vocabulary holds every stem bare and with each suffix; a subword vocabulary holds each stem and each suffix once.",
+      symbols: [
+        { sym: "$V_{\\mathrm{word}}$", means: "entries a word-level vocabulary needs" },
+        { sym: "$V_{\\mathrm{sub}}$", means: "entries a subword vocabulary needs" },
+        { sym: "$m$", means: "the number of stems" },
+        { sym: "$k$", means: "the number of suffixes; the plus one counts the bare stem" },
+      ],
       figure: "A tree from the stem नेपाल to its suffixed forms नेपालको and नेपालमा; a vocabulary counter shows one entry per form for word-level and one stem plus suffixes for subword.",
     },
     {
@@ -107,15 +125,21 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`Take the sentence "{{s.sentence}}". Count its words, code points, grapheme clusters and UTF-8 bytes. A Devanagari code point takes {{bytesPer}} bytes, and a space is one code point, one cluster and one byte. Three further parts follow.`,
     steps: [
       {
         label: "Split the sentence into words",
+        formula: T`s=w-1`,
+        inWords: "words are separated by single spaces, so there is one space fewer than there are words.",
         calc: T`sentence: {{s.sentence}}
-words: {{s.words}} = {{sent.words}} words`,
+words: {{s.words}} = {{sent.words}} words
+spaces = {{sent.words}} − 1 = {{spaces}}`,
         why: "A word is a run of letters between spaces, so the spaces do not add words.",
       },
       {
         label: "Count the code points",
+        formula: T`c=\sum_i c_i\qquad c+s`,
+        inWords: "add the code points of every word, then one more for each space.",
         calc: T`{{sw.0.text}} = {{sw.0.codePoints}}, {{sw.1.text}} = {{sw.1.codePoints}}, {{sw.2.text}} = {{sw.2.codePoints}}, {{sw.3.text}} = {{sw.3.codePoints}}
 letters and signs: {{sw.0.codePoints}} + {{sw.1.codePoints}} + {{sw.2.codePoints}} + {{sw.3.codePoints}} = {{devCodePoints}}
 plus {{spaces}} spaces = {{sent.codePoints}}`,
@@ -123,38 +147,53 @@ plus {{spaces}} spaces = {{sent.codePoints}}`,
       },
       {
         label: "Count the grapheme clusters",
+        formula: T`g=\sum_i g_i\qquad g+s`,
+        inWords: "add the clusters of every word, then one more for each space.",
         calc: T`{{sw.0.clusters}} + {{sw.1.clusters}} + {{sw.2.clusters}} + {{sw.3.clusters}} = {{devClusters}}
 plus {{spaces}} spaces = {{sent.clusters}}`,
         why: "A vowel sign stays with its consonant and the virama joins two consonants, so a cluster is a letter as a reader sees it.",
       },
       {
         label: "Count the UTF-8 bytes",
+        formula: T`B=3\,c+s`,
+        inWords: "three bytes for each Devanagari code point, plus one byte for each space.",
         calc: T`Devanagari: {{devCodePoints}} × {{bytesPer}} = {{devBytes}}
 bytes = {{devBytes}} + {{spaces}} = {{sent.bytes}}`,
         why: "Each Devanagari code point takes {{bytesPer}} bytes in UTF-8, while a space is ASCII and takes one.",
       },
       {
+        ask: T`Second part: with a byte-level tokenizer trained on English only, find the sentence's tokens and fertility; read the {{enWords}}-word English sentence's tokens from See it.`,
         label: "Tokenize with a tokenizer trained on English only",
+        formula: T`t=B-s`,
+        inWords: "with no Devanagari merge every byte is its own token; the spaces only mark word breaks and are not tokens.",
         calc: T`no learned merge joins Devanagari bytes
 tokens = {{sent.bytes}} − {{spaces}} spaces = {{tok.neEn}}
 English sentence: {{tok.enEn}} tokens`,
-        why: "Spaces cut the text into words and are not tokens, so every byte of every Nepali word stays its own token.",
+        why: "Each Devanagari code point costs {{bytesPer}} tokens here, so this script is expensive for a tokenizer that never saw it.",
       },
       {
         label: "Compute the fertility",
+        formula: T`F=\dfrac{t}{w}`,
+        inWords: "tokens divided by words: how many tokens one word costs on average.",
         calc: T`Nepali: {{tok.neEn}} / {{sent.words}} = {{n.fert.neEn}}
 English: {{tok.enEn}} / {{enWords}} = {{n.fert.enEn}}`,
         why: "Fertility is tokens per word, so the same meaning costs a different number of tokens in each language.",
       },
       {
+        ask: T`Third part: after {{merges.bothMerges}} merges on both languages, read the Nepali token count from See it and find its fertility.`,
         label: "Train on both languages and count again",
+        formula: T`F=\dfrac{t}{w}`,
+        inWords: "the same ratio, with the token count of the tokenizer that has learned Devanagari merges.",
         calc: T`{{merges.bothMerges}} merges: tokens = {{tok.neBoth}}
 Nepali: {{tok.neBoth}} / {{sent.words}} = {{n.fert.neBoth}}`,
         why: "With Devanagari merges learned, whole words become single tokens, so the cost falls.",
       },
       {
+        ask: T`Fourth part: with the stems {{s.stemList}} and the suffixes {{s.suffixList}}, count the entries of a word-level and of a subword vocabulary.`,
         label: "Count the vocabulary with suffixes",
-        calc: T`word-level: {{vocab.stems}} stems, each bare or with one of {{vocab.suffixes}} suffixes = {{vocab.word}}
+        formula: T`V_{\mathrm{word}}=m\,(k+1)\qquad V_{\mathrm{sub}}=m+k`,
+        inWords: "a word-level list holds each stem bare and with each suffix; a subword list holds each stem and each suffix once.",
+        calc: T`word-level: {{vocab.stems}} stems × (1 bare + {{vocab.suffixes}} suffixes) = {{vocab.stems}} × {{vocabForms}} = {{vocab.word}}
 subword: {{vocab.stems}} stems + {{vocab.suffixes}} suffixes = {{vocab.subword}}`,
         why: "A word-level vocabulary needs an entry for every form; a subword one shares the stems and the suffixes.",
       },

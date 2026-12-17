@@ -58,6 +58,24 @@ export const subject = {
         "If 84 of 100 rated answers are helpful, the helpful rate is 0.84.",
         "Break results down by task type, since an average can hide failures on rare or sensitive requests.",
       ],
+      formula: T`r_i=\dfrac{h_i}{N_i}\qquad
+N=\sum_i N_i\qquad
+h=\sum_i h_i\qquad
+R=\dfrac{h}{N}\qquad
+\bar r=\dfrac{1}{m}\sum_i r_i`,
+      inWords: "a type's helpful rate is its helpful answers over its rated answers; pooling adds the counts first, while the mean of the rates gives every type equal weight.",
+      symbols: [
+        { sym: "$i$", means: "one task type, such as routine or sensitive" },
+        { sym: "$N_i$", means: "the number of rated answers of task type i" },
+        { sym: "$h_i$", means: "how many of those answers were rated helpful" },
+        { sym: "$r_i$", means: "the helpful rate of task type i: helpful answers over rated answers" },
+        { sym: "$N$", means: "the number of rated answers over all task types" },
+        { sym: "$h$", means: "the number of helpful answers over all task types" },
+        { sym: "$R$", means: "the overall helpful rate from the pooled counts" },
+        { sym: "$m$", means: "the number of task types" },
+        { sym: "$\\bar r$", means: "the mean of the rates of the task types, each type counting equally" },
+        { sym: "$\\sum$", means: "add up over the task types i" },
+      ],
       figure: "A scoreboard of task success, factuality, refusal and user rating, with a breakdown by task type.",
       pitfalls: [
         { lead: "An average rating hides weak spots.", text: "0.84 helpful overall may hide 0.40 on one sensitive task type. Report by task type." },
@@ -101,35 +119,48 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`Rated answers fall into two task types. Of {{byType.0.total}} routine answers, {{byType.0.helpful}} are helpful; of {{byType.1.total}} sensitive answers, {{byType.1.helpful}} are helpful. Find the helpful rate of each type, the overall rate from the pooled counts and the mean of the two rates, to four decimals. Then say which two rates to report together, and why.`,
     steps: [
       {
         label: "Split the rated answers by task type",
-        calc: T`routine: {{byType.0.total}} answers
-sensitive: {{byType.1.total}} answers
-{{byType.0.total}} + {{byType.1.total}} = {{total}} rated answers`,
+        formula: T`N=\sum_i N_i`,
+        inWords: "add the answers rated in each task type to get all the rated answers.",
+        calc: T`routine: $N_i$ = {{byType.0.total}} answers
+sensitive: $N_i$ = {{byType.1.total}} answers
+$N$ = {{byType.0.total}} + {{byType.1.total}} = {{total}} rated answers`,
         why: "A rate is only meaningful within a group of comparable requests, so the answers are sorted by type first.",
       },
       {
         label: "Count the helpful answers in each type",
-        calc: T`routine: {{byType.0.helpful}} helpful
-sensitive: {{byType.1.helpful}} helpful
-{{byType.0.helpful}} + {{byType.1.helpful}} = {{helpful}} helpful in all`,
+        formula: T`h=\sum_i h_i`,
+        inWords: "add the helpful answers of each task type to get the helpful answers in all.",
+        calc: T`routine: $h_i$ = {{byType.0.helpful}} helpful
+sensitive: $h_i$ = {{byType.1.helpful}} helpful
+$h$ = {{byType.0.helpful}} + {{byType.1.helpful}} = {{helpful}} helpful in all`,
         why: "A rater marks each answer helpful or not. The counts per type add up to the count for the whole set.",
       },
       {
         label: "Find the helpful rate of each type",
-        calc: T`routine: {{byType.0.helpful}} / {{byType.0.total}} = {{n.byType.0.rate}}
-sensitive: {{byType.1.helpful}} / {{byType.1.total}} = {{n.byType.1.rate}}`,
-        why: "The rate is the helpful answers divided by the rated answers of that type.",
+        formula: T`r_i=\dfrac{h_i}{N_i}`,
+        inWords: "divide the helpful answers of one type by the answers rated in that type.",
+        calc: T`routine: $r_i$ = {{byType.0.helpful}} / {{byType.0.total}} = {{n.byType.0.rate}}
+sensitive: $r_i$ = {{byType.1.helpful}} / {{byType.1.total}} = {{n.byType.1.rate}}`,
+        why: "Each rate uses only its own type's counts, so the small sensitive group is not drowned out here.",
       },
       {
         label: "Pool the counts for the overall rate",
-        calc: T`{{helpful}} / {{total}} = {{n.overall}}`,
+        formula: T`R=\dfrac{h}{N}`,
+        inWords: "divide all the helpful answers by all the rated answers, whatever their type.",
+        calc: T`$h$ = {{helpful}}, $N$ = {{total}}
+$R$ = {{helpful}} / {{total}} = {{n.overall}}`,
         why: "Pooling counts every rated answer once. The type with more answers therefore has more say in the overall rate.",
       },
       {
         label: "Compare with the mean of the two rates",
-        calc: T`({{n.byType.0.rate}} + {{n.byType.1.rate}}) / 2 = {{n.meanOfRates}}`,
+        formula: T`\bar r=\dfrac{1}{m}\sum_i r_i`,
+        inWords: "add the rates of the types and divide by how many types there are.",
+        calc: T`$m$ = {{typeCount}} task types
+$\bar r$ = ({{n.byType.0.rate}} + {{n.byType.1.rate}}) / {{typeCount}} = {{n.meanOfRates}}`,
         why: "The mean of the rates gives each type the same weight, whatever its size. It answers a different question from the pooled rate, so do not mix them up.",
       },
       {

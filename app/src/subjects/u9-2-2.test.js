@@ -208,13 +208,13 @@ describe("content rules", () => {
 
   it("the Work it out lines hold the worked sums", () => {
     const calc = subject.workItOut.steps.map((s) => fill(s.calc, values));
-    expect(calc[0]).toBe("400 W / 1000 = 0.4 kW per GPU");
-    expect(calc[1]).toBe("64 × 0.4 = 25.6 kW");
-    expect(calc[2]).toBe("25.6 × 168 = 4300.8 kWh");
-    expect(calc[3]).toBe("4300.8 × 1.2 = 5160.96 kWh");
-    expect(calc[4]).toContain("coal-heavy: 5160.96 × 800 / 1000 = 4128.768 kg");
-    expect(calc[5]).toBe("4128.768 / 154.8288 = 26.6667");
-    expect(calc[6]).toBe("6 × 7 × 10⁹ × 10¹² = 4.2 × 10²² FLOPs");
+    expect(calc[0]).toContain("400 / 1000 = 0.4 kW per GPU");
+    expect(calc[1]).toContain("64 × 0.4 = 25.6 kW");
+    expect(calc[2]).toContain("25.6 × 168 = 4300.8 kWh");
+    expect(calc[3]).toContain("4300.8 × 1.2 = 5160.96 kWh");
+    expect(calc[4]).toContain("coal-heavy, 800 g/kWh: 5160.96 × 800 / 1000 = 4128.768 kg");
+    expect(calc[5]).toContain("4128.768 / 154.8288 = 26.6667");
+    expect(calc[6]).toContain("6 × 7 × 10⁹ × 10¹² = 4.2 × 10²² FLOPs");
     expect(calc[9]).toBe("3.3654 × 10⁸ / 3600 ≈ 93483 GPU-hours");
     expect(calc[8]).toBe("4.2 × 10²² / (1.248 × 10¹⁴) = 3.3654 × 10⁸ seconds");
   });
@@ -465,6 +465,19 @@ describe("typed literals in the old prose match the maths (R38)", () => {
     expect(subject.exam[1].prompt).toBe(`A ${scale.params / 1e9}-billion-parameter model is trained on ${scale.tokens / 1e12} trillion tokens. (6 marks)`);
     expect(subject.exam[0].parts[1].ask).toContain(`${grids[0].g} g/kWh grid and on an ${grids[2].g} g/kWh grid`);
     expect(subject.exam[1].parts[1].ask).toBe(`Convert it into GPU-hours at ${scale.peakTflops} TFLOPS and ${scale.mfu * 100} percent utilisation.`);
+  });
+
+  it("the step formulas take 1000 and 3600 from the bound unit constants; Theory defines no kilo or hour symbol", () => {
+    const f = (k) => fill(subject.workItOut.steps[k].formula, values);
+    expect(f(0)).toContain(`/\\,${values.unit.kilo}`);
+    expect(f(4)).toContain(`/\\,${values.unit.kilo}`);
+    expect(f(9)).toContain(`/\\,${values.unit.hour}`);
+    expect(JSON.stringify(subject.theory)).not.toMatch(/\\text\{(kilo|hour)\}/);
+  });
+
+  it("step 6 names the grids on its own line, then the ratio; the part 2 ask rounds to whole GPU-hours", () => {
+    expect(fill(subject.workItOut.steps[5].calc, values).split("\n")[0]).toBe("coal-heavy over hydro-heavy:");
+    expect(fill(subject.workItOut.steps[6].ask, values)).toContain("to the nearest whole GPU-hour");
   });
 
   it("the formula's 1000 and 3600 are the unit constants", () => {

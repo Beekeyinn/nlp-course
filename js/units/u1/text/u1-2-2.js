@@ -55,6 +55,8 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question:
+      "A corpus lists each word with its count: {{s.corpus}}. Split every word into letters plus an end marker </w> and count the symbols. Weighting pairs by word counts, merge the most frequent pair {{mergeCount}} times; a tie goes to the pair seen first. Give the five top pairs of round one, the merges, the vocabulary size and the pieces of the unseen word {{s.newWord}}.",
     steps: [
       {
         label: "Split every word into symbols",
@@ -62,18 +64,24 @@ export const subject = {
 {{s.words.1}} ×{{wordCounts.1}}: {{s.split.1}}
 {{s.words.2}} ×{{wordCounts.2}}: {{s.split.2}}
 {{s.words.3}} ×{{wordCounts.3}}: {{s.split.3}}
-{{symbolsStart}} symbols in all`,
+{{symbolsStart}} symbols in all
+{{baseSymbols}} different symbols: {{s.baseList}}`,
         why: "Each word becomes its letters plus an end marker, so neighbouring pairs can be counted.",
       },
       {
         label: "Count the neighbouring pairs",
+        formula: T`\sum_{w}n_w\cdot\#(a,b\text{ in }w)`,
+        inWords: "multiply each word's count by how often the pair appears in it, then add over all the words.",
         calc: `{{s.pair.0}} = {{s.words.2}} ×{{wordCounts.2}} + {{s.words.3}} ×{{wordCounts.3}} = {{top.0}}
 {{s.pair.1}} = {{top.1}}   {{s.pair.2}} = {{top.2}}
-{{s.pair.3}} = {{top.3}}   {{s.pair.4}} = {{top.4}}`,
+{{s.pair.3}} = {{top.3}}   {{s.pair.4}} = {{top.4}}
+{{s.pairTie}} = {{pairTie}} as well; {{s.pair.4}} was seen first`,
         why: "A pair counts once for every time its word appears, so it is weighted by the word count.",
       },
       {
         label: "Pick the winner and merge it",
+        formula: T`|V|=|V_0|+\#\text{merges}`,
+        inWords: "the vocabulary starts with the single symbols and gains one new symbol for each merge.",
         calc: `{{tieCount}} pairs tie at {{tieTop}}: {{s.tied}}
 first seen: {{s.merge.0}} → {{s.mergeSymbol.0}}
 {{s.words.2}}: {{s.after1.2}}
@@ -82,6 +90,8 @@ vocabulary {{baseSymbols}} + 1 = {{vocab1}}`,
       },
       {
         label: "Repeat for every merge",
+        formula: T`|V|=|V_0|+\#\text{merges}`,
+        inWords: "the same sum with every merge counted: the starting symbols plus one new symbol per merge.",
         calc: `merges: {{s.mergeList}}
 vocabulary {{baseSymbols}} + {{mergeCount}} = {{vocab}}
 corpus {{symbolsStart}} → {{symbolsEnd}} symbols`,

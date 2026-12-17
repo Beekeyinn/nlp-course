@@ -386,11 +386,11 @@ describe("content rules", () => {
     expect(calc(3)).toContain("TPR B = 12 / (12 + 18) = 0.4");
     expect(calc(3)).toContain("EO = 0.6 - 0.4 = 0.2");
     expect(calc(4)).toContain("FPR B = 4 / (4 + 66) = 0.0571");
-    expect(calc(4)).toContain("equalised odds = larger of 0.2 and 0.1429 = 0.2");
+    expect(calc(4)).toContain("equalised odds = larger in size of 0.2 and 0.1429 = 0.2");
     expect(calc(5)).toContain("PP gap = 0.75 - 0.75 = 0");
     expect(calc(6)).toContain("predictive parity 0: passes");
-    expect(calc(7)).toContain("p = 0.3: 0.4286 × 0.25 × 0.8 = 0.0857");
-    expect(calc(7)).toContain("p = 0.6: 1.5 × 0.25 × 0.8 = 0.3");
+    expect(calc(7)).toContain("$p$ = 0.3: 0.4286 × 0.25 × 0.8 = 0.0857");
+    expect(calc(7)).toContain("$p$ = 0.6: 1.5 × 0.25 × 0.8 = 0.3");
   });
 
   it("the See-it captions fill to the worked story", () => {
@@ -743,5 +743,16 @@ describe("illustrative inputs come from data", () => {
 describe("registry wiring", () => {
   it("u8-3-2 loads, binds and has lazy Intuition and See figures", async () => {
     await expectRegistryWired("u8-3-2");
+  });
+});
+
+describe("Work it out wording fixes", () => {
+  const { values } = bound;
+  const filled = (x) => fill(x, values);
+  it("equalised odds takes the larger gap in size, in the formula, the words and the numbers", () => {
+    const st = subject.workItOut.steps[4];
+    expect(st.formula).toContain("\\max\\big(|\\text{EO}|,\\ |\\text{FPR gap}|\\big)");
+    expect(st.inWords).toContain("larger of the two gaps in size");
+    expect(filled(st.calc)).toContain("larger in size of 0.2 and 0.1429 = 0.2");
   });
 });

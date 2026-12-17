@@ -218,5 +218,14 @@ export function bind(subject) {
     ["attnParams", "ffnParams", "encLayerParams", "decLayerParams", "bigVocab", "tiedSaved"].map((k) => [k, raw[k].toLocaleString("en-US")]),
   );
 
-  return { values: { ...raw, f: fmtTree(raw), c: big }, compute: { input: { x: ALT.x, sub: ALT.sub }, options, optionKeys, labels: { x: "token", sub: "sub-layer output" } } };
+  // Givens of the Work it out question as text: entries as given, so -1 and 0.5 stay as written.
+  const vec = (v) => `[${v.join(", ")}]`;
+  const m = {
+    ln: { x: vec(ln.x), sub: vec(ln.sub) },
+    batch: { r0: vec(batch[0]), r1: vec(batch[1]) },
+    emb: vec(fmtTree(t.embed)),
+    ffn: { x: vec(ffnEx.x[0]), W1: `[${W1.map(vec).join(", ")}]`, b1: vec(b1), W2: `[${W2.map(vec).join(", ")}]`, b2: vec(b2) },
+  };
+
+  return { values: { ...raw, f: fmtTree(raw), c: big, m }, compute: { input: { x: ALT.x, sub: ALT.sub }, options, optionKeys, labels: { x: "token", sub: "sub-layer output" } } };
 }

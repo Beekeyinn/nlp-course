@@ -1,4 +1,6 @@
 // 1.1.1 What NLP is. Plain data, no DOM.
+const T = String.raw;
+
 export const subject = {
   id: "u1-1-1",
   title: "What NLP is",
@@ -26,6 +28,13 @@ export const subject = {
         "Turing proposed his test in 1950; ELIZA (1966) chatted by pattern matching, with no understanding.",
         "Machine translation began in the 1950s, and hand-built grammars and parsers grew through the 1970s.",
         "Rules were easy to read, but every new case needed a new rule.",
+      ],
+      formula: T`g=t_{\text{late}}-t_{\text{early}}`,
+      inWords: "the gap between two landmarks is the later year minus the earlier year.",
+      symbols: [
+        { sym: "$g$", means: "number of years between the two landmarks" },
+        { sym: "$t_{\\text{late}}$", means: "year of the later landmark" },
+        { sym: "$t_{\\text{early}}$", means: "year of the earlier landmark" },
       ],
       pitfalls: [
         {
@@ -119,6 +128,8 @@ export const subject = {
   },
   workItOut: {
     kind: "walk",
+    question:
+      "ELIZA ({{year.eliza}}) matched hand-written patterns and echoed words back: name its era. Then place HMM tagging ({{when.hmm}}), Word2Vec ({{year.word2vec}}) and BERT ({{year.gptbert}}) in their eras, find the years from the Turing test ({{year.turing}}) to ELIZA, and name the ambiguity level of the word {{amb.0.text}} with its two readings.",
     steps: [
       {
         label: "Name the system and its era",
@@ -132,8 +143,10 @@ export const subject = {
       },
       {
         label: "Count the years between two landmarks",
+        formula: T`g=t_{\text{late}}-t_{\text{early}}`,
+        inWords: "the gap between two landmarks is the later year minus the earlier year.",
         calc: "Turing test {{year.turing}} to ELIZA {{year.eliza}}\n{{year.eliza}} − {{year.turing}} = {{gap.turingEliza}} years",
-        why: "Subtract the earlier year from the later one; counting both end years adds one too many.",
+        why: "Counting both end years would add one too many: a gap counts the years between the landmarks, not the landmarks themselves.",
       },
       {
         label: "Name the ambiguity level, then both readings",

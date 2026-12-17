@@ -326,8 +326,8 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    // 5 maths pieces in this subject: the theory formula and four calc lines in workItOut.
-    expect(maths).toBe(5 + symbolCount(subject));
+    // 16 maths pieces in this subject: the two theory formulas, the question, five step formulas and the inline maths of the calc lines.
+    expect(maths).toBe(16 + symbolCount(subject));
   });
 
   it("no filled plain text keeps raw TeX, a lone dollar or a slide or sample-exam reference (RAW_TEX, SLIDE_REF, EXAM_REF)", () => {

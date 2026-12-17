@@ -39,6 +39,10 @@ export function bind(subject) {
   const dot3 = dot(hq, h3);
   const normQ = norm(hq);
   const norm3 = norm(h3);
+  // Doc 2 by hand: four-decimal weights; dot kept, then dot cut to four decimals; both over the printed lengths.
+  const h2 = round4(model.tfidf[1]);
+  const dot2 = dot(hq, h2);
+  const lens2 = round4([norm(hq)])[0] * round4([norm(h2)])[0];
 
   // Counts versus TF-IDF on the two sentences that share the, sat and on.
   const countTokens = d.countDocs.map((t) => tokenize(t));
@@ -74,6 +78,8 @@ export function bind(subject) {
     docsN: d.docs.length,
     queryLen: query.tokens.length,
     queryTf: query.tf[iAi],
+    dfAi: model.df[iAi],
+    dfAmazing: model.df[iAmazing],
     idfAi: model.idf[iAi],
     idfAmazing: model.idf[iAmazing],
     queryRow: q,
@@ -86,6 +92,15 @@ export function bind(subject) {
     dot3,
     normQ,
     norm3,
+    norm3Exact: norm(d3),
+    len3: model.lengths[2],
+    d3Tf: model.tf[2][iAi],
+    dfIs: model.df[iIs],
+    idfIs: model.idf[iIs],
+    d2W: h2[iAi],
+    dot2,
+    cos2Hand: dot2 / lens2,
+    cos2Cut: round4([dot2])[0] / lens2,
     cos3: rank.scores[2],
     scores: rank.scores,
     order: rank.order,
@@ -108,6 +123,11 @@ export function bind(subject) {
     docWordList: d.vocab,
     docNames: d.slideDocs.map((t) => t.join(" ")),
     queryText: d.queries[0],
+    docs: d.docs,
+    // Product of the printed TF and IDF of AI at five decimals: it ends in a 5, so the last printed digit needs a rule.
+    // Same for amazing: 0.5000 x 0.4771 ends in a 5 and rounds up to the exact 0.2386.
+    qAmTie: fmt(Number(fmt(query.tf[iAmazing])) * Number(fmt(model.idf[iAmazing])), 5),
+    qAiTie: fmt(Number(fmt(query.tf[iAi])) * Number(fmt(model.idf[iAi])), 5),
     words: model.vocab.map(shown),
     rank: rank.order.map((i) => `Doc ${i + 1}`).join(", "),
     altWords: altVocab.join(", "),

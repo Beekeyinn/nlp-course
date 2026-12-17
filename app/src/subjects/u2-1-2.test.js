@@ -159,11 +159,12 @@ describe("bind(subject): data and raw values", () => {
     expect(values.pCatMle).toBeCloseTo(0.6, 12);
   });
 
-  it("s holds only strings: the cat sentence, the tokens of ex1 as written and the history word of the compute mistake", () => {
+  it("s holds only strings: the cat sentence, the ex1 text and its tokens as written and the history word of the compute mistake", () => {
     expect(values.s.cdb).toBe(CDB);
+    expect(values.s.ex1Text).toBe("I like NLP I like Python NLP is fun");
     expect(values.s.ex1Tokens).toBe("I, like, NLP, I, like, Python, NLP, is, fun");
     expect(values.s.altPrev).toBe("the");
-    expect(strLeaves(values.s)).toHaveLength(3);
+    expect(strLeaves(values.s)).toHaveLength(4);
   });
 
   it("check 5 why[3] names the history word from a placeholder, not a typed literal", () => {

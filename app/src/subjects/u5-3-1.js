@@ -6,6 +6,7 @@ import { fmtTree } from "./fmt-tree.js";
 // Compute input: not the worked pair. Instruction tokens are masked, response tokens scored.
 const ALT = { promptProbs: [0.2, 0.1], responseProbs: [0.5, 0.25, 0.125] };
 
+const r4 = (x) => Number(x.toFixed(4));
 const mean = (v) => v.reduce((t, x) => t + x, 0) / v.length;
 
 // maskedNll mean is NaN at count 0: never bound, so a mask with no ones throws here.
@@ -65,6 +66,10 @@ export function bind(subject) {
     sumAll: onAll.sum,
     meanAll: onAll.mean,
     sumPrompt: onPrompt.sum,
+    // Hand sums: a student adds the printed (4 dp) losses, so the last digit can differ from the exact sums above.
+    sumRespHand: resp.reduce((t, r) => t + r4(r.loss), 0),
+    sumPromptHand: rows.slice(0, nPrompt).reduce((t, r) => t + r4(r.loss), 0),
+    sumAllHand: rows.reduce((t, r) => t + r4(r.loss), 0), // all printed losses added by hand
     alt,
   };
 
@@ -75,6 +80,8 @@ export function bind(subject) {
     response: words(response.tokens),
     template: tokens.join(" "),
     maskRow: mask.join(" "),
+    maskSum: mask.join(" + "),
+    promptLosses: rows.slice(0, nPrompt).map((r) => `${r.word} ${fmt(r.loss)}`).join(", "),
     maskPairs: rows.map((r) => `${r.word} ${r.mask}`).join(", "),
     promptProbs: withP(rows.slice(0, nPrompt)),
     respProbs: withP(resp),

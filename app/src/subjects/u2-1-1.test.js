@@ -309,7 +309,7 @@ describe("fill and KaTeX over every string", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(6 + symbolCount(subject)); // formula + five calc maths pieces (steps 2, 3, 5 with three)
+    expect(maths).toBe(13 + symbolCount(subject)); // 2 theory formulas, 4 step formulas, 1 in the question, 1 in the part ask and 5 calc maths pieces (steps 2, 3, 5 with three)
   });
 
   it("no raw TeX is left in plain text: the non-maths pieces carry no $, backslash, underscore or caret", () => {

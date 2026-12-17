@@ -47,6 +47,8 @@ export const subject = {
       symbols: [
         { sym: "$\\attn{a}_1, \\attn{a}_2$", means: "attention weights on the first and second token" },
         { sym: "$e$", means: "Euler's number, used to turn scores into positive numbers" },
+        { sym: "$s_i, s_j$", means: "score of key i or key j: the query dotted with that key" },
+        { sym: "$\\k{k}_j$", means: "key vector j, one row of $\\k{K}$" },
       ],
       pitfalls: [
         {
@@ -73,6 +75,8 @@ export const subject = {
         { sym: "$z$", means: "output vector of the attention step" },
         { sym: "$\\attn{a}_1, \\attn{a}_2$", means: "attention weights on the first and second token" },
         { sym: "$\\v{v}_1, \\v{v}_2$", means: "value vectors of the first and second token" },
+        { sym: "$\\v{v}_j$", means: "value vector of token j, one row of $\\v{V}$" },
+        { sym: "$\\sum_j$", means: "add up over the tokens j" },
       ],
       pitfalls: [
         {
@@ -182,6 +186,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`One query meets two keys in one attention step. $\q{Q}$ = {{m.q1.Q}}, $\k{K}$ = {{m.q1.K}}, $\v{V}$ = {{m.q1.V}} and $d_k$ = {{dk}}. Find the scores, the scaled scores, the weights and the output. Give the weights and the output to four decimals. Round the weights first, then multiply by $\v{V}$, and say how that hand value differs from the exact one.`,
     steps: [
       {
         label: "Pick the query, keys and values",
@@ -192,12 +197,16 @@ $\v{v}_1$ = [{{V.0.0}}, {{V.0.1}}]   $\v{v}_2$ = [{{V.1.0}}, {{V.1.1}}]`,
       },
       {
         label: "Score each key",
+        formula: T`s_j=\q{q}\cdot\k{k}_j`,
+        inWords: "multiply the query by one key entry by entry, then add. Do it for each key.",
         calc: T`$\q{q}\cdot\k{k}_1$ = {{q.0}}·{{K.0.0}} + {{q.1}}·{{K.0.1}} = {{scores.0}}
 $\q{q}\cdot\k{k}_2$ = {{q.0}}·{{K.1.0}} + {{q.1}}·{{K.1.1}} = {{scores.1}}`,
         why: "A bigger dot product means the key matches the query better.",
       },
       {
         label: "Scale the scores",
+        formula: T`\dfrac{s_j}{\sqrt{d_k}}`,
+        inWords: "divide every score by the square root of the key size.",
         calc: T`$d_k$ = {{dk}}, so $\sqrt{d_k}$ = {{f.sqrtDk}}
 {{scores.0}} / {{f.sqrtDk}} = {{f.scaled.0}}
 {{scores.1}} / {{f.sqrtDk}} = {{f.scaled.1}}`,
@@ -205,6 +214,8 @@ $\q{q}\cdot\k{k}_2$ = {{q.0}}·{{K.1.0}} + {{q.1}}·{{K.1.1}} = {{scores.1}}`,
       },
       {
         label: "Turn the scores into weights",
+        formula: T`\attn{a}_j=\dfrac{e^{s_j/\sqrt{d_k}}}{\sum_i e^{s_i/\sqrt{d_k}}}`,
+        inWords: "raise e to each scaled score, then divide by the total of those, so the weights add up to 1.",
         calc: T`$e^{{{f.scaled.0}}}$ = {{f.exps.0}}   $e^{{{f.scaled.1}}}$ = {{f.exps.1}}
 sum = {{f.expSum}}
 $\attn{a}_1$ = {{f.exps.0}} / {{f.expSum}} = {{f.weights.0}}
@@ -213,7 +224,11 @@ $\attn{a}_2$ = {{f.exps.1}} / {{f.expSum}} = {{f.weights.1}}`,
       },
       {
         label: "Blend the values",
+        formula: T`z=\sum_j \attn{a}_j\,\v{v}_j`,
+        inWords: "multiply each value row by its weight and add the rows.",
         calc: T`{{f.weights.0}}·[{{V.0.0}}, {{V.0.1}}] + {{f.weights.1}}·[{{V.1.0}}, {{V.1.1}}]
+entry 1: {{f.weights.0}}·{{V.0.0}} + {{f.weights.1}}·{{V.1.0}} = {{f.outRounded.0}}
+entry 2: {{f.weights.0}}·{{V.0.1}} + {{f.weights.1}}·{{V.1.1}} = {{f.outRounded.1}}
 by hand: [{{f.outRounded.0}}, {{f.outRounded.1}}]
 exact: [{{f.out.0}}, {{f.out.1}}]`,
         why: "The hand value multiplies by weights rounded to four decimals, so it can differ from the exact value in the last digit.",

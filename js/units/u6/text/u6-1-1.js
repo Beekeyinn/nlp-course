@@ -65,6 +65,7 @@ export const subject = {
         { sym: T`$z_i$`, means: "logit, the raw score the model gives token i" },
         { sym: T`$T$`, means: "temperature, a positive number that rescales the logits" },
         { sym: T`$e$`, means: "Euler's number, the base of the exponential function" },
+        { sym: T`$z_j$`, means: "logit of token j, the running token inside the sum" },
         { sym: T`$\sum_j$`, means: "sum over every token j in the vocabulary" },
       ],
       figure: "Three bar charts of the same three tokens at T = 0.5, 1 and 2; a slider moves T and the bars morph between them.",
@@ -123,6 +124,7 @@ export const subject = {
         { sym: T`$p'_i$`, means: "probability of token i after the cut and renormalising" },
         { sym: T`$p_i$`, means: "probability of token i before the cut" },
         { sym: T`$S$`, means: "the set of tokens that top-k or top-p keeps" },
+        { sym: T`$p_j$`, means: "probability of kept token j before the cut" },
         { sym: T`$\sum_{j\in S}$`, means: "sum over the kept tokens only" },
       ],
       pitfalls: [
@@ -145,6 +147,7 @@ export const subject = {
       inWords: "entropy is the average surprise of the whole distribution; loss is the surprise at the token that actually came.",
       symbols: [
         { sym: T`$H$`, means: "entropy of the next-token distribution, in nats" },
+        { sym: T`$\sum_i$`, means: "sum over every token i of the distribution" },
         { sym: T`$p_i$`, means: "probability of token i" },
         { sym: T`$\ln$`, means: "natural logarithm" },
         { sym: T`$L$`, means: "token loss at one position" },
@@ -172,6 +175,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A model gives tokens A, B and C the logits $z$ = {{s.z}}. Find the softmax probabilities at $T$ = {{s.t1.T}}, {{s.t05.T}} and {{s.t2.T}}, three lists of three, to four decimals. Divide the logits by $T$ before the exponential, not after. Keep full precision between steps: adding the four-decimal exponentials by hand can differ from the exact sum in the last digit. Further parts follow.`,
     steps: [
       {
         label: "Write the logits and the temperature",
@@ -181,50 +185,76 @@ temperature $T$ = {{s.t1.T}}`,
       },
       {
         label: "Divide the logits by T",
+        formula: T`\dfrac{z_i}{T}`,
+        inWords: "divide each logit by the temperature, one token at a time.",
         calc: T`$z_i / T$ = {{s.t1.scaled}}`,
         why: "At this temperature the logits do not change, so this run is plain softmax.",
       },
       {
         label: "Exponentiate and add up",
+        formula: T`e^{z_i/T}\qquad\sum_j e^{z_j/T}`,
+        inWords: "raise e to each scaled logit, then add the results of all the tokens into one total.",
         calc: T`$e^{z_i/T}$ = {{s.t1.exps}}
-sum = {{f.t1.sum}}`,
-        why: "The sum is the common divisor that makes the probabilities add to one.",
+sum of the three exact values = {{f.t1.sum}}`,
+        why: "The sum makes the probabilities add to one. Adding the printed exponentials gives {{f.t1.handSum}}, against the exact {{f.t1.sum}}; the probabilities agree to four decimals.",
       },
       {
         label: "Divide each by the sum",
-        calc: T`$p_i$ = {{s.t1.probs}}`,
-        why: "Each exponential over the sum is one probability; the first token leads with {{f.t1.top}}.",
+        formula: T`p_i=\dfrac{e^{z_i/T}}{\sum_j e^{z_j/T}}`,
+        inWords: "divide each exponential by the total, so every probability is positive and they add to one.",
+        calc: T`$p_1$ = {{f.t1.exps.0}} / {{f.t1.sum}} = {{f.t1.probs.0}}
+$p_2$ = {{f.t1.exps.1}} / {{f.t1.sum}} = {{f.t1.probs.1}}
+$p_3$ = {{f.t1.exps.2}} / {{f.t1.sum}} = {{f.t1.probs.2}}`,
+        why: "The largest logit keeps the largest share, here {{f.t1.top}}; softmax never reorders the tokens.",
       },
       {
         label: "Repeat at a lower temperature",
+        formula: T`\dfrac{z_i}{T}\qquad e^{z_i/T}\qquad\sum_j e^{z_j/T}`,
+        inWords: "the same three moves with the smaller temperature: divide, exponentiate, add.",
         calc: T`$T$ = {{s.t05.T}}: $z_i / T$ = {{s.t05.scaled}}
 $e^{z_i/T}$ = {{s.t05.exps}}
-sum = {{f.t05.sum}}`,
-        why: "Dividing by a smaller T doubles every gap between logits before the exponential.",
+sum of the three exact values = {{f.t05.sum}}`,
+        why: "Dividing by a smaller T doubles every gap between logits before the exponential. Adding the printed exponentials gives {{f.t05.handSum}}, against the exact {{f.t05.sum}}; the probabilities agree to four decimals.",
       },
       {
         label: "Read the sharper distribution",
-        calc: T`$p_i$ = {{s.t05.probs}}
+        formula: T`p_i=\dfrac{e^{z_i/T}}{\sum_j e^{z_j/T}}`,
+        inWords: "divide each new exponential by the new total; the three probabilities again add to one.",
+        calc: T`$p_1$ = {{f.t05.exps.0}} / {{f.t05.sum}} = {{f.t05.probs.0}}
+$p_2$ = {{f.t05.exps.1}} / {{f.t05.sum}} = {{f.t05.probs.1}}
+$p_3$ = {{f.t05.exps.2}} / {{f.t05.sum}} = {{f.t05.probs.2}}
 top token: {{f.t1.top}} → {{f.t05.top}}`,
         why: "The top token gains probability, so output becomes more predictable and less varied.",
       },
       {
         label: "Raise the temperature",
+        formula: T`p_i=\dfrac{e^{z_i/T}}{\sum_j e^{z_j/T}}`,
+        inWords: "the same softmax with a larger temperature, which shrinks the gaps between the scaled logits.",
         calc: T`$T$ = {{s.t2.T}}: $z_i / T$ = {{s.t2.scaled}}
+$e^{z_i/T}$ = {{s.t2.exps}}, sum = {{f.t2.sum}}
 $p_i$ = {{s.t2.probs}}`,
         why: "A larger T narrows the gaps, so the distribution flattens and the top token loses probability.",
       },
       {
+        ask: T`Part 2: at $T$ = {{s.t1.T}}, keep the top $k$ = {{k}} tokens and renormalise their probabilities.`,
         label: "Cut the tail with top-k",
-        calc: T`top-k, $k$ = {{k}}: keep {{s.kKeepNames}}, mass = {{f.kMass}}
-$p'_i$ = {{s.kProbs}}`,
-        why: "The kept probabilities are divided by their total, so they add to one again.",
+        formula: T`p'_i=\dfrac{p_i}{\sum_{j\in S}p_j}\qquad(i\in S)`,
+        inWords: "keep only the chosen tokens, then divide each kept probability by the kept total so they add to one again.",
+        calc: T`keep {{s.kKeepNames}} and drop {{s.kDropNames}}
+mass = {{f.t1.probs.0}} + {{f.t1.probs.1}} = {{f.kMass}}
+$p'_i$ = {{f.t1.probs.0}} / {{f.kMass}}, {{f.t1.probs.1}} / {{f.kMass}} = {{s.kProbs}}`,
+        why: "A dropped token can never be sampled, so a rare odd word cannot appear.",
       },
       {
+        ask: T`Part 3: give the entropy at each temperature in nats, and the loss when the first token is right, at temperatures {{s.t1.T}} and {{s.t05.T}}.`,
         label: "Measure the spread and the loss",
-        calc: T`$H$ = {{f.t05.entropy}}, {{f.t1.entropy}}, {{f.t2.entropy}} nats
-$L$ = −ln({{f.t1.top}}) = {{f.t1.loss}}, and {{f.t05.loss}} at $T$ = {{s.t05.T}}`,
-        why: "A sharper distribution has lower entropy, and a likelier right token costs less loss.",
+        formula: T`H=-\sum_i p_i\ln p_i\qquad L=-\ln p_{\text{right}}`,
+        inWords: "entropy is the average surprise over the whole distribution; loss is the surprise at the one token that was right.",
+        calc: T`$-p_i\ln p_i$ at $T$ = {{s.t1.T}}: {{f.t1.entTerms.0}} + {{f.t1.entTerms.1}} + {{f.t1.entTerms.2}} = {{f.t1.entropy}}
+$H$ at $T$ = {{s.t05.T}}, {{s.t1.T}} and {{s.t2.T}}: {{f.t05.entropy}}, {{f.t1.entropy}}, {{f.t2.entropy}} nats
+$L$ at $T$ = {{s.t1.T}}: −ln({{f.t1.top}}) = {{f.t1.loss}}
+$L$ at $T$ = {{s.t05.T}}: −ln({{f.t05.top}}) = {{f.t05.loss}}`,
+        why: "A sharper distribution has lower entropy, and a likelier right token costs less loss. Adding four-decimal terms can differ from the exact entropy in the last digit.",
       },
     ],
   },

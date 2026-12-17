@@ -23,6 +23,8 @@ export function bind(subject) {
 
   const { parts, vectors, meaning } = D.idiom;
   const mean = composeVectors(parts.map((w) => vectors[w]), "mean");
+  const die = vectors[meaning];
+  const vecText = (v) => `[${v.join(", ")}]`;
 
   const altBlend = mixVectors(ALT_SENSES.first, ALT_SENSES.second, ALT.firstSense);
   const alt = {
@@ -40,6 +42,10 @@ export function bind(subject) {
     share: SHARE,
     rest: 1 - SHARE,
     senseDot: dot(finance, river),
+    // Squared-entry sums printed under each length.
+    financeSq: dot(finance, finance),
+    riverSq: dot(river, river),
+    blendSq: dot(blend, blend),
     financeLen: norm(finance),
     riverLen: norm(river),
     senseCos: cosine(finance, river),
@@ -50,11 +56,17 @@ export function bind(subject) {
     blendFin: cosine(blend, finance),
     blendRiv: cosine(blend, river),
     near,
+    // Working of each neighbour cosine: dot with the blend, and the word's own length.
+    nearDot: Object.fromEntries(Object.entries(D.neighbours).map(([w, v]) => [w, dot(blend, v)])),
+    nearLen: Object.fromEntries(Object.entries(D.neighbours).map(([w, v]) => [w, norm(v)])),
     nearTop: ranked[0][1],
     nearLow: ranked[ranked.length - 1][1],
     neighbourVecs: D.neighbours, // the intuition figure re-blends against these live
     idiomMean: mean,
     idiomDims: mean.length,
+    idiomDot: dot(mean, die),
+    idiomLen: norm(mean),
+    dieLen: norm(die),
     idiomDie: cosine(mean, vectors[meaning]),
     idiomKick: cosine(mean, vectors[parts[0]]),
     alt,
@@ -71,5 +83,12 @@ export function bind(subject) {
   // Right value plus three common mistakes, ascending so the position gives nothing away.
   const options = [alt.cosSecond, alt.even, ALT.firstSense, alt.cosFirst].sort((a, b) => a - b);
 
-  return { values: { ...raw, f: fmtTree(raw, { plainIntegers: false }) }, compute: { input: { ...ALT }, labels: { firstSense: "weight of the first sense", secondSense: "weight of the second sense" }, options } };
+  // m: given vectors as text for Work it out (outside raw, so f does not copy them).
+  const m = {
+    ranking: ranked.map(([w]) => w).join(", "),
+    near: Object.fromEntries(Object.entries(D.neighbours).map(([w, v]) => [w, vecText(v)])),
+    idiom: Object.fromEntries(Object.entries(vectors).map(([w, v]) => [w, vecText(v)])),
+  };
+
+  return { values: { ...raw, f: fmtTree(raw, { plainIntegers: false }), m }, compute: { input: { ...ALT }, labels: { firstSense: "weight of the first sense", secondSense: "weight of the second sense" }, options } };
 }

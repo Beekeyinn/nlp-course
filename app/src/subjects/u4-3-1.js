@@ -25,6 +25,8 @@ export function bind(subject) {
   const free = c.rowFree[0];
   // e^z of the scaled scores plus the mask: the blocked key gives exactly 0.
   const maskedParts = softmaxParts(scaled.map((x, j) => x + gate[j]));
+  // The same with nothing blocked: Work it out step 6 shows the unmasked sum.
+  const freeParts = softmaxParts(scaled);
 
   const altMask = ALT.scores.map((_, j) => (j === ALT.blockedKey - 1 ? BLOCK : 0));
   const altRight = scoresToWeights(ALT.scores, ALT.dk, { mask: altMask });
@@ -57,6 +59,7 @@ export function bind(subject) {
     padFlags: flags, // 1 = blocked
     maskedExps: maskedParts.exps,
     maskedSum: maskedParts.sum,
+    freeSum: freeParts.sum,
     padFreeWeight: free[padAt],
     rowZeroAfter: c.rowZeroAfter,
     zeroSum: c.rowZeroAfterSum,
@@ -90,6 +93,8 @@ export function bind(subject) {
   };
 
   const labels = {
+    // Unmasked e-powers kept at 4 dp even when whole (e^0 = 1.0000), as the other calc lines print them.
+    freeExpText: freeParts.exps.map((x) => fmt(x)),
     maskTex: gate.map((g) => (g === BLOCK ? "-\\infty" : String(g))).join(", "),
     maskText: gate.map((g) => (g === BLOCK ? "−∞" : String(g))).join(", "),
     scaledMaskTex: scaled.map((x, j) => (flags[j] ? "-\\infty" : show(x))).join(", "),

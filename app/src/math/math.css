@@ -9,6 +9,7 @@
 .c-gate-hi { color: var(--c-gate-hi); }
 
 .math-inline { display: inline; }
+.math-glue { white-space: nowrap; } /* MathText glue: bracket group or "lhs = value" */
 
 .formula-block { margin-block: var(--sp-4); }
 

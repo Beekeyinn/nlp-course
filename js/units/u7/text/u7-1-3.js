@@ -47,13 +47,16 @@ export const subject = {
         "For candidate I love Nepal a lot against reference I love Nepal very much: $p_1$ = 3/5 = 0.6 and $p_2$ = 2/4 = 0.5.",
         "With c = r = 5, BLEU-2 = $\\sqrt{0.6 \\times 0.5}$ = 0.5477.",
       ],
-      formula: T`\text{BLEU-2}=\text{BP}\cdot\sqrt{p_1\,p_2}`,
-      inWords: "take the geometric mean of the unigram and bigram precisions, then penalise a candidate that is too short.",
+      formula: T`\text{BLEU-2}=\text{BP}\cdot\sqrt{p_1\,p_2}\qquad p_n=\dfrac{m_n}{t_n}`,
+      inWords: "take the geometric mean of the unigram and bigram precisions, then penalise a candidate that is too short. Each precision is clipped matches over the candidate's runs of that length.",
       symbols: [
         { sym: "$\\text{BLEU-2}$", means: "the score of the candidate, from 0 to 1" },
         { sym: "$\\text{BP}$", means: "the brevity penalty: 1 for a long enough candidate, less when it is shorter than the reference" },
         { sym: "$p_1$", means: "clipped precision of single words" },
         { sym: "$p_2$", means: "clipped precision of word pairs" },
+        { sym: "$p_n$", means: "clipped precision of runs of n words, so $p_1$ is for single words and $p_2$ for pairs" },
+        { sym: "$m_n$", means: "number of the candidate's n-word runs that the reference holds, each capped at the reference count" },
+        { sym: "$t_n$", means: "number of n-word runs in the candidate" },
       ],
       figure: "The candidate and reference aligned word by word with matches highlighted, and the two precisions feeding a geometric mean.",
       pitfalls: [
@@ -69,14 +72,18 @@ export const subject = {
         "A zero precision at any order makes the geometric mean, and so BLEU, zero.",
         "Add-one smoothing adds one to the match and total counts of orders above one.",
       ],
-      formula: T`\text{BP}=\min(1,\ \exp(1-\tfrac{r}{c}))`,
-      inWords: "keep full credit when the candidate is at least as long as the reference, and scale it down when it is shorter.",
+      formula: T`\text{BP}=\min(1,\ \exp(1-\tfrac{r}{c}))\qquad\text{BLEU-4}=\text{BP}\,\sqrt[4]{p_1p_2p_3p_4}\qquad q_n=\dfrac{m_n+1}{t_n+1}`,
+      inWords: "keep full credit when the candidate is at least as long as the reference, and scale it down when it is shorter. For four orders take the fourth root; smoothing replaces p by q.",
       symbols: [
         { sym: "$\\text{BP}$", means: "the brevity penalty, a factor up to 1 that multiplies the score" },
         { sym: "$c$", means: "length of the candidate in words" },
         { sym: "$r$", means: "length of the reference in words, or the closest reference length when there are several" },
         { sym: "$\\min$", means: "the smaller of the two values inside" },
         { sym: "$\\exp$", means: "the exponential function: e raised to the power of what is inside" },
+        { sym: "$\\text{BLEU-4}$", means: "the score when single words, pairs, triples and four-word runs are all counted" },
+        { sym: "$p_3$", means: "clipped precision of three-word runs" },
+        { sym: "$p_4$", means: "clipped precision of four-word runs" },
+        { sym: "$q_n$", means: "add-one smoothed precision of n-word runs, used for n of two or more: one added to matches and to total" },
       ],
       figure: "A short candidate with perfect precision beside a bar for its penalty factor, and the product shown as the final score.",
       pitfalls: [
@@ -134,6 +141,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A system translates a sentence as "{{m.candidate}}", and the reference is "{{m.reference}}". Lowercase both and clip each word to its count in the reference. Find the clipped precisions $p_1$ and $p_2$, the brevity penalty BP and BLEU-2, to four decimals. A second part follows.`,
     steps: [
       {
         label: "Lowercase and split both sentences",
@@ -143,32 +151,48 @@ reference: {{m.reference}} ({{bleu.r}} words)`,
       },
       {
         label: "Count the clipped single-word matches",
+        formula: T`p_n=\dfrac{m_n}{t_n}`,
+        inWords: "clipped matches of the candidate's n-word runs, divided by how many such runs the candidate has.",
         calc: T`matching words: {{m.match1}}
 $p_1$ = {{bleu.o1.clipped}} / {{bleu.o1.total}} = {{n.bleu.o1.p}}`,
         why: "A candidate word counts at most as often as the reference holds it. That cap is the clipping.",
       },
       {
         label: "Count the clipped word-pair matches",
+        formula: T`p_n=\dfrac{m_n}{t_n}`,
+        inWords: "the same ratio for runs of two words: matched pairs over the pairs the candidate has.",
         calc: T`matching pairs: {{m.match2}}
 $p_2$ = {{bleu.o2.clipped}} / {{bleu.o2.total}} = {{n.bleu.o2.p}}`,
-        why: "Pairs reward correct word order, which single words cannot.",
+        why: "Pairs reward correct word order, which single words cannot. A sentence has one pair fewer than it has words.",
       },
       {
         label: "Check the length with the brevity penalty",
+        formula: T`\text{BP}=\min(1,\ \exp(1-\tfrac{r}{c}))`,
+        inWords: "full credit when the candidate is at least as long as the reference; a shorter one is scaled down.",
         calc: T`c = {{bleu.c}}, r = {{bleu.r}}
-BP = {{n.bleu.bp}} because c is not less than r`,
-        why: "A candidate at least as long as the reference keeps full credit.",
+BP = min(1, exp(1 − {{bleu.r}} / {{bleu.c}})) = min(1, exp({{n.bleu.lg}})) = {{n.bleu.bp}}`,
+        why: "Here c is not less than r, so the penalty is 1 and costs nothing.",
       },
       {
         label: "Combine into BLEU-2",
+        formula: T`\text{BLEU-2}=\text{BP}\cdot\sqrt{p_1\,p_2}`,
+        inWords: "multiply the two precisions, take the square root, then scale by the brevity penalty.",
         calc: T`BLEU-2 = {{n.bleu.bp}} × √({{n.bleu.o1.p}} × {{n.bleu.o2.p}}) = {{f.bleu.bleu2}}`,
-        why: "The geometric mean of the two precisions, scaled by the brevity penalty.",
+        why: "The precisions are multiplied, so a zero in either one would make the whole score zero.",
       },
       {
+        ask: T`Second part: take the orders up to $n$ = four and give BLEU-4, then BLEU-4 with add-one smoothing from order two, to four decimals.`,
         label: "Add two more orders",
-        calc: T`$p_1$, $p_2$, $p_3$, $p_4$ = {{n.bleu.p.0}}, {{n.bleu.p.1}}, {{n.bleu.p.2}}, {{n.bleu.p.3}}
-BLEU-4 = {{n.bleu.bleu4}} because $p_4$ = {{n.bleu.p.3}}
-with add-one smoothing: {{f.bleu.add1}}`,
+        formula: T`\text{BLEU-4}=\text{BP}\,\sqrt[4]{p_1p_2p_3p_4}\qquad q_n=\dfrac{m_n+1}{t_n+1}`,
+        inWords: "multiply the four precisions, take the fourth root, scale by BP; add-one smoothing swaps p for q from order two.",
+        calc: T`$p_1$, $p_2$ = {{n.bleu.p.0}}, {{n.bleu.p.1}}
+$p_3$ = {{bleu.o3.clipped}} / {{bleu.o3.total}} = {{n.bleu.o3.p}}
+$p_4$ = {{bleu.o4.clipped}} / {{bleu.o4.total}} = {{n.bleu.o4.p}}
+BLEU-4 = {{n.bleu.bp}} × ∜({{n.bleu.p.0}} × {{n.bleu.p.1}} × {{n.bleu.p.2}} × {{n.bleu.p.3}}) = {{n.bleu.bleu4}} because $p_4$ = {{n.bleu.p.3}}
+$q_2$ = ({{bleu.o2.clipped}} + 1) / ({{bleu.o2.total}} + 1) = {{n.bleu.pAdd.1}}
+$q_3$ = ({{bleu.o3.clipped}} + 1) / ({{bleu.o3.total}} + 1) = {{n.bleu.pAdd.2}}
+$q_4$ = ({{bleu.o4.clipped}} + 1) / ({{bleu.o4.total}} + 1) = {{n.bleu.pAdd.3}}
+smoothed BLEU-4 = {{n.bleu.bp}} × ∜({{n.bleu.p.0}} × {{n.bleu.pAdd.1}} × {{n.bleu.pAdd.2}} × {{n.bleu.pAdd.3}}) = {{f.bleu.add1}}`,
         why: "No four-word run matches, and a zero in the product makes the whole score zero. Smoothing keeps it above zero.",
       },
     ],

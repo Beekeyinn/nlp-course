@@ -114,6 +114,13 @@ export function bind() {
     A: HMM.A.map(plain),
     B: HMM.B.map(plain),
     // Back-pointer tag name per cell; the first word has none. A cell scoring 0 has no real pointer (ties pick the lowest index).
+    // Winning candidate per cell, word k + 2: "0.4200 = 0.6000 × 0.7, from PRP" (earlier score times the transition).
+    win: candidates.map((col, k) =>
+      col.map((row, j) => {
+        const i = back[k][j];
+        return `${fmt(row[i])} = ${fmt(delta[k][i])} × ${HMM.A[i][j]}, from ${HMM.states[i]}`;
+      }),
+    ),
     from: psi.map((row, t) => row.map((i) => (t === 0 ? "start" : HMM.states[i]))),
     path: main.vit.tags,
     tagLine: main.vit.tags.join(" "),

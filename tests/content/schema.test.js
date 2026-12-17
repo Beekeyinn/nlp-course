@@ -6,13 +6,15 @@ import { test } from "node:test";
 import { MIGRATED_SUBJECTS } from "../../js/units/migrated.js";
 import { ROOT } from "../lib/modules.js";
 import { humanizeKey } from "../../js/shared/compute-labels.js";
-import { validateCompute, validateLegacy, validateSubject } from "./validate.js";
+import { texSymbols } from "./tex-symbols.js";
+import { REQUIRE_QUESTION, validateCompute, validateLegacy, validateSubject } from "./validate.js";
 
 const good = () => ({
   id: "t-1",
   intuition: { text: "Short words only.", figure: "A picture." },
   workItOut: {
     kind: "calc",
+    question: "Compute the score and the weight for {{a}}. Give both to four decimals.",
     steps: [
       { label: "Score", calc: "q_1 k_1^T = {{s.0}} / \\sqrt{2}", why: "dot product" },
       { label: "Weight", calc: "e^{{{w}}} = 1 - z_{12}", why: "softmax" },
@@ -48,6 +50,96 @@ bad("number in compute option", (s) => { s.check[0].options[2] = "about 12.5"; }
 bad("seeIt under 2 steps", (s) => { s.seeIt.steps.pop(); }, /seeIt needs at least 2/);
 bad("workItOut under 2 steps", (s) => { s.workItOut.steps.pop(); }, /workItOut needs at least 2/);
 bad("workItOut kind", (s) => { s.workItOut.kind = "magic"; }, /kind must be/);
+
+// workItOut.question is required (REQUIRE_QUESTION). Step formula / inWords and ask stay optional.
+// Theory with a symbol list: the definitions a step formula may use (D81).
+const withSymbols = (s, ...syms) => { s.theory = [{ label: "L", points: ["ok"], formula: "x", inWords: "y", symbols: syms.map((sym) => ({ sym, means: "m" })) }]; };
+test("validateSubject accepts a question and a step formula with inWords", () => {
+  const s = good();
+  withSymbols(s, "$z$", "$\\sqrt{d_{k}}$", "$a_{12}$");
+  s.workItOut.question = "Compute {{a}} for $x_1$, given {{b}}. Give it to four decimals.";
+  s.workItOut.steps[0].formula = "z = \\sqrt{d_k} + a_{12}";
+  s.workItOut.steps[0].inWords = "root of the key size, plus a.";
+  assert.deepEqual(validateSubject(s), []);
+});
+test("REQUIRE_QUESTION is on: a subject without a question is rejected", () => {
+  assert.equal(REQUIRE_QUESTION, true);
+  const s = good();
+  delete s.workItOut.question;
+  assert.ok(validateSubject(s).some((m) => /workItOut needs a question/.test(m)));
+});
+// Step formula symbols must be in a Theory symbol list of the same subject (D81).
+const stepF = (s, f, ...syms) => { s.workItOut.steps[0].formula = f; s.workItOut.steps[0].inWords = "ok"; if (syms.length) withSymbols(s, ...syms); };
+bad("formula symbol with no Theory list", (s) => stepF(s, "z=x"), /step 0 formula symbol "z" is not in a Theory symbol list/);
+bad("formula symbol missing from the list", (s) => stepF(s, "z=x+y", "$z$", "$x$"), /formula symbol "y" is not in a Theory symbol list/);
+bad("formula subscript not defined", (s) => stepF(s, "s_j", "$s_i$"), /formula symbol "s_j" is not/);
+bad("formula index of a sum not defined", (s) => stepF(s, "\\sum_j a", "$a$"), /formula symbol "j" is not/);
+for (const [name, f, ...syms] of [
+  ["listed symbols", "z=x", "$z$", "$x$"],
+  ["subscript braces and letters", "d_{k}+h_{t-1}", "$d_k$", "$h_t$"],
+  ["bold, vec and colour macros", "\\mathbf{W}\\vec{x}\\q{q}", "$W$", "$x$", "$q$"],
+  ["Greek names", "\\alpha+\\varepsilon", "$\\alpha$", "$\\epsilon$"],
+  ["a pair in one entry", "q_i k_i", "$q_i, k_i$"],
+  ["commands, operators, words and numbers", "\\frac{x}{\\sqrt{2}}\\mathrm{softmax}(x)^{\\top}\\cdot 3", "$x$"],
+  ["symbols in an exponent or a sum limit", "\\sum_{i=1}^{n}e^{x}", "$i$", "$n$", "$e$", "$x$"],
+]) {
+  test(`validateSubject accepts step formula symbols: ${name}`, () => {
+    const s = good();
+    stepF(s, f, ...syms);
+    assert.deepEqual(validateSubject(s), []);
+  });
+}
+test("validateSubject collects symbols across every Theory item", () => {
+  const s = good();
+  s.theory = [
+    { label: "A", points: ["ok"], formula: "x", inWords: "y", symbols: [{ sym: "$x$", means: "m" }] },
+    { label: "B", points: ["ok"], formula: "x", inWords: "y", symbols: [{ sym: "$y$", means: "m" }] },
+  ];
+  stepF(s, "x+y");
+  assert.deepEqual(validateSubject(s), []);
+});
+test("texSymbols reads letters, Greek, subscripts and accents; skips commands, words and numbers", () => {
+  const keys = (t) => [...texSymbols(t)].sort();
+  assert.deepEqual(keys("\\frac{a}{b}+12"), ["a", "b"]);
+  assert.deepEqual(keys("d_k"), keys("d_{k}"));
+  assert.deepEqual(keys("d_{\\mathrm{model}}"), ["d_model"]);
+  assert.deepEqual(keys("\\delta_{ij}"), ["delta_ij"]);
+  assert.deepEqual(keys("a_{12}"), ["a"]);
+  assert.deepEqual(keys("\\mathbf{x}_i"), ["x_i"]);
+  assert.deepEqual(keys("\\hat{y}"), ["hat:y"]);
+  assert.deepEqual(keys("\\operatorname{Var}(x)"), ["x"]);
+  assert.deepEqual(keys("e^{s_j/\\sqrt{d_k}}"), ["d_k", "e", "s_j"]);
+  assert.deepEqual(keys("$q_i, k_i$ {{ph}}"), ["k_i", "q_i"]);
+  assert.deepEqual(keys("\\sum_{i=1}^{d_k}"), ["d_k", "i"]);
+});
+bad("question empty", (s) => { s.workItOut.question = "  "; }, /question must be a non-empty string/);
+bad("question not a string", (s) => { s.workItOut.question = 7; }, /question must be a non-empty string/);
+bad("question over 70 words", (s) => { s.workItOut.question = Array(71).fill("w").join(" "); }, /question is 71 words/);
+bad("2-digit number in question", (s) => { s.workItOut.question = "Compute with d = 12."; }, /question has number\(s\) outside \{\{\}\}: 12/);
+bad("decimal in question", (s) => { s.workItOut.question = "Use 0.5 here."; }, /question has number\(s\) outside \{\{\}\}: 0\.5/);
+test("validateSubject counts question words without inline maths and allows 70", () => {
+  const s = good();
+  s.workItOut.question = `${Array(70).fill("w").join(" ")} $a b c d$`;
+  assert.deepEqual(validateSubject(s), []);
+});
+bad("formula with a number", (s) => { s.workItOut.steps[0].formula = "z = 12 x"; s.workItOut.steps[0].inWords = "ok"; }, /step 0 formula has number\(s\) outside \{\{\}\}: 12/);
+bad("formula blank", (s) => { s.workItOut.steps[0].formula = " "; s.workItOut.steps[0].inWords = "ok"; }, /step 0 formula must be a non-empty string/);
+bad("formula without inWords", (s) => { s.workItOut.steps[0].formula = "z = x"; }, /step 0 formula without inWords/);
+bad("inWords without formula", (s) => { s.workItOut.steps[0].inWords = "ok"; }, /step 0 inWords without formula/);
+bad("inWords over 25 words", (s) => { s.workItOut.steps[0].formula = "z"; s.workItOut.steps[0].inWords = Array(26).fill("w").join(" "); }, /step 0 inWords is 26 words/);
+bad("inWords blank", (s) => { s.workItOut.steps[0].formula = "z"; s.workItOut.steps[0].inWords = ""; }, /step 0 inWords must be a non-empty string/);
+// Optional step `ask` (several-part steps): non-empty, <= 25 words without inline maths, digit rule.
+test("validateSubject accepts a step ask, and counts words without inline maths", () => {
+  const s = good();
+  s.workItOut.steps[0].ask = "Part one: find $x_1 + x_2 + x_3$ for {{a}}.";
+  s.workItOut.steps[1].ask = `${Array(25).fill("w").join(" ")} $a b c d$`;
+  assert.deepEqual(validateSubject(s), []);
+});
+bad("ask blank", (s) => { s.workItOut.steps[0].ask = "  "; }, /step 0 ask must be a non-empty string/);
+bad("ask not a string", (s) => { s.workItOut.steps[1].ask = 7; }, /step 1 ask must be a non-empty string/);
+bad("ask over 25 words", (s) => { s.workItOut.steps[0].ask = Array(26).fill("w").join(" "); }, /step 0 ask is 26 words \(max 25\)/);
+bad("2-digit number in ask", (s) => { s.workItOut.steps[0].ask = "Find the sum of 12 terms."; }, /step 0 ask has number\(s\) outside \{\{\}\}: 12/);
+bad("decimal in ask", (s) => { s.workItOut.steps[0].ask = "Use 0.5 here."; }, /step 0 ask has number\(s\) outside \{\{\}\}: 0\.5/);
 
 test("validateSubject allows single digits and sub/superscripts in calc", () => {
   const s = good();

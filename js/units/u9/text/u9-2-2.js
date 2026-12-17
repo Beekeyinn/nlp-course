@@ -14,12 +14,19 @@ export const subject = {
         "The same run can emit very different carbon on different grids.",
       ],
       formula: T`E=G\dfrac{\text{watts}}{1000}\,t\,\text{PUE}\qquad
-\text{CO}_2=E\cdot\dfrac{\text{grid}}{1000}`,
+\text{CO}_2=E\cdot\dfrac{\text{grid}}{1000}\qquad
+p=\dfrac{\text{watts}}{1000}\qquad
+E_{\text{chip}}=G\,p\,t\qquad
+E=E_{\text{chip}}\,\text{PUE}\qquad
+r=\dfrac{\text{CO}_2^{\max}}{\text{CO}_2^{\min}}`,
       inWords: "multiply the number of GPUs by their power and the hours run, add the data centre overhead, then multiply by the grid's grams of CO₂ per kWh.",
       symbols: [
         { sym: "$E$", means: "the energy the run uses, in kilowatt-hours (kWh)" },
         { sym: "$G$", means: "the number of GPUs" },
         { sym: "$\\text{watts}$", means: "the power one GPU draws, in watts" },
+        { sym: "$p$", means: "the power one GPU draws, in kilowatts (kW): its watts divided by 1000" },
+        { sym: "$E_{\\text{chip}}$", means: "the energy the GPUs use on their own, before the data centre overhead, in kWh" },
+        { sym: "$r$", means: "how many times larger the carbon on the dirtiest grid is than on the cleanest, for the same energy" },
         { sym: "$1000$", means: "watts in a kilowatt, so power is counted in kilowatts" },
         { sym: "$t$", means: "the hours the run lasts" },
         { sym: "$\\text{PUE}$", means: "the data centre's overhead factor: all its energy over the energy of the computers alone" },
@@ -143,59 +150,89 @@ S=\text{peak}\times\text{MFU}\qquad
   },
   workItOut: {
     kind: "calc",
+    question: T`A training run uses $G$ = {{n.run.gpus}} GPUs at {{n.run.watts}} W each for $t$ = {{n.run.hours}} hours, with PUE {{n.run.pue}}. Find the energy in kWh, then the CO₂ in kg on grids of {{n.grids.0.g}}, {{n.grids.1.g}} and {{n.grids.2.g}} g per kWh, and how many times larger the dirtiest result is than the cleanest. Give four decimals. A second part follows.`,
     steps: [
       {
         label: "Convert watts to kilowatts",
-        calc: T`{{n.run.watts}} W / {{n.unit.kilo}} = {{n.run.kwPerGpu}} kW per GPU`,
-        why: "Energy is counted in kilowatt-hours, so the power of one GPU is divided by a thousand first.",
+        formula: T`p=\text{watts}\,/\,{{n.unit.kilo}}`,
+        inWords: "divide the watts one GPU draws by the watts in a kilowatt to get kilowatts.",
+        calc: T`watts per GPU: {{n.run.watts}} W; one kW is {{n.unit.kilo}} W
+$p$ = {{n.run.watts}} / {{n.unit.kilo}} = {{n.run.kwPerGpu}} kW per GPU`,
+        why: "Skipping this step makes the energy a thousand times too large, because kWh needs kilowatts and not watts.",
       },
       {
         label: "Find the power of every GPU together",
-        calc: T`{{n.run.gpus}} × {{n.run.kwPerGpu}} = {{n.run.clusterKw}} kW`,
-        why: "Each GPU draws the same power, so the count multiplies it.",
+        formula: T`G\,p`,
+        inWords: "every GPU draws the same power, so multiply the power of one GPU by the number of GPUs.",
+        calc: T`$G$ = {{n.run.gpus}}, $p$ = {{n.run.kwPerGpu}} kW
+{{n.run.gpus}} × {{n.run.kwPerGpu}} = {{n.run.clusterKw}} kW`,
+        why: "The result is still a power in kW, not an energy: the hours have not entered yet.",
       },
       {
         label: "Multiply by the hours",
-        calc: T`{{n.run.clusterKw}} × {{n.run.hours}} = {{n.run.chipKwh}} kWh`,
-        why: "Power held for some hours is energy: kilowatts times hours gives kilowatt-hours.",
+        formula: T`E_{\text{chip}}=G\,p\,t`,
+        inWords: "power held for some hours is energy: kilowatts times hours gives kilowatt-hours.",
+        calc: T`$t$ = {{n.run.hours}} hours
+$E_{\text{chip}}$ = {{n.run.clusterKw}} × {{n.run.hours}} = {{n.run.chipKwh}} kWh`,
+        why: "This is the energy of the GPUs alone. The cooling and power supply around them are not counted yet.",
       },
       {
         label: "Add the data centre overhead",
-        calc: T`{{n.run.chipKwh}} × {{n.run.pue}} = {{n.run.kwh}} kWh`,
-        why: "Cooling and power supply use energy too. PUE is that overhead as a factor, so the energy drawn is the chips' energy times PUE.",
+        formula: T`E=E_{\text{chip}}\,\text{PUE}`,
+        inWords: "scale the energy of the GPUs up by the overhead factor to get the energy the data centre draws.",
+        calc: T`PUE = {{n.run.pue}}
+$E$ = {{n.run.chipKwh}} × {{n.run.pue}} = {{n.run.kwh}} kWh`,
+        why: "Forgetting PUE is the usual slip: the answer would be {{n.run.chipKwh}} kWh instead of {{n.run.kwh}} kWh.",
       },
       {
         label: "Turn the energy into carbon on each grid",
-        calc: T`{{grids.0.name}}: {{n.run.kwh}} × {{n.grids.0.g}} / {{n.unit.kilo}} = {{n.grids.0.co2}} kg
-{{grids.1.name}}: {{n.run.kwh}} × {{n.grids.1.g}} / {{n.unit.kilo}} = {{n.grids.1.co2}} kg
-{{grids.2.name}}: {{n.run.kwh}} × {{n.grids.2.g}} / {{n.unit.kilo}} = {{n.grids.2.co2}} kg`,
-        why: "A grid's figure is grams of CO₂ per kWh. Multiply by the energy, then divide by a thousand to turn grams into kilograms.",
+        formula: T`\text{CO}_2=E\cdot\text{grid}\,/\,{{n.unit.kilo}}`,
+        inWords: "multiply the energy by the grid's grams per kWh, then divide by a thousand to get kilograms.",
+        calc: T`{{grids.0.name}}, {{n.grids.0.g}} g/kWh: {{n.run.kwh}} × {{n.grids.0.g}} / {{n.unit.kilo}} = {{n.grids.0.co2}} kg
+{{grids.1.name}}, {{n.grids.1.g}} g/kWh: {{n.run.kwh}} × {{n.grids.1.g}} / {{n.unit.kilo}} = {{n.grids.1.co2}} kg
+{{grids.2.name}}, {{n.grids.2.g}} g/kWh: {{n.run.kwh}} × {{n.grids.2.g}} / {{n.unit.kilo}} = {{n.grids.2.co2}} kg`,
+        why: "The same energy gives a different footprint on each grid, so a carbon figure is only complete with the grid named.",
       },
       {
         label: "Compare the grids",
-        calc: T`{{n.grids.2.co2}} / {{n.grids.0.co2}} = {{n.ratio}}`,
-        why: "The energy is the same on every grid, so the carbon differs only by the grid figure. Name the grid whenever you quote a carbon number.",
+        formula: T`r=\dfrac{\text{CO}_2^{\max}}{\text{CO}_2^{\min}}`,
+        inWords: "divide the carbon on the dirtiest grid by the carbon on the cleanest.",
+        calc: T`{{grids.2.name}} over {{grids.0.name}}:
+$r$ = {{n.grids.2.co2}} / {{n.grids.0.co2}} = {{n.ratio}}`,
+        why: "The energy is the same on every grid, so it cancels: the ratio equals the ratio of the grid figures, {{n.grids.2.g}} to {{n.grids.0.g}}.",
       },
       {
+        ask: T`Part 2: using the parameters, tokens, peak speed and utilisation listed in this step, find the training time, to the nearest whole GPU-hour.`,
         label: "Estimate the training compute",
-        calc: T`6 × {{big.params}} × {{big.tokens}} = {{big.flops}} FLOPs`,
-        why: "For a dense transformer, about six operations per parameter per token. It is an estimate, not a measurement.",
+        formula: T`C\approx 6ND`,
+        inWords: "about six operations per parameter per token, so multiply the parameters by the tokens and by six.",
+        calc: T`$N$ = {{big.params}}, $D$ = {{big.tokens}}
+peak speed: {{n.scale.peakTflops}} TFLOPS, utilisation: {{n.scale.mfu}}
+$C$ = 6 × {{big.params}} × {{big.tokens}} = {{big.flops}} FLOPs`,
+        why: "The rule fits dense transformers and ignores some costs. It gives an estimate, not a measurement.",
       },
       {
         label: "Find the speed the GPU actually reaches",
-        calc: T`{{n.scale.peakTflops}} TFLOPS = {{big.peak}} FLOPs per second
-{{big.peak}} × {{n.scale.mfu}} = {{big.speed}} FLOPs per second`,
-        why: "No GPU holds its peak speed. Utilisation is the fraction it reaches, so the working speed is the peak times that fraction.",
+        formula: T`S=\text{peak}\times\text{MFU}`,
+        inWords: "the working speed is the peak speed times the fraction of it that the GPU reaches.",
+        calc: T`peak: {{n.scale.peakTflops}} TFLOPS = {{big.peak}} FLOPs per second
+MFU = {{n.scale.mfu}}
+$S$ = {{big.peak}} × {{n.scale.mfu}} = {{big.speed}} FLOPs per second`,
+        why: "No real run holds its peak speed, since waiting for data keeps utilisation below one. One TFLOPS is a trillion operations per second, hence the first line.",
       },
       {
         label: "Divide the compute by the speed",
+        formula: T`\text{seconds}=\dfrac{C}{S}`,
+        inWords: "divide the operations the run needs by the operations done each second.",
         calc: T`{{big.flops}} / ({{big.speed}}) = {{big.seconds}} seconds`,
-        why: "Compute divided by operations per second is the time one GPU would need.",
+        why: "This is the time one GPU alone would need, not the time a cluster of GPUs takes.",
       },
       {
         label: "Divide by the seconds in an hour",
+        formula: T`\text{GPU-hours}=\dfrac{C}{S}\,/\,{{n.unit.hour}}`,
+        inWords: "divide the seconds one GPU needs by the seconds in an hour.",
         calc: T`{{big.seconds}} / {{n.unit.hour}} ≈ {{n.scale.hoursWhole}} GPU-hours`,
-        why: "GPU-hours count the time summed over all GPUs. On twice the GPUs a job takes about half the hours, so its GPU-hours stay near the same.",
+        why: "GPU-hours count the time summed over all GPUs, so on twice the GPUs a job takes about half the hours and keeps its GPU-hours. The sign ≈ is used because the compute is itself an estimate.",
       },
     ],
   },

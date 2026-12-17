@@ -84,6 +84,12 @@ export function bind(subject) {
   const MC = D.missedChunk;
   const ms = graded(MC.rels, MC.K, MC.allRels);
   ms.allRels = MC.allRels;
+  // Same ideal list built from the printed 4-dp discount and terms: the hand-rounded IDCG the text compares with the exact one.
+  const r4 = (x) => Number(x.toFixed(4));
+  const handTerm = r4(ms.idTerms[1].gain / r4(ms.idTerms[1].discount));
+  const handIdcg = r4(ms.idTerms[0].term) + handTerm + r4(ms.idTerms[2].term) + r4(ms.idTerms[3].term);
+  ms.hand = { term: handTerm, idcg: handIdcg, ndcg: r4(ms.dcg) / handIdcg };
+  if (ms.hand.ndcg.toFixed(4) !== ms.ndcg.toFixed(4)) throw new Error("6.2.3: hand and exact nDCG of the missed-chunk variant differ at 4 dp");
 
   // Compute question: MRR of the alternative first-hit ranks and the mistakes behind each wrong option.
   const meanRank = ALT_RANKS.reduce((s, r) => s + r, 0) / ALT_RANKS.length;
@@ -129,10 +135,15 @@ export function bind(subject) {
   const u = {
     wasted: `${Math.round((1 - rc.precision) * 100)}%`,
     recallPct: `${Math.round(rc.recall * 100)}%`,
+    nd2: nd.handNdcg.toFixed(2), // nDCG at two decimals, the answer both divisions agree on
+    idHand: (nd.idTerms[1].gain / Number(nd.idTerms[1].discount.toFixed(4))).toFixed(4), // second ideal term from the printed discount
   };
 
+  // Whole numbers kept at four decimals (1.0000), for the values the Work it out question asks to four decimals.
+  const g = fmtTree({ rc: { recall: rc.recall, precision: rc.precision }, mr: { recips: mr.recips } }, { plainIntegers: false });
+
   return {
-    values: { ...raw, f: fmtTree(raw), u },
+    values: { ...raw, f: fmtTree(raw), g, u },
     compute: {
       input: { ranks: `[${ALT_RANKS.join(", ")}]` },
       options: Object.values(keyed),

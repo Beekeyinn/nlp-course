@@ -24,6 +24,7 @@ export function bind(subject) {
     nMinus1: n - 1,
     // Worked example: boy against girl and queen.
     diff,
+    sq: { girl: diff.girl.map((x) => x * x), queen: diff.queen.map((x) => x * x) },
     sumSq: { girl: sumSq(diff.girl), queen: sumSq(diff.queen) },
     dGirl: euclidean(boy, girl),
     dQueen: euclidean(boy, queen),
@@ -71,7 +72,8 @@ export function bind(subject) {
 
   // values.s.words = word names for the figures (strings, so the numeric tests skip them).
   return {
-    values: { ...raw, f: fmtTree(raw), s: { words: Object.keys(royal) } },
+    // f4: the worked distances at 4 dp even when whole (8 prints 8.0000), for Work it out only.
+    values: { ...raw, f: fmtTree(raw), f4: fmtTree({ dGirl: raw.dGirl, dQueen: raw.dQueen }, { plainIntegers: false }), s: { words: Object.keys(royal) } },
     compute: { input: { a: [...ALT.a], b: [...ALT.b] }, labels: { a: "first vector", b: "second vector" }, options },
   };
 }

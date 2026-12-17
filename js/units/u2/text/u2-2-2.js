@@ -125,28 +125,36 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A bigram model counts pairs in these five sentences, with no markers: {{s.ex11.0}}; {{s.ex11.1}}; {{s.ex11.2}}; {{s.ex11.3}}; {{s.ex11.4}}. Find the probability of each word after like, to four decimals, as a pair count over the count of like, not over all words. Check that they add up to one. Further parts follow.`,
     steps: [
       {
         label: "Count what follows like",
-        calc: `like NLP = {{likeCounts.0}}   like Python = {{likeCounts.1}}   like coffee = {{likeCounts.2}}
+        calc: `In the five sentences, no markers:
+like NLP = {{likeCounts.0}}   like Python = {{likeCounts.1}}   like coffee = {{likeCounts.2}}
 pairs that start with like: {{likeCounts.0}} + {{likeCounts.1}} + {{likeCounts.2}} = {{likeTotal}}`,
         why: "The pairs that start with like are all the cases where the next word is chosen.",
       },
       {
         label: "Divide each count by the total",
+        formula: T`P(w_n\mid w_{n-1})
+=\dfrac{C(w_{n-1}\,w_n)}{C(w_{n-1})}`,
+        inWords: "the pair count over the count of the word before it.",
         calc: `P(NLP | like) = {{likeCounts.0}} / {{likeTotal}} = {{f.likeProbs.0}}
 P(Python | like) = {{likeCounts.1}} / {{likeTotal}} = {{f.likeProbs.1}}
 P(coffee | like) = {{likeCounts.2}} / {{likeTotal}} = {{f.likeProbs.2}}`,
-        why: "A share is a count divided by the total it belongs to.",
+        why: "The divisor is the count of like as a first word, not the size of the corpus: dividing by all the words would give a smaller, wrong share.",
       },
       {
         label: "Check the row",
+        formula: T`\sum_{w_n}P(w_n\mid w_{n-1})=1`,
+        inWords: "with the history fixed, the probabilities of all the possible next words add up to one.",
         calc: `{{f.likeProbs.0}} + {{f.likeProbs.1}} + {{f.likeProbs.2}} = {{f.likeSum}}`,
-        why: "Every word that can follow like is covered, so the shares add up to one.",
+        why: "A total other than one signals a wrong count or a wrong divisor, so check it before moving on.",
       },
       {
+        ask: T`Part 2: train on {{s.exCorpus.0}}; {{s.exCorpus.1}}; {{s.exCorpus.2}}, with <s> and </s> added. Score {{s.exTest}}.`,
         label: "Count the pairs of one sentence",
-        calc: `Train on I like NLP; I like AI; I love NLP, each with <s> and </s>
+        calc: `Train on {{s.exCorpus.0}}; {{s.exCorpus.1}}; {{s.exCorpus.2}}, each with <s> and </s>
 <s> I: {{sentPair.0}} of {{sentHist.0}}
 I like: {{sentPair.1}} of {{sentHist.1}}
 like NLP: {{sentPair.2}} of {{sentHist.2}}
@@ -155,22 +163,33 @@ NLP </s>: {{sentPair.3}} of {{sentHist.3}}`,
       },
       {
         label: "Divide each pair count",
+        formula: T`P(w_n\mid w_{n-1})
+=\dfrac{C(w_{n-1}\,w_n)}{C(w_{n-1})}`,
+        inWords: "each pair's count over the count of its own first word, the markers included.",
         calc: `P(I | <s>) = {{sentPair.0}} / {{sentHist.0}} = {{f.sentP.0}}
 P(like | I) = {{sentPair.1}} / {{sentHist.1}} = {{f.sentP.1}}
 P(NLP | like) = {{sentPair.2}} / {{sentHist.2}} = {{f.sentP.2}}
 P(</s> | NLP) = {{sentPair.3}} / {{sentHist.3}} = {{f.sentP.3}}`,
-        why: "Every pair gets its own share of its first word.",
+        why: "Each share has its own divisor: like starts {{sentHist.2}} pairs here, so like NLP is {{sentPair.2}} of {{sentHist.2}}.",
       },
       {
         label: "Multiply the shares",
+        formula: T`P(w_1\dots w_n)
+\approx\prod_{i=1}^{n+1}P(w_i\mid w_{i-1})`,
+        inWords: "multiply one pair probability for each position, from the start marker through the end marker.",
         calc: `{{f.sentP.0}} × {{f.sentP.1}} × {{f.sentP.2}} × {{f.sentP.3}} = {{f.sentProb}}`,
-        why: "The probability of the sentence is the product of the shares of all its pairs.",
+        why: "Keep the end-marker factor too; here it is {{f.sentP.3}}. Multiplying the printed shares rounds to {{s.sentHand}}, while the exact fractions give {{f.sentProb}}: give the exact one.",
       },
       {
+        ask: T`Part 3: score {{s.exZero}} on the same model and say what its zero factor does.`,
         label: "Meet a pair never counted",
+        formula: T`P(w_n\mid w_{n-1})
+=\dfrac{C(w_{n-1}\,w_n)}{C(w_{n-1})}
+=\dfrac{0}{C(w_{n-1})}=0`,
+        inWords: "a pair never counted has a zero numerator, so its probability is zero, and a zero factor makes the whole product zero.",
         calc: `P(AI | love) = {{zeroPair.2}} / {{zeroHist.2}} = {{zeroP.2}}
 so I love AI gets probability {{zeroProb}}`,
-        why: "One zero factor makes the whole product zero.",
+        why: "Zero means unseen, not impossible; smoothing is the repair for it.",
       },
     ],
   },

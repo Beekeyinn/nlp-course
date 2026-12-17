@@ -34,12 +34,13 @@ export const subject = {
         "For sizes 90, 9 and 1 the raw shares are 0.90, 0.09, 0.01.",
         "With α = 0.3 they become 0.568, 0.285, 0.147.",
       ],
-      formula: T`q_l=\dfrac{p_l^{\alpha}}{\sum_k p_k^{\alpha}},\qquad p_l=\dfrac{n_l}{\sum_k n_k}`,
-      inWords: "raise each language's share to a power below 1 and renormalise, which lifts small languages and trims large ones.",
+      formula: T`q_l=\dfrac{p_l^{\alpha}}{\sum_k p_k^{\alpha}},\qquad p_l=\dfrac{n_l}{\sum_k n_k},\qquad \sum_k q_k=1`,
+      inWords: "raise each language's share to a power below 1 and renormalise, which lifts small languages and trims large ones. The new shares add up to 1.",
       symbols: [
         { sym: "$q_l$", means: "the chance that a training sentence comes from language l after the shares are flattened" },
         { sym: "$p_l$", means: "the raw share of language l: its text divided by all the text" },
         { sym: "$n_l$", means: "the amount of text in language l" },
+        { sym: "$n_k,\\ p_k,\\ q_k$", means: "the same three quantities for language k, the one the sums run over" },
         { sym: "$\\alpha$", means: "the exponent; at 1 the shares stay raw, and below 1 they are flattened" },
         { sym: "$k$", means: "the index that runs over every language inside the two sums" },
         { sym: "$\\sum$", means: "add up the terms for every language" },
@@ -129,9 +130,12 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A multilingual model sees three languages with text sizes {{s.sizes}} (large, medium, small). It samples each language with probability proportional to its share raised to $\alpha$ = {{n.a1}}. Find the three raw shares, the three sampling probabilities to four decimals, and how many times more often the small language is sampled. Divide by the sum of the powered shares.`,
     steps: [
       {
         label: "List the language sizes",
+        formula: T`\sum_k n_k`,
+        inWords: "add the text of every language to get all the text there is.",
         calc: T`{{s.names.0}}: {{n.sizes.0}}
 {{s.names.1}}: {{n.sizes.1}}
 {{s.names.2}}: {{n.sizes.2}}
@@ -140,6 +144,8 @@ total = {{n.sizes.0}} + {{n.sizes.1}} + {{n.sizes.2}} = {{n.total}}`,
       },
       {
         label: "Find the raw shares",
+        formula: T`p_l=\dfrac{n_l}{\sum_k n_k}`,
+        inWords: "divide one language's text by the total.",
         calc: T`p = n / total
 {{s.names.0}}: {{n.sizes.0}} / {{n.total}} = {{n.p.0}}
 {{s.names.1}}: {{n.sizes.1}} / {{n.total}} = {{n.p.1}}
@@ -148,6 +154,8 @@ total = {{n.sizes.0}} + {{n.sizes.1}} + {{n.sizes.2}} = {{n.total}}`,
       },
       {
         label: "Raise each share to the power α",
+        formula: T`p_l^{\alpha}`,
+        inWords: "raise each raw share to the exponent, one language at a time.",
         calc: T`α = {{n.a1}}
 {{n.p.0}}^{{n.a1}} = {{n.pow.0}}
 {{n.p.1}}^{{n.a1}} = {{n.pow.1}}
@@ -156,11 +164,15 @@ total = {{n.sizes.0}} + {{n.sizes.1}} + {{n.sizes.2}} = {{n.total}}`,
       },
       {
         label: "Add the powered shares",
+        formula: T`\sum_k p_k^{\alpha}`,
+        inWords: "add the powered shares of every language into one total.",
         calc: T`{{n.pow.0}} + {{n.pow.1}} + {{n.pow.2}} = {{n.powSum}}`,
         why: "The powered shares no longer add up to 1, so they need a common divisor.",
       },
       {
         label: "Divide each by the sum",
+        formula: T`q_l=\dfrac{p_l^{\alpha}}{\sum_k p_k^{\alpha}}`,
+        inWords: "divide each powered share by the total of the powered shares.",
         calc: T`q = p^α / sum
 {{s.names.0}}: {{n.pow.0}} / {{n.powSum}} = {{n.q.0}}
 {{s.names.1}}: {{n.pow.1}} / {{n.powSum}} = {{n.q.1}}
@@ -169,6 +181,8 @@ total = {{n.sizes.0}} + {{n.sizes.1}} + {{n.sizes.2}} = {{n.total}}`,
       },
       {
         label: "Compare before and after",
+        formula: T`\dfrac{q_l}{p_l}\qquad\sum_k q_k=1`,
+        inWords: "the new share over the old one says how much more often a language is sampled; the new shares still add to one.",
         calc: T`{{s.names.2}}: {{n.p.2}} becomes {{n.q.2}}, about {{s.lift}} times as often
 {{s.names.0}}: {{n.p.0}} becomes {{n.q.0}}
 check: {{n.q.0}} + {{n.q.1}} + {{n.q.2}} = {{n.qSum}}`,

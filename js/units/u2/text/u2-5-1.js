@@ -81,6 +81,12 @@ export const subject = {
         "-1 means opposite directions, which is possible when embeddings contain negative values.",
         "Cosine is a similarity, not a distance: bigger is closer.",
       ],
+      formula: T`\theta=\operatorname{arccos}\bigl(\cos(A,B)\bigr)`,
+      inWords: "the angle is the inverse cosine of the similarity; a cosine of 1 means the same direction, so the angle is 0.",
+      symbols: [
+        { sym: "$\\theta$", means: "angle between the two vectors, in degrees" },
+        { sym: "$\\operatorname{arccos}$", means: "inverse cosine: the angle whose cosine is the number inside the brackets" },
+      ],
       pitfalls: [
         {
           lead: "Cosine is not a distance.",
@@ -122,40 +128,54 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`Word embeddings are cat = [{{pets.cat.0}}, {{pets.cat.1}}, {{pets.cat.2}}], dog = [{{pets.dog.0}}, {{pets.dog.1}}, {{pets.dog.2}}] and car = [{{pets.car.0}}, {{pets.car.1}}, {{pets.car.2}}]. Compute the cosine similarity of cat and dog from the dot product and the two lengths, and the angle between them in degrees. Then compute the cosine of cat and car and say which word is closer to cat. Give cosines to four decimals and angles to two.`,
     steps: [
       {
         label: "Write the two vectors",
-        calc: T`cat = [{{pets.cat.0}}, {{pets.cat.1}}, {{pets.cat.2}}]
-dog = [{{pets.dog.0}}, {{pets.dog.1}}, {{pets.dog.2}}]`,
+        calc: T`A = cat = [{{pets.cat.0}}, {{pets.cat.1}}, {{pets.cat.2}}]
+B = dog = [{{pets.dog.0}}, {{pets.dog.1}}, {{pets.dog.2}}]`,
         why: "Both have the same length, so their entries pair up one to one.",
       },
       {
         label: "Multiply matching entries and add",
+        formula: T`A\cdot B=\sum_iA_iB_i`,
+        inWords: "multiply the entries of A and B that sit in the same place, then add the products.",
         calc: T`cat · dog = {{pets.cat.0}}·{{pets.dog.0}} + {{pets.cat.1}}·{{pets.dog.1}} + {{pets.cat.2}}·{{pets.dog.2}}
 = {{f.cd.terms.0}} + {{f.cd.terms.1}} + {{f.cd.terms.2}} = {{f.cd.dot}}`,
         why: "The dot product is large when big entries sit in the same places.",
       },
       {
         label: "Find each length",
+        formula: T`\lVert A\rVert=\sqrt{\sum_iA_i^2}\qquad\lVert B\rVert=\sqrt{\sum_iB_i^2}`,
+        inWords: "square every entry of a vector, add the squares, then take the square root.",
         calc: T`|cat| = √({{f.cd.sqa.0}} + {{f.cd.sqa.1}} + {{f.cd.sqa.2}}) = √{{f.cd.sumsqa}} = {{f.cd.na}}
 |dog| = √({{f.cd.sqb.0}} + {{f.cd.sqb.1}} + {{f.cd.sqb.2}}) = √{{f.cd.sumsqb}} = {{f.cd.nb}}`,
-        why: "Square each entry, add them up, then take the square root.",
+        why: "A vector's length is the square root of its dot product with itself.",
       },
       {
         label: "Divide by both lengths",
+        formula: T`\cos(A,B)=\dfrac{A\cdot B}{\lVert A\rVert\,\lVert B\rVert}`,
+        inWords: "divide the dot product by the product of the two lengths.",
         calc: T`$\cos(\text{cat},\text{dog})$ = {{f.cd.dot}} / ({{f.cd.na}} × {{f.cd.nb}}) = {{f.cd.dot}} / {{f.cd.prod}} = {{f.cd.cos}}`,
         why: "Dividing by both lengths removes the size and leaves only the direction.",
       },
       {
         label: "Read the angle",
+        formula: T`\theta=\operatorname{arccos}\bigl(\cos(A,B)\bigr)`,
+        inWords: "the angle is the inverse cosine of the similarity, read in degrees.",
         calc: T`angle = arccos({{f.cd.cos}}) = {{cd.angle2}} degrees`,
         why: "A small angle means the two vectors point almost the same way.",
       },
       {
+        ask: "Part 2: repeat the calculation for cat and car, then name the word closer to cat.",
         label: "Repeat for car",
-        calc: T`cat · car = {{f.cc.dot}} and |car| = {{f.cc.nb}}
-$\cos(\text{cat},\text{car})$ = {{f.cc.dot}} / ({{f.cc.na}} × {{f.cc.nb}}) = {{f.cc.cos}}, an angle of {{cc.angle2}} degrees`,
-        why: "The larger cosine marks the closer word, so cat sits far nearer to dog than to car.",
+        formula: T`\cos(A,B)=\dfrac{A\cdot B}{\lVert A\rVert\,\lVert B\rVert}`,
+        inWords: "the same three moves with B = car: dot product, the two lengths, then divide.",
+        calc: T`B = car = [{{pets.car.0}}, {{pets.car.1}}, {{pets.car.2}}]
+cat · car: products [{{f.cc.terms.0}}, {{f.cc.terms.1}}, {{f.cc.terms.2}}] add up to {{f.cc.dot}}
+|car| = √({{f.cc.sqb.0}} + {{f.cc.sqb.1}} + {{f.cc.sqb.2}}) = √{{f.cc.sumsqb}} = {{f.cc.nb}}
+$\cos(\text{cat},\text{car})$ = {{f.cc.dot}} / ({{f.cc.na}} × {{f.cc.nb}}) = {{f.cc.dot}} / {{f.cc.prod}} = {{f.cc.cos}}, an angle of {{cc.angle2}} degrees`,
+        why: "The larger cosine marks the closer word, so cat sits far nearer to dog than to car. By hand, arccos of the printed {{f.cc.cos}} gives {{s.ccHand}} degrees; the exact cosine gives {{cc.angle2}}.",
       },
     ],
   },

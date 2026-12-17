@@ -275,6 +275,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A scalar LSTM step reads $x_t$ = {{x}}, $h_{t-1}$ = {{hPrev}} and $C_{t-1}$ = {{cPrev}}. Each gate is $\sigma(w_h h_{t-1}+w_x x_t+b)$; the candidate uses tanh. Weights $(w_h, w_x, b)$: forget $({{p.fh}}, {{p.fx}}, {{p.fb}})$, input $({{p.ih}}, {{p.ix}}, {{p.ib}})$, candidate $({{p.Ch}}, {{p.Cx}}, {{p.Cb}})$, output $({{p.oh}}, {{p.ox}}, {{p.ob}})$. Compute the three gates, the candidate, $C_t$ and $h_t$ to four decimals. Trap: squash $C_t$ with tanh before the output gate. For $h_t$ give the hand value from rounded factors and the exact one.`,
     steps: [
       {
         label: "Stack the inputs",
@@ -283,6 +284,8 @@ export const subject = {
       },
       {
         label: "Add up each layer's weighted inputs",
+        formula: T`W_f\cdot[h_{t-1},x_t]+b_f`,
+        inWords: "multiply each weight by its entry of the stack, then add the bias; for the scalar case the weight row is $(w_h, w_x)$.",
         calc: T`$f_t$: {{p.fh}}·{{hPrev}} + {{p.fx}}·{{x}} + {{p.fb}} = {{pre.f}}
 $i_t$: {{p.ih}}·{{hPrev}} + {{p.ix}}·{{x}} + {{p.ib}} = {{pre.i}}
 $\tilde{C}_t$: {{p.Ch}}·{{hPrev}} + {{p.Cx}}·{{x}} + {{p.Cb}} = {{pre.C}}
@@ -291,24 +294,32 @@ $o_t$: {{p.oh}}·{{hPrev}} + {{p.ox}}·{{x}} + {{p.ob}} = {{pre.o}}`,
       },
       {
         label: "Squash each sum",
+        formula: T`\gatehi{f_t}=\sigma\!\left(W_f\cdot[h_{t-1},x_t]+b_f\right),\qquad \tilde{C}_t=\tanh\!\left(W_C\cdot[h_{t-1},x_t]+b_C\right)`,
+        inWords: "a gate squashes its sum with the sigmoid, to between 0 and 1; the candidate squashes its sum with tanh, to between −1 and 1.",
         calc: T`$f_t$ = $\sigma$({{pre.f}}) = {{f.forget}}
 $i_t$ = $\sigma$({{pre.i}}) = {{f.input}}
 $\tilde{C}_t$ = tanh({{pre.C}}) = {{f.cand}}
 $o_t$ = $\sigma$({{pre.o}}) = {{f.output}}`,
-        why: "Gates use the sigmoid so they stay between zero and one; the candidate uses tanh so it can be negative.",
+        why: "A gate that could go negative or above one would flip or inflate memory instead of scaling it; the candidate needs both signs to write either way.",
       },
       {
         label: "Update the cell state",
-        calc: T`kept: $f_t$ * $C_{t-1}$ = {{f.forget}} × {{cPrev}} = {{f.keep}}
-written: $i_t$ * $\tilde{C}_t$ = {{f.input}} × {{f.cand}} = {{f.write}}
+        formula: T`\cell{C_t}=\gatehi{f_t}*\cell{C_{t-1}}+\gatehi{i_t}*\tilde{C}_t`,
+        inWords: "keep the share f of the old memory, then add the share i of the candidate. * is entry-by-entry multiplication.",
+        calc: T`kept: $f_t$ × $C_{t-1}$ = {{f.forget}} × {{cPrev}} = {{f.keep}}
+written: $i_t$ × $\tilde{C}_t$ = {{f.input}} × {{f.cand}} = {{f.write}}
 $C_t$ = {{f.keep}} + {{f.write}} = {{f.cell}}`,
         why: "The belt adds the kept memory and the written content, with no weight matrix in between.",
       },
       {
         label: "Show the hidden state",
+        formula: T`\hid{h_t}=\gatehi{o_t}*\tanh\!\left(\cell{C_t}\right)`,
+        inWords: "squash the cell state with tanh, then let through the share o that the output gate allows.",
         calc: T`tanh({{f.cell}}) = {{f.tanhCell}}
-$h_t$ = $o_t$ * tanh($C_t$) = {{f.output}} × {{f.tanhCell}} = {{f.hidden}}`,
-        why: "Without the tanh the result would be {{f.oTimesC}}, which is wrong because the cell state can exceed one.",
+$h_t$ = $o_t$ × tanh($C_t$)
+by hand: {{f.output}} × {{f.tanhCell}} = {{f.hRounded}}
+exact: {{f.hidden}}`,
+        why: "Multiplying the printed factors can move the last digit. Without the tanh the result would be {{f.oTimesC}}, which is wrong because the cell state can exceed one.",
       },
     ],
   },

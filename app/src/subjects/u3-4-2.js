@@ -1,7 +1,7 @@
 // 3.4.2 binding: raw numbers at top level, 4-dp strings under values.f. Recomputed from subject.data with js/core only:
-// js/units/u3/calc.js is NOT imported, it pulls all nine text files into this chunk.
+// Never imports unit text: that would pull every Unit 3 text file into this chunk.
 import { beamSearch, greedyDecode } from "../../../js/core/decoding.js";
-import { lstmScalarRun } from "../../../js/core/lstm.js";
+import { lstmScalarRun, roundTo } from "../../../js/core/lstm.js";
 import { fmtTree } from "./fmt-tree.js";
 
 // Numbers -> fixed-decimal strings, same shape. Integers stay plain. fill() prints numbers raw, so display needs this.
@@ -13,6 +13,7 @@ const gates = (s) => ({
   x: s.x,
   hPrev: s.hPrev,
   cPrev: s.cPrev,
+  pre: s.pre,
   f: s.f,
   i: s.i,
   cand: s.cand,
@@ -57,6 +58,15 @@ export function bind(subject) {
 
   const alt = lstmScalarRun(encoder.p, [ALT.x], 0, 0)[0];
 
+  // Hand route: round each printed factor to 4 dp before multiplying (step 2's cell; the decoder step from the printed context).
+  const e2 = run[1];
+  const printedCtx = lstmScalarRun(encoder.p, decoder.xs.slice(0, 1), roundTo(last.h, 4), roundTo(last.c, 4))[0];
+  const hand = {
+    c2: roundTo(roundTo(e2.f, 4) * roundTo(e2.cPrev, 4) + roundTo(e2.i, 4) * roundTo(e2.cand, 4), 4),
+    decH: printedCtx.h,
+    decC: printedCtx.c,
+  };
+
   const raw = {
     p: encoder.p,
     xs: encoder.xs,
@@ -66,6 +76,7 @@ export function bind(subject) {
     enc: run.map(gates),
     ctxH: last.h,
     ctxC: last.c,
+    hand,
     dec: gates(first),
     decX2: decoder.xs[1],
     dec2: gates(second),

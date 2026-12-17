@@ -58,7 +58,14 @@ export function bind(subject) {
     layerNorm: layerNorm(ax)[1], // centred first
   };
 
-  const rs = ex.rope.pairs.map(([m, n]) => ({ m, n, gap: m - n, score: ropeScore(ex.rope.q, ex.rope.k, m, n) }));
+  // q, k: the turned vectors; hand: the score from those vectors cut to four decimals first (differs from the exact score in the last digit).
+  const r4 = (v) => Number(v.toFixed(4));
+  const rs = ex.rope.pairs.map(([m, n]) => {
+    const q = rope(ex.rope.q, m);
+    const k = rope(ex.rope.k, n);
+    const [qr, kr] = [q.map(r4), k.map(r4)];
+    return { m, n, gap: m - n, score: ropeScore(ex.rope.q, ex.rope.k, m, n), q, k, hand: qr.reduce((t, a, i) => t + a * kr[i], 0) };
+  });
 
   const raw = {
     // RMSNorm and LayerNorm on the worked pair.
@@ -69,10 +76,12 @@ export function bind(subject) {
     rms: rms(x),
     rmsOut,
     meanX: mean(x),
+    varX: variance(x),
     stdX: Math.sqrt(variance(x)),
     lnOut,
     // RoPE on the worked pair, then the gap property.
     ropePair,
+    ropeTheta: 1 / 10000 ** (0 / ropePair.length), // first (here only) pair: angle = position / base^0 = position
     ropePos: ropePosition,
     ropePos2: ropePosition + 1,
     ropeOut: rope(ropePair, ropePosition),
@@ -103,6 +112,8 @@ export function bind(subject) {
     t5Layers: t5p.layers,
     t5DecLayers: t5p.decLayers,
     t5DModel: t5p.dModel,
+    t5Dff: t5p.dff,
+    t5FfMats: t5.ff / (t5p.dModel * t5p.dff), // plain two-matrix feed-forward
     t5Vocab: t5p.vocab,
     t5Attn: t5.attn,
     t5Ff: t5.ff,

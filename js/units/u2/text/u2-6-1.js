@@ -27,6 +27,14 @@ export const subject = {
         "Counting neighbours within one word, the rows for cat and dog are the same, [the 1, drinks 1], so their cosine is 1.",
         "cat and milk share only drinks, so their cosine is 0.7071.",
       ],
+      formula: T`\cos(u,v)=\dfrac{u\cdot v}{\lVert u\rVert\,\lVert v\rVert}`,
+      inWords: "multiply the two rows entry by entry and add, then divide by the length of each row.",
+      symbols: [
+        { sym: "$u, v$", means: "the neighbour-count rows of any two words" },
+        { sym: "$\\cos(u,v)$", means: "cosine of the two rows: 1 means they point the same way" },
+        { sym: "$u\\cdot v$", means: "dot product: multiply matching entries and add them up" },
+        { sym: "$\\lVert u\\rVert$", means: "length of a row: square root of the sum of its squared entries" },
+      ],
       pitfalls: [
         {
           lead: "Window size matters.",
@@ -55,6 +63,13 @@ export const subject = {
         "Word2Vec and GloVe compress this information into short dense vectors.",
         "Cosine similarity then compares them.",
       ],
+      formula: T`\mathbf r_w=\bigl[X_{wc}\ :\ c\in\text{word list}\bigr]`,
+      inWords: "the row of a word lists, for every word of the list, how often that word stands within the window of it.",
+      symbols: [
+        { sym: "$\\mathbf r_w$", means: "the row of counts for word w: its vector" },
+        { sym: "$X_{wc}$", means: "how many times word c stands within the window of word w" },
+        { sym: "$c$", means: "one word of the word list" },
+      ],
       pitfalls: [
         {
           lead: "It gives one vector per word.",
@@ -80,6 +95,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`Two sentences are “{{s.sentence0}}” and “{{s.sentence1}}”. Count the neighbours one word on each side (window {{window}}) over the word list {{s.vocab}}, and write the rows for cat, dog and milk. Then find the cosine of the cat row and the dog row, and of the cat row and the milk row, to four decimals.`,
     steps: [
       {
         label: "Write the sentences",
@@ -90,6 +106,8 @@ window = {{window}}: count one word on each side`,
       },
       {
         label: "Count the neighbours of cat",
+        formula: T`\mathbf r_w=\bigl[X_{wc}\ :\ c\in\text{word list}\bigr]`,
+        inWords: "one count for every word of the list: how often that word stands within the window of the chosen word.",
         calc: T`Word order: {{s.vocab}}
 cat sits between the and drinks
 cat = [{{catRow.0}}, {{catRow.1}}, {{catRow.2}}, {{catRow.3}}, {{catRow.4}}]`,
@@ -97,22 +115,31 @@ cat = [{{catRow.0}}, {{catRow.1}}, {{catRow.2}}, {{catRow.3}}, {{catRow.4}}]`,
       },
       {
         label: "Count the neighbours of dog and milk",
+        formula: T`\mathbf r_w=\bigl[X_{wc}\ :\ c\in\text{word list}\bigr]`,
+        inWords: "the same rule applied to dog and to milk, in the same word order.",
         calc: T`dog = [{{dogRow.0}}, {{dogRow.1}}, {{dogRow.2}}, {{dogRow.3}}, {{dogRow.4}}]
 milk = [{{milkRow.0}}, {{milkRow.1}}, {{milkRow.2}}, {{milkRow.3}}, {{milkRow.4}}]`,
         why: "Milk has drinks on its left in both sentences, so drinks counts twice.",
       },
       {
+        ask: "Part 2: find the cosine of the cat row and the dog row.",
         label: "Compare cat with dog",
-        calc: T`$\text{cat}\cdot\text{dog}$ = {{catRow.0}}·{{dogRow.0}} + {{catRow.2}}·{{dogRow.2}} = {{dotCatDog}}
-length of cat = {{f.normCat}}, length of dog = {{f.normDog}}
+        formula: T`\cos(u,v)=\dfrac{u\cdot v}{\lVert u\rVert\,\lVert v\rVert}`,
+        inWords: "multiply the two rows entry by entry and add, then divide by the length of each row.",
+        calc: T`$\text{cat}\cdot\text{dog}$ = {{catRow.0}}·{{dogRow.0}} + {{catRow.2}}·{{dogRow.2}} = {{dotCatDog}} (the other columns add 0)
+length of cat = √({{catRow.0}}² + {{catRow.2}}²) = √{{sqCat}} = {{f.normCat}}
+length of dog = √({{dogRow.0}}² + {{dogRow.2}}²) = √{{sqDog}} = {{f.normDog}}
 cosine = {{dotCatDog}} / ({{f.normCat}} × {{f.normDog}}) = {{f.catDog}}`,
         why: "A cosine of one means the two rows point the same way.",
       },
       {
+        ask: "Part 3: find the cosine of the cat row and the milk row.",
         label: "Compare cat with milk",
+        formula: T`\cos(u,v)=\dfrac{u\cdot v}{\lVert u\rVert\,\lVert v\rVert}`,
+        inWords: "the same quotient with the milk row in place of the dog row.",
         calc: T`$\text{cat}\cdot\text{milk}$ = {{catRow.2}}·{{milkRow.2}} = {{dotCatMilk}}
-length of milk = {{normMilk}}
-cosine = {{dotCatMilk}} / ({{f.normCat}} × {{normMilk}}) = {{f.catMilk}}`,
+length of milk = √({{milkRow.2}}²) = √{{sqMilk}} = {{f.normMilk}}
+cosine = {{dotCatMilk}} / ({{f.normCat}} × {{f.normMilk}}) = {{f.catMilk}}`,
         why: "Only drinks is shared, so the rows overlap less and the cosine drops.",
       },
     ],

@@ -513,3 +513,21 @@ describe("compute labels", () => {
     for (const v of Object.values(labels)) expect(v).toMatch(/^[a-z0-9][a-z0-9 -]*$/);
   });
 });
+
+describe("Work it out question and step asks (R117, R119)", () => {
+  const steps = subject.workItOut.steps;
+  it("the question asks for the ratio attention : recurrence and ends with the parts that follow", () => {
+    const q = fill(subject.workItOut.question, values);
+    expect(q).toContain("give the ratio attention : recurrence. Further parts follow.");
+    expect(q).not.toMatch(/each states its givens/);
+  });
+  it("steps 7, 9 and 10 carry an ask with their givens; the others none", () => {
+    steps.forEach((st, i) => expect(st.ask === undefined, `step ${i + 1}`).toBe(![6, 8, 9].includes(i)));
+    expect(fill(steps[6].ask, values)).toContain("$n$ = 4096 tokens, $h$ = 32 heads and $b$ = 2 bytes");
+    expect(fill(steps[8].ask, values)).toContain("$n$ = 8 tokens and window $w$ = 3");
+    expect(fill(steps[9].ask, values)).toContain("$L$ = 32 layers, $n$ = 4096, $d_k$ = 128 and $b$ = 2, with 32, 8 and 1 key-value sets");
+  });
+  it("step 7 names n, h and b before it multiplies them", () => {
+    expect(fill(steps[6].calc, values)).toMatch(/^\$n\$ = 4096, \$h\$ = 32 heads, \$b\$ = 2 bytes per number\n/);
+  });
+});

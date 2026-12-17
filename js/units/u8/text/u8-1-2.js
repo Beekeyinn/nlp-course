@@ -100,6 +100,7 @@ export const subject = {
         { sym: "$\\text{BP}$", means: "the brevity penalty, a factor between 0 and 1 that multiplies the score" },
         { sym: "$|\\text{cand}|$", means: "the number of words in the candidate" },
         { sym: "$r$", means: "the reference length; with several references, the one closest to the candidate length" },
+        { sym: "$e$", means: "Euler's number, the base of the natural exponential" },
       ],
       pitfalls: [
         { lead: "The brevity penalty only fires when |cand| is below r.", text: "BP = $e^{1 - r/|cand|}$ applies only for |cand| < r. A longer candidate gets BP = 1, never more than 1." },
@@ -403,6 +404,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A candidate translation “{{t.wk.cand}}” is scored against the reference “{{t.wk.ref}}”. Find the precisions P1 and P2, their geometric mean, the brevity penalty and BLEU-2, all to four decimals. Lower-case the words and clip each n-gram by its count in the reference. Further part follows: a zero precision, and add-one smoothing.`,
     steps: [
       {
         label: "Tokenise the candidate and the reference",
@@ -412,49 +414,71 @@ reference: {{t.wk.ref}} (r = {{wk.r}})`,
       },
       {
         label: "List the candidate's unigrams and bigrams",
-        calc: T`unigrams: {{t.wk.g1}} ({{wk.p1.total}} of them)
-bigrams: {{t.wk.g2}} ({{wk.p2.total}} of them)`,
-        why: "A sentence of L words has L - n + 1 n-grams of length n: {{wk.p1.total}} unigrams and {{wk.p2.total}} bigrams here.",
+        formula: T`\#\text{n-grams}=L-n+1`,
+        inWords: "a sentence of L words holds L minus n plus one n-grams of length n.",
+        calc: T`$L$ = {{wk.c}} words
+unigrams ($n$ = 1): {{wk.c}} - 1 + 1 = {{wk.p1.total}}: {{t.wk.g1}}
+bigrams ($n$ = 2): {{wk.c}} - 2 + 1 = {{wk.p2.total}}: {{t.wk.g2}}`,
+        why: "The counts are the denominators of the precisions, and repeats count every time they occur.",
       },
       {
         label: "Clip the unigram matches",
+        formula: T`\text{clipped}=\sum_g\min\big(c_{cand}(g),c_{ref}(g)\big)`,
+        inWords: "for each n-gram take the smaller of its count in the candidate and its count in the reference, then add.",
         calc: T`unigrams also in the reference: {{t.wk.m1}}
+each occurs once on both sides, so each earns min(1, 1) = 1
 clipped unigram matches = {{wk.p1.clipped}}`,
-        why: "Each candidate n-gram earns credit at most as often as the reference holds it. Every word here occurs once, so clipping removes nothing.",
+        why: "Credit is capped by the reference count, so repeating a word cannot raise the score. Here no word repeats, so clipping removes nothing.",
       },
       {
         label: "Divide to get P1",
-        calc: T`P1 = {{wk.p1.clipped}} / {{wk.p1.total}} = {{n.wk.p1.p}}`,
-        why: "Precision divides by the candidate's n-grams. This is why BLEU is precision based.",
+        formula: T`P_n=\dfrac{\text{clipped} }{\text{candidate n-grams} }`,
+        inWords: "clipped matches divided by the number of n-grams in the candidate.",
+        calc: T`$P_1$ = {{wk.p1.clipped}} / {{wk.p1.total}} = {{n.wk.p1.p}}`,
+        why: "The divisor is the candidate's n-grams, not the reference's, which is why BLEU is precision based.",
       },
       {
         label: "Clip the bigram matches and get P2",
+        formula: T`P_n=\dfrac{\text{clipped} }{\text{candidate n-grams} }`,
+        inWords: "the same division for bigrams: clipped bigram matches over the bigrams in the candidate.",
         calc: T`bigrams also in the reference: {{t.wk.m2}}
-P2 = {{wk.p2.clipped}} / {{wk.p2.total}} = {{f.wk.p2.p}}`,
+$P_2$ = {{wk.p2.clipped}} / {{wk.p2.total}} = {{f.wk.p2.p}}`,
         why: "The bigram I love is not in the reference, because really sits between I and love. One missing word breaks the pairs on both sides of it.",
       },
       {
         label: "Combine the precisions with a geometric mean",
+        formula: T`\left(\prod_{n=1}^{N}P_n\right)^{1/N}`,
+        inWords: "multiply the precisions of all orders and take the root of that many; with two orders it is a square root.",
         calc: T`√({{n.wk.p1.p}} × {{f.wk.p2.p}}) = {{f.wk.geo}}`,
-        why: "The two precisions are multiplied and the square root is taken, because two orders are used. It sits below the plain mean {{f.wk.mean}}, so a weak order pulls the score down.",
+        why: "It sits below the plain mean {{f.wk.mean}}, so a weak order pulls the score down.",
       },
       {
         label: "Apply the brevity penalty",
+        formula: T`\text{BP}=e^{\,1-r/|\text{cand}|}\qquad(|\text{cand}|<r)`,
+        inWords: "a candidate shorter than the reference is scaled by e to the one minus the length ratio.",
         calc: T`|cand| = {{wk.c}} is below r = {{wk.r}}, so the penalty applies
 BP = e^(1 - {{wk.r}}/{{wk.c}}) = {{f.wk.bp}}`,
-        why: "A candidate shorter than the reference is scaled down. A candidate as long as the reference, or longer, would keep BP at 1.",
+        why: "Without the penalty a very short candidate could score high precision. A candidate as long as the reference, or longer, keeps BP at 1.",
       },
       {
         label: "Multiply to get BLEU-2",
+        formula: T`\text{BLEU}=\text{BP}\cdot\exp\Big(\sum_{n=1}^{N}w_n\log P_n\Big)`,
+        inWords: "the brevity penalty times the geometric mean of the precisions, written with the equal weights $w_n$.",
         calc: T`BLEU-2 = {{f.wk.bp}} × {{f.wk.geo}} = {{f.wk.bleu}}`,
-        why: "The brevity penalty scales the geometric mean. The result lies between 0 and 1.",
+        why: "With equal weights the exponential of the weighted logs is the geometric mean of step 6. The hand product and the exact value agree to four decimals.",
       },
       {
+        ask: T`Part 2: score “{{t.lot.cand}}” against “{{t.lot.ref}}” at BLEU-4, plain and with add-one smoothing.`,
         label: "Note: one zero precision, and add-one smoothing",
-        calc: T`{{t.lot.cand}} against {{t.lot.ref}}
+        formula: T`P_n^{+}=\dfrac{\text{clipped}+1}{\text{cand n-grams}+1}\qquad\left(\prod_{n=1}^{N}P_n^{+}\right)^{1/N}`,
+        inWords: "add one to the numerator and denominator for each order above 1, keeping order 1 raw; then take the geometric mean of the results.",
+        calc: T`|cand| = {{lot.c}} and r = {{lot.r}}, so BP = {{n.lot.bp}}
+clipped / total for $n$ = 1 to 4: {{n.lot.orders.0.clipped}}/{{n.lot.orders.0.total}}, {{n.lot.orders.1.clipped}}/{{n.lot.orders.1.total}}, {{n.lot.orders.2.clipped}}/{{n.lot.orders.2.total}}, {{n.lot.orders.3.clipped}}/{{n.lot.orders.3.total}}
 P1 to P4 = {{t.lot.p}}, so BLEU-4 = {{n.lot.bleu4}}
-add-one smoothing for n above 1: BLEU-4 = {{f.lot.add1.bleu}}`,
-        why: "One zero precision makes the product, and the score, zero. Adding one to the numerator and denominator of P2 to P4 gives a small, non-zero score.",
+add-one for n above 1: ({{n.lot.orders.1.clipped}}+1)/({{n.lot.orders.1.total}}+1), ({{n.lot.orders.2.clipped}}+1)/({{n.lot.orders.2.total}}+1), ({{n.lot.orders.3.clipped}}+1)/({{n.lot.orders.3.total}}+1) = {{n.lot.add1.pUsed.1}}, {{n.lot.add1.pUsed.2}}, {{n.lot.add1.pUsed.3}}
+product = {{n.lot.add1.pUsed.0}} × {{n.lot.add1.pUsed.1}} × {{n.lot.add1.pUsed.2}} × {{n.lot.add1.pUsed.3}} = {{n.lot.add1.prod}}
+fourth root: BLEU-4 = {{f.lot.add1.bleu}}`,
+        why: "One zero precision makes the product, and the score, zero. Adding one to P2 to P4 gives a small, non-zero score.",
       },
     ],
   },

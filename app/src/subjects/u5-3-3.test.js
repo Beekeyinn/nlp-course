@@ -379,8 +379,8 @@ describe("every string fills, renders and speaks", () => {
     const steps = subject.workItOut.steps;
     expect(steps).toHaveLength(8);
     const calc = (i) => fill(steps[i].calc, values);
-    expect(calc(0)).toContain("N = 7,000,000,000 parameters");
-    expect(calc(0)).toContain("D = 20 × N = 20 × 7,000,000,000 = 140,000,000,000 tokens");
+    expect(calc(0)).toContain("$N$ = 7,000,000,000 parameters");
+    expect(calc(0)).toContain("$D$ = 20 × $N$ = 20 × 7,000,000,000 = 140,000,000,000 tokens");
     expect(calc(1)).toContain("$ 7 \\times 10^{9}$");
     expect(calc(1)).toContain("$ 1.4 \\times 10^{11}$");
     expect(calc(2)).toContain("6 × 7 × 1.4 = 58.8");
@@ -392,8 +392,10 @@ describe("every string fills, renders and speaks", () => {
     expect(calc(6)).toContain("expert 5 = 0.4289, expert 2 = 0.2130");
     expect(calc(6)).toContain("sum = 0.6419");
     expect(calc(6)).toContain("weights = 0.4289 / 0.6419 = 0.6682, 0.2130 / 0.6419 = 0.3318");
-    expect(calc(7)).toContain("share = 2 / 8 = 0.2500 = 25%");
+    expect(calc(7)).toContain("$K$ = 2 experts run per token, $E$ = 8 experts");
+    expect(calc(7)).toContain("share = $K$ / $E$ = 2 / 8 = 0.2500 = 25%");
     expect(calc(7)).toContain("experts held in memory: 8 of 8");
+    expect(calc(2)).toContain("$C$ = 6 × $N$ × $D$");
   });
 
   it("Work it out step 6 names experts from one, and the standard-form why explains 58.8 becoming 5.88", () => {

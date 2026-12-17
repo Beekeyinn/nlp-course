@@ -81,12 +81,15 @@ export const subject = {
         "A low ratio means much repetition.",
         "Lower-case first, or The and the count as two types.",
       ],
-      formula: T`\text{TTR}=\dfrac{\#\text{distinct tokens}}{\#\text{tokens}}`,
+      formula: T`\text{TTR}=\dfrac{\#\text{distinct tokens}}{\#\text{tokens}}
+\text{TTR}=\dfrac{V}{n}`,
       inWords: "divide the number of different words by the number of words.",
       symbols: [
         { sym: "$\\text{TTR}$", means: "type-token ratio, how varied the vocabulary is" },
         { sym: "$\\#\\text{distinct tokens}$", means: "number of different words, counted once each" },
         { sym: "$\\#\\text{tokens}$", means: "total number of words, repeats counted" },
+        { sym: "$V$", means: "number of types, the distinct tokens" },
+        { sym: "$n$", means: "number of tokens, repeats counted" },
       ],
       pitfalls: [
         {
@@ -123,6 +126,8 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question:
+      "Take the text {{s.count}} Lower-case it and leave out the full stop, so the full stop is not a token and The and the are one type. Find the number of tokens, the number of types, the number of bigrams, the number of trigrams and the type-token ratio, to four decimals.",
     steps: [
       {
         label: "Cut the text into tokens",
@@ -135,22 +140,28 @@ n = {{count.tokens}}`,
       {
         label: "Count the types",
         calc: T`different words = {{s.types}}
-types = {{count.types}}`,
+types V = {{count.types}}`,
         why: "A repeated word is counted once as a type.",
       },
       {
         label: "Count the bigrams",
+        formula: T`\#\text{bigrams}=n-1`,
+        inWords: "the number of neighbouring pairs is the number of tokens minus one.",
         calc: T`n − 1 = {{count.tokens}} − 1 = {{count.bigrams}}`,
-        why: "Every token starts a pair with the next one, except the last.",
+        why: "A pair needs a token after it, so the last token cannot start one.",
       },
       {
         label: "Count the trigrams",
+        formula: T`\#\text{trigrams}=n-2`,
+        inWords: "the number of neighbouring triples is the number of tokens minus two.",
         calc: T`n − 2 = {{count.tokens}} − 2 = {{count.trigrams}}`,
-        why: "Every token starts a triple, except the last two.",
+        why: "A triple needs two tokens after it, so the last two tokens cannot start one.",
       },
       {
         label: "Divide types by tokens",
-        calc: T`{{count.types}} / {{count.tokens}} = {{f.count.ttr}}`,
+        formula: T`\text{TTR}=\dfrac{V}{n}`,
+        inWords: "divide the number of different words by the number of words.",
+        calc: T`V / n = {{count.types}} / {{count.tokens}} = {{f.count.ttr}}`,
         why: "A ratio below one means some words repeat.",
       },
     ],

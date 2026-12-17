@@ -405,47 +405,61 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A classifier picks who gets a scholarship interview. Group A: {{t.exam.A}}. Group B: {{t.exam.B}}. Find the demographic parity, equal opportunity, equalised odds and predictive parity gaps (A minus B) and the four-fifths ratio, to four decimals. Check each gap against the tolerance {{n.tol}} and the ratio against {{n.rule.fourFifths}}. Further part follows: forced false positive rates.`,
     steps: [
       {
         label: "Write one confusion table per group",
-        calc: T`group A: TP {{exam.A.tp}}, FP {{exam.A.fp}}, FN {{exam.A.fn}}, TN {{exam.A.tn}}
+        calc: T`interview decisions, one table per group
+group A: TP {{exam.A.tp}}, FP {{exam.A.fp}}, FN {{exam.A.fn}}, TN {{exam.A.tn}}
 group B: TP {{exam.B.tp}}, FP {{exam.B.fp}}, FN {{exam.B.fn}}, TN {{exam.B.tn}}`,
         why: "Every rate below is computed inside one group, and fairness is a comparison of the two groups, so each group needs its own table.",
       },
       {
         label: "Selection rates and the demographic parity gap",
+        formula: T`s_A=\dfrac{TP+FP}{TP+FP+FN+TN}\qquad\text{DP}=s_A-s_B`,
+        inWords: "a group's selection rate is the share of its people who get a yes; the gap is group A's rate minus group B's.",
         calc: T`selection A = ({{exam.A.tp}} + {{exam.A.fp}}) / {{exam.rA.n}} = {{n.exam.rA.selection}}
 selection B = ({{exam.B.tp}} + {{exam.B.fp}}) / {{exam.rB.n}} = {{n.exam.rB.selection}}
 DP = {{n.exam.rA.selection}} - {{n.exam.rB.selection}} = {{n.exam.gaps.demographicParity}}`,
-        why: "The selection rate is the share of a group that gets a yes, right or wrong. The gap is group A minus group B, so a positive gap means A is selected more often.",
+        why: "The selection counts every yes, right or wrong. A positive gap means A is selected more often.",
       },
       {
         label: "The four-fifths ratio",
+        formula: T`\text{ratio}=\dfrac{\min(s_A,s_B)}{\max(s_A,s_B)}`,
+        inWords: "the lower selection rate divided by the higher one.",
         calc: T`ratio = {{n.exam.rB.selection}} / {{n.exam.rA.selection}} = {{n.exam.gaps.disparateImpact}}
 pass if the ratio is at least {{n.rule.fourFifths}}`,
-        why: "The ratio puts the lower selection rate over the higher one, so it is a ratio and not a difference. It is compared with the rule of thumb, not with the tolerance.",
+        why: "It is a ratio and not a difference, so it is compared with the rule of thumb, not with the tolerance.",
       },
       {
         label: "True positive rates and the equal opportunity gap",
+        formula: T`\text{TPR}=\dfrac{TP}{TP+FN}\qquad\text{EO}=\text{TPR}_A-\text{TPR}_B`,
+        inWords: "among the people who truly qualify, the share the model says yes to; the gap is A's rate minus B's.",
         calc: T`TPR A = {{exam.A.tp}} / ({{exam.A.tp}} + {{exam.A.fn}}) = {{n.exam.rA.tpr}}
 TPR B = {{exam.B.tp}} / ({{exam.B.tp}} + {{exam.B.fn}}) = {{n.exam.rB.tpr}}
 EO = {{n.exam.rA.tpr}} - {{n.exam.rB.tpr}} = {{n.exam.gaps.equalOpportunity}}`,
-        why: "Only the truly positive people count here. The question is whether qualified people are found equally often in both groups.",
+        why: "Only the truly positive people count here, so a false yes cannot raise it.",
       },
       {
         label: "False positive rates and equalised odds",
+        formula: T`\text{FPR}=\dfrac{FP}{FP+TN}
+\text{equalised odds gap}=
+\max\big(|\text{EO}|,\ |\text{FPR gap}|\big)`,
+        inWords: "among the people who truly do not qualify, the share wrongly told yes; equalised odds takes the larger of the two gaps in size.",
         calc: T`FPR A = {{exam.A.fp}} / ({{exam.A.fp}} + {{exam.A.tn}}) = {{n.exam.rA.fpr}}
 FPR B = {{exam.B.fp}} / ({{exam.B.fp}} + {{exam.B.tn}}) = {{f.exam.rB.fpr}}
-FPR gap = {{f.exam.gaps.fprGap}}
-equalised odds = larger of {{n.exam.gaps.equalOpportunity}} and {{f.exam.gaps.fprGap}} = {{n.exam.gaps.equalisedOdds}}`,
-        why: "Equalised odds asks for equal hit rates and equal false-alarm rates. Its gap is the larger of the two gaps, in size.",
+FPR gap = {{n.exam.rA.fpr}} - {{f.exam.rB.fpr}} = {{f.exam.gaps.fprGap}}
+equalised odds = larger in size of {{n.exam.gaps.equalOpportunity}} and {{f.exam.gaps.fprGap}} = {{n.exam.gaps.equalisedOdds}}`,
+        why: "Equalised odds asks for equal hit rates and equal false-alarm rates, so one large gap is enough to fail it.",
       },
       {
         label: "Predictive parity",
+        formula: T`\text{PPV}=\dfrac{TP}{TP+FP}\qquad\text{PP gap}=\text{PPV}_A-\text{PPV}_B`,
+        inWords: "among the people who got a yes, the share of yes decisions that were right; the gap is A's value minus B's.",
         calc: T`PPV A = {{exam.A.tp}} / {{exam.rA.yes}} = {{n.exam.rA.ppv}}
 PPV B = {{exam.B.tp}} / {{exam.rB.yes}} = {{n.exam.rB.ppv}}
 PP gap = {{n.exam.rA.ppv}} - {{n.exam.rB.ppv}} = {{n.exam.gaps.predictiveParity}}`,
-        why: "Precision looks at the people who got a yes and asks how often the yes was right. It can match while the other criteria fail.",
+        why: "Precision can match while the other criteria fail, as it does here.",
       },
       {
         label: "Check each gap against the tolerance",
@@ -458,10 +472,14 @@ four-fifths ratio {{n.exam.gaps.disparateImpact}}: {{t.exam.v.ff}}`,
         why: "A gap passes when its size is within the tolerance. The tolerance is a choice that people make, not a fact of the data.",
       },
       {
+        ask: T`Part 2: both groups have TPR {{n.imp.tpr}} and PPV {{n.imp.ppv}}; base rates {{n.imp.baseA}} and {{n.imp.baseB}}. Find each group's forced false positive rate.`,
         label: "Equal precision and hit rate force the false positive rate",
+        formula: T`\text{FPR}=\dfrac{p}{1-p}\cdot\text{TPR}\cdot\dfrac{1-\text{PPV} }{\text{PPV} }`,
+        inWords: "the odds of a truly positive person, times the hit rate, times the odds that a yes is wrong.",
         calc: T`FPR = p / (1 - p) × (1 - PPV) / PPV × TPR
-p = {{n.imp.baseA}}: {{f.imp.oddsA}} × {{n.imp.pOdds}} × {{n.imp.tpr}} = {{f.imp.fprA}}
-p = {{n.imp.baseB}}: {{n.imp.oddsB}} × {{n.imp.pOdds}} × {{n.imp.tpr}} = {{n.imp.fprB}}`,
+(1 - PPV) / PPV = {{n.imp.pOdds}}
+$p$ = {{n.imp.baseA}}: {{f.imp.oddsA}} × {{n.imp.pOdds}} × {{n.imp.tpr}} = {{f.imp.fprA}}
+$p$ = {{n.imp.baseB}}: {{n.imp.oddsB}} × {{n.imp.pOdds}} × {{n.imp.tpr}} = {{n.imp.fprB}}`,
         why: "With the same TPR and PPV in both groups, a different base rate p gives a different false positive rate, so not every criterion can hold.",
       },
     ],

@@ -244,7 +244,7 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(7 + symbolCount(subject)); // 3 formulas + 4 $...$ spans (workItOut step 1, check Q2)
+    expect(maths).toBe(7 + 4 + symbolCount(subject)); // 4 Work it out step formulas, then 3 formulas + 4 $...$ spans (workItOut step 1, check Q2)
   });
 
   it("no raw TeX survives outside maths and no visible string names the slides, lectures or sample exam", () => {

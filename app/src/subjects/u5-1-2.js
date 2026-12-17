@@ -61,6 +61,8 @@ export function bind(subject) {
     lossAR: d.lossAR,
     lossPair: [d.lossMLM, d.lossAR],
     lossGap: d.lossGap,
+    // Exact (unrounded) values, printed beside the hand ones in the step why.
+    exact: { lossMLM: demos[t].lossMLM, lossAR: demos[t].lossAR, lossGap: demos[t].lossAR - demos[t].lossMLM },
     byWord: demos.map((x) => {
       const h = hand(x);
       return { pMLM: h.pMLM, pAR: h.pAR, lossMLM: h.lossMLM, lossAR: h.lossAR };

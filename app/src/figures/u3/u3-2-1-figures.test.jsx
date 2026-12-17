@@ -341,7 +341,7 @@ describe("See figure: the cell folded with its loop, then unrolled over three in
     for (let t = 0; t < 3; t += 1) {
       rerender(<See321 step={2 + t} values={values} animate={false} />);
       const r = REF[t];
-      expect(lines(`uc${t + 1}`), `step ${t + 1}`).toEqual([`old h${"₀₁₂"[t]} = ${fix(r.hPrev)}`, `sum a${"₁₂₃"[t]} = ${fix(r.a)}`, `new h${"₁₂₃"[t]} = ${fix(r.h)}`]);
+      expect(lines(`uc${t + 1}`), `step ${t + 1}`).toEqual([`old h${"₀₁₂"[t]} = ${fix(r.hPrev)}`, `sum z${"₁₂₃"[t]} = ${fix(r.a)}`, `new h${"₁₂₃"[t]} = ${fix(r.h)}`]);
     }
     expect(document.querySelector('[data-node="uh3"]').textContent).toContain(fix(REF[2].h));
     expect(document.querySelector('[data-node="ux3"]').textContent).toContain("-1.0000");
@@ -366,7 +366,7 @@ describe("See figure: the cell folded with its loop, then unrolled over three in
     const r = REF[1];
     expect(strip()).toContain(`x₂ = ${fix(r.x)}`);
     expect(strip()).toContain(`h₁ = ${fix(r.hPrev)}`);
-    expect(strip()).toContain(`a₂ = ${fix(r.a)}`);
+    expect(strip()).toContain(`z₂ = ${fix(r.a)}`);
     expect(strip()).toContain(`h₂ = ${fix(r.h)}`);
   });
 

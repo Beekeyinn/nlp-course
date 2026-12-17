@@ -44,14 +44,17 @@ export const subject = {
         "Overlap keeps continuity at the cost of a bigger index.",
         "A 1,000-word document with chunks of 200 words and overlap 50 moves 150 words each time and gives 7 chunks.",
       ],
-      formula: T`n_{\text{chunks}}=1+\operatorname{ceil}\!\left(\dfrac{L-s}{s-o}\right)=1+\operatorname{ceil}\!\left(\dfrac{1000-200}{200-50}\right)=1+\operatorname{ceil}(5.33)=7`,
-      inWords: "after the first chunk, each further chunk advances by the size minus the overlap, so count how many strides fit in the rest of the document and round up.",
+      formula: T`n_{\text{chunks}}=1+\operatorname{ceil}\!\left(\dfrac{L-s}{s-o}\right)=1+\operatorname{ceil}\!\left(\dfrac{1000-200}{200-50}\right)=1+\operatorname{ceil}(5.33)=7
+N=D\,n_{\text{chunks}}`,
+      inWords: "after the first chunk, each further chunk advances by the size minus the overlap, so count how many strides fit in the rest of the document and round up. Every document gives the same count, so the collection holds the document count times that.",
       symbols: [
         { sym: "$n_{\\text{chunks}}$", means: "number of chunks one document gives" },
         { sym: "$L$", means: "length of the document in words" },
         { sym: "$s$", means: "chunk size in words" },
         { sym: "$o$", means: "overlap in words: the words two neighbouring chunks share" },
         { sym: "$s-o$", means: "the stride: how far each new chunk starts after the one before" },
+        { sym: "$D$", means: "number of documents in the collection" },
+        { sym: "$N$", means: "number of chunks in the whole collection: the length of the index" },
         { sym: "$\\operatorname{ceil}$", means: "round up to the next whole number, which counts the short last chunk" },
       ],
       figure: "A 1,000-word bar cut into overlapping windows of 200 words, each shifted 150 words; overlaps shaded; the last window ends at the document end; a counter reads 7.",
@@ -70,6 +73,16 @@ export const subject = {
         "The top 3 become evidence; C04, a parking-permit chunk, is left out.",
         "A high score is a signal, not proof the chunk is correct.",
       ],
+      formula: T`\cos(q,c)=\dfrac{q\cdot c}{\lVert q\rVert\,\lVert c\rVert}`,
+      inWords: "multiply the matching numbers of the question vector and a chunk vector and add them, then divide by the two vector lengths.",
+      symbols: [
+        { sym: "$\\cos(q,c)$", means: "cosine similarity of the question and one chunk: the retrieval score" },
+        { sym: "$q$", means: "the question embedding, one vector" },
+        { sym: "$c$", means: "one chunk embedding, a vector of the same length as the question's" },
+        { sym: "$q\\cdot c$", means: "dot product: multiply matching numbers, then add" },
+        { sym: "$\\lVert q\\rVert$", means: "the length of the question vector" },
+        { sym: "$\\lVert c\\rVert$", means: "the length of the chunk vector" },
+      ],
       figure: "Query vector and four chunk cards ranked by their computed scores; the top three move into an evidence tray and the parking chunk falls away.",
       pitfalls: [
         {
@@ -79,12 +92,39 @@ export const subject = {
       ],
     },
     {
+      label: "Rerank the kept chunks",
+      points: [
+        "Reranking re-scores the kept chunks with a second signal before the prompt is built.",
+        "Coverage is the share of the question's content words that a chunk contains.",
+        "Here the retrieval score and the coverage count equally, so a chunk that covers more of the question can move up.",
+      ],
+      formula: T`r=w\cos(q,c)+w\,v`,
+      inWords: "give the retrieval score and the coverage the same weight and add them; a higher total ranks the chunk earlier.",
+      symbols: [
+        { sym: "$r$", means: "the rerank score of one kept chunk" },
+        { sym: "$w$", means: "the weight each of the two parts gets; both parts use the same weight" },
+        { sym: "$\\cos(q,c)$", means: "the retrieval score of the chunk against the question" },
+        { sym: "$v$", means: "coverage: the share of the question's content words found in the chunk" },
+      ],
+      figure: "Three kept chunk cards, each with a retrieval bar and a coverage bar that add into a rerank bar; the cards are sorted by the rerank bar.",
+    },
+    {
       label: "Build the prompt",
       points: [
         "The prompt separates instructions, evidence and question.",
         "Instruction: Answer only from the supplied context. If the answer is not supported, say that the context is insufficient.",
         "Then labelled chunks such as [C08] and [C17], then the question.",
         "Clear labels let the model cite and keep evidence apart from instructions.",
+      ],
+      formula: T`n_{\text{prompt}}=n_{\text{sys}}+\sum_{i=1}^{k}n_i+n_{\text{q}}`,
+      inWords: "add the tokens of the rule, of each kept chunk and of the question; one word counts as one token here.",
+      symbols: [
+        { sym: "$n_{\\text{prompt}}$", means: "tokens in the whole prompt" },
+        { sym: "$n_{\\text{sys}}$", means: "tokens taken by the rule that tells the model how to answer" },
+        { sym: "$n_i$", means: "tokens in the i-th kept chunk" },
+        { sym: "$i$", means: "position of a kept chunk, counting from 1" },
+        { sym: "$k$", means: "how many chunks are kept: the top k" },
+        { sym: "$n_{\\text{q}}$", means: "tokens taken by the question" },
       ],
       figure: "Prompt drawn as three coloured bands: system rule, context blocks with ids [C08] and [C17], and the question at the bottom.",
     },
@@ -93,6 +133,12 @@ export const subject = {
       points: [
         "The model writes an answer conditioned on the chunks and cites each claim by chunk id. For the review question the supported claims are the 10-working-day window [C17] and what the request must include [C08].",
         "If the evidence is missing, the system should say so rather than guess.",
+      ],
+      formula: T`\text{support}=\dfrac{\#\{\text{content words found in the chunk}\}}{\#\{\text{content words of the sentence}\}}\qquad \text{supported if }\text{support}\ge\theta`,
+      inWords: "a sentence's support is the share of its content words that its best chunk contains; it counts as supported when that share reaches the threshold.",
+      symbols: [
+        { sym: "$\\text{support}$", means: "share of a sentence's content words found in its best chunk, from 0 to 1" },
+        { sym: "$\\theta$", means: "the threshold: a sentence is supported when its support is at least this" },
       ],
       figure: "Answer sentences each linked by a thin line to the chunk that supports them; a sentence with no line is marked red and the system shows abstain.",
       pitfalls: [
@@ -157,15 +203,15 @@ export const subject = {
         "Every chunk costs its full length in tokens, so k is capped by the window as well as by relevance.",
         "The tokens kept for the answer are the reserve; context never fills them.",
       ],
-      formula: T`k_{\max}=\operatorname{floor}\!\left(\dfrac{W-n_{\text{sys}}-n_{\text{q}}-n_{\text{res}}}{n_{\text{chunk}}}\right)`,
+      formula: T`k_{\max}=\operatorname{floor}\!\left(\dfrac{W-n_{\text{sys}}-n_{\text{q}}-n_{\text{reserve}}}{n_{\text{full}}}\right)`,
       inWords: "take everything that is not a chunk away from the window, then count how many whole chunks fit in what is left.",
       symbols: [
         { sym: "$k_{\\max}$", means: "the largest number of chunks the prompt can hold" },
         { sym: "$W$", means: "the context window: the most tokens the model reads at once" },
         { sym: "$n_{\\text{sys}}$", means: "tokens taken by the rule that tells the model how to answer" },
         { sym: "$n_{\\text{q}}$", means: "tokens taken by the question" },
-        { sym: "$n_{\\text{res}}$", means: "tokens kept free for the answer" },
-        { sym: "$n_{\\text{chunk}}$", means: "tokens in one chunk" },
+        { sym: "$n_{\\text{reserve}}$", means: "tokens kept free for the answer" },
+        { sym: "$n_{\\text{full}}$", means: "tokens in one full chunk" },
         { sym: "$\\operatorname{floor}$", means: "round down to a whole number, because part of a chunk does not fit" },
       ],
       pitfalls: [
@@ -195,62 +241,94 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A handbook holds {{docs}} documents of {{length}} words each. Each is cut into chunks of {{size}} words with {{overlap}} words of overlap. Find the stride, the chunks per document and the total. Further parts take a toy retriever's scores as given, rerank, build a prompt, fit chunks, write a cited answer and check it. Give scores to four decimals. Trap: round the chunk count up; length over size is wrong.`,
     steps: [
       {
         label: "Find the stride",
-        calc: T`stride $= s-o$ = {{size}} − {{overlap}} = {{stride}}`,
-        why: "Each new chunk starts this many words after the one before, because the overlap is read twice.",
+        formula: T`\text{stride}=s-o`,
+        inWords: "subtract the overlap from the chunk size: that is how far each chunk starts after the one before it.",
+        calc: T`$s$ = {{size}}, $o$ = {{overlap}}
+stride $= s-o$ = {{size}} − {{overlap}} = {{stride}}`,
+        why: "Each chunk repeats the overlap, so only the rest of its length is new ground.",
       },
       {
         label: "Count the chunks of one document",
-        calc: T`$n = 1+\operatorname{ceil}\big((L-s)/(s-o)\big)$
-= 1 + ceil(({{length}} − {{size}}) / {{stride}}) = 1 + ceil({{f.ratio}}) = 1 + {{ceilRatio}} = {{count}}`,
+        formula: T`n_{\text{chunks}}=1+\operatorname{ceil}\!\left(\dfrac{L-s}{s-o}\right)`,
+        inWords: "after the first chunk, count how many strides fit in the rest of the document, rounding up.",
+        calc: T`$L$ = {{length}}, $s$ = {{size}}, stride = {{stride}}
+$n_{\text{chunks}}$ = 1 + ceil(({{length}} − {{size}}) / {{stride}}) = 1 + ceil({{f.ratio}}) = 1 + {{ceilRatio}} = {{count}}`,
         why: "The ceiling counts the short last chunk, which starts at word {{lastStart}} and holds {{lastWords}} words.",
       },
       {
         label: "Count the chunks of the collection",
-        calc: T`{{docs}} documents × {{count}} chunks = {{total}} chunks to embed and store`,
+        formula: T`N=D\,n_{\text{chunks}}`,
+        inWords: "every document gives the same number of chunks, so multiply that number by the number of documents.",
+        calc: T`$D$ = {{docs}} documents, $n_{\text{chunks}}$ = {{count}}
+$N$ = {{docs}} × {{count}} = {{total}} chunks to embed and store`,
         why: "Each chunk becomes one vector, so the index is the number of chunks long, not the number of documents.",
       },
       {
-        label: "Score every chunk against the question",
-        calc: T`{{all.0.id}}: {{f.all.0.score}}
-{{all.1.id}}: {{f.all.1.score}}
-{{all.2.id}}: {{f.all.2.score}}
-{{all.3.id}}: {{f.all.3.score}}`,
-        why: "A toy tf-idf cosine over word counts stands in for an embedding cosine. The best {{topK}} are kept and {{all.3.id}} is left out.",
+        ask: T`A toy retriever has scored the four chunks: {{all.0.id}} {{f.all.0.score}}, {{all.1.id}} {{f.all.1.score}}, {{all.2.id}} {{f.all.2.score}}, {{all.3.id}} {{f.all.3.score}}. Keep the top {{topK}}.`,
+        label: "Rank the chunks and keep the top k",
+        formula: T`\cos(q,c)=\dfrac{q\cdot c}{\lVert q\rVert\,\lVert c\rVert}`,
+        inWords: "the retriever gives each chunk the cosine of its vector with the question vector: the dot product over the two lengths.",
+        calc: T`rank {{all.0.rank}}: {{all.0.id}} {{f.all.0.score}}, kept
+rank {{all.1.rank}}: {{all.1.id}} {{f.all.1.score}}, kept
+rank {{all.2.rank}}: {{all.2.id}} {{f.all.2.score}}, kept
+rank {{all.3.rank}}: {{all.3.id}} {{f.all.3.score}}, left out
+top {{topK}}: {{all.0.id}}, {{all.1.id}}, {{all.2.id}}`,
+        why: "The scores are given here. A toy tf-idf cosine over word counts stands in for an embedding cosine; only the order matters, because the top k are kept.",
       },
       {
+        ask: T`Rerank the kept chunks with weight {{m.w}} on the score and {{m.w}} on coverage, given as {{reranked.0.id}} {{f.reranked.0.coverage}}, {{reranked.1.id}} {{f.reranked.1.coverage}}, {{reranked.2.id}} {{f.reranked.2.coverage}}.`,
         label: "Rerank the kept chunks",
-        calc: T`{{reranked.0.id}}: {{m.w}}·{{f.reranked.0.score}} + {{m.w}}·{{f.reranked.0.coverage}} = {{f.reranked.0.rerankScore}}
-{{reranked.1.id}}: {{m.w}}·{{f.reranked.1.score}} + {{m.w}}·{{f.reranked.1.coverage}} = {{f.reranked.1.rerankScore}}
-{{reranked.2.id}}: {{m.w}}·{{f.reranked.2.score}} + {{m.w}}·{{f.reranked.2.coverage}} = {{f.reranked.2.rerankScore}}`,
-        why: "The rerank score is half the retrieval score plus half the share of question words the chunk contains.",
+        formula: T`r=w\cos(q,c)+w\,v`,
+        inWords: "weigh the retrieval score and the coverage equally and add them; the higher total ranks first.",
+        calc: T`$w$ = {{m.w}}
+{{reranked.0.id}}: $r$ = {{m.w}}·{{f.reranked.0.score}} + {{m.w}}·{{f.reranked.0.coverage}} = {{f.reranked.0.rerankScore}}
+{{reranked.1.id}}: $r$ = {{m.w}}·{{f.reranked.1.score}} + {{m.w}}·{{f.reranked.1.coverage}} = {{f.reranked.1.rerankScore}}
+{{reranked.2.id}}: $r$ = {{m.w}}·{{f.reranked.2.score}} + {{m.w}}·{{f.reranked.2.coverage}} = {{f.reranked.2.rerankScore}}`,
+        why: "Coverage is the share of the question's words a chunk holds. Reranking changes the order only when coverage disagrees with the score; here the order stays {{reranked.0.id}}, {{reranked.1.id}}, {{reranked.2.id}}. By hand, {{reranked.0.id}} and {{reranked.2.id}} end on a five in the fifth decimal; round them up to match the exact values.",
       },
       {
+        ask: T`Count the prompt: the rule has {{rag.prompt.segments.0.tokens}} tokens, {{rag.prompt.segments.1.label}} {{rag.prompt.segments.1.tokens}}, {{rag.prompt.segments.2.label}} {{rag.prompt.segments.2.tokens}}, {{rag.prompt.segments.3.label}} {{rag.prompt.segments.3.tokens}}, the question {{rag.prompt.segments.4.tokens}}.`,
         label: "Build the prompt",
-        calc: T`rule {{rag.prompt.segments.0.tokens}} + {{rag.prompt.segments.1.label}} {{rag.prompt.segments.1.tokens}} + {{rag.prompt.segments.2.label}} {{rag.prompt.segments.2.tokens}} + {{rag.prompt.segments.3.label}} {{rag.prompt.segments.3.tokens}} + question {{rag.prompt.segments.4.tokens}} = {{rag.prompt.total}} tokens`,
-        why: "One token is one word in this toy. The prompt is the rule, the labelled chunks in reranked order, and the question.",
+        formula: T`n_{\text{prompt}}=n_{\text{sys}}+\sum_{i=1}^{k}n_i+n_{\text{q}}`,
+        inWords: "add the tokens of the rule, of every kept chunk and of the question; one word counts as one token here.",
+        calc: T`$n_{\text{sys}}$ = {{rag.prompt.segments.0.tokens}}, $n_{\text{q}}$ = {{rag.prompt.segments.4.tokens}}, chunks in reranked order: {{rag.prompt.segments.1.label}} {{rag.prompt.segments.1.tokens}}, {{rag.prompt.segments.2.label}} {{rag.prompt.segments.2.tokens}}, {{rag.prompt.segments.3.label}} {{rag.prompt.segments.3.tokens}}
+$n_{\text{prompt}}$ = {{rag.prompt.segments.0.tokens}} + {{rag.prompt.segments.1.tokens}} + {{rag.prompt.segments.2.tokens}} + {{rag.prompt.segments.3.tokens}} + {{rag.prompt.segments.4.tokens}} = {{rag.prompt.total}} tokens`,
+        why: "The rule comes first, the chunks follow best first, and the question comes last, closest to where the model starts writing.",
       },
       {
+        ask: T`The window holds {{bud.window}} tokens with {{bud.reserve}} kept for the answer; a full chunk is {{bud.chunk}} tokens. How many fit beside the rule and question?`,
         label: "Check how many full chunks fit",
-        calc: T`$k_{\max}=\operatorname{floor}\big((W-n_{\text{sys}}-n_{\text{q}}-n_{\text{res}})/n_{\text{chunk}}\big)$
-= floor(({{bud.window}} − {{bud.system}} − {{bud.query}} − {{bud.reserve}}) / {{bud.chunk}}) = floor({{f.bud.ratio}}) = {{bud.fit}}`,
+        formula: T`\text{room}=W-n_{\text{sys}}-n_{\text{q}}-n_{\text{reserve}}\qquad k_{\max}=\operatorname{floor}\!\left(\dfrac{\text{room}}{n_{\text{full}}}\right)`,
+        inWords: "take the rule, the question and the reserve away from the window, then count how many whole chunks fit in what is left.",
+        calc: T`$W$ = {{bud.window}}, $n_{\text{sys}}$ = {{bud.system}}, $n_{\text{q}}$ = {{bud.query}}, $n_{\text{reserve}}$ = {{bud.reserve}}, $n_{\text{full}}$ = {{bud.chunk}}
+room = {{bud.window}} − {{bud.system}} − {{bud.query}} − {{bud.reserve}} = {{bud.room}}
+$k_{\max}$ = floor({{bud.room}} / {{bud.chunk}}) = floor({{f.bud.ratio}}) = {{bud.fit}}`,
         why: "Full-size chunks of {{bud.chunk}} tokens in a window of {{bud.window}}: the {{bud.fit}} chunks ({{bud.chunkTokens}} tokens) together with the rule, question and reserve use {{bud.used}}, leaving {{bud.spare}}.",
       },
       {
+        ask: T`Copy the best sentence of {{rag.answer.cites.0}} and {{rag.answer.cites.1}}, each tagged with its id.`,
         label: "Generate and cite",
-        calc: T`{{rag.answer.text}}
+        calc: T`evidence: [{{ev.0.id}}] {{ev.0.text}}
+evidence: [{{ev.1.id}}] {{ev.1.text}}
+{{rag.answer.text}}
 cited: {{rag.answer.cites.0}}, {{rag.answer.cites.1}}`,
         why: "This toy writer copies the best-matching sentences and tags each with its chunk id; a real model writes its own words.",
       },
       {
+        ask: T`Check the closed-book answer “{{rag.closed.text}}” and both answer sentences at threshold {{m.tau}}.`,
         label: "Check every claim against the chunks",
-        calc: T`sentence 1: support {{f.rag.grounded.sentences.0.support}} in {{rag.grounded.sentences.0.chunk}}
-sentence 2: support {{f.rag.grounded.sentences.1.support}} in {{rag.grounded.sentences.1.chunk}}
-{{rag.grounded.supportedCount}} of {{rag.grounded.scoredCount}} sentences reach the threshold {{f.rag.grounded.threshold}}
-closed book: {{rag.closed.grounded.supportedCount}} of {{rag.closed.grounded.scoredCount}} supported, best support {{f.rag.closed.grounded.sentences.0.support}}`,
-        why: "Support is the share of a sentence's content words found in its best chunk. The answer from memory alone does not reach the threshold.",
+        formula: T`\text{support}=\dfrac{\text{words found in chunk}}{\text{words in sentence}}\qquad\text{supported if }\text{support}\ge\theta`,
+        inWords: "a sentence's support is the share of its content words found in its best chunk; it is supported when that share reaches the threshold.",
+        calc: T`$\theta$ = {{m.tau}}
+sentence 1: {{gr.answer.0.found}} / {{gr.answer.0.total}} = {{f.rag.grounded.sentences.0.support}} in {{rag.grounded.sentences.0.chunk}}
+sentence 2: {{gr.answer.1.found}} / {{gr.answer.1.total}} = {{f.rag.grounded.sentences.1.support}} in {{rag.grounded.sentences.1.chunk}}
+{{rag.grounded.supportedCount}} of {{rag.grounded.scoredCount}} sentences reach the threshold
+closed book: {{gr.closed.0.found}} / {{gr.closed.0.total}} = {{f.rag.closed.grounded.sentences.0.support}}, {{rag.closed.grounded.supportedCount}} of {{rag.closed.grounded.scoredCount}} supported`,
+        why: "Sentences built from the retrieved chunks pass, but the answer written from memory alone stays below the threshold: it has no evidence.",
       },
     ],
   },
@@ -265,7 +343,7 @@ closed book: {{rag.closed.grounded.supportedCount}} of {{rag.closed.grounded.sco
       { caption: "Every chunk is scored and the top {{topK}} are kept: {{retrieved.0.id}} {{f.retrieved.0.score}}, {{retrieved.1.id}} {{f.retrieved.1.score}} and {{retrieved.2.id}} {{f.retrieved.2.score}}." },
       { caption: "The prompt joins the rule, the {{topK}} chunks and the question, {{rag.prompt.total}} tokens in all." },
       { caption: "The model writes from the context and cites {{rag.answer.cites.0}} and {{rag.answer.cites.1}}." },
-      { caption: "{{rag.grounded.supportedCount}} of {{rag.grounded.scoredCount}} sentences reach the support threshold {{f.rag.grounded.threshold}}, so the answer is kept." },
+      { caption: "{{rag.grounded.supportedCount}} of {{rag.grounded.scoredCount}} sentences reach the support threshold {{m.tau}}, so the answer is kept." },
     ],
   },
   check: [

@@ -94,8 +94,8 @@ export const subject = {
         "With two tokens and Q = K = identity, row one is [0.6698, 0.3302]: the first token looks mostly at itself.",
         "A causal model shows zeros above the diagonal.",
       ],
-      formula: T`A=\text{softmax}\left(\dfrac{QK^{\top}}{\sqrt{d_k}}\right),\qquad \sum_{j}A_{ij}=1`,
-      inWords: "each query's scores against all keys are turned into shares that sum to 1; the brightest cell in a row is the key that query leans on most.",
+      formula: T`A=\text{softmax}\left(\dfrac{QK^{\top}}{\sqrt{d_k}}\right),\qquad \sum_{j}A_{ij}=1,\qquad z_i=\sum_{j}A_{ij}\,v_j`,
+      inWords: "each query's scores against all keys are turned into shares that sum to 1; the brightest cell in a row is the key that query leans on most. The output row mixes the value rows with those shares.",
       symbols: [
         { sym: "$A$", means: "the attention map: one row of weights for each query token" },
         { sym: "$Q$", means: "the query matrix, one row per token" },
@@ -105,6 +105,8 @@ export const subject = {
         { sym: "$\\text{softmax}$", means: "turns each row of scores into positive shares that add up to one" },
         { sym: "$A_{ij}$", means: "the weight that query token i puts on key token j" },
         { sym: "$\\sum_{j}$", means: "add up over every key token j in the row" },
+        { sym: "$v_j$", means: "value row j: the content that key token j hands on" },
+        { sym: "$z_i$", means: "the output row of query token i: its weights times the value rows, added up" },
       ],
       pitfalls: [
         { lead: "Rounded weights.", text: "Some write-ups print these weights as 0.670 and 0.330 and the output as [1.340, 1.320]. Exact arithmetic gives 0.6698, 0.3302 and [1.3395, 1.3210]." },
@@ -292,63 +294,88 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A heatmap cell holds the value $v$ = {{scale.v}} on a scale from {{scale.lo}} to {{scale.hi}}. Find its strength $t$, which picks its colour, to four decimals. Further parts follow: an email confusion matrix read as a heatmap, one row of an attention map (round the weights to four decimals before mixing the values), and two weightings that give one output.`,
     steps: [
       {
         label: "Turn a value into a strength",
-        calc: T`t = (v - min) / (max - min)
-t = ({{scale.v}} - {{scale.lo}}) / ({{scale.hi}} - {{scale.lo}}) = {{n.scale.t}}`,
-        why: "The strength t says how far along the scale the value sits, from 0 at the lowest end to 1 at the highest. The cell takes that share of the way from the low colour to the high colour.",
+        formula: T`t=\dfrac{v-v_{\min} }{v_{\max}-v_{\min} }`,
+        inWords: "how far the value sits between the lowest and the highest value of the scale, as a share from 0 to 1.",
+        calc: T`$v$ = {{scale.v}}, $v_{\min}$ = {{scale.lo}}, $v_{\max}$ = {{scale.hi}}
+$t$ = ({{scale.v}} - {{scale.lo}}) / ({{scale.hi}} - {{scale.lo}}) = {{n.scale.t}}`,
+        why: "The cell takes that share of the way from the low colour to the high colour, so the same value looks different on a different scale.",
       },
       {
+        ask: T`Part 2: {{conf.total}} emails, true {{conf.truthRun}}, predicted {{conf.predRun}}. Build the confusion matrix, divide each row by its total, and read the diagonal.`,
         label: "Count the email labels",
+        formula: T`C_{ab}=\text{number of emails}
+\text{with true label a}
+\text{and predicted label b}`,
+        inWords: "each email adds one to the cell for its true class a and its predicted class b.",
         calc: T`true: {{conf.truth}}
 predicted: {{conf.pred}}
 counts (rows true, columns predicted): {{t.conf.counts}}`,
-        why: "Each email adds one to the cell for its true label and its predicted label.",
+        why: "Reading the pairs email by email keeps the true label on the rows and the predicted label on the columns.",
       },
       {
         label: "Divide each row by its total",
+        formula: T`R_{ab}=\dfrac{C_{ab} }{\sum_{b'}C_{ab'} }`,
+        inWords: "each count divided by the total of its row, so every row adds up to 1.",
         calc: T`row S: {{conf.counts.0.0}} / {{conf.rowSums.0}} = {{n.conf.rows.0.0}}, {{conf.counts.0.1}} / {{conf.rowSums.0}} = {{n.conf.rows.0.1}}
 row N: {{conf.counts.1.0}} / {{conf.rowSums.1}} = {{n.conf.rows.1.0}}, {{conf.counts.1.1}} / {{conf.rowSums.1}} = {{n.conf.rows.1.1}}`,
-        why: "Each row then adds up to one, so a class with few emails is not drowned out by a class with many.",
+        why: "A class with few emails is not drowned out by a class with many, because each row is scaled by its own total.",
       },
       {
         label: "Read the diagonal",
+        formula: T`R_{ab}=\dfrac{C_{ab} }{\sum_{b'}C_{ab'} }\qquad(\text{diagonal cell})`,
+        inWords: "on the diagonal the true and predicted class are the same, so the row share is the recall of that class.",
         calc: T`recall of S = {{n.conf.rows.0.0}}
 recall of N = {{n.conf.rows.1.1}}`,
-        why: "With the true class on the rows, a diagonal cell is the share of that class the model found.",
+        why: "This reading needs the true class on the rows; with the classes on the columns the same cell would be a precision.",
       },
       {
+        ask: T`Part 3: for token 1, find the weights and the output from the matrices and the key length listed in this step.`,
         label: "Score token 1 against each key",
-        calc: T`Q = {{t.att.Q}}, K = {{t.att.K}}
+        formula: T`QK^{\top}`,
+        inWords: "each entry is the dot product of one query with one key; row 1 holds the scores of token 1.",
+        calc: T`Q = {{t.att.Q}}, K = {{t.att.K}}, V = {{t.att.Vm}}, $d_k$ = {{att.dk}}
 QKᵀ = {{t.att.scores}}, row 1 = {{t.att.scores0}}`,
-        why: "Each score is the dot product of the query with one key.",
+        why: "Token 1 scores {{n.att.scores.0.0}} against its own key and {{n.att.scores.0.1}} against key 2, so it leans toward itself before any softmax.",
       },
       {
         label: "Scale by the square root of the key length",
+        formula: T`\dfrac{QK^{\top} }{\sqrt{d_k} }`,
+        inWords: "divide every score by the square root of the key length.",
         calc: T`sqrt({{att.dk}}) = {{f.att.sqrtDk}}
 row 1: {{t.att.scores0}} / {{f.att.sqrtDk}} = {{t.att.scaled0}}`,
         why: "Dividing keeps the scores small when the vectors are long, so the softmax does not saturate.",
       },
       {
         label: "Take the softmax of the row",
+        formula: T`A=\text{softmax}\left(\dfrac{QK^{\top} }{\sqrt{d_k} }\right)`,
+        inWords: "raise e to each scaled score and divide by the row total, so the row of weights adds up to 1.",
         calc: T`exp({{n.att.scaled.0.0}}) = {{n.att.exps.0}}, exp({{n.att.scaled.0.1}}) = {{n.att.exps.1}}
 sum = {{n.att.expSum}}
-weights = {{t.att.w0}}`,
-        why: "Each exponential over the sum is a share, so the row adds up to one. The brightest cell is the largest share.",
+weights = {{n.att.exps.0}} / {{n.att.expSum}}, {{n.att.exps.1}} / {{n.att.expSum}} = {{t.att.w0}}`,
+        why: "The brightest cell is the largest share; the row sum is {{att.rowSums.0}} however large the scores are.",
       },
       {
         label: "Mix the value rows with the weights",
+        formula: T`z_i=\sum_{j}A_{ij}\,v_j`,
+        inWords: "multiply each value row by its weight and add the rows.",
         calc: T`V = {{t.att.Vm}}
-{{f.att.weights.0.0}} × {{t.att.V.0}} + {{f.att.weights.0.1}} × {{t.att.V.1}} = {{t.att.rounded0}}
-with the exact weights: {{t.att.out0}}`,
-        why: "The output is the weighted mix of the value rows. Rounding the weights first moves the last digit, so keep exact values when you can.",
+{{f.att.weights.0.0}} × {{t.att.V.0}} + {{f.att.weights.0.1}} × {{t.att.V.1}} = [{{f.att.rounded0.0}}, {{f.att.rounded0.1}}] by hand
+exact weights: [{{f.att.output.0.0}}, {{f.att.output.0.1}}]`,
+        why: "The hand value uses weights rounded to four decimals, so it differs from the exact value in the last digit; keep exact values when you can.",
       },
       {
+        ask: T`Part 4: from the value rows and the two weightings listed in this step, find the output under each weighting.`,
         label: "Show that a bright cell is not a reason",
-        calc: T`value rows: A = {{t.ne.a}}, B = {{t.ne.b}}, D = {{t.ne.d}}
-weights {{t.ne.w1}} on A, B, D: output {{t.ne.out1}}
-weights {{t.ne.w2}} on A, B, D: output {{t.ne.out2}}`,
+        formula: T`z_i=\sum_{j}A_{ij}\,v_j`,
+        inWords: "each weighting is one row of the weight matrix: multiply each value row by its weight and add, once per weighting.",
+        calc: T`value rows: $v_1$ = {{t.ne.a}}, $v_2$ = {{t.ne.b}}, $v_3$ = {{t.ne.d}}
+weightings: {{t.ne.w1}} and {{t.ne.w2}}
+weights {{t.ne.w1}}: {{n.ne.w1.0}}·{{t.ne.a}} + {{n.ne.w1.1}}·{{t.ne.b}} + {{n.ne.w1.2}}·{{t.ne.d}} = {{t.ne.out1}}
+weights {{t.ne.w2}}: {{n.ne.w2.0}}·{{t.ne.a}} + {{n.ne.w2.1}}·{{t.ne.b}} + {{n.ne.w2.2}}·{{t.ne.d}} = {{t.ne.out2}}`,
         why: "Very different maps give the same output, so a bright cell shows where weight went and not what caused the answer.",
       },
     ],

@@ -48,7 +48,7 @@ export const subject = {
         "Even dimensions take a sine and odd dimensions the cosine of the same angle, in radians.",
         "For $d_{\\mathrm{model}}$ = 4 there are two pairs, with divisors 1 and 100, not 10000 and 10000.",
       ],
-      formula: T`\pos{PE}_{(pos,2i)}=\sin\!\left(\dfrac{pos}{10000^{2i/d_{\text{model}}}}\right),\qquad \pos{PE}_{(pos,2i+1)}=\cos\!\left(\dfrac{pos}{10000^{2i/d_{\text{model}}}}\right)`,
+      formula: T`\pos{PE}_{(pos,2i)}=\sin\!\left(\dfrac{pos}{10000^{2i/d_{\mathrm{model}}}}\right),\qquad \pos{PE}_{(pos,2i+1)}=\cos\!\left(\dfrac{pos}{10000^{2i/d_{\mathrm{model}}}}\right)`,
       inWords: "even dimensions take a sine and odd dimensions the cosine of the same angle; the angle shrinks as the pair index i grows.",
       symbols: [
         { sym: "$\\pos{PE}_{(pos,2i)}$", means: "position encoding at position pos, even dimension 2i" },
@@ -56,7 +56,8 @@ export const subject = {
         { sym: "$pos$", means: "position of the token in the sentence" },
         { sym: "$i$", means: "index of the dimension pair" },
         { sym: "$\\sin, \\cos$", means: "sine and cosine, with the angle in radians" },
-        { sym: "$d_{\\text{model} }$", means: "width of each token vector" },
+        { sym: "$d_{\\mathrm{model}}$", means: "width of each token vector" },
+        { sym: "$\\theta_i$", means: "angle of pair i in radians: the position divided by that pair's divisor" },
       ],
       pitfalls: [
         {
@@ -95,13 +96,13 @@ export const subject = {
         "For $d_{\\mathrm{model}}$ = 4 the wavelengths are 6.2832 positions (fast) and 628.3185 positions (slow).",
         "The fast pair separates neighbours, the slow pair separates far-apart positions, and together every position gets its own code.",
       ],
-      formula: T`\text{wavelength}_i=2\pi\cdot10000^{2i/d_{\text{model}}}`,
+      formula: T`\text{wavelength}_i=2\pi\cdot10000^{2i/d_{\mathrm{model}}}`,
       inWords: "wavelength is how many positions pass before the wave repeats; a bigger i gives a longer wavelength.",
       symbols: [
         { sym: "$\\text{wavelength}_i$", means: "number of positions before pair i repeats" },
         { sym: "$\\pi$", means: "pi, the circle constant" },
         { sym: "$i$", means: "index of the dimension pair" },
-        { sym: "$d_{\\text{model} }$", means: "width of each token vector" },
+        { sym: "$d_{\\mathrm{model}}$", means: "width of each token vector" },
       ],
       figure: "Two sine curves over positions 0 to 20: the fast one repeats about three times, the slow one barely bends; a dot at position 2 on both.",
     },
@@ -188,24 +189,26 @@ export const subject = {
     },
   ],
   // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u4-2-4.js.
-  // Never write ${ + {{ in a T template: the $ must be followed by a space before {{base}}.
+  // Never write ${ + {{ in a T template: use a plain string, as in step 1 of Work it out.
   intuition: {
-    text: T`Each pair of slots is a clock hand with its own speed. With $d_{\text{model}}$ = {{d}}, the fast hand turns once every {{g.wavelengths.0}} positions and the slow hand once every {{g.wavelengths.1}}. Neighbouring positions differ on the fast hand; far-apart ones differ on the slow hand. Together the hands give position {{pos}} the reading [{{f.pe.0}}, {{f.pe.1}}, {{f.pe.2}}, {{f.pe.3}}].`,
+    text: T`Each pair of slots is a clock hand with its own speed. With $d_{\mathrm{model}}$ = {{d}}, the fast hand turns once every {{g.wavelengths.0}} positions and the slow hand once every {{g.wavelengths.1}}. Neighbouring positions differ on the fast hand; far-apart ones differ on the slow hand. Together the hands give position {{pos}} the reading [{{f.pe.0}}, {{f.pe.1}}, {{f.pe.2}}, {{f.pe.3}}].`,
     figure: "Slider for the position, with a choice of model dimension. A plot of the sine curve of every pair over many positions: the first pair wiggles fast, later pairs bend slowly. A marker line sits at the chosen position, with a dot on each curve. Beside it a table lists each pair's wavelength, angle, sine and cosine, and the full position code, all live.",
   },
   workItOut: {
     kind: "calc",
+    question: T`Given $\pos{PE}_{(pos,2i)}=\sin\!\big(pos/{{base}}^{2i/d_{\mathrm{model}}}\big)$ and $\pos{PE}_{(pos,2i+1)}=\cos\!\big(pos/{{base}}^{2i/d_{\mathrm{model}}}\big)$, compute the positional encoding vector for position {{pos}} with model dimension {{d}}. Show the divisor and the angle of each pair. Give four decimals, with the angles in radians.`,
     steps: [
       {
         label: "Pick the pairs and their divisors",
-        calc: T`$d_{\text{model}}$ = {{d}}, so {{pairs}} pairs: $i$ = 0 and $i$ = 1
-divisor = $ {{base}}^{2i/d}$
-$i$ = 0: $ {{base}}^{{{exps.0}}}$ = {{g.divisors.0}}
-$i$ = 1: $ {{base}}^{{{exps.1}}}$ = {{g.divisors.1}}`,
+        formula: T`\text{divisor}_i={{base}}^{2i/d_{\mathrm{model}}}`,
+        inWords: "the base raised to 2i over the model size. A later pair gets a larger divisor, so it turns more slowly.",
+        calc: "$d_{\\mathrm{model}}$ = {{d}}, so {{pairs}} pairs: $i$ = 0 and $i$ = 1\ndivisor = ${{base}}^{2i/d_{\\mathrm{model}}}$\n$i$ = 0: ${{base}}^{{{exps.0}}}$ = {{g.divisors.0}}\n$i$ = 1: ${{base}}^{{{exps.1}}}$ = {{g.divisors.1}}",
         why: "Each pair has its own divisor, and the divisor grows with the pair index.",
       },
       {
         label: "Find the angles",
+        formula: T`\theta_i=\dfrac{pos}{\text{divisor}_i}`,
+        inWords: "divide the position by the pair's divisor. The result is an angle in radians.",
         calc: T`angle = pos / divisor
 $i$ = 0: {{pos}} / {{g.divisors.0}} = {{g.angles.0}} radians
 $i$ = 1: {{pos}} / {{g.divisors.1}} = {{g.angles.1}} radians`,
@@ -213,18 +216,24 @@ $i$ = 1: {{pos}} / {{g.divisors.1}} = {{g.angles.1}} radians`,
       },
       {
         label: "Fill pair 0",
+        formula: T`\pos{PE}_{(pos,2i)}=\sin\theta_i,\qquad \pos{PE}_{(pos,2i+1)}=\cos\theta_i`,
+        inWords: "the even entry is the sine of the pair's angle and the odd entry is the cosine. Here i is 0.",
         calc: T`$\sin {{g.angles.0}}$ = {{f.pe.0}}
 $\cos {{g.angles.0}}$ = {{f.pe.1}}`,
         why: "Pair 0 turns fastest, so its angle is the largest.",
       },
       {
         label: "Fill pair 1",
+        formula: T`\pos{PE}_{(pos,2i)}=\sin\theta_i,\qquad \pos{PE}_{(pos,2i+1)}=\cos\theta_i`,
+        inWords: "the same rule with the next pair's angle. Here i is 1.",
         calc: T`$\sin {{g.angles.1}}$ = {{f.pe.2}}
 $\cos {{g.angles.1}}$ = {{f.pe.3}}`,
         why: "Pair 1 turns slowly, so its angle is small and its sine stays close to the angle itself.",
       },
       {
         label: "Assemble the vector",
+        formula: T`\pos{PE}(pos)=\big[\pos{PE}_{(pos,0)},\;\pos{PE}_{(pos,1)},\;\dots,\;\pos{PE}_{(pos,d_{\mathrm{model}}-1)}\big]`,
+        inWords: "list the entries from dimension 0 upwards: sine, cosine, sine, cosine, one pair after another.",
         calc: T`PE({{pos}}) = [{{f.pe.0}}, {{f.pe.1}}, {{f.pe.2}}, {{f.pe.3}}]
 order: sine, cosine, sine, cosine`,
         why: "The sine and cosine of each pair alternate, so the pairs are interleaved, not stacked.",
@@ -243,7 +252,7 @@ order: sine, cosine, sine, cosine`,
   },
   check: [
     {
-      q: T`For position {{pos}} and $d_{\text{model}}$ = {{d}}, what is the divisor in the angle of the second sine-cosine pair (i = 1)?`,
+      q: T`For position {{pos}} and $d_{\mathrm{model}}$ = {{d}}, what is the divisor in the angle of the second sine-cosine pair (i = 1)?`,
       options: [
         "{{g.divisors.0}}, the base raised to the power 0",
         "{{pos}}, the position of the word being encoded",
@@ -307,7 +316,7 @@ order: sine, cosine, sine, cosine`,
       ],
     },
     {
-      q: T`For position {{input.pos}} and $d_{\text{model}}$ = {{input.d}}, what number goes in dimension 0 of the position vector?`,
+      q: T`For position {{input.pos}} and $d_{\mathrm{model}}$ = {{input.d}}, what number goes in dimension 0 of the position vector?`,
       compute: true,
       // Displayed options come from bind().compute.options, sorted ascending; this text order matches that sorted order.
       options: [
@@ -361,7 +370,7 @@ order: sine, cosine, sine, cosine`,
       prompt: "Positional encoding with 6 dimensions. (10 marks)",
       parts: [
         {
-          ask: "For $d_{\\text{model}}$ = 6 there are three pairs. Give the divisor of each pair.",
+          ask: "For $d_{\\mathrm{model}}$ = 6 there are three pairs. Give the divisor of each pair.",
           marks: 3,
           answer: "1 mark per pair: $10000^{2i/6}$ for i = 0, 1, 2 gives 1, 21.5443 and 464.1589.",
           check: { label: "Divisors of the three pairs (3 numbers)", expectedKey: "d6Divisors", tol: 0.01 },
@@ -388,13 +397,13 @@ order: sine, cosine, sine, cosine`,
       prompt: "Frequencies for 8 dimensions. (10 marks)",
       parts: [
         {
-          ask: "For $d_{\\text{model}}$ = 8 write the divisor $10000^{2i/8}$ of each of the four pairs.",
+          ask: "For $d_{\\mathrm{model}}$ = 8 write the divisor $10000^{2i/8}$ of each of the four pairs.",
           marks: 3,
           answer: "1 mark for the method, 2 marks for the values: i = 0, 1, 2, 3 give 1, 10, 100 and 1000.",
           check: { label: "Divisors of the four pairs (4 numbers)", expectedKey: "d8Divisors" },
         },
         {
-          ask: "Compute PE(3) for $d_{\\text{model}}$ = 8.",
+          ask: "Compute PE(3) for $d_{\\mathrm{model}}$ = 8.",
           marks: 5,
           answer: "2 marks: the angles are 3, 0.3, 0.03 and 0.003. 3 marks: PE(3) = [sin 3, cos 3, sin 0.3, cos 0.3, sin 0.03, cos 0.03, sin 0.003, cos 0.003] = [0.1411, -0.9900, 0.2955, 0.9553, 0.0300, 0.9996, 0.0030, 1.0000].",
           check: {
@@ -414,7 +423,7 @@ order: sine, cosine, sine, cosine`,
       prompt: "Adding a position vector to an embedding. (10 marks)",
       parts: [
         {
-          ask: "For $d_{\\text{model}}$ = {{add1.d}}, compute the position vector PE({{add1.pos}}).",
+          ask: "For $d_{\\mathrm{model}}$ = {{add1.d}}, compute the position vector PE({{add1.pos}}).",
           marks: 3,
           answer: "1 mark: the angles are {{add1.pos}} / 1 = {{g.add1.angle.0}} and {{add1.pos}} / 100 = {{g.add1.angle.1}} radians. 2 marks: PE({{add1.pos}}) = [sin {{g.add1.angle.0}}, cos {{g.add1.angle.0}}, sin {{g.add1.angle.1}}, cos {{g.add1.angle.1}}] = [{{f.add1.pe.0}}, {{f.add1.pe.1}}, {{f.add1.pe.2}}, {{f.add1.pe.3}}].",
           check: { label: "PE(1) for four dimensions (4 numbers)", expectedKey: "add1Pe", steps: ["Pair 0 has the divisor 1 and pair 1 has the divisor 100; take the sine then the cosine of each angle in radians."] },
@@ -428,7 +437,7 @@ order: sine, cosine, sine, cosine`,
         {
           ask: "Say what would change if the two vectors were joined instead of added, and name one cost of a learned position table.",
           marks: 3,
-          answer: "1 mark: joining gives {{add1.dConcat}} numbers per token instead of {{add1.d}}, so every later layer would need a wider input. 1 mark: a learned table stores maxLen · $d_{\\text{model}}$ parameters ({{c.learnedParams}} for {{maxLen}} and {{learnedD}}). 1 mark: and it has no row past maxLen, so longer inputs cannot be encoded.",
+          answer: "1 mark: joining gives {{add1.dConcat}} numbers per token instead of {{add1.d}}, so every later layer would need a wider input. 1 mark: a learned table stores maxLen · $d_{\\mathrm{model}}$ parameters ({{c.learnedParams}} for {{maxLen}} and {{learnedD}}). 1 mark: and it has no row past maxLen, so longer inputs cannot be encoded.",
         },
       ],
     },
@@ -535,7 +544,7 @@ order: sine, cosine, sine, cosine`,
       learnedParams: "learnedPeParams(learned.maxLen, learned.d)",
     },
     steps: [
-      { label: "Pick the pairs", caption: "$d_{\\text{model}}$ = 4 gives two sine-cosine pairs, i = 0 and i = 1.", latex: T`i\in\{0,1\}`, values: [], highlight: "two pairs" },
+      { label: "Pick the pairs", caption: "$d_{\\mathrm{model}}$ = 4 gives two sine-cosine pairs, i = 0 and i = 1.", latex: T`i\in\{0,1\}`, values: [], highlight: "two pairs" },
       { label: "Angles", caption: "Angle = pos / $10000^{2i/d}$: for pos = 2 the angles are 2 and 0.02 radians.", latex: T`\theta_i=\dfrac{pos}{10000^{2i/d}}`, values: ["q2Angles"], highlight: "angles" },
       { label: "Pair 0", caption: "Sine and cosine of 2 radians: 0.9093 and -0.4161.", latex: T`[\sin 2,\;\cos 2]`, values: ["q2Pe"], highlight: "first two slots" },
       { label: "Pair 1", caption: "Sine and cosine of 0.02 radians: 0.0200 and 0.9998.", latex: T`[\sin 0.02,\;\cos 0.02]`, values: ["q2Pe"], highlight: "last two slots" },

@@ -50,13 +50,13 @@ export const subject = {
       ],
       formula: T`J=-\ln\sigma(\mathbf u_c\!\cdot\!\mathbf e)
 \;-\;\sum_{j=1}^{k}\ln\sigma(-\mathbf u_{n_j}\!\cdot\!\mathbf e)
-\sigma(x)=\dfrac{1}{1+e^{-x}}`,
+\sigma(x)=\dfrac{1}{1+\exp(-x)}`,
       inWords: "reward a high score on the true context word and a low score on each random word.",
       symbols: [
         { sym: "$J$", means: "the training loss for one example" },
         { sym: "$\\sigma(x)$", means: "sigmoid: squashes any score into a probability between zero and one" },
         { sym: "$x$", means: "the score fed into the sigmoid" },
-        { sym: "$e$", means: "Euler's number, base of the natural exponential" },
+        { sym: "$\\exp$", means: "the exponential function: e raised to the power of its argument" },
         { sym: "$\\ln$", means: "natural logarithm" },
         { sym: "$\\mathbf u_c$", means: "output vector of the true context word" },
         { sym: "$\\mathbf e$", means: "vector of the centre word" },
@@ -74,6 +74,18 @@ export const subject = {
         "Scores: 1 and -0.75. Probabilities: 0.7311 and 0.3208. Loss 0.7001.",
         "The gradient on e is [-0.4553, -0.1085].",
         "With learning rate 0.5 the centre vector moves to [1.2276, 0.5543]. The two word vectors move too, and the loss falls to 0.4915.",
+      ],
+      formula: T`p_{+}=\sigma(\mathbf e\cdot\mathbf u^{+})\qquad p_{-}=\sigma(\mathbf e\cdot\mathbf u^{-})\qquad g_{+}=p_{+}-1\qquad g_{-}=p_{-}
+\nabla_{\mathbf e}J=g_{+}\mathbf u^{+}+g_{-}\mathbf u^{-}\qquad\mathbf e'=\mathbf e-\eta\,\nabla_{\mathbf e}J\qquad\mathbf u'=\mathbf u-\eta\,g\,\mathbf e`,
+      inWords: "each word's error is its probability minus its label; every vector then steps against its gradient, scaled by the learning rate.",
+      symbols: [
+        { sym: "$\\mathbf u^{+}, \\mathbf u^{-}$", means: "vector of the real context word (u_c above) and of the random word" },
+        { sym: "$p_{+}, p_{-}$", means: "probability that the real pair and the random pair are real" },
+        { sym: "$g_{+}, g_{-}$", means: "error of each word: its probability minus its label" },
+        { sym: "$\\nabla_{\\mathbf e}J$", means: "gradient of the loss with respect to the centre vector" },
+        { sym: "$\\eta$", means: "learning rate, the size of each step" },
+        { sym: "$\\mathbf e', \\mathbf u'$", means: "the centre vector and a word vector after the step" },
+        { sym: "$g$", means: "the error of the word whose vector is being updated" },
       ],
       pitfalls: [
         {
@@ -130,6 +142,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A centre word has the vector $\mathbf e$ = [{{e.0}}, {{e.1}}]. A real context word has $\mathbf u^{+}$ = [{{uPos.0}}, {{uPos.1}}] with label 1, and a random word has $\mathbf u^{-}$ = [{{uNeg.0}}, {{uNeg.1}}] with label 0. Find the two scores, their sigmoid probabilities and the loss $J$ to four decimals. Keep full precision until the end, so $J=-\ln p_{+}-\ln(1-p_{-})$. Further parts follow.`,
     steps: [
       {
         label: "Set up one real word and one random word",
@@ -140,43 +153,59 @@ $\mathbf u^{-}$ = [{{uNeg.0}}, {{uNeg.1}}]   label 0`,
       },
       {
         label: "Score each pair",
+        formula: T`\mathbf e\cdot\mathbf u^{+}\qquad\mathbf e\cdot\mathbf u^{-}`,
+        inWords: "multiply the centre vector and the word vector entry by entry, then add the products.",
         calc: T`$\mathbf e\cdot\mathbf u^{+}$ = {{e.0}}·({{uPos.0}}) + {{e.1}}·({{uPos.1}}) = {{f.scores.0}}
 $\mathbf e\cdot\mathbf u^{-}$ = {{e.0}}·({{uNeg.0}}) + {{e.1}}·({{uNeg.1}}) = {{f.scores.1}}`,
         why: "A bigger score means the two words look more alike.",
       },
       {
         label: "Turn each score into a probability",
+        formula: T`p_{+}=\sigma(\mathbf e\cdot\mathbf u^{+})\qquad p_{-}=\sigma(\mathbf e\cdot\mathbf u^{-})`,
+        inWords: "put each score through the sigmoid to get the probability that the pair is real.",
         calc: T`$\sigma$({{f.scores.0}}) = {{f.probs.0}}
 $\sigma$({{f.scores.1}}) = {{f.probs.1}}`,
         why: "The sigmoid squeezes any score into a probability that the pair is real.",
       },
       {
         label: "Add the two loss terms",
+        formula: T`J=-\ln p_{+}-\ln(1-p_{-})`,
+        inWords: "the real word costs the surprise of its probability; the random word costs the surprise of not being real.",
         calc: T`$-\ln$ {{f.probs.0}} = {{f.terms.0}}
 $-\ln(1-{{f.probs.1}})$ = {{f.terms.1}}
-$J$ = {{f.terms.0}} + {{f.terms.1}} = {{f.loss}}`,
-        why: "Each term is small when its pair is on the right side. The printed terms are rounded, so their sum can differ from J in the last digit.",
+printed terms: {{f.terms.0}} + {{f.terms.1}} = {{f.termsSum}}
+$J$ = {{f.loss}} from the unrounded terms`,
+        why: "Each term is small when its pair is on the right side. The terms come from the unrounded probabilities: ln of the printed {{f.probs.0}} gives {{f.lnPrinted0}}. Adding the printed terms gives {{f.termsSum}}; the exact J is {{f.loss}}.",
       },
       {
+        ask: T`Part 2: with learning rate {{lr}}, find each word's error, the centre-vector gradient, the updated vectors and the new loss. Keep unrounded values.`,
         label: "Find the error of each word",
+        formula: T`g_{+}=p_{+}-1\qquad g_{-}=p_{-}`,
+        inWords: "subtract the label from the probability: 1 for the real word, 0 for the random word.",
         calc: T`$g_{+}$ = {{f.probs.0}} − 1 = {{f.g.0}}
 $g_{-}$ = {{f.probs.1}} − 0 = {{f.g.1}}`,
-        why: "The error is the probability minus the label: negative means the score should go up, positive means it should go down.",
+        why: "Negative means the score should go up, positive means it should go down.",
       },
       {
         label: "Build the gradient for the centre vector",
+        formula: T`\nabla_{\mathbf e}J=g_{+}\mathbf u^{+}+g_{-}\mathbf u^{-}`,
+        inWords: "multiply each word vector by its error, then add the two results.",
         calc: T`$g_{+}\mathbf u^{+}$ = [{{f.gradParts.0.0}}, {{f.gradParts.0.1}}]
 $g_{-}\mathbf u^{-}$ = [{{f.gradParts.1.0}}, {{f.gradParts.1.1}}]
 sum = [{{f.gE.0}}, {{f.gE.1}}]`,
-        why: "Each word vector is weighted by its error, then the weighted vectors are added.",
+        why: "Each word vector is weighted by its error, so a word with a bigger error pulls the centre vector harder.",
       },
       {
         label: "Update the vectors",
+        formula: T`\mathbf e'=\mathbf e-\eta\,\nabla_{\mathbf e}J\qquad\mathbf u'=\mathbf u-\eta\,g\,\mathbf e`,
+        inWords: "move the centre vector against its gradient; move each word vector against its own error times the centre vector.",
         calc: T`$\mathbf e'$ = [{{e.0}}, {{e.1}}] − {{lr}}·[{{f.gE.0}}, {{f.gE.1}}] = [{{f.newE.0}}, {{f.newE.1}}]
+$\mathbf u^{+}$ = [{{uPos.0}}, {{uPos.1}}] − {{lr}}·({{f.g.0}})·[{{e.0}}, {{e.1}}]
 $\mathbf u^{+}$ becomes [{{f.newUPos.0}}, {{f.newUPos.1}}]
+$\mathbf u^{-}$ = [{{uNeg.0}}, {{uNeg.1}}] − {{lr}}·{{f.g.1}}·[{{e.0}}, {{e.1}}]
 $\mathbf u^{-}$ becomes [{{f.newUNeg.0}}, {{f.newUNeg.1}}]
 loss now = {{f.lossAfter}}`,
-        why: "All three vectors step against their own gradients, so the real score rises, the random score falls and the loss drops.",
+        why: "The real score rises, the random score falls and the loss drops. Use the unrounded gradient: the printed entry gives {{s.eTie}} for the first number of the centre vector, a tie at four decimals, while the exact value is {{f.newE.0}}.",
       },
     ],
   },

@@ -281,7 +281,7 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(12 + symbolCount(subject)); // 3 theory formulas + 9 inline maths in workItOut calc steps
+    expect(maths).toBe(25 + symbolCount(subject)); // 3 theory formulas, 4 step formulas, 2 in the question, 3 in the part ask and 13 inline maths in workItOut calc steps
   });
 
   it("workItOut has five calc steps and seeIt has five captions", () => {

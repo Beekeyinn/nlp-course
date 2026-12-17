@@ -22,7 +22,8 @@ export const subject = {
         "The hidden state starts at h₀ = 0.",
         "An output layer can read $h_t$ at any step.",
       ],
-      formula: T`\hid{h_t}=\tanh\!\left(W_{hh}\,\hid{h_{t-1}}+W_{xh}\,x_t+b\right),\qquad y_t=\mathrm{softmax}(W_y\,\hid{h_t}+c)`,
+      formula: T`z_t=W_{hh}\,\hid{h_{t-1}}+W_{xh}\,x_t+b
+\hid{h_t}=\tanh\!\left(z_t\right),\qquad y_t=\mathrm{softmax}(W_y\,\hid{h_t}+c)`,
       inWords: "the new memory is the old memory times one matrix, plus the new input times another, plus a bias, squashed by tanh.",
       symbols: [
         { sym: "$h_t$", means: "hidden state (the memory) at step t" },
@@ -37,6 +38,8 @@ export const subject = {
         { sym: "${\\mathrm{softmax}}$", means: "turns scores into probabilities that add up to 1" },
         { sym: "$W_y$", means: "output weights, from the hidden state to the scores" },
         { sym: "$c$", means: "output bias vector" },
+        { sym: "$z_t$", means: "sum inside the tanh at step t, before the squashing" },
+        { sym: "$w_{hh}, w_{xh}$", means: "the same two weights when the state and the input are single numbers" },
       ],
       figure: "One cell: xₜ and hₜ₋₁ enter, two weight boxes add together with the bias, a tanh box squashes, hₜ leaves to the right and loops back as hₜ₋₁.",
       pitfalls: [
@@ -148,6 +151,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A scalar RNN has $w_{hh}$ = {{whh}}, $w_{xh}$ = {{wxh}} and $b$ = {{b}}. It starts at $h_0$ = {{h0}} and reads the inputs {{xs.0}}, {{xs.1}} and {{xs.2}}. Compute $h_1$, $h_2$ and $h_3$ to four decimals, and carry each four-decimal state into the next step. Trap: every step uses the previous state, not the previous input.`,
     steps: [
       {
         label: "Pick the weights and the inputs",
@@ -157,25 +161,34 @@ inputs: {{xs.0}}, {{xs.1}}, {{xs.2}}`,
         why: "The same three numbers are used at every step; only the input and the old memory change.",
       },
       {
-        label: "Step 1: the first input",
-        calc: T`$a_1$ = {{whh}}·{{h0}} + {{wxh}}·{{xs.0}} + {{b}} = {{f.a.0}}
+        label: "Token 1: the first input",
+        formula: T`z_t=w_{hh}\,h_{t-1}+w_{xh}\,x_t+b,\qquad h_t=\tanh(z_t)`,
+        inWords: "weigh the old memory and the input, add the bias, then apply tanh. At step 1 the old memory is the start value.",
+        calc: T`$z_1$ = {{whh}}·{{h0}} + {{wxh}}·{{xs.0}} + {{b}} = {{f.a.0}}
 $h_1$ = tanh({{f.a.0}}) = {{f.h.0}}`,
         why: "The memory starts at zero, so the first state comes from the input alone.",
       },
       {
-        label: "Step 2: the old memory joins in",
-        calc: T`$a_2$ = {{whh}}·{{f.h.0}} + {{wxh}}·{{xs.1}} + {{b}} = {{f.a.1}}
+        label: "Token 2: the old memory joins in",
+        formula: T`z_t=w_{hh}\,h_{t-1}+w_{xh}\,x_t+b,\qquad h_t=\tanh(z_t)`,
+        inWords: "the same rule again, with the state just computed as the old memory.",
+        calc: T`$z_2$ = {{whh}}·{{f.h.0}} + {{wxh}}·{{xs.1}} + {{b}} = {{f.a.1}}
 $h_2$ = tanh({{f.a.1}}) = {{f.h.1}}`,
         why: "The previous state is multiplied by the recurrent weight and added to the new input.",
       },
       {
-        label: "Step 3: a negative input",
-        calc: T`$a_3$ = {{whh}}·{{f.h.1}} + {{wxh}}·{{xs.2}} + {{b}} = {{f.a.2}}
+        label: "Token 3: a negative input",
+        formula: T`z_t=w_{hh}\,h_{t-1}+w_{xh}\,x_t+b,\qquad h_t=\tanh(z_t)`,
+        inWords: "the same rule once more; the input is negative, so its term pulls the sum down.",
+        calc: T`$z_3$ = {{whh}}·{{f.h.1}} + {{wxh}}·({{xs.2}}) + {{b}} = {{f.a.2}}
 $h_3$ = tanh({{f.a.2}}) = {{f.h.2}}`,
         why: "The negative input pulls the sum below zero, so the memory changes sign.",
       },
       {
         label: "Count what the layer learns",
+        ask: T`A recurrent layer has hidden size {{nh}} and input size {{nx}}, with one bias vector. How many numbers does it learn?`,
+        formula: T`\#\text{params}=n_h^{2}+n_h n_x+n_h`,
+        inWords: "the recurrent matrix is hidden by hidden, the input matrix is hidden by input, and there is one bias per hidden unit.",
         calc: T`$n_h^2$ = {{nh}}·{{nh}} = {{c.paramsWhh}}
 $n_h n_x$ = {{nh}}·{{nx}} = {{c.paramsWxh}}
 bias = {{c.paramsBias}}, total = {{c.paramsOne}}`,

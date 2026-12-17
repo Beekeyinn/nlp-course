@@ -57,6 +57,16 @@ export const subject = {
         "It misses meaning and faithfulness.",
         "Also check that each statement is supported by the source, no key point is missing and the length target is met.",
       ],
+      formula: T`P=\dfrac{m}{n_{\mathrm{sum}}}\qquad R=\dfrac{m}{n_{\mathrm{ref}}}\qquad F=\dfrac{2PR}{P+R}`,
+      inWords: "precision is the share of summary words found in the reference, recall the share of reference words found in the summary, and F their harmonic mean.",
+      symbols: [
+        { sym: "$P$", means: "ROUGE-1 precision: shared words over the words of the summary" },
+        { sym: "$R$", means: "ROUGE-1 recall: shared words over the words of the reference" },
+        { sym: "$F$", means: "the harmonic mean of precision and recall, between zero and one" },
+        { sym: "$m$", means: "number of words the summary and the reference share, each counted at most as often as the reference holds it" },
+        { sym: "$n_{\\mathrm{sum}}$", means: "number of words in the summary" },
+        { sym: "$n_{\\mathrm{ref}}$", means: "number of words in the reference summary" },
+      ],
       figure: "A summary and a reference with overlapping words highlighted for ROUGE, and a separate claim-by-claim support checklist.",
       pitfalls: [
         { lead: "High ROUGE is not high quality.", text: "ROUGE rewards matching words, not correctness. Pair it with a faithfulness check." },
@@ -102,6 +112,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`Summarize the document "{{doc.0}} {{doc.1}} {{doc.2}}" by extraction. Drop the stop words ({{t.stops}}), count each other word, ignoring case, over the whole document, and score each sentence by the mean count of its content words, to four decimals. Keep the best sentence. A second part follows.`,
     steps: [
       {
         label: "Split the document into sentences",
@@ -112,7 +123,8 @@ export const subject = {
       },
       {
         label: "Drop the stop words",
-        calc: T`sentence 1: {{t.kept.0}}
+        calc: T`dropped: {{t.stops}}
+sentence 1: {{t.kept.0}}
 sentence 2: {{t.kept.1}}
 sentence 3: {{t.kept.2}}`,
         why: "Words such as the, is and of are common everywhere. They add count without adding meaning, so they are left out.",
@@ -124,6 +136,8 @@ sentence 3: {{t.kept.2}}`,
       },
       {
         label: "Add the counts of each sentence",
+        formula: T`\sum_{w\in C(s)}n_w`,
+        inWords: "add the document counts of the content words of one sentence.",
         calc: T`sentence 1: {{t.sum.0}} = {{sums.0}}
 sentence 2: {{t.sum.1}} = {{sums.1}}
 sentence 3: {{t.sum.2}} = {{sums.2}}`,
@@ -131,6 +145,8 @@ sentence 3: {{t.sum.2}} = {{sums.2}}`,
       },
       {
         label: "Divide by the number of content words",
+        formula: T`\text{score}(s)=\dfrac{1}{|C(s)|}\sum_{w\in C(s)}n_w`,
+        inWords: "divide that sum by how many content words the sentence has: the average count.",
         calc: T`sentence 1: {{sums.0}} / {{lens.0}} = {{n.scores.0}}
 sentence 2: {{sums.1}} / {{lens.1}} = {{n.scores.1}}
 sentence 3: {{sums.2}} / {{lens.2}} = {{n.scores.2}}`,
@@ -143,13 +159,16 @@ summary: {{pick}}`,
         why: "An extractive summary copies the top sentence unchanged, so every word in it comes from the source.",
       },
       {
+        ask: T`Second part: on every word, give the ROUGE-1 precision, recall and F of the kept sentence against the reference in this step, to four decimals.`,
         label: "Compare with a reference summary using ROUGE-1",
+        formula: T`P=\dfrac{m}{n_{\mathrm{sum}}}\qquad R=\dfrac{m}{n_{\mathrm{ref}}}\qquad F=\dfrac{2PR}{P+R}`,
+        inWords: "divide the shared words by the summary length for precision and by the reference length for recall; F is their harmonic mean.",
         calc: T`reference: {{reference}}
 shared words: {{t.shared}} = {{rouge.match}}
 precision = {{rouge.match}} / {{rouge.candLen}} = {{n.rouge.precision}}
 recall = {{rouge.match}} / {{rouge.refLen}} = {{n.rouge.recall}}
 F = 2 × {{n.rouge.precision}} × {{n.rouge.recall}} / ({{n.rouge.precision}} + {{n.rouge.recall}}) = {{n.rouge.f}}`,
-        why: "Precision is the share of summary words found in the reference; recall is the share of reference words found in the summary. F, the harmonic mean, is 2PR / (P + R).",
+        why: "ROUGE counts shared words only, so a high F does not show that the summary is faithful to the source.",
       },
     ],
   },

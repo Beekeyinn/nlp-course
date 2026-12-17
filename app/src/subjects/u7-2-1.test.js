@@ -249,11 +249,11 @@ describe("registry and shape", () => {
 describe("theory: formulas, symbols, table, Remember", () => {
   const formulas = () => subject.theory.filter((t) => t.formula !== undefined);
 
-  it("the one formula has its In words line and six symbols", () => {
+  it("the one formula has its In words line and seven symbols", () => {
     const fs = formulas();
     expect(fs.map((t) => t.label)).toEqual(["Balance the languages"]);
     expect(fs[0].inWords).toBeTruthy();
-    expect(fs[0].symbols).toHaveLength(6);
+    expect(fs[0].symbols).toHaveLength(7); // q, p, n, alpha, k, sum, and the k-index trio n_k, p_k, q_k
   });
 
   it("each symbol's TeX appears in its formula; a comma pair is checked part by part", () => {

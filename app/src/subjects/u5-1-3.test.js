@@ -264,7 +264,7 @@ describe("worked numbers in Work it out and Intuition (filled text)", () => {
   });
 
   it("step 3 and step 7 shares: 2307 is 0.0021%; full fine-tuning is 100% of itself", () => {
-    expect(f(subject.workItOut.steps[2].calc)).toBe("2307 of 108,375,552 = 0.0021%");
+    expect(f(subject.workItOut.steps[2].calc)).toBe("$P$ = 108,375,552\n2307 of 108,375,552 = 0.0021%");
     expect(f(subject.workItOut.steps[6].calc)).toContain("108,375,552 of 108,375,552 = 100%");
   });
 
@@ -368,7 +368,7 @@ describe("forbidden wording", () => {
   it("EXAM_REF and RAW_TEX find nothing in any visible string", () => {
     for (const { path, out } of allFilled()) {
       expect(out, path).not.toMatch(EXAM_REF);
-      expect(out, path).not.toMatch(RAW_TEX);
+      expect(out.replace(/\$[^$]*\$/g, ""), path).not.toMatch(RAW_TEX);
     }
   });
 
@@ -399,8 +399,8 @@ describe("fill and KaTeX over every string field", () => {
         expect(spoken, `${path} spoken`).not.toMatch(/\\/);
       }
     }
-    // No inline maths here; the loop guards maths added later.
-    expect(maths).toBe(0);
+    // Question, step formulas, asks and symbol lists carry inline maths.
+    expect(maths).toBeGreaterThan(15);
   });
 });
 

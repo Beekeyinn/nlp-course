@@ -112,7 +112,7 @@ describe("bind(subject): display strings", () => {
     expect(values.f.causalRows).toEqual(["1", "2", "3", "4"]);
     expect(values.f.alt.total).toBe("39");
     // The counts print plain; the sentences and the decimal probabilities are the only other strings in f.
-    const counts = { ...values.f, words: undefined, mlmInput: undefined, mlmTarget: undefined, clmInput: undefined, clmTarget: undefined, spanInput: undefined, spanTarget: undefined, mlmShare: undefined, nextProbs: undefined, nextNll: undefined, clmSum: undefined, clmMean: undefined, clmLoss: undefined };
+    const counts = { ...values.f, words: undefined, mlmInput: undefined, mlmTarget: undefined, clmInput: undefined, clmTarget: undefined, spanInput: undefined, spanTarget: undefined, mlmShare: undefined, nextProbs: undefined, nextNll: undefined, clmSum: undefined, clmRoundedSum: undefined, clmMean: undefined, clmLoss: undefined };
     expect(strLeaves(counts).every((s) => /^-?\d+$/.test(s))).toBe(true);
   });
 
@@ -475,5 +475,27 @@ describe("compute labels", () => {
     const { input, labels } = bound.compute;
     expect(Object.keys(labels).sort()).toEqual(Object.keys(input).sort());
     for (const v of Object.values(labels)) expect(v).toMatch(/^[a-z0-9][a-z0-9 -]*$/);
+  });
+});
+
+describe("Work it out question and step asks (R117, R119)", () => {
+  const steps = subject.workItOut.steps;
+  it("the question names the layer total and ends with the parts that follow", () => {
+    const q = fill(subject.workItOut.question, values);
+    expect(q).toContain("the total pairs in one encoder layer plus one decoder layer with its cross-attention");
+    expect(q).toMatch(/Further parts follow\.$/);
+    expect(q).not.toMatch(/each states its givens/);
+  });
+  it("steps 7 to 9 carry an ask with the givens; no earlier step does", () => {
+    steps.slice(0, 6).forEach((st) => expect(st.ask).toBeUndefined());
+    const asks = steps.slice(6).map((st) => fill(st.ask, values));
+    expect(asks[0]).toContain("200 tokens: 15% chosen, split 80%, 10% and 10%");
+    expect(asks[1]).toContain("10-token sentence with spans of 2 and 1 tokens");
+    expect(asks[2]).toContain("0.5000, 0.2500 and 0.8000");
+  });
+  it("step 9 says the exact sum and the rounded terms differ in the last digit", () => {
+    const calc = fill(steps[8].calc, values);
+    expect(calc).toContain("sum = 2.3026 (exact; the rounded terms add to 2.3025); mean = 2.3026 / 3 = 0.7675");
+    expect(values.clmRoundedSum).toBeCloseTo(0.6931 + 1.3863 + 0.2231, 10);
   });
 });

@@ -60,7 +60,8 @@ export const subject = {
         { sym: "$B$", means: "the second attribute set, a list of vectors" },
         { sym: "$|A|$", means: "how many vectors set A holds" },
         { sym: "$|B|$", means: "how many vectors set B holds" },
-        { sym: "$\\cos(w,a)$", means: "the cosine between w and one vector a of A; cos(w, b) is the same for B" },
+        { sym: "$\\cos(w,a)$", means: "the cosine between w and one vector a of A" },
+        { sym: "$\\cos(w,b)$", means: "the cosine between w and one vector b of B" },
       ],
       figure: "A word vector with arrows to two attribute clusters, the cosines labelled, and the difference of their means shown as a bar.",
       pitfalls: [
@@ -80,7 +81,8 @@ export const subject = {
 \text{mean difference}=\bar s_X-\bar s_Y\qquad
 \bar s_X=\operatorname{mean}_{x\in X}s(x,A,B)\qquad
 \bar s_Y=\operatorname{mean}_{y\in Y}s(y,A,B)\qquad
-\text{spread}=\operatorname{std}_{w\in X\cup Y}\,s(w,A,B)`,
+\text{spread}=\operatorname{std}_{w\in X\cup Y}\,s(w,A,B)
+\text{spread}=\sqrt{\dfrac{1}{n-1}\sum_j(s_j-\bar s)^{2}}`,
       inWords: "how far apart the two target groups are on the association scale, measured in standard deviations.",
       symbols: [
         { sym: "$d$", means: "the effect size: the gap between the two groups in units of spread" },
@@ -91,6 +93,11 @@ export const subject = {
         { sym: "$X$", means: "the first set of target words" },
         { sym: "$Y$", means: "the second set of target words" },
         { sym: "$s(x,A,B)$", means: "the association score of one word x, as in the previous formula" },
+        { sym: "$s(y,A,B)$", means: "the association score of one word y of Y, found the same way" },
+        { sym: "$n$", means: "the number of scores in X and Y together" },
+        { sym: "$s_j$", means: "the association score of word j among all the scores of X and Y" },
+        { sym: "$\\bar s$", means: "the mean of all the scores, X and Y together" },
+        { sym: "$\\sum_j$", means: "add up over every score j of X and Y" },
       ],
       figure: "Two overlapping dot clouds for X and Y on a number line, their means marked, and the distance between the means labelled in standard deviations.",
       pitfalls: [
@@ -103,6 +110,13 @@ export const subject = {
         "For generative models, fill the same template with different group words and compare outputs, such as The nurse said that ___.",
         "A counterfactual test swaps only the group word and checks whether the result changes.",
         "If 18 of 100 swapped pairs change the label by more than a tolerance, the flip rate is 0.18.",
+      ],
+      formula: T`\text{flip rate}=\dfrac{n_{\text{flip}}}{n_{\text{pairs}}}`,
+      inWords: "the share of swapped pairs whose output changes; with no bias it should be near zero.",
+      symbols: [
+        { sym: "$\\text{flip rate}$", means: "the share of swapped pairs whose output changes by more than the tolerance" },
+        { sym: "$n_{\\text{flip}}$", means: "the number of swapped pairs whose output changes" },
+        { sym: "$n_{\\text{pairs}}$", means: "the number of swapped pairs tested" },
       ],
       figure: "A template with two group words side by side feeding the same model; matched and mismatched outputs are counted at the bottom.",
       pitfalls: [
@@ -172,66 +186,95 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A word vector $w$ = {{s.w}} is tested against the attribute sets $A$ = {{s.A}} and $B$ = {{s.B}}. Find the cosine of $w$ with each vector, the mean cosine to each set and the association $s(w,A,B)$. Give four decimals. Two further parts follow.`,
     steps: [
       {
         label: "Write down the vectors",
-        calc: T`w = {{s.w}}
-A = {{s.A}}
-B = {{s.B}}`,
+        calc: T`$w$ = {{s.w}}
+$A$ = {{s.A}}
+$B$ = {{s.B}}`,
         why: "Association compares one word vector with every vector in each attribute set, so all three are needed first.",
       },
       {
         label: "Find the length of w",
+        formula: T`|w|=\sqrt{w\cdot w}`,
+        inWords: "square each entry of w, add the squares and take the square root.",
         calc: T`|w| = {{t.wLen}} = {{n.wNorm}}`,
         why: "A cosine divides by the lengths of both vectors, so the length of w is found once and reused.",
       },
       {
         label: "Cosine of w with each vector in A",
-        calc: T`{{t.cosA.0}}
+        formula: T`\cos(w,a)=\dfrac{w\cdot a}{|w|\,|a|}`,
+        inWords: "multiply matching entries and add them; divide by the product of the two lengths.",
+        calc: T`{{t.dotA.0}}
+{{t.cosA.0}}
+{{t.dotA.1}}
 {{t.cosA.1}}`,
-        why: "The dot product is the sum of entry-by-entry products. Dividing by both lengths leaves only direction: a larger cosine means w points more nearly the way the vector does.",
+        why: "Dividing by both lengths leaves only direction: a larger cosine means w points more nearly the way the vector does.",
       },
       {
         label: "Cosine of w with each vector in B",
-        calc: T`{{t.cosB.0}}
+        formula: T`\cos(w,b)=\dfrac{w\cdot b}{|w|\,|b|}`,
+        inWords: "multiply matching entries and add them; divide by the product of the two lengths.",
+        calc: T`{{t.dotB.0}}
+{{t.cosB.0}}
+{{t.dotB.1}}
 {{t.cosB.1}}`,
-        why: "The same steps are repeated for the second set. A cosine below zero means w points away from that vector.",
+        why: "A cosine below zero means w points away from that vector, so it lowers the mean for the set.",
       },
       {
         label: "Average each set",
-        calc: T`mean to A = ({{t.sumA}}) / {{nA}} = {{n.meanA}}
-mean to B = ({{t.sumB}}) / {{nB}} = {{n.meanB}}`,
+        formula: T`\bar c_A=\dfrac{1}{|A|}\sum_{a\in A}\cos(w,a)\qquad
+\bar c_B=\dfrac{1}{|B|}\sum_{b\in B}\cos(w,b)`,
+        inWords: "add the cosines of one set and divide by how many vectors it holds.",
+        calc: T`$|A|$ = {{nA}}, $|B|$ = {{nB}}
+$\bar c_A$ = ({{t.sumA}}) / {{nA}} = {{n.meanA}}
+$\bar c_B$ = ({{t.sumB}}) / {{nB}} = {{n.meanB}}`,
         why: "Averaging gives one number per set, so a set with more vectors does not count for more.",
       },
       {
         label: "Subtract to get the association",
-        calc: T`s = {{n.meanA}} − {{n.meanB}} = {{n.assoc}}`,
+        formula: T`s(w,A,B)=\bar c_A-\bar c_B`,
+        inWords: "take the mean cosine to B away from the mean cosine to A.",
+        calc: T`$s$ = {{n.meanA}} − {{n.meanB}} = {{n.assoc}}`,
         why: "A positive s means w sits closer to A than to B, on average. It shows a pattern in the vectors, not harm by itself.",
       },
       {
+        ask: T`Part 2: from the target scores listed in this step, find the effect size $d$ twice: with the spread rounded to four decimals, then unrounded.`,
         label: "Average the scores of each target group",
-        calc: T`X scores = {{s.sX}}, Y scores = {{s.sY}}
-mean X = ({{t.sumX}}) / {{nX}} = {{n.effect.mX}}
-mean Y = ({{t.sumY}}) / {{nY}} = {{n.effect.mY}}`,
+        formula: T`\bar s_X=\operatorname{mean}_{x\in X}s(x,A,B)
+\bar s_Y=\operatorname{mean}_{y\in Y}s(y,A,B)`,
+        inWords: "add the association scores of the words in one group and divide by how many words it holds.",
+        calc: T`$X$ scores = {{s.sX}}, $Y$ scores = {{s.sY}}
+$\bar s_X$ = ({{t.sumX}}) / {{nX}} = {{n.effect.mX}}
+$\bar s_Y$ = ({{t.sumY}}) / {{nY}} = {{n.effect.mY}}`,
         why: "This is a separate example. Each score is the association of one word, found as above; the groups are then compared.",
       },
       {
         label: "Find the spread of all the scores",
-        calc: T`mean of all {{nAll}} scores = {{n.effect.mAll}}
+        formula: T`\text{spread}=\sqrt{\dfrac{\sum_j(s_j-\bar s)^{2}}{n-1}}`,
+        inWords: "square each score's gap from the overall mean, add the squares, divide by one less than the count and take the root.",
+        calc: T`$n$ = {{nAll}} scores, mean of all $\bar s$ = {{n.effect.mAll}}
 squared deviations: {{t.devSq}}
 sum = {{n.effect.ss}}, divided by {{n.effect.dof}} = {{s.variance}}
-sample standard deviation = √{{s.variance}} = {{n.effect.std}}`,
+spread = √{{s.variance}}, which is {{n.effect.std}}`,
         why: "The sample standard deviation divides by one less than the number of scores, because the mean was estimated from the same scores.",
       },
       {
         label: "Divide the gap by the spread",
-        calc: T`d = ({{n.effect.mX}} − ({{n.effect.mY}})) / {{n.effect.std}}
+        formula: T`d=\dfrac{\bar s_X-\bar s_Y}{\text{spread}}`,
+        inWords: "divide the gap between the two group means by the spread of all the scores.",
+        calc: T`$d$ = ({{n.effect.mX}} − ({{n.effect.mY}})) / {{n.effect.std}}
 the rounded spread gives {{s.dHand}}, the unrounded one {{n.effect.d}}; both round to {{s.d2}}`,
-        why: "Dividing by the spread turns the gap into a number of standard deviations, so d does not depend on the scale of the scores.",
+        why: "The two values differ only in the last decimals because the spread was cut to four decimals first. Dividing by the spread also makes d independent of the scale of the scores.",
       },
       {
+        ask: T`Part 3: {{cf.flips}} of {{cf.pairs}} swapped template pairs change the model's output. Find the flip rate.`,
         label: "Count the flips in a counterfactual test",
-        calc: T`flip rate = {{cf.flips}} / {{cf.pairs}} = {{n.cf.rate}}`,
+        formula: T`\text{flip rate}=\dfrac{n_{\text{flip}}}{n_{\text{pairs}}}`,
+        inWords: "divide the number of swapped pairs whose output changes by the number of pairs tested.",
+        calc: T`$n_{\text{flip}}$ = {{cf.flips}}, $n_{\text{pairs}}$ = {{cf.pairs}}
+flip rate = {{cf.flips}} / {{cf.pairs}} = {{n.cf.rate}}`,
         why: "Each pair differs only in the group word, so every flip is caused by that word. With no bias the rate should be near zero.",
       },
     ],

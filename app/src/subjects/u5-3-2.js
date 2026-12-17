@@ -47,6 +47,7 @@ export function bind(subject) {
     pB: preferenceProb(b, a),
     loss,
     lossSwap: preferenceLoss(b, a), // human picked B, same scores
+    lossSwapHand: -Math.log(Number(preferenceProb(b, a).toFixed(4))), // log of the printed (4 dp) probability: last digit differs
     klReward: kl.reward,
     beta: kl.beta,
     kl: kl.kl,

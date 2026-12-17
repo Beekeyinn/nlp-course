@@ -30,6 +30,18 @@ export const subject = {
         "With toy features [money, water, building, nature], finance = [0.9, 0, 0.4, 0] and river = [0, 0.9, 0, 0.4] are at cosine 0.",
         "A 50-50 blend, [0.45, 0.45, 0.2, 0.2], is at 0.7071 from both and close to neither.",
       ],
+      formula: T`\mathbf b=\lambda\,\mathbf u_1+(1-\lambda)\,\mathbf u_2
+\cos(x,y)=\dfrac{x\cdot y}{\lVert x\rVert\,\lVert y\rVert}`,
+      inWords: "one static vector is a weighted mix of the sense vectors; the cosine tells how close that mix is to each sense.",
+      symbols: [
+        { sym: "$\\mathbf b$", means: "the single static vector: a weighted mix of the two senses" },
+        { sym: "$\\lambda$", means: "share of the first sense in the mix; the rest goes to the second" },
+        { sym: "$\\mathbf u_1, \\mathbf u_2$", means: "the vectors of the first and second sense" },
+        { sym: "$x, y$", means: "the two vectors whose cosine is taken" },
+        { sym: "$\\cos(x,y)$", means: "cosine of the two vectors: 1 same direction, 0 unrelated" },
+        { sym: "$x\\cdot y$", means: "dot product: multiply matching entries and add them up" },
+        { sym: "$\\lVert x\\rVert$", means: "length of a vector: square root of the sum of its squared entries" },
+      ],
       pitfalls: [
         {
           lead: "The toy numbers are invented.",
@@ -54,6 +66,12 @@ export const subject = {
         "The mean of kick and bucket, [0.5, 0.5, 0, 0, 0, 0], has cosine 0 with die.",
         "kick the bucket means die, but nothing in the vectors of kick or bucket points to it.",
         "The same holds for spill the beans and cold feet.",
+      ],
+      formula: T`\mathbf m=\dfrac{\mathbf p_1+\mathbf p_2}{2}`,
+      inWords: "the vector built from the two parts is their mean, taken entry by entry.",
+      symbols: [
+        { sym: "$\\mathbf m$", means: "the mean of the two word vectors, standing for the phrase" },
+        { sym: "$\\mathbf p_1, \\mathbf p_2$", means: "the vectors of the first and second word of the phrase" },
       ],
       pitfalls: [
         {
@@ -113,46 +131,69 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`One word has two senses: finance and river. Find their cosine. Blend them with weights {{share}} and {{rest}} and give the blend's cosine with each sense. Rank the five neighbour words by cosine with the blend, then give the cosine of the mean of {{s.part0}} and {{s.part1}} with {{s.meaning}}. The steps list those vectors. Use four decimals.`,
     steps: [
       {
         label: "Write the two sense vectors",
         calc: T`features: {{s.features}}
-finance = [{{finance.0}}, {{finance.1}}, {{finance.2}}, {{finance.3}}]
-river = [{{river.0}}, {{river.1}}, {{river.2}}, {{river.3}}]`,
+finance sense = [{{finance.0}}, {{finance.1}}, {{finance.2}}, {{finance.3}}]
+river sense = [{{river.0}}, {{river.1}}, {{river.2}}, {{river.3}}]`,
         why: "Each sense gets its own vector, with invented feature values that show the mechanism.",
       },
       {
         label: "Compare the two senses",
-        calc: T`finance · river = {{senseDot}}
-$\cos$(finance, river) = {{senseDot}} / ({{f.financeLen}} · {{f.riverLen}}) = {{senseCos}}`,
+        formula: T`\cos(x,y)=\dfrac{x\cdot y}{\lVert x\rVert\,\lVert y\rVert}`,
+        inWords: "divide the dot product of the two vectors by the product of their lengths.",
+        calc: T`finance · river sense = {{finance.0}}·{{river.0}} + {{finance.1}}·{{river.1}} + {{finance.2}}·{{river.2}} + {{finance.3}}·{{river.3}} = {{senseDot}}
+finance: √{{f.financeSq}} = {{f.financeLen}}, river sense: √{{f.riverSq}} = {{f.riverLen}}
+$\cos$(finance, river sense) = {{senseDot}} / ({{f.financeLen}} · {{f.riverLen}}) = {{f.senseCos}}`,
         why: "A cosine of zero means no shared features: the two senses point in unrelated directions.",
       },
       {
+        ask: "Part 2: blend the two senses into one static vector and find its cosine with each sense.",
         label: "Blend them into one vector",
-        calc: T`{{share}} · finance + {{rest}} · river
+        formula: T`\mathbf b=\lambda\,\mathbf u_1+(1-\lambda)\,\mathbf u_2`,
+        inWords: "multiply the first sense by its share, the second sense by the rest, and add the two entry by entry.",
+        calc: T`$\lambda$ = {{share}} for finance, the rest {{rest}} for the river sense
+{{share}} · finance + {{rest}} · river sense
 = [{{blend.0}}, {{blend.1}}, {{blend.2}}, {{blend.3}}]`,
         why: "One static vector mixes the senses in the proportion they are used, here half and half.",
       },
       {
         label: "Measure the blend against each sense",
-        calc: T`|blend| = {{f.blendLen}}
+        formula: T`\cos(\mathbf b,y)=\dfrac{\mathbf b\cdot y}{\lVert\mathbf b\rVert\,\lVert y\rVert}`,
+        inWords: "the same quotient, with the blend as the first vector and one sense as the second.",
+        calc: T`blend · finance = {{blend.0}}·{{finance.0}} + {{blend.1}}·{{finance.1}} + {{blend.2}}·{{finance.2}} + {{blend.3}}·{{finance.3}} = {{f.blendDotFin}}
+blend · river sense = {{blend.0}}·{{river.0}} + {{blend.1}}·{{river.1}} + {{blend.2}}·{{river.2}} + {{blend.3}}·{{river.3}} = {{f.blendDotRiv}}
+|blend| = √{{f.blendSq}} = {{f.blendLen}}
 $\cos$(blend, finance) = {{f.blendDotFin}} / ({{f.blendLen}} · {{f.financeLen}}) = {{f.blendFin}}
-$\cos$(blend, river) = {{f.blendDotRiv}} / ({{f.blendLen}} · {{f.riverLen}}) = {{f.blendRiv}}`,
+$\cos$(blend, river sense) = {{f.blendDotRiv}} / ({{f.blendLen}} · {{f.riverLen}}) = {{f.blendRiv}}`,
         why: "The two cosines are equal because the senses get equal weight and have the same length.",
       },
       {
+        ask: "Part 3: rank the five neighbour words, given below, by their cosine with the blend.",
         label: "Rank the neighbour words",
-        calc: T`$\cos$(blend, river) = {{f.near.river}}
-$\cos$(blend, loan) = {{f.near.loan}}
-$\cos$(blend, shore) = {{f.near.shore}}
-$\cos$(blend, money) = {{f.near.money}}
-$\cos$(blend, tree) = {{f.near.tree}}`,
+        formula: T`\cos(\mathbf b,y)=\dfrac{\mathbf b\cdot y}{\lVert\mathbf b\rVert\,\lVert y\rVert}`,
+        inWords: "the same quotient for every neighbour word; the largest cosine is the closest word.",
+        calc: T`neighbour words, each with its own vector (the neighbour river is not the river sense above)
+each |word| is the square root of its squared entries; |blend| = {{f.blendLen}}
+neighbour river = {{m.near.river}}: {{f.nearDot.river}} / ({{f.blendLen}} × {{f.nearLen.river}}) = {{f.near.river}}
+loan = {{m.near.loan}}: {{f.nearDot.loan}} / ({{f.blendLen}} × {{f.nearLen.loan}}) = {{f.near.loan}}
+shore = {{m.near.shore}}: {{f.nearDot.shore}} / ({{f.blendLen}} × {{f.nearLen.shore}}) = {{f.near.shore}}
+money = {{m.near.money}}: {{f.nearDot.money}} / ({{f.blendLen}} × {{f.nearLen.money}}) = {{f.near.money}}
+tree = {{m.near.tree}}: {{f.nearDot.tree}} / ({{f.blendLen}} × {{f.nearLen.tree}}) = {{f.near.tree}}
+ranking, closest first: {{m.ranking}}`,
         why: "Money, loan, river and shore land close together, so the blend favours neither sense.",
       },
       {
+        ask: "Part 4: average the vectors of {{s.part0}} and {{s.part1}}, then find the cosine of the mean with {{s.meaning}}.",
         label: "Average the parts of an idiom",
-        calc: T`({{s.part0}} + {{s.part1}}) / 2 = [{{idiomMean.0}}, {{idiomMean.1}}, {{idiomMean.2}}, {{idiomMean.3}}, {{idiomMean.4}}, {{idiomMean.5}}]
-$\cos$(mean, {{s.meaning}}) = {{idiomDie}}`,
+        formula: T`\mathbf m=\dfrac{\mathbf p_1+\mathbf p_2}{2}\qquad\cos(\mathbf m,y)`,
+        inWords: "add the two word vectors entry by entry, halve the sum, then take the cosine of that mean with the meaning vector.",
+        calc: T`{{s.part0}} = {{m.idiom.kick}}, {{s.part1}} = {{m.idiom.bucket}}, {{s.meaning}} = {{m.idiom.die}}
+({{s.part0}} + {{s.part1}}) / 2 = [{{idiomMean.0}}, {{idiomMean.1}}, {{idiomMean.2}}, {{idiomMean.3}}, {{idiomMean.4}}, {{idiomMean.5}}]
+mean · {{s.meaning}} = {{f.idiomDot}}, |mean| = {{f.idiomLen}}, |{{s.meaning}}| = {{f.dieLen}}
+$\cos$(mean, {{s.meaning}}) = {{f.idiomDot}} / ({{f.idiomLen}} · {{f.dieLen}}) = {{f.idiomDie}}`,
         why: "The mean points between the literal words, not toward the meaning of the phrase.",
       },
     ],

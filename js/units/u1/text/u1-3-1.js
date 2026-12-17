@@ -86,6 +86,7 @@ export const subject = {
         { sym: "$w_k$", means: "word at position k" },
         { sym: "$T$", means: "number of words in the sentence" },
         { sym: "$\\pi_{t_1}$", means: "probability that a sentence starts with tag t_1" },
+        { sym: "$b_{t_1}(w_1)$", means: "emission for the first word: probability that the first tag produces the first word" },
         { sym: "$b_{t_k}(w_k)$", means: "emission: probability that tag t_k produces word w_k" },
         { sym: "$a_{t_{k-1}t_k}$", means: "transition: probability that tag t_{k-1} is followed by tag t_k" },
         { sym: "$\\prod_{k=2}^{T}$", means: "multiply the terms for k from 2 to T" },
@@ -120,44 +121,60 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question:
+      "A toy HMM tagger has start $\\pi(\\text{PRP})={{s.pi}}$, transitions $a(\\text{PRP}\\to\\text{VB})={{s.a1}}$, $a(\\text{VB}\\to\\text{VB})={{s.aA}}$, $a(\\text{VB}\\to\\text{NN})={{s.aB}}$, and emissions $b(\\text{they}\\mid\\text{PRP})={{s.b0}}$, $b(\\text{can}\\mid\\text{VB})={{s.b1}}$, $b(\\text{fish}\\mid\\text{VB})={{s.bA}}$, $b(\\text{fish}\\mid\\text{NN})={{s.bB}}$. Find the joint probability of {{s.words}} tagged {{s.pathA}} and tagged {{s.pathB}}, multiplying the six factors of each reading, and say which tag fish gets. Give each product exactly.",
     steps: [
       {
-        label: "Pick the words and the two readings",
+        label: "Write down the words, the readings and the probabilities",
         calc: T`Words: {{s.words}}
 Reading A: {{s.pathA}} (fish is a verb)
-Reading B: {{s.pathB}} (fish is a noun)`,
+Reading B: {{s.pathB}} (fish is a noun)
+start: $\pi$(PRP) = {{s.pi}}
+transitions: $a$(PRP → VB) = {{s.a1}}, $a$(VB → VB) = {{s.aA}}, $a$(VB → NN) = {{s.aB}}
+emissions: $b$(they | PRP) = {{s.b0}}, $b$(can | VB) = {{s.b1}},
+$b$(fish | VB) = {{s.bA}}, $b$(fish | NN) = {{s.bB}}`,
         why: "Only the tag of the last word differs, so both readings share their first two words.",
       },
       {
         label: "Start with the first word",
+        formula: T`\pi_{t_1}\,b_{t_1}(w_1)`,
+        inWords: "multiply the start probability of the first tag by that tag's emission of the first word.",
         calc: T`$\pi$(PRP) = {{s.pi}}, $b$(they | PRP) = {{s.b0}}
 {{s.pi}} × {{s.b0}} = {{s.afterOne}}`,
-        why: "The start probability says how likely a sentence opens with this tag; the emission says how likely the tag is to produce the word.",
+        why: "Both readings begin with the same tag for they, so this first product is shared.",
       },
       {
         label: "Add the second word",
+        formula: T`a_{t_{k-1}t_k}\,b_{t_k}(w_k)`,
+        inWords: "multiply the product so far by the transition from the previous tag to this tag and by this tag's emission of the word.",
         calc: T`$a$(PRP → VB) = {{s.a1}}, $b$(can | VB) = {{s.b1}}
 {{s.afterOne}} × {{s.a1}} × {{s.b1}} = {{s.afterTwo}}`,
-        why: "Each later word multiplies in one move between tags and one emission of the word.",
+        why: "Both readings tag can as VB, so this step is shared too.",
       },
       {
         label: "Finish reading A: fish as a verb",
+        formula: T`a_{t_{k-1}t_k}\,b_{t_k}(w_k)`,
+        inWords: "the same transition and emission for the last word, here with the last tag a verb.",
         calc: T`$a$(VB → VB) = {{s.aA}}, $b$(fish | VB) = {{s.bA}}
 {{s.afterTwo}} × {{s.aA}} × {{s.bA}} = {{s.verbProduct}}`,
         why: "The product of all six factors is the joint probability of this tag path and these words.",
       },
       {
         label: "Finish reading B: fish as a noun",
+        formula: T`a_{t_{k-1}t_k}\,b_{t_k}(w_k)`,
+        inWords: "the same transition and emission for the last word, here with the last tag a noun.",
         calc: T`$a$(VB → NN) = {{s.aB}}, $b$(fish | NN) = {{s.bB}}
 {{s.afterTwo}} × {{s.aB}} × {{s.bB}} = {{s.nounProduct}}`,
-        why: "Only the last move and the last emission change between the two readings.",
+        why: "Only the last transition and the last emission change between the two readings.",
       },
       {
         label: "Keep the larger product",
+        formula: T`\arg\max_{t_{1:T}}P(t_{1:T},w_{1:T})`,
+        inWords: "of all the tag sequences for the words, keep the one with the largest joint probability.",
         calc: T`Reading A: {{s.verbProduct}}
 Reading B: {{s.nounProduct}}
 Reading {{s.winner}} is larger, so fish is tagged as {{s.winnerFish}}.`,
-        why: "The tagger keeps the tag sequence with the highest joint probability.",
+        why: "Only two readings are compared here; a full tagger searches every tag sequence.",
       },
     ],
   },

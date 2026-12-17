@@ -131,10 +131,16 @@ describe("content rules", () => {
     for (const st of subject.seeIt.steps) expect(st.caption.trim().endsWith(".")).toBe(true);
   });
 
+  it("the open-issues step adds the four checks and the question says so", () => {
+    const step = subject.workItOut.steps[5];
+    expect(step.inWords).toBe("add the missing citations, bias flags, private items and disclosure issues; the total is the open issues.");
+    expect(fill(subject.workItOut.question, values)).toContain("Count the open issues: missing citations plus the other three checks.");
+  });
+
   it("the walk names the risk, cause, safeguard, reviewer and owner of the worked case", () => {
     const text = subject.workItOut.steps.map((s) => fill(s.calc, values)).join("\n");
-    expect(text).toContain("Hallucination: false facts stated as real, so yes. Code 3.");
-    expect(text).toContain("Missing: 3 − 0 = 3");
+    expect(text).toContain("Hallucination: false facts stated as real, so yes (risk 3 in the list).");
+    expect(text).toContain("Missing: $m$ = 3 − 0 = 3");
     expect(text).toContain("Accountable: that same person, not the tool.");
   });
 
@@ -162,11 +168,21 @@ describe("theory: table, Remember", () => {
     for (const x of subject.theory.slice(5)) expect(x.reactOnly, x.label).toBe(true);
   });
 
-  it("no formula, so no symbols", () => {
-    for (const x of subject.theory) {
-      expect(x.formula).toBeUndefined();
-      expect(x.symbols).toBeUndefined();
+  it("only Who is accountable has a formula, with inWords, symbols whose TeX sits in the formula, and lines of at most 60 characters", () => {
+    for (const x of subject.theory.filter((y) => y.label !== "Who is accountable")) {
+      expect(x.formula, x.label).toBeUndefined();
+      expect(x.symbols, x.label).toBeUndefined();
     }
+    const w = subject.theory.find((y) => y.label === "Who is accountable");
+    expect(w.inWords).toMatch(/\S/);
+    expect(w.symbols).toHaveLength(7);
+    for (const s of w.symbols) {
+      expect(w.formula.includes(s.sym.slice(1, -1)), s.sym).toBe(true);
+      expect(s.means.trim().split(/\s+/).length, s.means).toBeLessThanOrEqual(20);
+    }
+    const lines = w.formula.split("\n");
+    lines.forEach((l) => expect(l.length).toBeLessThanOrEqual(60));
+    lines.slice(0, -1).forEach((l) => expect(l.trim().endsWith("\\qquad")).toBe(true));
   });
 
   it("table shape: one table (caption, 4 columns, 4 rows) on its owner, rows in risk-code order", () => {

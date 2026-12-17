@@ -67,12 +67,12 @@ describe("bind(subject): raw values", () => {
     expect(() => bind()).toThrow();
   });
 
-  it("every raw leaf is finite, except the token names and the two matrix texts", () => {
+  it("every raw leaf is finite, except the token names and the matrix texts", () => {
     const leafs = rawLeafs(values);
     expect(leafs.length).toBeGreaterThan(50);
     for (const { path, v } of leafs) {
       if (typeof v === "string") {
-        expect(["values.tokens.0", "values.tokens.1", "values.tokens.2", "values.row3Top", "values.m.scoreTable", "values.m.corrRow"], path).toContain(path);
+        expect(["values.tokens.0", "values.tokens.1", "values.tokens.2", "values.row3Top", "values.m.Q", "values.m.K", "values.m.scoreTable", "values.m.corrRow"], path).toContain(path);
       } else {
         expect(Number.isFinite(v), path).toBe(true);
       }

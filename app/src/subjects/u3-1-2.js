@@ -1,5 +1,5 @@
-// 3.1.2 binding (takes the loaded text subject, so the text stays out of the entry chunk): raw numbers at top level, 4-dp strings under values.f. Every number comes from js/core; formulas mirror js/units/u3/calc.js (ffnFacts), which bind modules must not import.
-import { matmul, softmax } from "../../../js/core/attention.js";
+// 3.1.2 binding (takes the loaded text subject, so the text stays out of the entry chunk): raw numbers at top level, 4-dp strings under values.f. Every number comes from js/core; bind modules import no unit text file.
+import { matmul, roundTo, softmax } from "../../../js/core/attention.js";
 import { ffnBackward, ffnForward, ffnStep } from "../../../js/core/ffn.js";
 import { matVec, sigmoid, tanhPrime, vecAdd } from "../../../js/core/lstm.js";
 import { fmtTree } from "./fmt-tree.js";
@@ -31,6 +31,16 @@ export function bind(subject) {
   const g = ffnBackward(P, x, label);
   const stepped = ffnStep(P, g, D.ffn.eta);
   const after = ffnForward(stepped, x);
+  // Hand route for the update: every factor is a printed 4 dp number and every product is rounded to 4 dp (half away from zero).
+  const r4 = (v) => Math.sign(v) * Math.round(Math.abs(v) * 1e4 + 1e-6) / 1e4;
+  const handGW1 = g.d1.map((d) => x.map((xv) => r4(r4(d) * xv)));
+  const handNext = {
+    W1: W1.map((row, i) => row.map((w, j) => r4(w - D.ffn.eta * r4(g.gW1[i][j])))),
+    b1: b1.map((w, i) => r4(w - D.ffn.eta * r4(g.gb1[i]))),
+    W2: W2.map((row, i) => row.map((w, j) => r4(w - D.ffn.eta * r4(g.gW2[i][j])))),
+    b2: b2.map((w, i) => r4(w - D.ffn.eta * r4(g.gb2[i]))),
+  };
+  const handAfter = ffnForward(handNext, x);
   const back = {
     d2: g.d2,
     gW2: g.gW2[0],
@@ -40,6 +50,9 @@ export function bind(subject) {
     d1: g.d1,
     gW1: g.gW1,
     gb1: g.gb1,
+    // Hand route: round each printed factor to 4 dp, multiply, round again. Differs from the exact value in the last digit for the second entry.
+    // gW1: the printed hidden errors times the input, rounded. yAfter: the update done on printed gradients and weights, ties rounded away from zero.
+    hand: { d1: g.dh.map((v, i) => roundTo(roundTo(v, 4) * roundTo(g.slope[i], 4), 4)), gW1: handGW1, yAfter: handAfter.y },
     next: { W2: stepped.W2[0], b2: stepped.b2[0], W1: stepped.W1, b1: stepped.b1 },
     yAfter: after.y,
     lossAfter: -Math.log(label === 1 ? after.y : 1 - after.y),
@@ -140,5 +153,9 @@ export function bind(subject) {
   const optionKeys = Object.keys(keyed);
   const options = Object.values(keyed);
 
-  return { values: { ...raw, f: fmtTree(raw) }, compute: { input: { x: ALT.x, w: ALT.w, b: ALT.b }, options, optionKeys, labels: { x: "inputs", w: "weights", b: "bias" } } };
+  // Question givens as one string each: whole numbers plain, other numbers as typed (not 4 dp).
+  const show = (v) => (Array.isArray(v) ? `[${v.map(show).join(", ")}]` : String(v));
+  const m = { x: show(x), W1: show(W1), b1: show(b1), W2: show(W2), b2: show(b2[0]) };
+
+  return { values: { ...raw, f: fmtTree(raw), m }, compute: { input: { x: ALT.x, w: ALT.w, b: ALT.b }, options, optionKeys, labels: { x: "inputs", w: "weights", b: "bias" } } };
 }

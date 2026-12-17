@@ -635,11 +635,11 @@ describe("exact Work it out text (review pins)", () => {
   const visibleOf = (path) => fill(ALL.find((t) => t.path === path).s, valsFor(path));
   const CALC = [
     L("sentence: the bank approved the loan.", "hidden word 2: “bank”", "left word: “the”, right word: “approved”"),
-    L(String.raw`full: $n \times n$ = 4 × 4 = 16`, String.raw`causal: $n(n+1)/2$ = 4·(4+1)/2 = 10`),
+    L("$n$ = 4 words, a separate 4-word sentence", String.raw`full: $n \times n$ = 4 × 4 = 16`, String.raw`causal: $n(n+1)/2$ = 4·(4+1)/2 = 10`),
     L("masked model reads “the” and “approved”", "$p$ = 0.5150"),
     L("next-word model reads “the”", "$p$ = 0.1157"),
     L(String.raw`masked: $-\ln$ 0.5150 = 0.6636`, String.raw`next word: $-\ln$ 0.1157 = 2.1568`),
-    "2.1568 − 0.6636 = 1.4932",
+    "2.1568 - 0.6636 = 1.4932",
     L(
       "chosen: 1000 × 15% = 150",
       "[MASK]: 150 × 80% = 120",

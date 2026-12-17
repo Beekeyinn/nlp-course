@@ -152,42 +152,55 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`An answer cites the chunk ids {{s.cited}}. The chunks that really support its claims are {{s.supporting}}. Find the correct citations, then citation precision, recall and F1, to four decimals. Further parts apply an abstain test to retrieval scores. Trap: F1 is the harmonic mean, not the plain average of precision and recall.`,
     steps: [
       {
         label: "List the ids the answer cites",
+        formula: T`n_{\text{cited}}=\#\{\text{ids cited}\}`,
+        inWords: "count the different ids in the answer's citations.",
         calc: T`cited ids: {{s.cited}}
-number cited = {{cite.citedCount}}`,
+$n_{\text{cited}}$ = {{cite.citedCount}}`,
         why: "Count each id once, even if the answer repeats it. This is the denominator of precision.",
       },
       {
         label: "List the ids that really support a claim",
+        formula: T`n_{\text{sup}}=\#\{\text{ids supporting}\}`,
+        inWords: "count the ids that really support a claim, whether or not the answer cites them.",
         calc: T`supporting ids: {{s.supporting}}
-number supporting = {{cite.supportCount}}`,
-        why: "These are the chunks that hold the evidence for the claims. They are the denominator of recall, whether or not the answer cited them.",
+$n_{\text{sup}}$ = {{cite.supportCount}}`,
+        why: "These chunks hold the evidence for the claims, and their number is the denominator of recall.",
       },
       {
         label: "Count the correct citations",
+        formula: T`c=\#\{\text{ids in both}\}`,
+        inWords: "count the ids that appear in both lists.",
         calc: T`in both lists: {{s.right}}
-c = {{cite.correct}}`,
+$c$ = {{cite.correct}}`,
         why: "{{s.wrong}} are cited but support nothing, so they hurt precision. {{s.missed}} supports a claim but is not cited, so it hurts recall.",
       },
       {
         label: "Precision",
-        calc: T`P = c / number cited = {{cite.correct}} / {{cite.citedCount}} = {{f.cite.precision}}`,
-        why: "Of everything the answer cites, this is the share that is right.",
+        formula: T`P=\dfrac{c}{n_{\text{cited}}}`,
+        inWords: "divide the correct citations by all the citations the answer makes.",
+        calc: T`$P$ = $c$ / $n_{\text{cited}}$ = {{cite.correct}} / {{cite.citedCount}} = {{f.cite.precision}}`,
+        why: "A high precision means few wasted citations; it does not show whether the answer found all the supporting chunks.",
       },
       {
         label: "Recall",
-        calc: T`R = c / number supporting = {{cite.correct}} / {{cite.supportCount}} = {{f.cite.recall}}`,
-        why: "Of everything that supports the answer, this is the share the answer cites.",
+        formula: T`R=\dfrac{c}{n_{\text{sup}}}`,
+        inWords: "divide the correct citations by all the chunks that support a claim.",
+        calc: T`$R$ = $c$ / $n_{\text{sup}}$ = {{cite.correct}} / {{cite.supportCount}} = {{f.cite.recall}}`,
+        why: "A high recall means the answer found the supporting chunks; it does not show whether its other citations are right.",
       },
       {
         label: "F1",
-        calc: T`F1 = 2PR / (P + R)
-F1 = 2 x {{f.cite.precision}} x {{f.cite.recall}} / ({{f.cite.precision}} + {{f.cite.recall}}) = {{f.cite.f1}}`,
-        why: "The plain mean of P and R is {{f.cite.mean}}, higher than F1. The harmonic mean is pulled towards the weaker of the two.",
+        formula: T`F_1=\dfrac{2PR}{P+R}`,
+        inWords: "twice the product of precision and recall, divided by their sum.",
+        calc: T`$F_1$ = 2·{{f.cite.precision}}·{{f.cite.recall}} / ({{f.cite.precision}} + {{f.cite.recall}}) = {{f.cite.f1}}`,
+        why: "The plain mean of P and R is about {{f.cite.mean}}, higher than F1. The harmonic mean is pulled towards the weaker of the two.",
       },
       {
+        ask: T`For “{{s.ask.0.question}}” the best score is {{f.ask.0.best}} on chunk {{s.ask.0.bestId}}; answer only at threshold {{s.theta}}.`,
         label: "Retrieve for an answerable question",
         calc: T`question: {{s.ask.0.question}}
 best score = {{f.ask.0.best}} (chunk {{s.ask.0.bestId}})`,
@@ -195,19 +208,27 @@ best score = {{f.ask.0.best}} (chunk {{s.ask.0.bestId}})`,
       },
       {
         label: "Apply the abstain test",
-        calc: T`$\theta$ = {{s.theta}}
+        formula: T`\text{answer if }s_{\max}\ge\theta\qquad\text{otherwise abstain}`,
+        inWords: "answer only when the best retrieval score is at least the threshold; otherwise report that the context is insufficient.",
+        calc: T`$s_{\max}$ = {{f.ask.0.best}}, $\theta$ = {{s.theta}}
 {{f.ask.0.best}} against {{s.theta}}: {{s.ask.0.verdict}}`,
         why: "The best score reaches the threshold, so the assistant answers and cites its chunks.",
       },
       {
+        ask: T`Test “{{s.ask.1.question}}” the same way: its best retrieval score is {{f.ask.1.best}} on chunk {{s.ask.1.bestId}}.`,
         label: "Try a question the corpus cannot answer",
+        formula: T`s_{\max}<\theta\quad\text{so abstain}`,
+        inWords: "a best score below the threshold means no chunk is close enough, so the assistant abstains.",
         calc: T`question: {{s.ask.1.question}}
-best score = {{f.ask.1.best}} (chunk {{s.ask.1.bestId}})
+$s_{\max}$ = {{f.ask.1.best}} (chunk {{s.ask.1.bestId}}), $\theta$ = {{s.theta}}
 {{f.ask.1.best}} against {{s.theta}}: {{s.ask.1.verdict}}`,
-        why: "No chunk is close, so the right output is that the context is insufficient. A guess here would be a hallucination.",
+        why: "No chunk is close, so the right output is that the context is insufficient. Answering anyway would state a fact the corpus does not hold; that guess is a hallucination.",
       },
       {
+        ask: T`Raise the threshold to {{s.high}} and test the first question again.`,
         label: "See that the threshold is a choice",
+        formula: T`\text{answer if }s_{\max}\ge\theta\qquad\text{otherwise abstain}`,
+        inWords: "the same rule with a higher threshold: the best score must now reach a stricter bar.",
         calc: T`$\theta$ = {{s.high}}
 {{f.ask.0.best}} against {{s.high}}: {{s.ask.0.highVerdict}}`,
         why: "A stricter threshold also turns away the answerable question. Tune it on real questions, so it abstains when it should and answers when it can.",

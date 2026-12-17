@@ -106,6 +106,13 @@ describe("binding: the three-class matrix", () => {
     expect(values.t.conf.diag).toBe("9 + 4 + 2");
     expect(values.t.conf.fpA).toBe("3 + 1");
     expect(values.t.conf.fnA).toBe("1 + 0");
+    // the same sums for every class, in class order: B (col 1, row 1) and C (col 2, row 2)
+    expect(values.t.conf.fps).toEqual(["3 + 1", "1 + 3", "0 + 1"]);
+    expect(values.t.conf.fns).toEqual(["1 + 0", "3 + 1", "1 + 3"]);
+    values.conf.cls.forEach((c, i) => {
+      expect(values.t.conf.fps[i].split(" + ").reduce((x, y) => x + +y, 0)).toBe(c.fp);
+      expect(values.t.conf.fns[i].split(" + ").reduce((x, y) => x + +y, 0)).toBe(c.fn);
+    });
     expect(values.t.conf.f1s).toBe("0.7826 (A), 0.5 (B), 0.4444 (C)");
   });
 });
@@ -329,6 +336,13 @@ describe("theory: symbols, table, Remember, reactOnly order", () => {
         expect(s.means.trim().split(/\s+/).length).toBeLessThanOrEqual(20);
       }
     }
+  });
+
+  it("the F1 item gives the count form and defines TP, FP and FN", () => {
+    const f1 = formulas.find((t) => t.label === "F1: one honest number");
+    expect(f1.formula).toContain("\\dfrac{2\\,TP}{2\\,TP+FP+FN}");
+    expect(f1.symbols.map((x) => x.sym)).toEqual(expect.arrayContaining(["$TP$", "$FP$", "$FN$"]));
+    expect(f1.inWords.trim().split(/\s+/).length).toBeLessThanOrEqual(25);
   });
 
   it("the F1 formula speaks beta without a backslash", () => {

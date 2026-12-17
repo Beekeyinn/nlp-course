@@ -1,5 +1,5 @@
 // 3.3.2 binding: bind(subject) -> raw values, values.f 4-dp strings, values.c count strings, compute data.
-// Recomputes from subject.data with the core: js/units/u3/calc.js reads all nine text files, so it is not imported here.
+// Recomputes from subject.data with the core; imports no unit text file.
 import { cellPath, cumProd, forgetGate, gruParams, hadamard, lstmParams, lstmScalarRun, rnnParams, sigmoid } from "../../../js/core/lstm.js";
 import { coupledCell, peepholeGate, stackedLstmParams } from "../../../js/core/lstm-variants.js";
 import { fmt } from "../../../js/ui/format.js";

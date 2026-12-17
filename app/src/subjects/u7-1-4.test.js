@@ -227,11 +227,12 @@ describe("content rules", () => {
 describe("theory: formula, symbols, table, Remember", () => {
   const formulas = () => subject.theory.filter((t) => t.formula !== undefined);
 
-  it("one formula, with its In words line and symbols", () => {
-    expect(formulas()).toHaveLength(1);
-    const f0 = formulas()[0];
-    expect(f0.inWords).toMatch(/\S/);
-    expect(f0.symbols.length).toBeGreaterThan(3);
+  it("two formulas (sentence score, then ROUGE-1), each with its In words line and symbols", () => {
+    expect(formulas().map((t) => t.label)).toEqual(["Scoring sentences by word frequency", "Evaluating summaries"]);
+    for (const f of formulas()) {
+      expect(f.inWords).toMatch(/\S/);
+      expect(f.symbols.length).toBeGreaterThan(3);
+    }
   });
 
   it("every formula has symbols; each symbol's TeX appears in its formula", () => {

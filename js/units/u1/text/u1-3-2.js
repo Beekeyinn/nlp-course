@@ -1,6 +1,12 @@
 // 1.3.2 Viterbi. Wording copied from js/modules/preprocessing/text.js, split into beats only.
 const T = String.raw;
 
+// Step formula for the second and third word: the recursion split into rows so each fits the 320px panel.
+const RECURSION = T`\delta_t(j)=\max_i[\delta_{t-1}(i)\,a_{ij}]
+\quad\times\,b_j(w_t)
+\psi_t(j)=\arg\max_i
+\quad[\delta_{t-1}(i)\,a_{ij}]`;
+
 export const subject = {
   id: "u1-3-2",
   title: "The Viterbi algorithm",
@@ -30,12 +36,14 @@ export const subject = {
       inWords: "the best score of a path ending in tag j at word t is the best earlier tag times the transition, times the emission; ψ remembers which earlier tag won.",
       symbols: [
         { sym: "$\\delta_t(j)$", means: "best score of any tag path ending in tag j at word t" },
+        { sym: "$\\delta_1(j)$", means: "the same score at the first word: only the start and the emission count" },
         { sym: "$j$", means: "the tag being scored at the current word" },
         { sym: "$i$", means: "a possible tag at the previous word" },
         { sym: "$t$", means: "word position in the sentence" },
         { sym: "$t-1$", means: "the previous word position" },
         { sym: "$\\pi_j$", means: "probability of starting with tag j" },
         { sym: "$b_j(w_t)$", means: "emission: probability that tag j produces word w_t" },
+        { sym: "$w_1$", means: "the first word of the sentence" },
         { sym: "$a_{ij}$", means: "transition: probability of moving from tag i to tag j" },
         { sym: "$\\max_i$", means: "take the largest value over all tags i" },
         { sym: "$\\psi_t(j)$", means: "back-pointer: the best previous tag for tag j at word t" },
@@ -117,15 +125,22 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A tagger has the tags {{s.tagList}}; step 1 lists its start, transition and emission probabilities. Tag the sentence {{s.sentence}}: fill the trellis column by column, keeping only the best way into each tag, and give the largest score in the last column, to four decimals, with its tag. A tag that cannot emit a word scores 0. Two more parts follow.`,
     steps: [
       {
-        label: "Write down the sentence and the start numbers",
+        label: "Write down the sentence and the model",
         calc: T`Words: {{s.sentence}}   Tags: {{s.tagList}}
-Start $\pi$ = [{{pi.0}}, {{pi.1}}, {{pi.2}}] for {{s.tagList}}`,
+Start $\pi$ = [{{pi.0}}, {{pi.1}}, {{pi.2}}] for {{s.tagList}}
+Transitions $a_{ij}$ from PRP, VB, NN in turn to PRP, VB, NN:
+[{{s.A.0}}], [{{s.A.1}}], [{{s.A.2}}]
+Emissions $b_j$ of {{s.vocab}} for PRP, VB, NN in turn:
+[{{s.B.0}}], [{{s.B.1}}], [{{s.B.2}}]`,
         why: "The tags are hidden, so every word is scored against every tag.",
       },
       {
         label: "First word: start times emission",
+        formula: T`\delta_1(j)=\pi_j\,b_j(w_1)`,
+        inWords: "the chance of starting in tag j times the chance that tag j gives the first word.",
         calc: T`$\delta_1$(PRP) = {{pi.0}} × {{B.0.0}} = {{f.delta.0.0}}
 $\delta_1$(VB) = {{pi.1}} × {{B.1.0}} = {{f.delta.0.1}}
 $\delta_1$(NN) = {{pi.2}} × {{B.2.0}} = {{f.delta.0.2}}`,
@@ -133,45 +148,59 @@ $\delta_1$(NN) = {{pi.2}} × {{B.2.0}} = {{f.delta.0.2}}`,
       },
       {
         label: "Second word: keep the best way into each tag",
+        formula: RECURSION,
+        inWords: "the best earlier score times its transition into tag j, times the emission of the word; ψ names the earlier tag that won.",
         calc: T`VB: candidates {{f.candidates.0.1.0}}, {{f.candidates.0.1.1}}, {{f.candidates.0.1.2}} from PRP, VB, NN
-keep the largest, {{f.pick.0.1}}, from {{s.from.1.1}}
+keep the largest: {{s.win.0.1}}
 $\delta_2$(VB) = {{f.pick.0.1}} × {{B.1.1}} = {{f.delta.1.1}}
 NN: candidates {{f.candidates.0.2.0}}, {{f.candidates.0.2.1}}, {{f.candidates.0.2.2}} from PRP, VB, NN
-keep the largest, {{f.pick.0.2}}, from {{s.from.1.2}}
+keep the largest: {{s.win.0.2}}
 $\delta_2$(NN) = {{f.pick.0.2}} × {{B.2.1}} = {{f.delta.1.2}}
 PRP emits the second word with chance {{B.0.1}}, so $\delta_2$(PRP) = {{f.delta.1.0}}`,
-        why: "A tag keeps only the best earlier tag and remembers it as a back-pointer.",
+        why: "Only the best candidate survives: a chain through a weaker earlier tag is always beaten, so one number per tag is enough.",
       },
       {
         label: "Third word: the same again",
+        formula: RECURSION,
+        inWords: "the same rule on the next column, using the scores just found for the second word.",
         calc: T`VB: candidates {{f.candidates.1.1.0}}, {{f.candidates.1.1.1}}, {{f.candidates.1.1.2}} from PRP, VB, NN
-keep the largest, {{f.pick.1.1}}, from {{s.from.2.1}}
+keep the largest: {{s.win.1.1}}
 $\delta_3$(VB) = {{f.pick.1.1}} × {{B.1.2}} = {{f.delta.2.1}}
 NN: candidates {{f.candidates.1.2.0}}, {{f.candidates.1.2.1}}, {{f.candidates.1.2.2}} from PRP, VB, NN
-keep the largest, {{f.pick.1.2}}, from {{s.from.2.2}}
+keep the largest: {{s.win.1.2}}
 $\delta_3$(NN) = {{f.pick.1.2}} × {{B.2.2}} = {{f.delta.2.2}}
 PRP emits the third word with chance {{B.0.2}}, so $\delta_3$(PRP) = {{f.delta.2.0}}`,
-        why: "Every later column repeats the same keep-the-best step on the column before it.",
+        why: "The work per word stays the same however long the sentence is, because older columns are never looked at again.",
       },
       {
         label: "Pick the best last tag",
+        formula: T`\hat t_T=\arg\max_j\delta_T(j)`,
+        inWords: "the tag with the largest score in the last column ends the best chain.",
         calc: T`$\max_j\delta_3(j)$ = max({{f.delta.2.0}}, {{f.delta.2.1}}, {{f.delta.2.2}}) = {{f.bestProb}}
 The best chain ends in {{s.last}}.`,
         why: "The last column only says which tag ends the best chain.",
       },
       {
+        ask: "Part 2: follow the back-pointers and name the tag of each word.",
         label: "Follow the back-pointers",
+        formula: T`\hat t_{t-1}=\psi_t(\hat t_t)`,
+        inWords: "the back-pointer of the chosen tag at word t gives the chosen tag at the word before it.",
         calc: T`Last word is {{s.path.2}}; its back-pointer names {{s.path.1}} for the middle word
 Middle word is {{s.path.1}}; its back-pointer names {{s.path.0}} for the first word
 Tags in reading order: {{s.tagLine}}`,
-        why: "Each back-pointer names the tag before it, so the chain is read from the end.",
+        why: "A middle word's own best tag counts only if a back-pointer leads to it.",
       },
       {
+        ask: "Part 3: score every chain and compare the work with Viterbi's steps, for this sentence and for {{longT}} words.",
         label: "Check against every chain",
-        calc: T`All {{paths}} chains scored: the largest is {{f.bruteBest}}, for {{s.bruteTags}}
-Viterbi took about $T N^2$ = {{steps}} steps and found the same chain
-At {{longT}} words: {{c.pathsLong}} chains against about {{stepsLong}} steps`,
-        why: "Both methods agree here; only Viterbi stays affordable as the sentence grows.",
+        formula: T`\text{brute force}=N^{T}\qquad \text{Viterbi}=T\,N^{2}`,
+        inWords: "brute force scores N to the power T chains; Viterbi needs T times N squared steps.",
+        calc: T`$N$ = {{nTags}} tags, $T$ = {{T}} words
+All {{paths}} chains scored: the largest is {{f.bruteBest}}, for {{s.bruteTags}}
+$N^T$ = {{nTags}} to the power {{T}} = {{paths}} chains
+$T N^2$ = {{T}} × {{nTags}} × {{nTags}} = {{steps}} steps, and Viterbi found the same chain
+At {{longT}} words: {{c.pathsLong}} chains against {{stepsLong}} steps`,
+        why: "Both methods agree here and tie at this length; only Viterbi stays affordable as the sentence grows.",
       },
     ],
   },

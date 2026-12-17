@@ -131,7 +131,15 @@ export function bind(subject) {
     alt,
   };
 
+  // Printed 4-dp shares multiplied, rounded half up to 4 dp: the hand product can differ from the exact one in the last digit.
+  const r4 = (x) => Math.round(x * 1e4) / 1e4;
+  const sentHand = r4(test.p.map(r4).reduce((a, b) => a * b, 1) + 1e-9);
+
   const s = {
+    ex11: [...ex11.sentences],
+    exTest: exam.test,
+    exZero: exam.zeroTest,
+    sentHand: sentHand.toFixed(4),
     vocab: m1.vocab.map(shown),
     exVocab: mE.vocab.map(shown),
     exHist: exHists.map(shown),

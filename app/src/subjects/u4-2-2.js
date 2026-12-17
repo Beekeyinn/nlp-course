@@ -120,6 +120,7 @@ export function bind(subject) {
   const options = Object.values(keyed);
 
   const m = {
+    q1: { Q: text(q1.Q), K: text(q1.K), V: text(q1.V) },
     mix: { value: q1.V.map(text), part: hardParts.map(text), sum: text(mix.sum), exactSum: text(mix.exactSum) },
     var4: {
       Q: text(var4.Q),

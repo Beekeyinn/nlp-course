@@ -25,8 +25,18 @@ export const subject = {
         "Training cost is roughly 6 × parameters × tokens.",
         "For 7 billion parameters and 140 billion tokens that is about 5.88 × $10^{21}$ floating-point operations.",
       ],
-      formula: T`C\approx 6\,N\,D,\qquad D\approx 20\,N`,
-      inWords: "training compute is about six operations per parameter per training token, and the best data size is about twenty tokens for every parameter.",
+      formula: T`C\approx 6\,N\,D,\qquad D\approx 20\,N
+r=\dfrac{D}{N}
+\text{number}=m\times10^{k}`,
+      inWords: "training compute is six operations per parameter per token; $r = D/N$ is about twenty; any number is $m \\times 10^{k}$.",
+      symbols: [
+        { sym: "$C$", means: "training compute, in floating-point operations" },
+        { sym: "$N$", means: "number of parameters" },
+        { sym: "$D$", means: "number of training tokens" },
+        { sym: "$r$", means: "tokens per parameter, $D/N$: the ratio the rule of thumb fixes" },
+        { sym: "$m$", means: "the number in front of a power of ten" },
+        { sym: "$k$", means: "the power of ten, a whole number" },
+      ],
       pitfalls: [
         { lead: "Rules of thumb are approximations.", text: "6ND is an approximate operation count and 20 tokens per parameter is a rule of thumb read off fitted runs. Say about, show the arithmetic, and do not quote them as laws." },
       ],
@@ -39,6 +49,18 @@ export const subject = {
         "The router picks one or a few experts for each token.",
         "With 8 experts and the top 2 used, only 2/8 = 25% of the expert weights run per token.",
         "Capacity grows without matching compute.",
+      ],
+      formula: T`p_i=\dfrac{e^{s_i} }{\sum_{j}e^{s_j} },\qquad \text{share}=\dfrac{K}{E}
+w_i=\dfrac{p_i}{\sum_{j\in\text{top} }p_j}`,
+      inWords: "a softmax turns router scores into probabilities; the share of expert weights that run is experts used over all experts; $w_i$ renormalises the chosen ones.",
+      symbols: [
+        { sym: "$s_i, s_j$", means: "router score of expert i for this token, or of any expert j in the sum" },
+        { sym: "$p_i, p_j$", means: "router probability of expert i, or of any chosen expert j in the sum" },
+        { sym: "$w_i$", means: "weight of a chosen expert i: its probability divided by the chosen probabilities' sum" },
+        { sym: "$e$", means: "Euler's number: $e^{s_i}$ turns a score into a positive number" },
+        { sym: "$j$", means: "any expert in a sum" },
+        { sym: "$E$", means: "number of experts" },
+        { sym: "$K$", means: "number of experts that run for each token" },
       ],
       pitfalls: [
         { lead: "MoE does not shrink the model.", text: "All experts still sit in memory. What drops is the compute per token, because only the chosen experts run." },
@@ -86,55 +108,80 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A model has {{c.N}} parameters and is trained on about {{tokensPerParam}} tokens per parameter. With $C \approx {{opsPerToken}}\,N\,D$, find the training tokens $D$ and the training compute $C$. Write $N$, $D$ and $C$ as a number times a power of ten, and give $C$ in standard form: one digit before the point. Trap: add the exponents when you multiply powers of ten. Further parts follow.`,
     steps: [
       {
         label: "Tokens from the model size",
-        calc: T`N = {{c.N}} parameters
-D = {{tokensPerParam}} × N = {{tokensPerParam}} × {{c.N}} = {{c.D}} tokens`,
+        formula: T`D=r\,N`,
+        inWords: "the data size is the tokens per parameter times the number of parameters.",
+        calc: T`$N$ = {{c.N}} parameters
+$r$ = {{tokensPerParam}} tokens per parameter
+$D$ = {{tokensPerParam}} × $N$ = {{tokensPerParam}} × {{c.N}} = {{c.D}} tokens`,
         why: "The rule of thumb gives the data size from the model size, so the two grow together. The example size is the round size class of LLaMA-7B, the model whose layers the T5 and LLaMA topic counted.",
       },
       {
         label: "Write both in scientific form",
-        calc: T`N = $ {{s.Nmant}} \times {{base}}^{{{Nexp}}}$
-D = $ {{s.Dmant}} \times {{base}}^{{{Dexp}}}$`,
+        formula: T`\text{number}=m\times{{base}}^{k}`,
+        inWords: "write each number as a front number times ten to a whole-number power.",
+        calc: T`$N$ = $ {{s.Nmant}} \times {{base}}^{{{Nexp}}}$
+$D$ = $ {{s.Dmant}} \times {{base}}^{{{Dexp}}}$`,
         why: "Counting powers of ten is easier and safer than counting zeros.",
       },
       {
         label: "Training compute: multiply the numbers, add the exponents",
-        calc: T`C = {{opsPerToken}} × N × D
+        formula: T`C\approx {{opsPerToken}}\,N\,D
+(m_1\times{{base}}^{k_1})(m_2\times{{base}}^{k_2})=m_1m_2\times{{base}}^{k_1+k_2}`,
+        inWords: "multiply the front numbers and add the exponents.",
+        calc: T`$C$ = {{opsPerToken}} × $N$ × $D$
 {{opsPerToken}} × {{s.Nmant}} × {{s.Dmant}} = {{s.prodMant}}
 {{Nexp}} + {{Dexp}} = {{expSum}}
-C = $ {{s.prodMant}} \times {{base}}^{{{expSum}}}$`,
-        why: "Multiply the numbers in front of the powers of ten, then add the exponents.",
+$C$ = $ {{s.prodMant}} \times {{base}}^{{{expSum}}}$`,
+        why: "Trap: the exponents add, they do not multiply: $ {{base}}^{a} \\times {{base}}^{b} = {{base}}^{a+b}$. Only the front numbers multiply.",
       },
       {
         label: "Put the result in standard form",
+        formula: T`m\times{{base}}^{k}=(m/{{base}})\times{{base}}^{k+1}`,
+        inWords: "divide the front number by ten and raise the exponent by one, until one digit is left before the point.",
         calc: T`$ {{s.prodMant}} \times {{base}}^{{{expSum}}}$ = $ {{s.Cmant}} \times {{base}}^{{{Cexp}}}$ operations`,
         why: "Standard form keeps one digit before the point, so {{s.prodMant}} becomes {{s.Cmant}} and the exponent goes up by one.",
       },
       {
+        ask: T`Chinchilla trained {{c.chinParams}} parameters on {{c.chinTokens}} tokens. Find its tokens per parameter.`,
         label: "Where about {{tokensPerParam}} tokens per parameter comes from",
+        formula: T`r=\dfrac{D}{N}`,
+        inWords: "divide the number of training tokens by the number of parameters.",
         calc: T`{{c.chinTokens}} tokens ÷ {{c.chinParams}} parameters = {{chinRatio}} tokens per parameter`,
         why: "The ratio is read off the paper's own model, so treat it as about {{tokensPerParam}}, not as a law.",
       },
       {
+        ask: T`A router scores {{experts}} experts for one token: {{s.scores}}. Find the softmax probabilities, to four decimals.`,
         label: "Mixture of experts: scores to probabilities",
+        formula: T`p_i=\dfrac{e^{s_i} }{\sum_{j}e^{s_j} }`,
+        inWords: "raise e to each score, then divide each result by the total of all of them.",
         calc: T`{{experts}} experts, top {{topK}}
 scores for one token: {{s.scores}}
+$e^{s_i}$: {{s.exps}}
+sum = {{f.routerExpSum}}
 softmax: {{s.probs}}`,
-        why: "Softmax turns the scores into positive numbers that add to one.",
+        why: "Softmax turns the scores into positive numbers that add to one. Each probability is its exponential divided by the sum; printed or unrounded exponentials give the same four decimals here.",
       },
       {
+        ask: T`Keep the top {{topK}} experts and renormalise their probabilities so the weights add to one.`,
         label: "Keep the top experts and renormalise",
+        formula: T`w_i=\dfrac{p_i}{\sum_{j\in\text{top} }p_j}`,
+        inWords: "divide each chosen probability by the total of the chosen probabilities.",
         calc: T`top {{topK}}: expert {{chosenNo.0}} = {{f.chosenProbs.0}}, expert {{chosenNo.1}} = {{f.chosenProbs.1}}
 sum = {{f.keptSum}}
 weights = {{f.chosenProbs.0}} / {{f.keptSum}} = {{f.weights.0}}, {{f.chosenProbs.1}} / {{f.keptSum}} = {{f.weights.1}}`,
         why: "Experts are numbered from one here. The two kept probabilities are divided by their sum so the weights add to one.",
       },
       {
+        ask: T`What share of the expert weights runs for one token, and how many experts stay in memory?`,
         label: "Share of the expert weights that run",
-        calc: T`experts run per token: {{topK}} of {{experts}}
-share = {{topK}} / {{experts}} = {{f.share}} = {{s.sharePct}}%
+        formula: T`\text{share}=\dfrac{K}{E}`,
+        inWords: "experts used divided by all experts; all of them still sit in memory.",
+        calc: T`$K$ = {{topK}} experts run per token, $E$ = {{experts}} experts
+share = $K$ / $E$ = {{topK}} / {{experts}} = {{f.share}} = {{s.sharePct}}%
 experts held in memory: {{experts}} of {{experts}}`,
         why: "The work per token falls with the share, but every expert still sits in memory.",
       },

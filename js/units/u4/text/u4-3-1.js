@@ -24,6 +24,12 @@ export const subject = {
         { sym: "$K^{\\top}$", means: "K with rows and columns swapped, so each query meets every key" },
         { sym: "$\\sqrt{d_k}$", means: "square root of the key width, used to shrink the scores" },
         { sym: "$\\mask{M}$", means: "mask added to the scores: zero where allowed, minus infinity where blocked" },
+        { sym: "$s_i, s_j$", means: "raw score of key i or key j: the query dotted with that key" },
+        { sym: "$\\mask{M}_j$", means: "mask entry for key j: 0 if allowed, minus infinity if blocked" },
+        { sym: "$\\tilde s_i, \\tilde s_j$", means: "masked score of key i or key j: the scaled score plus its mask entry" },
+        { sym: "$e$", means: "Euler's number, used to turn scores into positive numbers" },
+        { sym: "$\\attn{a}_i, \\attn{a}_j$", means: "attention weight on key i or key j" },
+        { sym: "$\\sum_i$", means: "add up the terms over every key i" },
       ],
       pitfalls: [
         {
@@ -318,15 +324,18 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`One query is scored against {{n}} keys, giving the raw scores [{{rowScores.0}}, {{rowScores.1}}, {{rowScores.2}}], and $d_k$ = {{dk}}. Key {{padKey}} is a padding token, so a padding mask blocks it. Find the scaled scores, then the masked weights, to four decimals. Then zero key {{padKey}} after the softmax instead, divide by the new total, and show that the weights agree.`,
     steps: [
       {
-        label: "Score the query against the keys",
-        calc: T`$S$ = [{{rowScores.0}}, {{rowScores.1}}, {{rowScores.2}}], one score per key
+        label: "Read the scores and the padded key",
+        calc: T`$s_j$ = [{{rowScores.0}}, {{rowScores.1}}, {{rowScores.2}}], one raw score per key
 key {{padKey}} is a padding token`,
         why: "One query gives one raw score per key, and a padding key still gets a score.",
       },
       {
         label: "Scale the scores",
+        formula: T`\dfrac{s_j}{\sqrt{d_k}}`,
+        inWords: "divide every raw score by the square root of the key size.",
         calc: T`$d_k$ = {{dk}}, so $\sqrt{d_k}$ = {{f.sqrtDk}}
 {{rowScores.0}} / {{f.sqrtDk}} = {{f.rowScaled.0}}
 {{rowScores.1}} / {{f.sqrtDk}} = {{f.rowScaled.1}}
@@ -335,6 +344,8 @@ key {{padKey}} is a padding token`,
       },
       {
         label: "Add the mask",
+        formula: T`\tilde s_j=\dfrac{s_j}{\sqrt{d_k}}+\mask{M}_j`,
+        inWords: "add the mask entry of each key to its scaled score: 0 keeps it, minus infinity blocks it.",
         calc: T`$\mask{M}$ = $[{{maskTex}}]$
 key 1: {{f.rowScaled.0}} + 0 = {{f.rowScaled.0}}
 key 2: {{f.rowScaled.1}} + 0 = {{f.rowScaled.1}}
@@ -343,6 +354,8 @@ key {{padKey}}: {{f.rowScaled.2}} + $(-\infty)$ = $-\infty$`,
       },
       {
         label: "Take e to each score",
+        formula: T`e^{\tilde s_j}`,
+        inWords: "raise e to each masked score; minus infinity gives exactly 0.",
         // $e^{{{x}}}$ is safe: the `$` is followed by `e`, not `{`.
         calc: T`$e^{{{f.rowScaled.0}}}$ = {{f.maskedExps.0}}
 $e^{{{f.rowScaled.1}}}$ = {{f.maskedExps.1}}
@@ -352,6 +365,8 @@ sum = {{f.maskedExps.0}} + {{f.maskedExps.1}} + {{f.maskedExps.2}} = {{f.maskedS
       },
       {
         label: "Divide by the sum",
+        formula: T`\attn{a}_j=\dfrac{e^{\tilde s_j}}{\sum_i e^{\tilde s_i}}`,
+        inWords: "divide each e-power by the total of all of them, so the weights add up to 1.",
         calc: T`$\attn{a}_1$ = {{f.maskedExps.0}} / {{f.maskedSum}} = {{f.rowMasked.0}}
 $\attn{a}_2$ = {{f.maskedExps.1}} / {{f.maskedSum}} = {{f.rowMasked.1}}
 $\attn{a}_3$ = {{f.maskedExps.2}} / {{f.maskedSum}} = {{f.rowMasked.2}}`,
@@ -359,7 +374,9 @@ $\attn{a}_3$ = {{f.maskedExps.2}} / {{f.maskedSum}} = {{f.rowMasked.2}}`,
       },
       {
         label: "Compare with zeroing afterwards",
-        calc: T`no mask: [{{f.rowFree.0}}, {{f.rowFree.1}}, {{f.rowFree.2}}]
+        formula: T`\dfrac{\attn{a}_j}{\sum_i\attn{a}_i}`,
+        inWords: "divide each kept weight by the total of the kept weights, so the row adds up to 1 again.",
+        calc: T`no mask: sum = {{freeExpText.0}} + {{freeExpText.1}} + {{freeExpText.2}} = {{f.freeSum}}; weights = [{{f.rowFree.0}}, {{f.rowFree.1}}, {{f.rowFree.2}}]
 zero key {{padKey}} afterwards: [{{f.rowZeroAfter.0}}, {{f.rowZeroAfter.1}}, {{f.rowZeroAfter.2}}], sum = {{f.zeroSum}}
 divide each by {{f.zeroSum}}: [{{f.rowRenormalised.0}}, {{f.rowRenormalised.1}}, 0]`,
         why: "Zeroing afterwards leaves a row below 1; dividing by its sum repairs it and matches masking first.",

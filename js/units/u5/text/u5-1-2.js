@@ -53,14 +53,21 @@ export const subject = {
         "For 4 words the full grid lets 4 × 4 = 16 position pairs read each other.",
         "The causal mask keeps only 4(4+1)/2 = 10, the lower triangle.",
         "BERT trains on the full grid, GPT on the triangle.",
-        "Blocked scores get −∞ before softmax, so their weights are exactly 0.",
+        "Blocked scores get -∞ before softmax, so their weights are exactly 0.",
       ],
-      formula: T`\text{Attention}=\text{softmax}\!\Big(\dfrac{QK^{\top}}{\sqrt{d_k}}+M\Big)V,\qquad M_{ij}=\begin{cases}0&\text{allowed}\\-\infty&\text{blocked}\end{cases}`,
-      inWords: "adding minus infinity to a score makes its softmax weight zero, so the token cannot read that position.",
+      formula: T`\text{Attention}=\text{softmax}\!\Big(\dfrac{QK^{\top}}{\sqrt{d_k}}+M\Big)V,\qquad M_{ij}=\begin{cases}0&\text{allowed}\\-\infty&\text{blocked}\end{cases}
+\text{full}=n^{2},\qquad \text{causal}=\dfrac{n(n+1)}{2}`,
+      inWords: "adding minus infinity to a score makes its softmax weight zero, so the token cannot read that position. A full grid has n by n pairs; a causal grid keeps the triangle.",
+      symbols: [
+        { sym: "$Q, K, V$", means: "queries, keys and values: one row per word" },
+        { sym: "$d_k$", means: "width of each key vector" },
+        { sym: "$M$", means: "mask added to the scores: 0 where reading is allowed, minus infinity where blocked" },
+        { sym: "$n$", means: "number of words in the sentence" },
+      ],
       pitfalls: [
         { lead: "A full mask breaks next-word training.", text: "If every position can see the whole sentence, it can read the very word it must predict. Training looks easy, and at generation time the future does not exist." },
       ],
-      figure: "Two 4×4 grids side by side. Left all 16 cells filled blue; right only the lower triangle filled orange, upper triangle crossed out with −∞.",
+      figure: "Two 4×4 grids side by side. Left all 16 cells filled blue; right only the lower triangle filled orange, upper triangle crossed out with -∞.",
     },
     {
       label: "Worked toy: hide bank",
@@ -72,6 +79,9 @@ export const subject = {
       ],
       formula: T`\text{loss}=-\ln p,\qquad -\ln 0.5150=0.6636,\quad -\ln 0.1157=2.1568`,
       inWords: "the loss is the negative log of the probability given to the true word, so a smaller probability gives a larger loss.",
+      symbols: [
+        { sym: "$p$", means: "probability the model gives to the true hidden word" },
+      ],
       figure: "Two bar charts over the top candidates for the blank (bank, cat, dog): left with both neighbours, right with the left word only; the true word highlighted in each.",
     },
     {
@@ -100,6 +110,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A toy bigram model reads “{{s.sentence}}” and hides word {{hiddenNo}}, “{{s.truth}}”. It gives that word probability {{f.pMLM}} reading both neighbours and {{f.pAR}} reading the left word only. For a {{nMask}}-word sentence, count the position pairs under a full and a causal mask. Then find each loss $-\ln p$ and the gap to four decimals, using the printed probabilities and losses. Further parts follow.`,
     steps: [
       {
         label: "Pick the sentence and the hidden word",
@@ -110,9 +121,12 @@ left word: “{{s.left}}”, right word: “{{s.right}}”`,
       },
       {
         label: "Count who can read whom",
-        calc: T`full: $n \times n$ = {{nMask}} × {{nMask}} = {{pairs4.0}}
+        formula: T`n^{2},\qquad \dfrac{n(n+1)}{2}`,
+        inWords: "a full mask pairs every word with every word; a causal mask keeps only the triangle on and below the diagonal.",
+        calc: T`$n$ = {{nMask}} words, a separate {{nMask}}-word sentence
+full: $n \times n$ = {{nMask}} × {{nMask}} = {{pairs4.0}}
 causal: $n(n+1)/2$ = {{nMask}}·({{nMask}}+1)/2 = {{pairs4.1}}`,
-        why: "A full mask lets every word read every word; a causal mask keeps the lower triangle with its diagonal.",
+        why: "Trap: the causal count keeps the diagonal, since each word reads itself; without it the count would be $n(n-1)/2$.",
       },
       {
         label: "Read both sides",
@@ -128,17 +142,24 @@ $p$ = {{f.pAR}}`,
       },
       {
         label: "Turn each probability into a loss",
+        formula: T`\text{loss}=-\ln p`,
+        inWords: "take minus the natural log of the probability the model gave the true word.",
         calc: T`masked: $-\ln$ {{f.pMLM}} = {{f.lossMLM}}
 next word: $-\ln$ {{f.pAR}} = {{f.lossAR}}`,
-        why: "A smaller probability for the true word gives a larger loss.",
+        why: "A smaller probability for the true word gives a larger loss. The losses use the printed probabilities; the exact ones give {{f.exact.lossMLM}} and {{f.exact.lossAR}}.",
       },
       {
         label: "Compare the two losses",
-        calc: T`{{f.lossAR}} − {{f.lossMLM}} = {{f.lossGap}}`,
-        why: "Both losses come from the same toy model and the same hidden word.",
+        formula: T`\text{gap}=\text{loss}_{\text{left}}-\text{loss}_{\text{both}}`,
+        inWords: "subtract the both-sides loss from the left-only loss; a positive gap means less context costs more.",
+        calc: T`{{f.lossAR}} - {{f.lossMLM}} = {{f.lossGap}}`,
+        why: "Both losses come from the same toy model and the same hidden word. The exact gap is {{f.exact.lossGap}}; the hand gap subtracts the printed losses.",
       },
       {
+        ask: T`Count BERT's masking on {{recipeTokens}} tokens: {{maskPct}}% chosen, split {{splitPct.0}}%, {{splitPct.1}}% and {{splitPct.2}}% into [MASK], random word and unchanged.`,
         label: "Count BERT's masking recipe on one batch",
+        formula: T`\text{chosen}=\text{share}\times\text{tokens},\qquad \text{part}=\text{split}\times\text{chosen}`,
+        inWords: "the chosen tokens are a share of all tokens; each part is a percentage of the chosen ones.",
         calc: T`chosen: {{recipeTokens}} × {{maskPct}}% = {{recipe.chosen}}
 [MASK]: {{recipe.chosen}} × {{splitPct.0}}% = {{recipe.mask}}
 random word: {{recipe.chosen}} × {{splitPct.1}}% = {{recipe.random}}

@@ -606,3 +606,18 @@ describe("illustrative inputs come from data", () => {
     near(bind(d).values.lim.rev, 1);
   });
 });
+
+describe("Work it out wording fixes", () => {
+  const { values } = bound;
+  const filled = (x) => fill(x, values);
+  it("the smoothing step takes the product of the smoothed precisions and says order 1 stays raw", () => {
+    const st = subject.workItOut.steps[8];
+    expect(st.formula).toContain("\\left(\\prod_{n=1}^{N}P_n^{+}\\right)^{1/N}");
+    expect(st.inWords).toContain("keeping order 1 raw");
+  });
+
+  it("the Part 2 calc writes |cand| and r as plain text, as the brevity step does", () => {
+    expect(subject.workItOut.steps[8].calc).toMatch(/^\|cand\| = /);
+    expect(subject.workItOut.steps[6].calc).toMatch(/^\|cand\| = /);
+  });
+});

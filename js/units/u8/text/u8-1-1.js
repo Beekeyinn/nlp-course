@@ -66,14 +66,19 @@ export const subject = {
         "The harmonic mean is pulled toward the smaller value: P = 1 with R = 0.01 gives F1 = 0.0198, not the plain mean 0.505.",
         "F-beta weights recall more when beta is above 1.",
       ],
-      formula: T`F_1=\dfrac{2PR}{P+R},\qquad F_\beta=\dfrac{(1+\beta^2)\,PR}{\beta^2P+R}`,
-      inWords: "F1 is high only when both precision and recall are high; beta above 1 favours recall, below 1 favours precision.",
+      formula: T`F_1=\dfrac{2PR}{P+R}
+=\dfrac{2\,TP}{2\,TP+FP+FN}
+F_\beta=\dfrac{(1+\beta^2)\,PR}{\beta^2P+R}`,
+      inWords: "F1 is high only when both are high; in counts, twice the true positives over twice the true positives plus all the errors.",
       symbols: [
         { sym: "$F_1$", means: "the harmonic mean of precision and recall" },
         { sym: "$F_\\beta$", means: "the weighted form: recall counts beta times as much as precision" },
         { sym: "$P$", means: "precision, between 0 and 1" },
         { sym: "$R$", means: "recall, between 0 and 1" },
         { sym: "$\\beta$", means: "the weight on recall: above 1 favours recall, below 1 favours precision" },
+        { sym: "$TP$", means: "true positives: the returned items that are right" },
+        { sym: "$FP$", means: "false positives: the returned items that are wrong" },
+        { sym: "$FN$", means: "false negatives: the real items that were not returned" },
       ],
       pitfalls: [
         { lead: "Do not use the plain mean of P and R.", text: "The harmonic mean punishes lopsided pairs. P = 1 and R = 0.01 give F1 = 0.0198, not 0.505." },
@@ -87,14 +92,16 @@ export const subject = {
         "Micro averaging pools the counts first; macro averaging takes the plain mean of the class scores, so rare classes count equally.",
         "With one label per item, micro precision = recall = F1 = accuracy.",
       ],
-      formula: T`P_{\text{micro}}=\dfrac{\sum_k TP_k}{\sum_k (TP_k+FP_k)},\qquad P_{\text{macro}}=\dfrac1K\sum_{k=1}^{K}P_k`,
-      inWords: "micro adds all the counts and then divides; macro divides per class and then averages.",
+      formula: T`P_{\text{micro}}=\dfrac{\sum_k TP_k}{\sum_k (TP_k+FP_k)},\qquad P_{\text{macro}}=\dfrac1K\sum_{k=1}^{K}P_k,\qquad F_{\text{macro}}=\dfrac1K\sum_{k=1}^{K}F_k`,
+      inWords: "micro adds all the counts and then divides; macro divides per class and then averages, for precision and for F1 alike.",
       symbols: [
         { sym: "$P_{\\text{micro}}$", means: "micro precision: precision on the counts pooled over all classes" },
         { sym: "$P_{\\text{macro}}$", means: "macro precision: the plain mean of the per-class precisions" },
         { sym: "$TP_k$", means: "true positives of class k, with k treated as the positive class" },
         { sym: "$FP_k$", means: "false positives of class k" },
         { sym: "$P_k$", means: "precision of class k alone" },
+        { sym: "$F_{\\text{macro}}$", means: "macro F1: the plain mean of the per-class F1 scores" },
+        { sym: "$F_k$", means: "F1 of class k alone" },
         { sym: "$K$", means: "the number of classes" },
         { sym: "$k$", means: "one class, from 1 to K" },
         { sym: "$\\sum_k$", means: "add up over every class k" },
@@ -263,56 +270,84 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A tagger returns {{entity.found}} entities, {{ent.tp}} of them correct, and misses {{entity.missed}} real entities. Find TP, FP and FN, then the precision, recall and F1 to four decimals. A missed entity is a false negative, not a false positive. Further parts follow: the plain mean against F1, a filter that flags nothing, and a {{conf.k}}-class matrix.`,
     steps: [
       {
         label: "Count the four outcomes",
+        formula: T`TP=\text{correct},\qquad FP=\text{returned}-TP,\qquad FN=\text{missed}`,
+        inWords: "right returned entities are TP, wrong returned ones are FP, and real entities the tagger missed are FN.",
         calc: T`returned: {{entity.found}}, correct: {{ent.tp}}, missed: {{entity.missed}}
 TP = {{ent.tp}}
 FP = {{entity.found}} - {{ent.tp}} = {{ent.fp}}
 FN = {{ent.fn}}`,
-        why: "TP is a returned entity that is right, FP is a returned one that is wrong, and FN is a real one the tagger missed. TN is not counted for a tagger.",
+        why: "A missed entity was never returned, so it is FN, not FP. TN is not counted for a tagger.",
       },
       {
         label: "Precision divides by what was returned",
+        formula: T`P=\dfrac{TP}{TP+FP}`,
+        inWords: "the right returned entities divided by every returned entity.",
         calc: T`P = TP / (TP + FP) = {{ent.tp}} / ({{ent.tp}} + {{ent.fp}}) = {{ent.tp}} / {{ent.returned}} = {{n.ent.precision}}`,
-        why: "Precision asks how much of the output is right, so its divisor is every returned entity.",
+        why: "Missed entities are not in this divisor; they belong to recall.",
       },
       {
         label: "Recall divides by what was there to find",
+        formula: T`R=\dfrac{TP}{TP+FN}`,
+        inWords: "the right returned entities divided by every real entity.",
         calc: T`R = TP / (TP + FN) = {{ent.tp}} / ({{ent.tp}} + {{ent.fn}}) = {{ent.tp}} / {{ent.real}} = {{n.ent.recall}}`,
-        why: "Recall asks how much of the real set was found, so its divisor is every real entity, the missed ones included.",
+        why: "Recall asks how much of the real set was found, so the missed ones sit in its divisor.",
       },
       {
         label: "F1 is the harmonic mean of the two",
+        formula: T`F_1=\dfrac{2PR}{P+R}`,
+        inWords: "twice the product of precision and recall, divided by their sum.",
         calc: T`F1 = 2PR / (P + R) = 2 × {{n.ent.precision}} × {{n.ent.recall}} / ({{n.ent.precision}} + {{n.ent.recall}})
 = {{n.ent.twoPR}} / {{n.ent.sumPR}} = {{f.ent.f}}`,
         why: "F1 sits between P and R but closer to the smaller one, so a system must do well on both to score high.",
       },
       {
+        ask: T`Part 2: precision $P$ = {{n.harmonic.p}} and recall $R$ = {{n.harmonic.r}}. Find the plain mean and F1.`,
         label: "Why not the plain mean",
+        formula: T`\dfrac{P+R}{2}\qquad F_1=\dfrac{2PR}{P+R}`,
+        inWords: "the plain mean adds the two and halves; F1 is the harmonic mean, pulled toward the smaller value.",
         calc: T`P = {{n.harmonic.p}}, R = {{n.harmonic.r}}
 plain mean = ({{n.harmonic.p}} + {{n.harmonic.r}}) / 2 = {{n.harmonic.mean}}
 F1 = 2 × {{n.harmonic.p}} × {{n.harmonic.r}} / ({{n.harmonic.p}} + {{n.harmonic.r}}) = {{f.harmonic.f}}`,
         why: "A system with perfect precision and almost no recall is nearly useless. The plain mean calls it average; the harmonic mean calls it poor.",
       },
       {
+        ask: T`Part 3: a filter flags none of {{imb.n}} messages, and {{imb.positives}} of them are spam. Find its accuracy and spam recall.`,
         label: "Accuracy under imbalance",
+        formula: T`\text{accuracy}=\dfrac{TP+TN}{TP+FP+FN+TN}\qquad R=\dfrac{TP}{TP+FN}`,
+        inWords: "accuracy counts every correct decision; recall counts only the spam that was found.",
         calc: T`{{imb.positives}} of {{imb.n}} messages are spam; the filter flags none
-accuracy = {{imb.tn}} / {{imb.n}} = {{n.imb.accuracy}}
+TP = 0, FP = 0, FN = {{imb.positives}}, TN = {{imb.tn}}
+accuracy = (0 + {{imb.tn}}) / {{imb.n}} = {{n.imb.accuracy}}
 spam recall = 0 / {{imb.positives}} = {{n.imb.recall}}`,
-        why: "The filter is right about every non-spam message and finds no spam. Accuracy is dominated by the large class, so recall for the rare class is the number to read.",
+        why: "The filter is right about every non-spam message and finds no spam. The large class dominates accuracy, so recall on the rare class is the number to read.",
       },
       {
+        ask: T`Part 4: in the {{conf.k}}-class matrix listed in this step, find precision, recall and F1 of class {{conf.cls.0.name}}.`,
         label: "Many classes: one class at a time",
-        calc: T`class {{conf.cls.0.name}}: TP = {{conf.cls.0.tp}}, FP = {{t.conf.fpA}} = {{conf.cls.0.fp}}, FN = {{t.conf.fnA}} = {{conf.cls.0.fn}}
+        formula: T`P=\dfrac{TP}{TP+FP}\qquad R=\dfrac{TP}{TP+FN}\qquad F_1=\dfrac{2\,TP}{2\,TP+FP+FN}`,
+        inWords: "treat one class as positive: its false positives are the rest of its column, its false negatives the rest of its row.",
+        calc: T`classes: {{conf.cls.0.name}}, {{conf.cls.1.name}}, {{conf.cls.2.name}}; rows are true, columns predicted
+matrix: {{t.conf.matrix}}
+class {{conf.cls.0.name}}: TP = {{conf.cls.0.tp}}, FP = {{t.conf.fpA}} = {{conf.cls.0.fp}}, FN = {{t.conf.fnA}} = {{conf.cls.0.fn}}
 P = {{conf.cls.0.tp}} / {{conf.cls.0.predicted}} = {{f.conf.cls.0.precision}}
 R = {{conf.cls.0.tp}} / {{conf.cls.0.support}} = {{n.conf.cls.0.recall}}
-F1 = {{f.conf.cls.0.f}}`,
-        why: "Treat one class as positive. Its false positives are the rest of its column, and its false negatives are the rest of its row.",
+F1 = 2·{{conf.cls.0.tp}} / (2·{{conf.cls.0.tp}} + {{conf.cls.0.fp}} + {{conf.cls.0.fn}}) = {{f.conf.cls.0.f}}`,
+        why: "A cell off the diagonal is a miss for its row class and a false alarm for its column class. The count form of F1 is 2PR / (P + R) simplified.",
       },
       {
+        ask: T`Part 5: find the macro F1 over the {{conf.k}} classes and the accuracy, and say why macro F1 is below accuracy.`,
         label: "Macro F1 against accuracy",
-        calc: T`F1 by class: {{t.conf.f1s}}
+        formula: T`F_{\text{macro} }=\dfrac1K\sum_{k=1}^{K}F_k\qquad\text{accuracy}=\dfrac{\sum_k TP_k}{\text{all items} }`,
+        inWords: "macro F1 is the plain mean of the class F1 scores; accuracy is the diagonal total over all items.",
+        calc: T`class {{conf.cls.1.name}}: TP = {{conf.cls.1.tp}}, FP = {{t.conf.fps.1}} = {{conf.cls.1.fp}}, FN = {{t.conf.fns.1}} = {{conf.cls.1.fn}}
+F1 = 2·{{conf.cls.1.tp}} / (2·{{conf.cls.1.tp}} + {{conf.cls.1.fp}} + {{conf.cls.1.fn}}) = {{n.conf.cls.1.f}}
+class {{conf.cls.2.name}}: TP = {{conf.cls.2.tp}}, FP = {{t.conf.fps.2}} = {{conf.cls.2.fp}}, FN = {{t.conf.fns.2}} = {{conf.cls.2.fn}}
+F1 = 2·{{conf.cls.2.tp}} / (2·{{conf.cls.2.tp}} + {{conf.cls.2.fp}} + {{conf.cls.2.fn}}) = {{f.conf.cls.2.f}}
+F1 by class: {{t.conf.f1s}}
 macro F1 = ({{t.conf.f1sum}}) / {{conf.k}} = {{f.conf.macro.f}}
 accuracy = {{t.conf.diag}} = {{conf.trace}} of {{conf.total}} = {{n.conf.accuracy}}`,
         why: "Macro F1 gives each class the same weight, so the weak class pulls it down. Accuracy follows the larger classes and equals micro F1 when each item has one label.",

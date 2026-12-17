@@ -180,11 +180,15 @@ describe("content rules", () => {
 describe("theory: formula, symbols, table, Remember", () => {
   const form = subject.theory[1];
 
-  it("one formula, with In words, symbols and a source line under 60 characters", () => {
-    expect(subject.theory.filter((t) => t.formula)).toHaveLength(1);
-    expect(form.inWords).toBeTruthy();
-    expect(form.symbols.length).toBeGreaterThan(0);
-    expect(Math.max(...form.formula.split("\n").map((l) => l.length))).toBeLessThan(60);
+  it("two formulas (patches, experts), each with In words, symbols and source lines under 60 characters", () => {
+    const withFormula = subject.theory.filter((t) => t.formula);
+    expect(withFormula).toHaveLength(2);
+    for (const t of withFormula) {
+      expect(t.inWords).toBeTruthy();
+      expect(t.symbols.length).toBeGreaterThan(0);
+      expect(Math.max(...t.formula.split("\n").map((l) => l.length))).toBeLessThan(60);
+      for (const { sym } of t.symbols) expect(t.formula, sym).toContain(sym.replace(/^\$|\$$/g, "").replace(/\\\\/g, "\\"));
+    }
   });
 
   it("each symbol's TeX appears in its formula and has a meaning of 1 to 20 words", () => {

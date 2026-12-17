@@ -75,6 +75,17 @@ export const subject = {
         "On a Gender scale from 1 (male) to 9 (female) and an Age scale, man is [1, 7] and woman is [9, 7]: same age, opposite gender.",
         "Their Euclidean distance is 8 and their cosine is 0.7194, whereas their one-hot cosine would be 0.",
       ],
+      formula: T`\lVert\mathbf u-\mathbf v\rVert=\sqrt{\sum_k(u_k-v_k)^2}\qquad\cos(\mathbf u,\mathbf v)=\dfrac{\mathbf u\cdot\mathbf v}{\Vert\mathbf u\Vert\Vert\mathbf v\Vert}`,
+      inWords: "distance: square each feature gap, add them and take the root. Cosine: dot product over both lengths.",
+      symbols: [
+        { sym: "$\\mathbf u, \\mathbf v$", means: "the feature vectors of two words, such as man and woman" },
+        { sym: "$u_k, v_k$", means: "feature k of the first and of the second word" },
+        { sym: "$k$", means: "the position of a feature, such as Gender or Age" },
+        { sym: "$\\lVert\\mathbf u-\\mathbf v\\rVert$", means: "Euclidean distance between the two vectors" },
+        { sym: "$\\cos(\\mathbf u,\\mathbf v)$", means: "cosine similarity between the two vectors" },
+        { sym: "$\\cdot$", means: "dot product: multiply matching entries and add them up" },
+        { sym: "$\\lVert\\mathbf u\\rVert$", means: "length of vector u" },
+      ],
       pitfalls: [
         {
           lead: "The dimensions have no fixed names.",
@@ -116,26 +127,33 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A text reads “{{s.text}}”. Count its tokens and its distinct words, write the one-hot vectors of the first two distinct words, and find their cosine. Further parts follow.`,
     steps: [
       {
         label: "Count the tokens and the words",
-        calc: T`tokens = {{tokens}}, distinct words V = {{vocabSize}}
+        calc: T`text: “{{s.text}}”
+distinct words: {{s.words}}
+tokens = {{tokens}}, distinct words V = {{vocabSize}}
 so every one-hot vector has {{vocabSize}} entries`,
         why: "The vector has one slot for each distinct word, not for each token.",
       },
       {
         label: "Write two one-hot vectors",
-        calc: T`{{words.0}} = [{{oneHots.0.0}}, {{oneHots.0.1}}, {{oneHots.0.2}}, …]
-{{words.1}} = [{{oneHots.1.0}}, {{oneHots.1.1}}, {{oneHots.1.2}}, …]`,
+        calc: T`the first two distinct words are {{words.0}} and {{words.1}}
+{{words.0}} = [{{oneHots.0.0}}, {{oneHots.0.1}}, {{oneHots.0.2}}, {{oneHots.0.3}}, {{oneHots.0.4}}, {{oneHots.0.5}}, {{oneHots.0.6}}, {{oneHots.0.7}}, {{oneHots.0.8}}]
+{{words.1}} = [{{oneHots.1.0}}, {{oneHots.1.1}}, {{oneHots.1.2}}, {{oneHots.1.3}}, {{oneHots.1.4}}, {{oneHots.1.5}}, {{oneHots.1.6}}, {{oneHots.1.7}}, {{oneHots.1.8}}]`,
         why: "Each word puts a single 1 at its own position and 0 everywhere else.",
       },
       {
         label: "Take the cosine of the two vectors",
-        calc: T`dot = {{oneHots.0.0}}·{{oneHots.1.0}} + {{oneHots.0.1}}·{{oneHots.1.1}} + {{oneHots.0.2}}·{{oneHots.1.2}} + … = {{oneHotDot}}
+        formula: T`\cos(\mathbf e_i,\mathbf e_j)=\dfrac{\mathbf e_i\cdot\mathbf e_j}{\lVert\mathbf e_i\rVert\lVert\mathbf e_j\rVert}`,
+        inWords: "multiply the two vectors entry by entry and add the products, then divide by the two lengths.",
+        calc: T`dot = {{oneHots.0.0}}·{{oneHots.1.0}} + {{oneHots.0.1}}·{{oneHots.1.1}} + {{oneHots.0.2}}·{{oneHots.1.2}} + … ({{vocabSize}} products) = {{oneHotDot}}
 cosine = {{oneHotDot}} / ({{oneHotNorm}} × {{oneHotNorm}}) = {{oneHotCos}}`,
         why: "The 1s never meet, so the dot product is 0 and the two words look unrelated.",
       },
       {
+        ask: T`Part 2: man is [{{man.0}}, {{man.1}}] and woman is [{{woman.0}}, {{woman.1}}] on {{names.0}} and {{names.1}}. Find their distance, and their cosine to four decimals.`,
         label: "Give man and woman features",
         calc: T`{{names.0}} and {{names.1}}
 man = [{{man.0}}, {{man.1}}]
@@ -144,20 +162,28 @@ woman = [{{woman.0}}, {{woman.1}}]`,
       },
       {
         label: "Find the distance",
+        formula: T`\lVert\mathbf u-\mathbf v\rVert=\sqrt{\sum_k(u_k-v_k)^2}`,
+        inWords: "subtract the vectors entry by entry, square each gap, add the squares and take the square root.",
         calc: T`({{man.0}} − {{woman.0}})² + ({{man.1}} − {{woman.1}})² = {{sq.0}} + {{sq.1}} = {{sqSum}}
 distance = √{{sqSum}} = {{dist}}`,
-        why: "Square each gap, add the squares, then take the square root.",
+        why: "The whole gap sits in {{names.0}}; {{names.1}} adds {{sq.1}}, because man and woman agree on it.",
       },
       {
         label: "Find the cosine",
+        formula: T`\cos(\mathbf u,\mathbf v)=\dfrac{\mathbf u\cdot\mathbf v}{\lVert\mathbf u\rVert\lVert\mathbf v\rVert}`,
+        inWords: "dot product of the two vectors divided by the product of their lengths.",
         calc: T`dot = {{man.0}}·{{woman.0}} + {{man.1}}·{{woman.1}} = {{prod.0}} + {{prod.1}} = {{dotMW}}
-lengths = {{f.normMan}} and {{f.normWoman}}
+lengths = {{f.normMan}} and {{f.normWoman}}, from √({{man.0}}² + {{man.1}}²) and √({{woman.0}}² + {{woman.1}}²)
 cosine = {{dotMW}} / ({{f.normMan}} × {{f.normWoman}}) = {{f.cos}}`,
-        why: "Dividing by both lengths leaves only the direction of each vector.",
+        why: "The cosine {{f.cos}} is well above the one-hot {{oneHotCos}}, so man and woman now look related.",
       },
       {
+        ask: T`Part 3: a vocabulary of {{c.M}} words gets a dense vector of {{c.N}} numbers per word. Count the entries of the table.`,
         label: "Count the table entries",
-        calc: T`{{c.M}} words × {{c.N}} numbers = {{c.entries}} entries
+        formula: T`\text{table size}=M\times N`,
+        inWords: "multiply the number of words by the numbers stored for each word.",
+        calc: T`$M$ = {{c.M}} words, $N$ = {{c.N}} numbers each
+{{c.M}} words × {{c.N}} numbers = {{c.entries}} entries
 one word needs {{c.N}} numbers, not {{c.M}}`,
         why: "A dense table stores a few hundred numbers per word instead of a vector as long as the vocabulary.",
       },

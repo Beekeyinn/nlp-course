@@ -63,6 +63,18 @@ export const subject = {
         "So check facts, check for bias, remove sensitive data, cite sources, and disclose AI use where the rules require it.",
         "An organisation adds policy, approved tools, training and review.",
       ],
+      formula: T`m=c-f\qquad
+o=m+b+s+d`,
+      inWords: "the missing citations are those given but not found; the draft can go out only when no issue is left open.",
+      symbols: [
+        { sym: "$c$", means: "the citations the summary gives" },
+        { sym: "$f$", means: "the citations that exist when checked against the real papers" },
+        { sym: "$m$", means: "the missing citations: those given that do not exist" },
+        { sym: "$b$", means: "the bias flags the check finds" },
+        { sym: "$s$", means: "the private items the check finds, such as personal or confidential data" },
+        { sym: "$d$", means: "the disclosure issues: AI help that the document does not state" },
+        { sym: "$o$", means: "the issues left open; the draft goes out only when this is zero" },
+      ],
       figure: "A chain from the AI draft to a human reviewer to publication, with the reviewer's name attached at the end.",
       pitfalls: [
         { lead: "Do not blame the tool.", text: "The person who publishes the output is accountable. Saying the AI wrote it is not a defence." },
@@ -125,17 +137,21 @@ export const subject = {
   },
   workItOut: {
     kind: "walk",
+    question: T`A Generative AI tool summarises a research paper and gives {{cite.cited}} citations. A person checks them against the real papers: {{cite.found}} exist. Other checks: {{case.biasFlags}} bias flags, {{case.sensitive}} private items, {{case.undisclosed}} disclosure issues. Name the main risk, its cause and a safeguard. Count the open issues: missing citations plus the other three checks. Then say whether the draft can be published and who is accountable.`,
     steps: [
       {
         label: "Read the case",
-        calc: "Case {{case.id}}: {{case.text}}",
+        calc: T`Case {{case.id}}: {{case.text}}
+Checks: $b$ = {{case.biasFlags}} bias flags, $s$ = {{case.sensitive}} private items, $d$ = {{case.undisclosed}} disclosure issues`,
         why: "Every answer starts from the facts of the case. Read them before you name anything.",
       },
       {
         label: "List what the facts show",
-        calc: T`Citations in the summary: {{cite.cited}}
-Citations that exist: {{cite.found}}
-Missing: {{cite.cited}} − {{cite.found}} = {{cite.missing}}`,
+        formula: T`m=c-f`,
+        inWords: "subtract the citations that exist from the citations given to get the ones that do not exist.",
+        calc: T`Citations in the summary: $c$ = {{cite.cited}}
+Citations that exist: $f$ = {{cite.found}}
+Missing: $m$ = {{cite.cited}} − {{cite.found}} = {{cite.missing}}`,
         why: "The text reads well, but its facts do not hold up. That points to a failure of accuracy, not of tone.",
       },
       {
@@ -143,7 +159,7 @@ Missing: {{cite.cited}} − {{cite.found}} = {{cite.missing}}`,
         calc: T`Bias: no group is treated differently, so no.
 Data leakage: nothing private was shared, so no.
 Misinformation: nothing false has been spread yet, so no.
-Hallucination: false facts stated as real, so yes. Code {{case.code}}.`,
+Hallucination: false facts stated as real, so yes (risk {{case.code}} in the list).`,
         why: "Test each risk against the facts and keep the one that fits best. A case can touch several risks, so name the main one.",
       },
       {
@@ -160,7 +176,10 @@ Found: {{cite.found}} of {{cite.cited}}. Remove or replace the {{cite.missing}} 
       },
       {
         label: "Decide, then say who reviews and who answers",
-        calc: T`Open issues: {{cite.missing}} missing citations + {{case.biasFlags}} bias flags + {{case.sensitive}} private items + {{case.undisclosed}} disclosure issues = {{open}}
+        formula: T`o=m+b+s+d`,
+        inWords: "add the missing citations, bias flags, private items and disclosure issues; the total is the open issues.",
+        calc: T`$m$ = {{cite.missing}} missing citations, $b$ = {{case.biasFlags}}, $s$ = {{case.sensitive}}, $d$ = {{case.undisclosed}}
+$o$ = {{cite.missing}} + {{case.biasFlags}} + {{case.sensitive}} + {{case.undisclosed}} = {{open}}
 One or more open issues: send it back. None: it can be published. Decision: {{t.decision}}.
 Reviewer: the person who will use or publish the summary.
 Accountable: that same person, not the tool.`,

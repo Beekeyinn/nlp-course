@@ -318,8 +318,8 @@ describe("theory: symbols, table, Remember, reactOnly order", () => {
     expect(subject.theory.slice(7).map((x) => x.label)).toEqual(["BLEU and ROUGE side by side", "Remember"]);
   });
 
-  it("four formulas, each with In words and symbols; every symbol's TeX is in its formula; means at most 20 words", () => {
-    expect(formulas).toHaveLength(4);
+  it("five formulas (the BLEU line is the fifth), each with In words and symbols; every symbol's TeX is in its formula; means at most 20 words", () => {
+    expect(formulas).toHaveLength(5);
     for (const x of formulas) {
       expect(x.inWords).toMatch(/\S/);
       expect(x.symbols.length).toBeGreaterThan(2);
@@ -549,5 +549,31 @@ describe("illustrative inputs come from data", () => {
     const b = bind(d).values;
     for (const x of rawLeaves(b.flood)) expect(Number.isFinite(x)).toBe(true);
     expect(b.flood.l.f).toBe(0);
+  });
+});
+
+describe("Work it out wording fixes", () => {
+  const { values } = bound;
+  const filled = (x) => fill(x, values);
+  it("the brevity penalty is capped at 1 in the Theory formula and in the BLEU step", () => {
+    const bp = "\\text{BP}=\\min\\big(1,\\,e^{\\,1-r/|\\text{cand}|}\\big)";
+    expect(subject.theory.find((t) => t.label === "BLEU against ROUGE, and limits").formula).toContain(bp);
+    expect(subject.workItOut.steps[8].formula).toContain(bp);
+  });
+
+  it("Part 3 asks for the LCS table in one line and explains the zero row and column", () => {
+    const st = subject.workItOut.steps[5];
+    expect(filled(st.ask)).toMatch(/^Part 3: LCS table, reference “.+” down the side, candidate “.+” across\.$/);
+    expect(st.why).toContain("Row and column 0 are 0");
+  });
+
+  it("the table formula is a stack of short lines", () => {
+    const lines = subject.workItOut.steps[5].formula.split("\n");
+    expect(lines).toHaveLength(5);
+  });
+
+  it("r is tied to m in the symbol list", () => {
+    const t = subject.theory.find((x) => x.label === "BLEU against ROUGE, and limits");
+    expect(t.symbols.find((x) => x.sym === "$r$").means).toContain("same count as m");
   });
 });

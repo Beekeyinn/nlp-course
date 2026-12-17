@@ -22,8 +22,20 @@ export const subject = {
         "The inner width r is much smaller than d and k.",
         "The output uses W0 plus the scaled product.",
       ],
-      formula: T`W'=W_0+\Delta W,\qquad \Delta W=\dfrac{\alpha}{r}\,BA`,
-      inWords: "keep the old matrix, add a small low-rank correction, and scale the correction by alpha over r.",
+      formula: T`W'=W_0+\Delta W,\qquad \Delta W=\dfrac{\alpha}{r}\,BA
+h=W'x=W_0x+\dfrac{\alpha}{r}\,BAx`,
+      inWords: "keep the old matrix, add a small low-rank correction, and scale the correction by alpha over r. The layer output is that matrix applied to the input x.",
+      symbols: [
+        { sym: "$W'$", means: "merged matrix: the frozen matrix plus the scaled update" },
+        { sym: "$W_0$", means: "frozen pretrained matrix, d rows by k columns" },
+        { sym: "$\\Delta W$", means: "the update added to the frozen matrix" },
+        { sym: "$\\alpha$", means: "scale factor of the update" },
+        { sym: "$r$", means: "rank: the inner width of the two thin matrices" },
+        { sym: "$B$", means: "trainable thin matrix, d rows by r columns" },
+        { sym: "$A$", means: "trainable thin matrix, r rows by k columns" },
+        { sym: "$x$", means: "input column, k numbers" },
+        { sym: "$h$", means: "output column of the layer, d numbers" },
+      ],
       pitfalls: [
         { lead: "The base weights stay frozen.", text: "Only B and A are updated. Saying LoRA fine-tunes the whole model, or that it adds layers at inference, is wrong: the product can be merged into W0." },
       ],
@@ -38,6 +50,11 @@ export const subject = {
       ],
       formula: T`\#\text{LoRA}=d\,r+r\,k,\qquad \text{share}=\dfrac{d\,r+r\,k}{d\,k}`,
       inWords: "two thin matrices cost d times r plus r times k numbers, far fewer than the d times k of the matrix they update.",
+      symbols: [
+        { sym: "$d$", means: "rows of the frozen matrix" },
+        { sym: "$k$", means: "columns of the frozen matrix" },
+        { sym: "$r$", means: "rank: the inner width of the two thin matrices" },
+      ],
       pitfalls: [
         { lead: "LoRA trains d·r + r·k, not d·k.", text: "For 4096 × 4096 and r = 8 that is 65,536 of 16,777,216 numbers, 0.39%. Writing r² or d·k loses the marks." },
       ],
@@ -49,6 +66,15 @@ export const subject = {
         "LoRA is commonly inserted into the attention projections q_proj and v_proj.",
         "A 32-layer model with d = 4096, both projections adapted at r = 8, trains 32 × 2 × 65,536 = 4,194,304 numbers.",
         "Those matrices hold 1,073,741,824 numbers.",
+      ],
+      formula: T`\text{LoRA total}=L\,t\,(d\,r+r\,k)
+\text{adapted}=L\,t\,d\,k`,
+      inWords: "one adapted matrix costs d times r plus r times k numbers; multiply by the matrices per layer and the layers. The adapted matrices hold d times k each.",
+      symbols: [
+        { sym: "$L$", means: "number of layers" },
+        { sym: "$t$", means: "adapted matrices in each layer" },
+        { sym: "$d, k$", means: "rows and columns of each adapted matrix" },
+        { sym: "$r$", means: "rank of the adapters" },
       ],
       pitfalls: [
         { lead: "Count every adapted matrix.", text: "A model has many matrices, so state which ones you adapt and how many layers when you quote a total. The percentage for one matrix does not change with the number of layers." },
@@ -99,6 +125,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A frozen layer has $W_0$ = {{s.W0}}. LoRA adds $B$ = {{s.B}} and $A$ = {{s.A}}, with $\alpha$ = {{lora.alpha}} and $r$ = {{lora.r}}. For the input $x$ = {{s.x}}, find $W_0x$, $Ax$, $B(Ax)$, the scaled update and $h$. Then form $W'$ and show that $W'x$ equals $h$. Trap: scale by $\alpha / r$ before adding. Further parts follow.`,
     steps: [
       {
         label: "Set up the small example",
@@ -111,41 +138,67 @@ $\alpha$ = {{lora.alpha}}, $r$ = {{lora.r}}`,
       },
       {
         label: "Frozen lane",
-        calc: T`$W_0 x$ = {{s.base}}`,
+        formula: T`W_0x`,
+        inWords: "take each row of the frozen matrix against the input column: multiply entry by entry, then add.",
+        calc: T`{{s.rows.base.0}}
+{{s.rows.base.1}}
+{{s.rows.base.2}}
+$W_0 x$ = {{s.base}}`,
         why: "The pretrained matrix acts on the input exactly as it did before.",
       },
       {
         label: "Adapter lane, first factor",
-        calc: T`$A x$ = {{s.ax}}`,
+        formula: T`Ax`,
+        inWords: "take each row of A against the input column, entry by entry, then add.",
+        calc: T`{{s.rows.ax.0}}
+{{s.rows.ax.1}}
+$A x$ = {{s.ax}}`,
         why: "$A$ squeezes the input down to a column of $r$ numbers.",
       },
       {
         label: "Adapter lane, second factor",
-        calc: T`$B (A x)$ = {{s.bax}}`,
+        formula: T`B\,(Ax)`,
+        inWords: "take each row of B against the column from the last step.",
+        calc: T`{{s.rows.bax.0}}
+{{s.rows.bax.1}}
+{{s.rows.bax.2}}
+$B (A x)$ = {{s.bax}}`,
         why: "$B$ spreads those $r$ numbers back out to the output size.",
       },
       {
         label: "Scale the update",
+        formula: T`\dfrac{\alpha}{r}\,B(Ax)`,
+        inWords: "multiply every number of the adapter output by alpha over r.",
         calc: T`$\alpha / r$ = {{lora.alpha}} / {{lora.r}} = {{ex.scale}}
 update = {{ex.scale}} · {{s.bax}} = {{s.update}}`,
         why: "The scale sets how strongly the update counts.",
       },
       {
         label: "Add the two lanes",
+        formula: T`h=W_0x+\dfrac{\alpha}{r}\,B(Ax)`,
+        inWords: "add the frozen result and the scaled adapter result, number by number.",
         calc: T`$h$ = {{s.base}} + {{s.update}} = {{s.h}}`,
         why: "The output is the frozen result plus the update.",
       },
       {
         label: "Merge into one matrix",
-        calc: T`$\Delta W$ = {{ex.scale}} · $B A$ = {{s.delta}}
+        formula: T`\Delta W=\dfrac{\alpha}{r}\,BA,\qquad W'=W_0+\Delta W
+W'x=h,\qquad \operatorname{rank}(\Delta W)\le r`,
+        inWords: "multiply B by A, scale, add to the frozen matrix: the merged matrix gives the same h, and the update has rank at most r.",
+        calc: T`$B A$ = {{s.BA}}
+$\Delta W$ = $\alpha / r$ · $B A$ = {{ex.scale}} · {{s.BA}} = {{s.delta}}
 $W'$ = $W_0$ + $\Delta W$ = {{s.merged}}
 $W' x$ = {{s.hMerged}}
 rank of $\Delta W$ = {{ex.rank}}, in a {{ex.d}} by {{ex.k}} matrix`,
-        why: "The merged matrix gives the same output as the two lanes, so inference needs no extra step.",
+        why: "Inference then needs no extra step. Trap: add the scaled product, not $B A$ alone, or $W' x$ will not equal $h$.",
       },
       {
+        ask: T`Count the numbers LoRA trains in a {{single.d}} by {{single.k}} matrix at rank {{single.r}}, and their share of the matrix.`,
         label: "Count one matrix",
-        calc: T`$B$ holds {{single.d}}·{{single.r}} = {{c.single.dr}}
+        formula: T`d\,r+r\,k,\qquad \dfrac{d\,r+r\,k}{d\,k}`,
+        inWords: "B holds d times r numbers and A holds r times k; the share divides by the d times k of the matrix.",
+        calc: T`$d$ = {{single.d}}, $k$ = {{single.k}}, $r$ = {{single.r}}
+$B$ holds {{single.d}}·{{single.r}} = {{c.single.dr}}
 $A$ holds {{single.r}}·{{single.k}} = {{c.single.rk}}
 LoRA trains {{c.single.dr}} + {{c.single.rk}} = {{c.single.perMatrix}}
 $W_0$ holds {{single.d}}·{{single.k}} = {{c.single.frozen}}
@@ -153,8 +206,12 @@ share = {{c.single.perMatrix}} / {{c.single.frozen}} = {{f.single.pct}}%`,
         why: "Two thin factors cost far fewer numbers than the matrix they update.",
       },
       {
+        ask: T`Count the LoRA numbers when {{whole.targets}} matrices in each of {{whole.layers}} layers are adapted, and the numbers those matrices hold.`,
         label: "Count the whole model",
-        calc: T`{{whole.layers}} layers · {{whole.targets}} matrices · {{c.single.perMatrix}} = {{c.whole.total}}
+        formula: T`L\,t\,(d\,r+r\,k)`,
+        inWords: "one matrix's numbers, times the adapted matrices per layer, times the layers.",
+        calc: T`$L$ = {{whole.layers}}, $t$ = {{whole.targets}}
+{{whole.layers}} layers · {{whole.targets}} matrices · {{c.single.perMatrix}} = {{c.whole.total}}
 the adapted matrices hold {{c.whole.adapted}}`,
         why: "Quote the total for the matrices you adapt, together with the layer count.",
       },

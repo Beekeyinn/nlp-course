@@ -45,6 +45,10 @@ export function bind(subject) {
     normCat: norm(catRow),
     normDog: norm(dogRow),
     normMilk: norm(milkRow),
+    // Sum of squared entries of each row, printed under the length (the row length is its square root).
+    sqCat: dot(catRow, catRow),
+    sqDog: dot(dogRow, dogRow),
+    sqMilk: dot(milkRow, milkRow),
     catDog: cosine(catRow, dogRow),
     catMilk: cosine(catRow, milkRow),
     direct: M[vocab.indexOf("cat")][vocab.indexOf("dog")], // mistake option: cat next to dog

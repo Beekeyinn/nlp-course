@@ -36,8 +36,8 @@ export const subject = {
         "With 3 slots and 4 turns, if 3, 3, 2 and 1 slots are correct, slot accuracy = 9/12 = 0.75.",
         "Joint goal accuracy = 2/4 = 0.5.",
       ],
-      formula: T`\text{slot acc}=\dfrac{\text{right}}{\text{all slots}},\qquad \text{JGA}=\dfrac{\text{full turns}}{\text{turns}}`,
-      inWords: "slot accuracy counts each slot separately; joint goal accuracy counts a turn only when nothing is wrong.",
+      formula: T`\text{slot acc}=\dfrac{\text{right}}{\text{all slots}},\qquad \text{JGA}=\dfrac{\text{full turns}}{\text{turns}}\qquad r=\sum_t c_t\qquad A_{\mathrm{slot}}=\dfrac{r}{T\,S}\qquad A_{\mathrm{joint}}=\dfrac{J}{T}`,
+      inWords: "slot accuracy counts each slot separately; joint goal accuracy counts a turn only when nothing is wrong. The last three lines say the same with letters.",
       symbols: [
         { sym: "$\\text{slot acc}$", means: "slot accuracy: the share of slot values the system predicted correctly" },
         { sym: "$\\text{right}$", means: "slot values predicted correctly, counted over every turn" },
@@ -45,6 +45,14 @@ export const subject = {
         { sym: "$\\text{JGA}$", means: "joint goal accuracy: the share of turns in which every slot is right" },
         { sym: "$\\text{full turns}$", means: "turns where every slot is right" },
         { sym: "$\\text{turns}$", means: "all the turns that are scored" },
+        { sym: "$T$", means: "the number of turns that are scored" },
+        { sym: "$S$", means: "the number of slots in each turn" },
+        { sym: "$c_t$", means: "the number of slots right in turn t" },
+        { sym: "$\\sum_t$", means: "add the terms over every turn t" },
+        { sym: "$r$", means: "the right slots over all turns: the sum of the per-turn counts" },
+        { sym: "$J$", means: "the number of full turns: turns in which every slot is right" },
+        { sym: "$A_{\\mathrm{slot}}$", means: "slot accuracy: right slots over all slots, between zero and one" },
+        { sym: "$A_{\\mathrm{joint}}$", means: "joint goal accuracy: full turns over all turns, between zero and one" },
       ],
       figure: "A 4-by-3 grid of ticks and crosses for the turns and slots, the row ticks counted for joint goal and the cell ticks counted for slot accuracy.",
       pitfalls: [
@@ -104,6 +112,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A dialogue system tracks {{slots}} slots in each of {{turns}} turns. In turn order it gets {{m.rights}} slots right. Find slot accuracy, then joint goal accuracy, where a turn counts only if every slot in it is right. Give both as decimals and say which is larger.`,
     steps: [
       {
         label: "Write the slots right in each turn",
@@ -115,29 +124,37 @@ turn 4: {{correct.3}} of {{slots}} right`,
       },
       {
         label: "Count the right slots and all the slots",
+        formula: T`r=\sum_t c_t\qquad T\,S`,
+        inWords: "add the right slots of every turn; all slots is the number of turns times the slots in each turn.",
         calc: T`right = {{correct.0}} + {{correct.1}} + {{correct.2}} + {{correct.3}} = {{right}}
 all slots = {{turns}} turns × {{slots}} slots = {{cells}}`,
         why: "Slot accuracy treats every cell of the grid as its own small test.",
       },
       {
         label: "Divide for slot accuracy",
+        formula: T`A_{\mathrm{slot}}=\dfrac{r}{T\,S}`,
+        inWords: "right slots divided by all slots.",
         calc: T`slot accuracy = {{right}} / {{cells}} = {{n.slot}}`,
-        why: "The share of all slot values that are right.",
+        why: "Every slot counts once, so a turn with one wrong slot still earns credit for its other slots.",
       },
       {
         label: "Find the turns with every slot right",
+        formula: T`J=\#\{t:\ c_t=S\}`,
+        inWords: "count the turns in which the right slots equal the slots in a turn.",
         calc: T`turns with {{slots}} of {{slots}} right: {{m.fullTurns}}
 full turns = {{full}}`,
         why: "A turn with even one wrong slot does not count here.",
       },
       {
         label: "Divide for joint goal accuracy",
+        formula: T`A_{\mathrm{joint}}=\dfrac{J}{T}`,
+        inWords: "full turns divided by all turns.",
         calc: T`JGA = {{full}} / {{turns}} = {{n.joint}}`,
-        why: "The share of turns in which the whole goal was tracked correctly.",
+        why: "A turn is all or nothing here, so one wrong slot costs the whole turn.",
       },
       {
         label: "Compare the two",
-        calc: T`joint {{n.joint}} is not above slot {{n.slot}}`,
+        calc: T`slot {{n.slot}} is above joint {{n.joint}}, so slot accuracy is larger`,
         why: "A turn counted by joint goal accuracy has all its slots right, so those slots also count in slot accuracy.",
       },
     ],

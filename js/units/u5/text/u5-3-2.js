@@ -38,8 +38,21 @@ export const subject = {
         "The Bradley-Terry form turns a score gap into a preference probability.",
         "For answer a scoring 2.0 and answer b scoring 0.5 the gap is 1.5, so P(a preferred) = 0.8176.",
       ],
-      formula: T`P(a\succ b)=\sigma\big(r_a-r_b\big),\qquad \mathcal{L}=-\ln\sigma\big(r_{\text{chosen}}-r_{\text{rejected}}\big)`,
+      formula: T`P(a\succ b)=\sigma\big(r_a-r_b\big),\qquad \mathcal{L}=-\ln\sigma\big(r_{\text{chosen}}-r_{\text{rejected}}\big)
+\Delta=r_A-r_B,\qquad P(A\succ B)=\sigma(\Delta)=\dfrac{1}{1+e^{-\Delta}}`,
       inWords: "a bigger score gap makes the preferred answer more likely to win; the loss is small when the chosen answer already scores much higher.",
+      symbols: [
+        { sym: "$P(a\\succ b)$", means: "probability that answer a is preferred to answer b" },
+        { sym: "$a, b$", means: "the two answers a human compares" },
+        { sym: "$A, B$", means: "the same two answers in the worked pair, written with capitals" },
+        { sym: "$r_a, r_b$", means: "reward scores of answers a and b" },
+        { sym: "$r_A, r_B$", means: "reward scores of answers A and B" },
+        { sym: "$\\Delta$", means: "score gap between the two answers, $r_A - r_B$" },
+        { sym: "$\\sigma$", means: "sigmoid, $\\sigma(z) = 1/(1+e^{-z})$: turns any number into a probability" },
+        { sym: "$e$", means: "Euler's number, the base of natural logarithms" },
+        { sym: "$\\mathcal{L}$", means: "preference loss for one pair" },
+        { sym: "$r_{\\text{chosen} }, r_{\\text{rejected} }$", means: "scores of the answer the human picked and of the other" },
+      ],
       figure: "Two answer cards with scores 2.0 and 0.5; a sigmoid curve with the gap 1.5 marked and 0.8176 read off the vertical axis.",
     },
     {
@@ -51,6 +64,16 @@ export const subject = {
       ],
       formula: T`J(\pi)=\mathbb{E}\big[r(x,y)\big]-\beta\,\mathrm{KL}\big(\pi\,\Vert\,\pi_{\text{ref}}\big)`,
       inWords: "the model gains for high reward and loses for drifting away from the reference, with beta setting how heavily drift counts.",
+      symbols: [
+        { sym: "$J$", means: "the RLHF objective: what the tuning tries to raise" },
+        { sym: "$\\pi$", means: "the policy, the model being tuned" },
+        { sym: "$\\pi_{\\text{ref} }$", means: "the reference model, a frozen copy from before tuning" },
+        { sym: "$\\mathbb{E}$", means: "average over prompts and answers" },
+        { sym: "$r$", means: "reward score of an answer" },
+        { sym: "$x, y$", means: "the prompt and the answer the model writes" },
+        { sym: "$\\beta$", means: "how heavily drift from the reference counts" },
+        { sym: "$\\mathrm{KL}$", means: "measure of how far the policy has drifted from the reference" },
+      ],
       pitfalls: [
         { lead: "Keep the KL penalty in the answer.", text: "Without it the model can drift into text that scores high but reads badly. Name the penalty when you describe the third step." },
       ],
@@ -91,6 +114,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A reward model scores answer A at {{rewardA}} and answer B at {{rewardB}}, and the human picks A. Find the score gap, the probability that A is preferred, $P=\sigma(\text{gap})$, and the preference loss $-\ln P$, to four decimals. Trap: take the log of the probability, not of the gap. Further parts follow.`,
     steps: [
       {
         label: "Score both answers",
@@ -100,29 +124,43 @@ reward of answer B: {{rewardB}}`,
       },
       {
         label: "Take the gap",
+        formula: T`\Delta=r_A-r_B`,
+        inWords: "subtract the score of B from the score of A.",
         calc: T`gap = {{rewardA}} − {{rewardB}} = {{gap}}`,
         why: "Only the difference between the two scores enters the next step, not their size.",
       },
       {
         label: "Turn the gap into a probability",
+        formula: T`P(A\succ B)=\sigma(\Delta)=\dfrac{1}{1+e^{-\Delta}}`,
+        inWords: "one over one plus e to the minus gap: the larger the gap, the closer the probability is to one.",
         calc: T`P(A preferred) = σ({{gap}}) = 1 / (1 + $e^{-{{gap}}}$)
 = 1 / (1 + {{f.expNeg}}) = {{f.p}}`,
         why: "The sigmoid maps any gap to a number between zero and one: a gap of zero gives one half, and a bigger gap pushes the value towards one.",
       },
       {
         label: "Take the loss",
+        formula: T`\mathcal{L}=-\ln P(A\succ B)`,
+        inWords: "take the natural log of that probability and flip the sign; a probability near one gives a loss near zero.",
         calc: T`loss = −ln(P) = −ln({{f.p}}) = {{f.loss}}`,
         why: "The loss is the minus log of the probability given to the answer the human picked, so it is small when that probability is high.",
       },
       {
+        ask: T`Suppose the human had picked B instead, with the same two scores. Find the probability that B is preferred and the loss.`,
         label: "Swap the two answers",
+        formula: T`P(B\succ A)=\sigma(r_B-r_A)=\sigma(-\Delta)
+\mathcal{L}=-\ln\sigma(-\Delta)`,
+        inWords: "swapping the answers flips the sign of the gap, so the probability of the human's pick drops and the loss rises.",
         calc: T`if the human had picked B: gap = {{rewardB}} − {{rewardA}} = −{{gap}}
 P(B preferred) = σ(−{{gap}}) = {{f.pB}}
 loss = −ln σ(−{{gap}}) = {{f.lossSwap}}`,
-        why: "The same two scores now give a larger loss: the reward model is penalised when it ranks the human's pick lower. Take the log of the unrounded probability; rounding {{f.pB}} first would change the last digit of the loss.",
+        why: "The same two scores now give a larger loss: the reward model is penalised when it ranks the human's pick lower. Take the log of the unrounded probability; rounding {{f.pB}} first would change the last digit of the loss, to {{f.lossSwapHand}}.",
       },
       {
+        ask: T`A policy earns reward {{klReward}} with $\beta$ = {{beta}} and KL = {{kl}}. Find the penalty and the objective.`,
         label: "Charge for drift",
+        formula: T`\text{penalty}=\beta\,\mathrm{KL}
+J=r-\text{penalty}`,
+        inWords: "multiply the drift by beta, then subtract that penalty from the reward.",
         calc: T`penalty = β × KL = {{beta}} × {{kl}} = {{f.penalty}}
 objective = reward − penalty = {{klReward}} − {{f.penalty}} = {{f.objective}}`,
         why: "The policy is paid for the reward and charged for drifting from the reference model, so a larger β or a larger KL lowers the objective.",

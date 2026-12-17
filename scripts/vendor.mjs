@@ -14,7 +14,7 @@ if (!existsSync(src)) {
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-// katex.mjs = ESM entry used by js/ui/katex.js; min.js kept for non-module use.
+// katex.mjs = ESM entry; min.js kept for non-module use.
 for (const f of ["katex.mjs", "katex.min.js", "katex.min.css"]) {
   cpSync(join(src, f), join(out, f));
 }

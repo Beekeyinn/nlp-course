@@ -61,6 +61,8 @@ export function bind(subject) {
   const altOnlyQ = alt.dot / alt.nb; // forgot the length of p
   const altSquared = alt.dot / (alt.sumsqa * alt.sumsqb); // squared lengths in the denominator
 
+  // Angle a student gets by hand from the printed 4-dp cosine of cat and car: it can differ from the exact one in the last digit.
+  const handAngle = (c) => ((Math.acos(Number(fmt(c))) * 180) / Math.PI).toFixed(2);
   const zero = cosine(ZERO, cat);
   const lionGap = Math.abs(1 - cl);
 
@@ -96,6 +98,7 @@ export function bind(subject) {
   const s = {
     zeroCos: Number.isFinite(zero) ? fmt(zero) : "no value",
     lion2dp: cl.toFixed(2),
+    ccHand: handAngle(cc.cos),
   };
 
   // Right value plus three mistakes (squared lengths, forgot |p|, the dot product alone), ascending so the position gives nothing away. Right value is index 1.

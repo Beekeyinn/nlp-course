@@ -282,7 +282,7 @@ describe("See figure: RagFlow, index and query lanes, ten stages, one per step",
       expect(document.querySelector(".seeit-caption").textContent, `step ${i + 1}`).not.toMatch(BLANK_TEXT);
       if (i < 9) await user.click(within(fig).getByRole("button", { name: "Next" }));
     }
-    expect(document.querySelector(".seeit-caption").textContent).toBe("2 of 2 sentences reach the support threshold 0.6000, so the answer is kept.");
+    expect(document.querySelector(".seeit-caption").textContent).toBe("2 of 2 sentences reach the support threshold 0.6, so the answer is kept.");
   });
 
   it("caption 7 names the top three chunks and their scores, filled from the bound values", async () => {

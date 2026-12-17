@@ -303,7 +303,7 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(7); // one formula and its six symbols; the prose has no inline maths
+    expect(maths).toBe(30); // two Theory formulas with their 16 + 4 symbols, and the eight step formulas; the prose has no inline maths
   });
 
   it("no raw TeX leaks into prose: outside $...$ no backslash, caret or underscore is left", () => {
@@ -324,11 +324,12 @@ describe("content rules", () => {
     expect(JSON.stringify(bound)).not.toMatch(SLIDE_REF);
   });
 
-  it("one theory item has a formula; its only digit is the 3 of the byte count, and it has an In words line", () => {
+  it("two theory items have a formula; the first one's only digits are the 3 of the byte count (twice) and the 1 of s = w - 1, and each has an In words line", () => {
     const formulas = subject.theory.filter((t) => t.formula);
-    expect(formulas.map((t) => t.label)).toEqual(["Letters are several code points"]);
-    expect(formulas[0].inWords).toMatch(/\S/);
-    expect(formulas[0].formula.match(/\d/g)).toEqual(["3"]);
+    expect(formulas.map((t) => t.label)).toEqual(["Letters are several code points", "Suffixes and case markers"]);
+    for (const f of formulas) expect(f.inWords).toMatch(/\S/);
+    expect(formulas[0].formula.match(/\d/g)).toEqual(["3", "1", "3"]);
+    expect(formulas[1].formula.match(/\d/g)).toEqual(["1"]); // the plus one of the bare stem
   });
 
   it("every formula has symbols; each symbol's TeX appears in its formula, and every symbol has a meaning", () => {

@@ -17,6 +17,9 @@ const num = (n) => (Number.isInteger(n) ? String(n + 0) : n.toFixed(4));
 const list = (v) => `[${v.map(num).join(", ")}]`;
 const col = (M) => list(M.map((r) => r[0])); // k x 1 column -> plain list
 const mat = (M) => `[${M.map(list).join(", ")}]`;
+// One line per matrix row: "row 1: 1·1 + 0·2 + 2·1 = 3" (M row times the column v, result out).
+const rowLines = (M, v, out) => M.map((r, i) => `row ${i + 1}: ${r.map((w, j) => `${num(w)}·${num(v[j])}`).join(" + ")} = ${num(out[i])}`);
+const flat = (M) => M.map((r) => r[0]);
 
 // One adapted matrix: counts from loraSummary, share as a percent.
 const one = ({ d, k, r }) => {
@@ -100,6 +103,13 @@ export function bind(subject) {
     merged: mat(run.merged),
     hMerged: col(run.hMerged),
     twice: col(twice),
+    BA: mat(matmul(lo.B, lo.A)), // B times A before the scale
+    // Row-by-row products for the three matrix-vector steps.
+    rows: {
+      base: rowLines(lo.W0, flat(lo.x), flat(run.base)),
+      ax: rowLines(lo.A, flat(lo.x), flat(ax)),
+      bax: rowLines(lo.B, flat(ax), flat(bax)),
+    },
   };
 
   const plain = Object.fromEntries(Object.entries(raw).filter(([k]) => k !== "lora" && k !== "demo")); // matrices stay raw; f covers the scalars

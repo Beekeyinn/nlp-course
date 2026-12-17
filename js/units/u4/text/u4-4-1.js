@@ -128,6 +128,8 @@ export const subject = {
         { sym: "$W_1, W_2$", means: "learned weight matrices of the first and second layer" },
         { sym: "$b_1, b_2$", means: "learned bias vectors added after each matrix" },
         { sym: "$\\max(0,x)$", means: "keeps positive numbers and sets negatives to zero (ReLU)" },
+        { sym: "$h$", means: "hidden vector: the widened row after ReLU" },
+        { sym: "$d_{ff}$", means: "width of the hidden layer" },
       ],
       pitfalls: [
         {
@@ -201,14 +203,14 @@ Y'''=\mathrm{LN}(Y''+\mathrm{FFN}(Y''))`,
       label: "Label smoothing",
       points: [
         "A one-hot target says the right word has probability 1 and every other word 0.",
-        "Label smoothing gives the right word $1-\\epsilon$ and shares $\\epsilon$ among the other words, with $\\epsilon$ = {{epsLs}}.",
+        "Label smoothing gives the right word $1-\\epsilon_{\\mathrm{ls}}$ and shares $\\epsilon_{\\mathrm{ls}}$ among the other words, with $\\epsilon_{\\mathrm{ls}}$ = {{epsLs}}.",
         "The model is never pushed to full certainty. In the original paper perplexity got worse, but accuracy and BLEU improved.",
       ],
-      formula: T`q_i=1-\epsilon\ \text{(right word)},\qquad q_i=\dfrac{\epsilon}{V-1}\ \text{(each other word)}`,
+      formula: T`q_i=1-\epsilon_{\mathrm{ls}}\ \text{(right word)},\qquad q_i=\dfrac{\epsilon_{\mathrm{ls}}}{V-1}\ \text{(each other word)}`,
       inWords: "the right word keeps most of the probability and the rest is shared equally by the other words.",
       symbols: [
         { sym: "$q_i$", means: "target probability given to word i in the smoothed answer" },
-        { sym: "$\\epsilon$", means: "smoothing amount: probability taken from the right word" },
+        { sym: "$\\epsilon_{\\mathrm{ls}}$", means: "smoothing amount: probability taken from the right word (not the layer-norm constant)" },
         { sym: "$V$", means: "vocabulary size, the number of possible words" },
       ],
       figure: "A bar chart of the smoothed target for V = 4 beside the one-hot target.",
@@ -260,9 +262,12 @@ Y'''=\mathrm{LN}(Y''+\mathrm{FFN}(Y''))`,
   },
   workItOut: {
     kind: "calc",
+    question: T`A token has $x$ = {{m.ln.x}} and its sub-layer returns {{m.ln.sub}}. Add them, then layer-normalise the sum with $\gamma$ = 1 and $\beta$ = 0 to four decimals (ignore $\epsilon$). Next, for $x$ = {{m.ffn.x}}, $W_1$ = {{m.ffn.W1}}, $b_1$ = {{m.ffn.b1}}, $W_2$ = {{m.ffn.W2}} and $b_2$ = {{m.ffn.b2}}, find the feed-forward output. Further parts follow.`,
     steps: [
       {
         label: "Add & Norm: add the sub-layer output to the input",
+        formula: T`z=x+\mathrm{Sublayer}(x)`,
+        inWords: "add the sub-layer output to its input, number by number.",
         calc: T`$x$ = [{{f.lnX.0}}, {{f.lnX.1}}, {{f.lnX.2}}, {{f.lnX.3}}]
 sub-layer output = [{{f.lnSub.0}}, {{f.lnSub.1}}, {{f.lnSub.2}}, {{f.lnSub.3}}]
 $z = x + \mathrm{Sublayer}(x)$ = [{{f.lnSum.0}}, {{f.lnSum.1}}, {{f.lnSum.2}}, {{f.lnSum.3}}]`,
@@ -270,11 +275,15 @@ $z = x + \mathrm{Sublayer}(x)$ = [{{f.lnSum.0}}, {{f.lnSum.1}}, {{f.lnSum.2}}, {
       },
       {
         label: "Add & Norm: find the mean",
+        formula: T`\mu=\tfrac1d\sum_i z_i`,
+        inWords: "add the token's numbers and divide by how many there are.",
         calc: T`$\mu = \frac{1}{4}(z_1 + z_2 + z_3 + z_4)$ = ({{f.lnSum.0}} + {{f.lnSum.1}} + {{f.lnSum.2}} + {{f.lnSum.3}}) / 4 = {{lnMean}}`,
         why: "The mean is the middle level of this one token's own numbers.",
       },
       {
         label: "Add & Norm: find the variance",
+        formula: T`\sigma^{2}=\tfrac1d\sum_i(z_i-\mu)^{2}`,
+        inWords: "square each gap from the mean, then average the squares.",
         calc: T`gaps $z - \mu$ = [{{f.lnDev.0}}, {{f.lnDev.1}}, {{f.lnDev.2}}, {{f.lnDev.3}}]
 squared gaps = [{{f.lnDevSq.0}}, {{f.lnDevSq.1}}, {{f.lnDevSq.2}}, {{f.lnDevSq.3}}]
 $\sigma^{2}$ = ({{f.lnDevSq.0}} + {{f.lnDevSq.1}} + {{f.lnDevSq.2}} + {{f.lnDevSq.3}}) / 4 = {{lnVariance}}`,
@@ -282,12 +291,17 @@ $\sigma^{2}$ = ({{f.lnDevSq.0}} + {{f.lnDevSq.1}} + {{f.lnDevSq.2}} + {{f.lnDevS
       },
       {
         label: "Add & Norm: divide the gaps by the spread",
+        formula: T`\dfrac{z_i-\mu}{\sqrt{\sigma^{2}+\epsilon}}`,
+        inWords: "divide each gap by the spread; epsilon only keeps the division safe.",
         calc: T`$\sigma$ = square root of {{lnVariance}} = {{lnStd}}
-$(z - \mu) / \sigma$ = [{{f.lnDev.0}}, {{f.lnDev.1}}, {{f.lnDev.2}}, {{f.lnDev.3}}] / {{lnStd}} = [{{f.lnOut.0}}, {{f.lnOut.1}}, {{f.lnOut.2}}, {{f.lnOut.3}}]`,
+$(z - \mu) / \sigma$ = [{{f.lnDev.0}}, {{f.lnDev.1}}, {{f.lnDev.2}}, {{f.lnDev.3}}] / {{lnStd}} = [{{f.lnOut.0}}, {{f.lnOut.1}}, {{f.lnOut.2}}, {{f.lnOut.3}}]
+with $\gamma$ = 1 and $\beta$ = 0: 1 · [{{f.lnOut.0}}, {{f.lnOut.1}}, {{f.lnOut.2}}, {{f.lnOut.3}}] + 0 = [{{f.lnOut.0}}, {{f.lnOut.1}}, {{f.lnOut.2}}, {{f.lnOut.3}}]`,
         why: "A tiny $\\epsilon$ under the root keeps the division safe; here it does not show at four decimals.",
       },
       {
         label: "Feed-forward: widen",
+        formula: T`xW_1+b_1`,
+        inWords: "multiply the token by W1 and add b1.",
         calc: T`$x$ = [{{f.ffnX.0}}, {{f.ffnX.1}}]
 $xW_1$ = [{{f.ffnXW1.0}}, {{f.ffnXW1.1}}, {{f.ffnXW1.2}}]
 $xW_1 + b_1$ = [{{f.ffnPre.0}}, {{f.ffnPre.1}}, {{f.ffnPre.2}}]`,
@@ -295,49 +309,69 @@ $xW_1 + b_1$ = [{{f.ffnPre.0}}, {{f.ffnPre.1}}, {{f.ffnPre.2}}]`,
       },
       {
         label: "Feed-forward: keep the positives",
+        formula: T`h=\max(0,\,xW_1+b_1)`,
+        inWords: "set every negative number to 0 and keep the positive ones.",
         calc: T`$\max(0, xW_1 + b_1)$ = [{{f.ffnHidden.0}}, {{f.ffnHidden.1}}, {{f.ffnHidden.2}}]`,
         why: "ReLU turns every negative number into zero and lets the positive ones pass.",
       },
       {
         label: "Feed-forward: narrow",
+        formula: T`hW_2+b_2`,
+        inWords: "multiply the hidden row by W2 and add b2.",
         calc: T`$hW_2 + b_2$ = [{{f.ffnHW2.0}}, {{f.ffnHW2.1}}] + [{{f.ffnB2.0}}, {{f.ffnB2.1}}] = [{{f.ffnOut.0}}, {{f.ffnOut.1}}]`,
         why: "The second weights bring the row back to the width of the token.",
       },
       {
+        ask: T`Count the weights of one encoder layer, with $d_{\mathrm{model}}$ = {{dModel}} and $d_{ff}$ = {{dFf}}; weights only, no biases.`,
         label: "Sizes: count the weights of one encoder layer",
-        calc: T`attention: 4 · {{dModel}} · {{dModel}} = {{c.attnParams}}
+        formula: T`\text{attention}=4\,d_{\mathrm{model}}^{2},\qquad \text{feed-forward}=2\,d_{\mathrm{model}}\,d_{ff}`,
+        inWords: "four square matrices for attention, two rectangular ones for the feed-forward network.",
+        calc: T`$d_{\mathrm{model}}$ = {{dModel}}, $d_{ff}$ = {{dFf}} (weights only, no biases)
+attention: 4 · {{dModel}} · {{dModel}} = {{c.attnParams}}
 feed-forward: 2 · {{dModel}} · {{dFf}} = {{c.ffnParams}}
 one encoder layer: {{c.attnParams}} + {{c.ffnParams}} = {{c.encLayerParams}}`,
         why: "Attention has four square matrices; the feed-forward network has two rectangular ones.",
       },
       {
+        ask: T`Given token rows {{m.batch.r0}} and {{m.batch.r1}}, normalise token 1 by layer norm and feature 1 by batch norm; ignore $\epsilon$.`,
         label: "Layer norm and batch norm on one batch",
+        formula: T`\dfrac{z_i-\mu}{\sigma}`,
+        inWords: "layer norm takes the mean and spread over one token's numbers; batch norm takes them over one feature across the batch.",
         calc: T`rows (tokens) = [{{f.batch.0.0}}, {{f.batch.0.1}}, {{f.batch.0.2}}] and [{{f.batch.1.0}}, {{f.batch.1.1}}, {{f.batch.1.2}}]
-layer norm, token 1: mean {{lnbMean0}}, variance {{lnbVar0}} gives [{{f.lnRow0.0}}, {{f.lnRow0.1}}, {{f.lnRow0.2}}]
-batch norm, feature 1: numbers [{{f.batch.0.0}}, {{f.batch.1.0}}], mean {{bnMean0}}, variance {{bnVar0}} gives [{{f.bnCol0.0}}, {{f.bnCol0.1}}]`,
+layer norm, token 1: mean {{lnbMean0}}, variance {{f.lnbVar0}} gives [{{f.lnRow0.0}}, {{f.lnRow0.1}}, {{f.lnRow0.2}}]
+batch norm, feature 1: numbers [{{f.batch.0.0}}, {{f.batch.1.0}}], mean {{bnMean0}}, variance {{f.bnVar0}} gives [{{f.bnCol0.0}}, {{f.bnCol0.1}}]`,
         why: "The same numbers are grouped by row for layer norm and by column for batch norm, so they get different means.",
       },
       {
+        ask: T`With $d_{\mathrm{model}}$ = {{trDModel}} and warm-up = {{trWarm}} steps, find the learning rate at steps {{lrSteps.0}}, {{lrSteps.1}} and {{lrSteps.2}}.`,
         label: "Warm-up: the learning rate at three steps",
-        calc: T`$d_{\mathrm{model}}^{-1/2}$ = {{f.lrFactor}}, warm-up = {{trWarm}} steps
+        formula: T`\mathrm{lrate}=d_{\mathrm{model}}^{-1/2}\,\min\!\big(\mathrm{step}^{-1/2},\ \mathrm{step}\times\mathrm{warmup}^{-3/2}\big)`,
+        inWords: "take the smaller of the falling curve and the rising line, then scale by the width factor.",
+        calc: T`$d_{\mathrm{model}}$ = {{trDModel}}, so $d_{\mathrm{model}}^{-1/2}$ = {{f.lrFactor}}, warm-up = {{trWarm}} steps
 step {{lrSteps.0}}: min({{f.lrFall.0}}, {{f.lrRise.0}}) = {{f.lrMin.0}}, times {{f.lrFactor}} = {{f.lrAt.0}}
 step {{lrSteps.1}}: min({{f.lrFall.1}}, {{f.lrRise.1}}) = {{f.lrMin.1}}, times {{f.lrFactor}} = {{f.lrAt.1}}
 step {{lrSteps.2}}: min({{f.lrFall.2}}, {{f.lrRise.2}}) = {{f.lrMin.2}}, times {{f.lrFactor}} = {{f.lrAt.2}}`,
         why: "Each step takes the smaller of the falling curve and the rising line, so the rate climbs, peaks at the warm-up step, then decays.",
       },
       {
+        ask: T`With $V$ = {{lsVocab}} words and smoothing $\epsilon_{\mathrm{ls}}$ = {{epsLs}}, build the smoothed target for a right word.`,
         label: "Label smoothing: the smoothed target",
-        calc: T`$V$ = {{lsVocab}} words, $\epsilon$ = {{epsLs}}
+        formula: T`q_i=1-\epsilon_{\mathrm{ls}},\qquad q_i=\dfrac{\epsilon_{\mathrm{ls}}}{V-1}`,
+        inWords: "the right word keeps 1 minus epsilon; the other words share epsilon equally.",
+        calc: T`$V$ = {{lsVocab}} words, $\epsilon_{\mathrm{ls}}$ = {{epsLs}}
 right word: 1 − {{epsLs}} = {{f.lsTarget.0}}
 each other word: {{epsLs}} / ({{lsVocab}} − 1) = {{f.lsTarget.1}}
 target = [{{f.lsTarget.0}}, {{f.lsTarget.1}}, {{f.lsTarget.2}}, {{f.lsTarget.3}}]`,
         why: "The right word keeps most of the probability and the other words share the rest equally.",
       },
       {
+        ask: T`Scale the embedding {{m.emb}} for $d_{\mathrm{model}}$ = {{trDModel}}. Then find the numbers saved by weight tying, for $V$ = {{c.bigVocab}} and $d_{\mathrm{model}}$ = {{bigD}}.`,
         label: "Embedding scale and weight tying",
-        calc: T`$\sqrt{d_{\mathrm{model}}}$ = {{f.sqrtD}}
+        formula: T`\sqrt{d_{\mathrm{model}}}\times\text{embedding},\qquad \text{saved}=V\,d_{\mathrm{model}}`,
+        inWords: "multiply the embedding by the root of the width; one shared matrix saves a whole vocabulary-by-width matrix.",
+        calc: T`$d_{\mathrm{model}}$ = {{trDModel}}, so $\sqrt{d_{\mathrm{model}}}$ = {{f.sqrtD}}
 embedding [{{f.embed.0}}, {{f.embed.1}}, {{f.embed.2}}, {{f.embed.3}}] times {{f.sqrtD}} = [{{f.embedScaled.0}}, {{f.embedScaled.1}}, {{f.embedScaled.2}}, {{f.embedScaled.3}}]
-one shared matrix: {{c.bigVocab}} · {{bigD}} = {{c.tiedSaved}} numbers saved`,
+with $V$ = {{c.bigVocab}} and $d_{\mathrm{model}}$ = {{bigD}}: {{c.bigVocab}} · {{bigD}} = {{c.tiedSaved}} numbers saved`,
         why: "Every embedding number is multiplied by the square root of the width, and one matrix replaces two.",
       },
     ],

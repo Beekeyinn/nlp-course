@@ -30,6 +30,7 @@ export function bind(subject) {
   const w = weigh(D.slices);
   const caseShare = rare.cases / w.cases;
   const errShare = w.errors[1] / w.errTotal;
+  const errShareCommon = w.errors[0] / w.errTotal;
 
   // Grid: common keeps accuracy, takes cases rare leaves.
   const T = D.slider;
@@ -75,6 +76,7 @@ export function bind(subject) {
     overall: w.overall,
     caseShare,
     errShare,
+    errShareCommon,
     typo: D.typo,
     // One result per size, accuracy.
     slider: {

@@ -175,16 +175,10 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A model answers an assessment-review question in three sentences, S1 to S3, using two chunks, C1 and C2, listed in step 1. Score each sentence by the share of its content words found in its best chunk, with threshold {{s.tau}}. Give the fraction supported to four decimals and name the unsupported sentence. A second part scores a closed-book answer.`,
     steps: [
       {
-        label: "Ask without evidence",
-        calc: T`question: {{s.question}}
-closed-book answer: {{s.closed}}
-evidence: {{s.c1}}`,
-        why: "With no retrieved text the model answers from patterns it has seen. The answer reads well, but it says {{closedDays}} days where the evidence says {{days}} working days.",
-      },
-      {
-        label: "Split the grounded answer into sentences",
+        label: "List the chunks and split the answer into sentences",
         calc: T`C1: {{s.c1}}
 C2: {{s.c2}}
 S1: {{s.sent.0}}
@@ -197,7 +191,7 @@ S3: {{s.sent.2}}`,
         calc: T`S1 ({{ground.0.total}} words): {{s.tok.0}}
 S2 ({{ground.1.total}} words): {{s.tok.1}}
 S3 ({{ground.2.total}} words): {{s.tok.2}}`,
-        why: "Common function words are dropped, so the numbers and the nouns decide the score.",
+        why: "Function words such as a, the, of, to, you, have and may are dropped; every other word, and every number, is kept, so the numbers and the nouns decide the score.",
       },
       {
         label: "Find the best chunk for each sentence",
@@ -208,30 +202,42 @@ S3: best chunk {{s.chunk.2}}, {{ground.2.found}} of {{ground.2.total}} words fou
       },
       {
         label: "Score each sentence",
+        formula: T`\text{support}(s)=\dfrac{\text{words of }s\text{ in chunk}}{\text{words of }s}`,
+        inWords: "divide the content words of the sentence found in its best chunk by all the content words of the sentence.",
         calc: T`support(S1) = {{ground.0.found}} / {{ground.0.total}} = {{f.ground.0.support}}
 support(S2) = {{ground.1.found}} / {{ground.1.total}} = {{f.ground.1.support}}
 support(S3) = {{ground.2.found}} / {{ground.2.total}} = {{f.ground.2.support}}`,
-        why: "Support is words found divided by words in the sentence, so it always lies between 0 and 1.",
+        why: "Support is a share, so it lies between zero and one; a sentence with no content word in the chunk scores zero however fluent it reads.",
       },
       {
         label: "Apply the threshold",
+        formula: T`\text{support}(s)\ge\theta`,
+        inWords: "compare each support with the threshold: at or above it the sentence is supported, below it is not.",
         calc: T`$\theta$ = {{s.tau}}
 S1: {{f.ground.0.support}} against {{s.tau}}: {{s.verdict.0}}
 S2: {{f.ground.1.support}} against {{s.tau}}: {{s.verdict.1}}
 S3: {{f.ground.2.support}} against {{s.tau}}: {{s.verdict.2}}`,
-        why: "A sentence is supported when its support is at least $\\theta$. The threshold is a choice: a higher one is stricter.",
+        why: "The threshold is a design choice: raising it turns away paraphrases that share few words, and lowering it lets weak matches through.",
       },
       {
         label: "Take the fraction",
+        formula: T`\text{fraction}=\dfrac{\#\{s:\text{support}(s)\ge\theta\}}{\#\text{sentences}}`,
+        inWords: "count the sentences whose support reaches the threshold and divide by the number of sentences.",
         calc: T`supported = {{supportedCount}} of {{scoredCount}}
 fraction = {{supportedCount}} / {{scoredCount}} = {{f.fraction}}`,
         why: "S3 adds a fee that no evidence mentions, which is an extrinsic hallucination. Counting each sentence as one claim gives the same claim support rate, {{f.fraction}}.",
       },
       {
+        ask: T`Part 2: with no retrieval, the model answers the same question. Score its answer against the same chunks and threshold.`,
         label: "Check the closed-book answer the same way",
-        calc: T`support = {{closed.found}} / {{closed.total}} = {{f.closed.support}}
+        formula: T`\text{support}(s)=\dfrac{\text{words of }s\text{ in chunk}}{\text{words of }s}`,
+        inWords: "divide the words of the closed-book sentence found in its best chunk by all its content words.",
+        calc: T`question: {{s.question}}
+closed-book answer: {{s.closed}}
+evidence: {{s.c1}}
+support = {{closed.found}} / {{closed.total}} = {{f.closed.support}}
 {{f.closed.support}} against {{s.tau}}: {{s.closedVerdict}}`,
-        why: "It is caught here, but only because most of its words are missing from the evidence. A wrong sentence built from the evidence's own words could slip through, so word overlap is a screen, not proof.",
+        why: "The answer says {{closedDays}} days where the evidence says {{days}} working days. It is caught only because most of its words are missing from the evidence; a wrong sentence built from the evidence's own words could slip through, so word overlap is a screen, not proof.",
       },
     ],
   },

@@ -63,6 +63,7 @@ export function bind(subject) {
 
   const m = {
     fullTurns: list(fullTurns),
+    rights: list(correct),
     slotPairs: dialog.slots.map((s) => `${s.name} = ${s.value}`).join(", "),
   };
 

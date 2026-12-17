@@ -440,7 +440,7 @@ describe("forbidden wording and sources", () => {
 describe("typed-literal guard (R38)", () => {
   const TYPED_PROSE = [
     "In an illustrative distribution, create has probability 62% after Generative AI can.", // l35
-    "If the true word is create the loss is −ln 0.62 = 0.4780; if it is analyze (4%), −ln 0.04 = 3.2189.", // l36
+    "If the true word is create the loss is -ln 0.62 = 0.4780; if it is analyze (4%), -ln 0.04 = 3.2189.", // l36
     "A probability of 0.62 gives loss 0.4780; 0.04 gives 3.2189. Do not use the raw probability as the loss.", // l41
     "The formula on this page counts 123.5 million parameters for GPT-2 small. Its model card lists about 124 million.", // l61
     "GPT-3 (2020) has 175 billion.", // l62
@@ -481,10 +481,10 @@ describe("typed-literal guard (R38)", () => {
       "$-\\ln$ 0.2386 = 1.4330",
       "$-\\ln$ 0.6029 = 0.5060",
       "Sum = 3.8469, mean over 4 words = 0.9617",
-      "after the: top word cat, 0.1903",
-      "after cat: top word sat, 0.2386",
-      "after sat: top word on, 0.6029",
-      "after on: top word the, 0.4559",
+      "after the: cat 0.1903 (top), then dog 0.1157",
+      "after cat: sat 0.2386 (top), then . 0.1250",
+      "after sat: on 0.6029 (top), then the 0.0147",
+      "after on: the 0.4559 (top), then a 0.1618",
       "Text so far: the cat sat on the",
       "After Generative AI can, create has probability 0.6200: $-\\ln$ 0.6200 = 0.4780",
       "analyze has probability 0.0400: $-\\ln$ 0.0400 = 3.2189",

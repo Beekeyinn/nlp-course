@@ -380,7 +380,12 @@ describe("pinned wording: Intuition, Work it out 4-9, Check keyed options and wh
   });
 
   it("Work it out step 4 (second adapter factor) prints B (A x) = [5, 3, 13]", () => {
-    expect(f(steps[3].calc)).toBe("$B (A x)$ = [5, 3, 13]");
+    expect(f(steps[3].calc)).toBe("row 1: 1·5 + 0·3 = 5\nrow 2: 0·5 + 1·3 = 3\nrow 3: 2·5 + 1·3 = 13\n$B (A x)$ = [5, 3, 13]");
+  });
+
+  it("Work it out steps 2 and 3 print the row sums before W0 x and A x", () => {
+    expect(f(steps[1].calc)).toBe("row 1: 1·1 + 0·2 + 2·1 = 3\nrow 2: 0·1 + 1·2 + 1·1 = 3\nrow 3: 2·1 + 1·2 + 0·1 = 4\n$W_0 x$ = [3, 3, 4]");
+    expect(f(steps[2].calc)).toBe("row 1: 1·1 + 2·2 + 0·1 = 5\nrow 2: 0·1 + 1·2 + 1·1 = 3\n$A x$ = [5, 3]");
   });
 
   it("Work it out step 5 (scale) prints alpha over r = 4 / 2 = 2 and update = 2 · [5, 3, 13] = [10, 6, 26]", () => {
@@ -393,18 +398,18 @@ describe("pinned wording: Intuition, Work it out 4-9, Check keyed options and wh
 
   it("Work it out step 7 (merge) prints delta W, the merged matrix, W' x and the rank of delta W", () => {
     expect(f(steps[6].calc)).toBe(
-      "$\\Delta W$ = 2 · $B A$ = [[2, 4, 0], [0, 2, 2], [4, 10, 2]]\n$W'$ = $W_0$ + $\\Delta W$ = [[3, 4, 2], [0, 3, 3], [6, 11, 2]]\n$W' x$ = [13, 9, 30]\nrank of $\\Delta W$ = 2, in a 3 by 3 matrix",
+      "$B A$ = [[1, 2, 0], [0, 1, 1], [2, 5, 1]]\n$\\Delta W$ = $\\alpha / r$ · $B A$ = 2 · [[1, 2, 0], [0, 1, 1], [2, 5, 1]] = [[2, 4, 0], [0, 2, 2], [4, 10, 2]]\n$W'$ = $W_0$ + $\\Delta W$ = [[3, 4, 2], [0, 3, 3], [6, 11, 2]]\n$W' x$ = [13, 9, 30]\nrank of $\\Delta W$ = 2, in a 3 by 3 matrix",
     );
   });
 
   it("Work it out step 8 (count one matrix) prints the factor sizes, the total and the share 65,536 / 16,777,216 = 0.3906%", () => {
     expect(f(steps[7].calc)).toBe(
-      "$B$ holds 4096·8 = 32,768\n$A$ holds 8·4096 = 32,768\nLoRA trains 32,768 + 32,768 = 65,536\n$W_0$ holds 4096·4096 = 16,777,216\nshare = 65,536 / 16,777,216 = 0.3906%",
+      "$d$ = 4096, $k$ = 4096, $r$ = 8\n$B$ holds 4096·8 = 32,768\n$A$ holds 8·4096 = 32,768\nLoRA trains 32,768 + 32,768 = 65,536\n$W_0$ holds 4096·4096 = 16,777,216\nshare = 65,536 / 16,777,216 = 0.3906%",
     );
   });
 
   it("Work it out step 9 (count the whole model) prints 32 layers, 2 matrices, the total and the adapted count", () => {
-    expect(f(steps[8].calc)).toBe("32 layers · 2 matrices · 65,536 = 4,194,304\nthe adapted matrices hold 1,073,741,824");
+    expect(f(steps[8].calc)).toBe("$L$ = 32, $t$ = 2\n32 layers · 2 matrices · 65,536 = 4,194,304\nthe adapted matrices hold 1,073,741,824");
   });
 
   it("Check Q4 keyed option is the exact reworded line, and its stem keeps the repeated 4 (r = 4, 1024 by 1024)", () => {

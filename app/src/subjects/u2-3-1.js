@@ -1,5 +1,6 @@
 // 2.3.1 bind(subject): raw numbers top level, 4-dp strings in values.f. Numbers from js/core/tfidf.js, docs from subject.data.
 // values.s.* = display STRINGS (doc, word lists, typed forms): tests skip strings.
+import { roundTo } from "../../../js/core/attention.js";
 import { WORD } from "../../../js/core/text.js";
 import { countMatrix, documentFrequency, termFrequency, tokenize, vocabulary } from "../../../js/core/tfidf.js";
 import { fmtTree } from "./fmt-tree.js";
@@ -66,6 +67,8 @@ export function bind(subject) {
     tf: main.tf,
     countSum: sum(main.counts),
     tfSum: sum(main.tf),
+    // Sum of the four-decimal values a student prints: can fall short of tfSum in the last digit.
+    tfSumHand: sum(main.tf.map((x) => roundTo(x, 4))),
     mostCount: main.counts[mostAt],
     leastCount: main.counts[leastAt],
     tfMost: main.tf[mostAt],

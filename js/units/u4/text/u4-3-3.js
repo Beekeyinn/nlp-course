@@ -77,6 +77,14 @@ export const subject = {
         { sym: "$\\text{context}$", means: "the blended source vector handed to the decoder token" },
         { sym: "$\\attn{A}$", means: "attention weights over the source words" },
         { sym: "$\\v{V}$", means: "values, the content each token passes on" },
+        { sym: "$\\q{q}, \\k{k}_j$", means: "query vector of the decoder word and key vector of source word j" },
+        { sym: "$\\cdot$", means: "dot product: multiply entry by entry, then add" },
+        { sym: "$s_j, s_l$", means: "raw score of source word j or l: the query dotted with its key" },
+        { sym: "$d_k$", means: "width of each key and query vector" },
+        { sym: "$e$", means: "Euler's number, used to turn scores into positive numbers" },
+        { sym: "$\\attn{a}_j$", means: "attention weight on source word j" },
+        { sym: "$\\sum_j, \\sum_l$", means: "add up the terms over every source word j or l" },
+        { sym: "$\\v{v}_j$", means: "value vector of source word j" },
       ],
       figure: "Three source tokens with purple arcs of widths 0.05, 0.85, 0.10 from Q(chat); the green values flow into one context vector.",
     },
@@ -172,6 +180,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`The decoder word {{decoder.0}} has query $\q{q}$ = {{m.q0}}. The source words {{source.0}}, {{source.1}}, {{source.2}} have keys $\k{K}$ = {{m.K}} and values $\v{V}$ = {{m.V}}, and $d_k$ = {{dk}}. Find its scores, weights and context vector to four decimals; round the weights first, then multiply by $\v{V}$. Repeat for {{decoder.1}}, with query {{m.q1}}, and give the shape of the weight table.`,
     steps: [
       {
         label: "Pick the query and the source keys",
@@ -183,6 +192,8 @@ $\k{k}_3$ = [{{K.2.0}}, {{K.2.1}}] ({{source.2}})`,
       },
       {
         label: "Score the query against every key",
+        formula: T`s_j=\q{q}\cdot\k{k}_j`,
+        inWords: "multiply the query by one key entry by entry, then add. Do it for each source key.",
         calc: T`$\q{q}\cdot\k{k}_1$ = {{Q.0.0}}·{{K.0.0}} + {{Q.0.1}}·{{K.0.1}} = {{chatScores.0}}
 $\q{q}\cdot\k{k}_2$ = {{Q.0.0}}·{{K.1.0}} + {{Q.0.1}}·{{K.1.1}} = {{chatScores.1}}
 $\q{q}\cdot\k{k}_3$ = {{Q.0.0}}·{{K.2.0}} + {{Q.0.1}}·{{K.2.1}} = {{chatScores.2}}`,
@@ -190,6 +201,8 @@ $\q{q}\cdot\k{k}_3$ = {{Q.0.0}}·{{K.2.0}} + {{Q.0.1}}·{{K.2.1}} = {{chatScores
       },
       {
         label: "Scale the scores",
+        formula: T`\dfrac{s_j}{\sqrt{d_k}}`,
+        inWords: "divide every score by the square root of the key size.",
         calc: T`$d_k$ = {{dk}}, so $\sqrt{d_k}$ = {{f.sqrtDk}}
 {{chatScores.0}} / {{f.sqrtDk}} = {{f.chatScaled.0}}
 {{chatScores.1}} / {{f.sqrtDk}} = {{f.chatScaled.1}}
@@ -198,6 +211,8 @@ $\q{q}\cdot\k{k}_3$ = {{Q.0.0}}·{{K.2.0}} + {{Q.0.1}}·{{K.2.1}} = {{chatScores
       },
       {
         label: "Turn the scores into weights",
+        formula: T`\attn{a}_j=\dfrac{e^{s_j/\sqrt{d_k}}}{\sum_l e^{s_l/\sqrt{d_k}}}`,
+        inWords: "raise e to each scaled score, then divide by the total of those, so the weights add up to 1.",
         calc: T`$e^{{{f.chatScaled.0}}}$ = {{f.exps.0}}
 $e^{{{f.chatScaled.1}}}$ = {{f.exps.1}}
 $e^{{{f.chatScaled.2}}}$ = {{f.exps.2}}
@@ -209,6 +224,8 @@ $\attn{a}_3$ = {{f.exps.2}} / {{f.expSum}} = {{f.chatWeights.2}}`,
       },
       {
         label: "Blend the source values",
+        formula: T`\text{context}=\sum_j\attn{a}_j\,\v{v}_j`,
+        inWords: "multiply each source value by its weight and add the results.",
         calc: T`$\v{v}_1$ = [{{V.0.0}}, {{V.0.1}}] ({{source.0}})
 $\v{v}_2$ = [{{V.1.0}}, {{V.1.1}}] ({{source.1}})
 $\v{v}_3$ = [{{V.2.0}}, {{V.2.1}}] ({{source.2}})
@@ -217,14 +234,20 @@ context = {{f.chatWeights.0}}·[{{V.0.0}}, {{V.0.1}}] + {{f.chatWeights.1}}·[{{
       },
       {
         label: "Ask with the next target word",
+        formula: T`\attn{a}_j=\mathrm{softmax}_j\!\left(\dfrac{\q{q}\cdot\k{k}_j}{\sqrt{d_k}}\right)`,
+        inWords: "run the same scoring, scaling and softmax again with the new query over the same keys.",
         calc: T`$\q{q}$ = [{{Q.1.0}}, {{Q.1.1}}], the target word {{decoder.1}}
 scores = [{{dortScores.0}}, {{dortScores.1}}, {{dortScores.2}}]
+scaled scores = [{{f.dortScaled.0}}, {{f.dortScaled.1}}, {{f.dortScaled.2}}]
 weights = [{{f.dortWeights.0}}, {{f.dortWeights.1}}, {{f.dortWeights.2}}]
-context = [{{f.dortContext.0}}, {{f.dortContext.1}}]`,
-        why: "The keys and values stay the same; only the query changes, so the table gains a second row.",
+exact context = [{{f.dortContext.0}}, {{f.dortContext.1}}]
+by hand (weights rounded first): [{{f.dortContextHand.0}}, {{f.dortContextHand.1}}]`,
+        why: "The keys and values stay the same; only the query changes, so the table gains a second row. The hand value uses weights rounded to four decimals, so it can differ from the exact one in the last digit.",
       },
       {
         label: "Read the table",
+        formula: T`\sum_j\attn{a}_j=1`,
+        inWords: "the weights of one decoder word add up to 1; a column total can be any size.",
         calc: T`{{decoder.0}}: {{f.chatWeights.0}} + {{f.chatWeights.1}} + {{f.chatWeights.2}} = {{f.mapRowSums.0}}
 {{decoder.1}}: {{f.dortWeights.0}} + {{f.dortWeights.1}} + {{f.dortWeights.2}} = {{f.mapRowSums.1}}
 column {{source.0}} over both rows: {{f.mapColSums.0}}

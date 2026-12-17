@@ -21,9 +21,9 @@ export const subject = {
         "X has one row per token and $d_{\\mathrm{model}}$ columns; the projections have $d_k$ or $d_v$ columns.",
       ],
       formula: T`\q{Q}=XW_q,\qquad \k{K}=XW_k,\qquad \v{V}=XW_v,
-X\in\mathbb R^{n\times d_{\text{model}}},
-W_q,W_k\in\mathbb R^{d_{\text{model}}\times d_k},
-W_v\in\mathbb R^{d_{\text{model}}\times d_v}`,
+X\in\mathbb R^{n\times d_{\mathrm{model}}},
+W_q,W_k\in\mathbb R^{d_{\mathrm{model}}\times d_k},
+W_v\in\mathbb R^{d_{\mathrm{model}}\times d_v}`,
       inWords: "one token vector is multiplied by three different matrices, so the same token plays three roles: asker, label and content.",
       symbols: [
         { sym: "$X$", means: "the input: one row per token" },
@@ -31,6 +31,8 @@ W_v\in\mathbb R^{d_{\text{model}}\times d_v}`,
         { sym: "$\\k{K}$", means: "keys, how each token labels itself for matching" },
         { sym: "$\\v{V}$", means: "values, the content each token passes on" },
         { sym: "$W_q, W_k, W_v$", means: "learned matrices that turn X into Q, K and V" },
+        { sym: "$x_i, \\q{q}_i$", means: "row i of X and of Q: the vectors of token i" },
+        { sym: "$\\k{k}_j, \\v{v}_j$", means: "row j of K and of V: the vectors of token j" },
         { sym: "$n$", means: "number of tokens in the sentence" },
         { sym: "$d_{\\mathrm{model}}$", means: "width of each input token vector" },
         { sym: "$d_k$", means: "width of each query and key vector" },
@@ -77,6 +79,10 @@ W_v\in\mathbb R^{d_{\text{model}}\times d_v}`,
         { sym: "$\\q{Q}, \\k{K}$", means: "the queries and keys from the step above" },
         { sym: "$K^{\\top}$", means: "K with rows and columns swapped, so each query meets every key" },
         { sym: "$\\sqrt{d_k}$", means: "square root of the key width, used to shrink the scores" },
+        { sym: "$s_{ij}, s_{il}$", means: "score of query i against key j, or against key l" },
+        { sym: "$\\attn{a}_{ij}$", means: "weight that query i gives key j" },
+        { sym: "$e$", means: "Euler's number, used to turn scores into positive numbers" },
+        { sym: "$\\sum_{l}$", means: "add up over every key l" },
       ],
       pitfalls: [
         {
@@ -107,6 +113,8 @@ W_v\in\mathbb R^{d_{\text{model}}\times d_v}`,
         { sym: "$Z$", means: "the output: one new vector per token" },
         { sym: "$\\attn{A}$", means: "attention weights from the step above" },
         { sym: "$\\v{V}$", means: "the value rows that get blended" },
+        { sym: "$z_i$", means: "output vector of token i, row i of Z" },
+        { sym: "$\\sum_{j}$", means: "add up over every token j" },
       ],
       figure: "Row 2 of A (purple) fans out over the two value rows (green) and sums into row 2 of Z.",
     },
@@ -144,15 +152,20 @@ W_v\in\mathbb R^{d_{\text{model}}\times d_v}`,
   },
   workItOut: {
     kind: "calc",
+    question: T`Self-attention runs on two tokens with $X$ = {{m.X}}, $W_q$ = {{m.Wq}}, $W_k$ = {{m.Wk}} and $W_v$ = {{m.Wv}}, so $d_k$ = {{dk}}. Find $\q{Q}$, $\k{K}$ and $\v{V}$. Then find the scores, the weights and the output $Z$, working token 2 in full. Give four decimals, score with $\q{Q}\k{K}^\top$, and divide the scores by $\sqrt{d_k}$ before the softmax.`,
     steps: [
       {
         label: "Project token 2 into a query",
+        formula: T`\q{q}_i=x_iW_q`,
+        inWords: "multiply the token's row of X by the query matrix. Each entry is that row times one column of the matrix.",
         calc: T`$x_2$ = [{{X.1.0}}, {{X.1.1}}]
 $\q{q}_2 = x_2 W_q$ = [{{X.1.0}}·{{Wq.0.0}} + {{X.1.1}}·{{Wq.1.0}}, {{X.1.0}}·{{Wq.0.1}} + {{X.1.1}}·{{Wq.1.1}}] = [{{Q.1.0}}, {{Q.1.1}}]`,
         why: "Each entry of the query is a row of X times one column of the weight matrix.",
       },
       {
         label: "Do the same for every row and for K and V",
+        formula: T`\q{Q}=XW_q,\qquad \k{K}=XW_k,\qquad \v{V}=XW_v`,
+        inWords: "the same row-times-matrix step, once with each of the three matrices, gives one query, key and value row per token.",
         calc: T`$\q{Q}$ = $XW_q$ = {{m.Q}}
 $\k{K}$ = $XW_k$ = {{m.K}}
 $\v{V}$ = $XW_v$ = {{m.V}}`,
@@ -160,6 +173,8 @@ $\v{V}$ = $XW_v$ = {{m.V}}`,
       },
       {
         label: "Score every query against every key",
+        formula: T`s_{ij}=\q{q}_i\cdot\k{k}_j`,
+        inWords: "multiply query i by key j entry by entry, then add. Do it for every key.",
         calc: T`$\q{q}_2\cdot\k{k}_1$ = {{Q.1.0}}·{{K.0.0}} + {{Q.1.1}}·{{K.0.1}} = {{scores.1.0}}
 $\q{q}_2\cdot\k{k}_2$ = {{Q.1.0}}·{{K.1.0}} + {{Q.1.1}}·{{K.1.1}} = {{scores.1.1}}
 $\q{Q}\k{K}^\top$ = {{m.scores}}`,
@@ -167,6 +182,8 @@ $\q{Q}\k{K}^\top$ = {{m.scores}}`,
       },
       {
         label: "Scale the scores",
+        formula: T`\dfrac{s_{ij}}{\sqrt{d_k}}`,
+        inWords: "divide every score by the square root of the key size.",
         calc: T`$d_k$ = {{dk}}, so $\sqrt{d_k}$ = {{f.sqrtDk}}
 {{scores.1.0}} / {{f.sqrtDk}} = {{f.scaled.1.0}}   {{scores.1.1}} / {{f.sqrtDk}} = {{f.scaled.1.1}}
 all rows: {{m.scaled}}`,
@@ -174,6 +191,8 @@ all rows: {{m.scaled}}`,
       },
       {
         label: "Turn each row into weights",
+        formula: T`\attn{a}_{ij}=\dfrac{e^{s_{ij}/\sqrt{d_k}}}{\sum_{l}e^{s_{il}/\sqrt{d_k}}}`,
+        inWords: "raise e to each scaled score in the row, then divide by the row total, so the row of weights adds up to 1.",
         calc: T`$e^{{{f.scaled.1.0}}}$ = {{f.exps.1.0}}   $e^{{{f.scaled.1.1}}}$ = {{f.exps.1.1}}
 sum = {{f.expSums.1}}
 $\attn{a}_{2,1}$ = {{f.exps.1.0}} / {{f.expSums.1}} = {{f.weights.1.0}}
@@ -183,6 +202,8 @@ $\attn{A}$ = {{m.weights}}`,
       },
       {
         label: "Blend the values",
+        formula: T`z_i=\sum_{j}\attn{a}_{ij}\,\v{v}_j`,
+        inWords: "multiply each value row by the weight that token i gives it, then add the rows.",
         calc: T`$z_2$ = {{f.weights.1.0}}·[{{V.0.0}}, {{V.0.1}}] + {{f.weights.1.1}}·[{{V.1.0}}, {{V.1.1}}] = [{{f.output.1.0}}, {{f.output.1.1}}]
 $Z$ = {{m.output}}`,
         why: "Each output row is the weights of one token times the value rows, added up.",
@@ -320,7 +341,7 @@ $Z$ = {{m.output}}`,
       prompt: "Shapes in self-attention. (10 marks)",
       parts: [
         {
-          ask: "A sentence has n = 4 tokens, $d_{\\text{model}}$ = 512 and $d_k$ = $d_v$ = 64. Give the shapes of X, $W_q$, Q, K and V.",
+          ask: "A sentence has n = 4 tokens, $d_{\\mathrm{model}}$ = 512 and $d_k$ = $d_v$ = 64. Give the shapes of X, $W_q$, Q, K and V.",
           marks: 3,
           answer: "1 mark: X is 4 by 512. 1 mark: $W_q$, $W_k$ and $W_v$ are 512 by 64. 1 mark: Q, K and V are each 4 by 64.",
         },

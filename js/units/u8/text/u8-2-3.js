@@ -45,13 +45,19 @@ export const subject = {
         "Integrated gradients average the slope along a path from a baseline.",
       ],
       formula: T`\phi_i^{\text{grad}\times\text{input}}\\
-=x_i\,\dfrac{\partial f}{\partial x_i}`,
-      inWords: "multiply each input value by the slope of the output with respect to it.",
+=x_i\,\dfrac{\partial f}{\partial x_i}\\
+f(x)=\sum_i w_i\,x_i+b\\
+P=\dfrac{1}{1+e^{-f(x)}}`,
+      inWords: "multiply each input value by the slope of the output with respect to it; for a linear score that slope is the word's weight, and a sigmoid turns the score into a probability.",
       symbols: [
         { sym: T`$\phi_i^{\text{grad}\times\text{input}}$`, means: "the gradient times input score of word i" },
         { sym: T`$x_i$`, means: "the input value of word i: 1 when the word is present, 0 when it is absent" },
         { sym: T`$f$`, means: "the model's output score" },
         { sym: T`$\dfrac{\partial f}{\partial x_i}$`, means: "the slope of the output with respect to input i: how fast the output moves as that input changes" },
+        { sym: T`$w_i$`, means: "the weight of word i in a linear score: the slope of the score for that word" },
+        { sym: T`$b$`, means: "the bias of the linear score: what it gives before any word is counted" },
+        { sym: T`$P$`, means: "the probability of the positive class: the sigmoid of the score" },
+        { sym: T`$e$`, means: "Euler's number, the base of the natural exponential" },
       ],
       figure: "Three word chips with slope arrows; for the linear model the arrow lengths equal the weights, and the contributions add to the logit 0.7 - 0.2 = 0.5.",
     },
@@ -313,6 +319,7 @@ g=\arg\min_{g}\ \sum_z \pi_x(z)\,\big(f(z)-g(z)\big)^2`,
   },
   workItOut: {
     kind: "calc",
+    question: T`A model scores the review “{{words.0}} {{words.1}}” as positive with v = {{n.nb.baseline}} when neither word is present, {{n.nb.solo.0}} with only “{{words.0}}”, {{n.nb.solo.1}} with only “{{words.1}}” and {{n.nb.both}} with both. Find the shift, the occlusion scores and the two Shapley values, and say which method adds up to the shift. Further parts follow: gradient times input, and LIME weights.`,
     steps: [
       {
         label: "Score the four inputs",
@@ -325,58 +332,80 @@ both words: v = {{n.nb.both}}`,
       },
       {
         label: "Find the shift to share",
+        formula: T`\text{shift}=v(N)-v(\varnothing)`,
+        inWords: "the score with every word present minus the score with none: the change that attribution must share out.",
         calc: T`shift = {{n.nb.both}} - {{n.nb.baseline}} = {{n.nb.shift}}`,
-        why: "Attribution splits this change in the prediction between the words.",
+        why: "Whatever method is used, the credit handed to the words should account for this change.",
       },
       {
         label: "Occlusion: remove one word at a time",
+        formula: T`\phi_i^{\text{occl} }=f(x)-f(x\ \text{without}\ i)`,
+        inWords: "the score with both words, $f(x)=v(N)$, minus the score once word $i$ is taken out.",
         calc: T`{{words.0}}: {{n.nb.both}} - {{n.nb.solo.1}} = {{n.nb.occ.0}}
 {{words.1}}: {{n.nb.both}} - {{n.nb.solo.0}} = {{n.nb.occ.1}}`,
-        why: "Removing one word leaves the other alone. Each word is tested once, with the other word already present.",
+        why: "Taking out {{words.0}} leaves {{words.1}} alone, with score {{n.nb.solo.1}}. Each word is tested once, with the other word already present.",
       },
       {
         label: "Do the occlusion scores add up to the shift?",
+        formula: T`\sum_i\phi_i^{\text{occl} }\ \text{against}\ v(N)-v(\varnothing)`,
+        inWords: "add the occlusion scores of all the words and compare the total with the shift.",
         calc: T`{{t.nb.occAdd}} = {{n.nb.occSum}}
 shift = {{n.nb.shift}}`,
         why: "They overshoot. Occlusion tests each word alone, so it misses how the two words interact.",
       },
       {
         label: "Shapley: add the words in the first order",
+        formula: T`v(S\cup\{i\})-v(S)`,
+        inWords: "a word's gain is the score after it joins the words already present minus the score before; the first word joins none.",
         calc: T`{{words.0}} arrives: {{n.nb.orders.0.steps.0.after}} - {{n.nb.orders.0.steps.0.before}} = {{n.nb.orders.0.steps.0.gain}}
 {{words.1}} arrives: {{n.nb.orders.0.steps.1.after}} - {{n.nb.orders.0.steps.1.before}} = {{n.nb.orders.0.steps.1.gain}}`,
-        why: "A word's gain is the score after it arrives minus the score before. The first word starts from the score with neither word.",
+        why: "The first word starts from the score with neither word; the second starts from the score with the first alone.",
       },
       {
         label: "Shapley: add the words in the second order",
+        formula: T`v(S\cup\{i\})-v(S)`,
+        inWords: "the same gain again, now with the other word arriving first.",
         calc: T`{{words.1}} arrives: {{n.nb.orders.1.steps.0.after}} - {{n.nb.orders.1.steps.0.before}} = {{n.nb.orders.1.steps.0.gain}}
 {{words.0}} arrives: {{n.nb.orders.1.steps.1.after}} - {{n.nb.orders.1.steps.1.before}} = {{n.nb.orders.1.steps.1.gain}}`,
         why: "The same word can gain a different amount when it arrives first than when it arrives second.",
       },
       {
         label: "Average each word's gains over the orders",
+        formula: T`\phi_i=\dfrac{1}{2}\sum_{\text{orders} }\big[v(S\cup\{i\})-v(S)\big]`,
+        inWords: "add the gains of word i over the two orders and divide by the number of orders.",
         calc: T`{{words.0}}: ({{t.nb.gain.0}}) / {{nb.orderCount}} = {{n.nb.shap.0}}
 {{words.1}}: ({{t.nb.gain.1}}) / {{nb.orderCount}} = {{n.nb.shap.1}}`,
         why: "The average over every order is the Shapley value. A negative value means the word pushes against the prediction on average.",
       },
       {
         label: "Check that the Shapley values add up",
+        formula: T`\sum_i\phi_i=v(N)-v(\varnothing)`,
+        inWords: "the Shapley values of all the words add up to the shift.",
         calc: T`{{t.nb.phiAdd}} = {{n.nb.phiSum}}
 shift = {{n.nb.shift}}`,
-        why: "The Shapley values add up to the shift exactly. This is the efficiency property that occlusion lacks.",
+        why: "The sum matches the shift exactly. This is the efficiency property that occlusion lacks.",
       },
       {
+        ask: T`Part 2: {{t.lin.names}} have weights {{t.lin.ws}}, bias {{n.lin.bias}}, all present. Find the contributions, the score and P(positive).`,
         label: "Gradient times input on a linear score",
-        calc: T`contributions: {{lin.words.0}} {{n.lin.weights.0}}, {{lin.words.1}} {{n.lin.weights.1}}, {{lin.words.2}} {{n.lin.weights.2}}
-z = {{t.lin.sum}} = {{n.lin.z}}
-P(positive) = {{n.lin.p}}`,
-        why: "For a linear score the slope of the output with respect to a word is its weight, so the weight times the input is that word's contribution.",
+        formula: T`\phi_i^{\text{grad}\times\text{input} }=x_i\,w_i\qquad f(x)=\sum_i w_i\,x_i+b\qquad P=\dfrac{1}{1+e^{-f(x)} }`,
+        inWords: "a word's contribution is its weight times its input; the score adds the contributions and the bias, and a sigmoid turns it into a probability.",
+        calc: T`each word is present, so $x_i$ = 1
+contributions: {{lin.words.0}} {{n.lin.weights.0}}, {{lin.words.1}} {{n.lin.weights.1}}, {{lin.words.2}} {{n.lin.weights.2}}
+$f(x)$ = {{t.lin.sum}} = {{n.lin.z}}
+$e^{-f(x)}$ = {{f.lin.expNeg}}
+$P$ = 1 / (1 + {{f.lin.expNeg}}) = 1 / {{f.lin.denom}} = {{n.lin.p}}`,
+        why: "For a linear score the slope with respect to a word is its weight, so a word with weight 0 contributes nothing.",
       },
       {
+        ask: T`Part 3: with kernel width $\sigma$ = {{lime.sigma}}, find the LIME weight of samples at distances {{t.lime.d}} from the original text.`,
         label: "LIME: weight each sample by its distance",
-        calc: T`sigma = {{n.lime.sigma}}
-d = {{n.lime.distances.0}}: exp(-{{n.lime.sq.0}} / {{n.lime.sigma2}}) = {{n.lime.weights.0}}
-d = {{n.lime.distances.1}}: exp(-{{n.lime.sq.1}} / {{n.lime.sigma2}}) = {{n.lime.weights.1}}
-d = {{n.lime.distances.2}}: exp(-{{n.lime.sq.2}} / {{n.lime.sigma2}}) = {{n.lime.weights.2}}`,
+        formula: T`\pi_x(z)=\exp\!\Big(-\dfrac{d(x,z)^2}{\sigma^2}\Big)`,
+        inWords: "the weight falls with the squared distance from the original text, scaled by the squared kernel width.",
+        calc: T`$\sigma$ = {{n.lime.sigma}}, so $\sigma^2$ = {{n.lime.sigma2}}
+$d$ = {{n.lime.distances.0}}: exp(-{{n.lime.sq.0}} / {{n.lime.sigma2}}) = {{n.lime.weights.0}}
+$d$ = {{n.lime.distances.1}}: exp(-{{n.lime.sq.1}} / {{n.lime.sigma2}}) = {{n.lime.weights.1}}
+$d$ = {{n.lime.distances.2}}: exp(-{{n.lime.sq.2}} / {{n.lime.sigma2}}) = {{n.lime.weights.2}}`,
         why: "Samples close to the original text count far more than distant ones when the simple model is fitted.",
       },
     ],

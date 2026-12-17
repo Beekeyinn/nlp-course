@@ -142,6 +142,7 @@ export const subject = {
         { sym: "$n$", means: "number of tokens in the sequence" },
         { sym: "$n_q$", means: "number of query tokens, the decoder length" },
         { sym: "$n_k$", means: "number of key tokens, the source length" },
+        { sym: "$i$", means: "position of the query token; row i of a causal grid shows i pairs" },
       ],
       figure: "Three grids side by side with their visible-pair counts: 16, 10, and a 4 by 4 rectangle 16.",
     },
@@ -174,41 +175,57 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A model reads {{n}} tokens. An encoder-decoder layer has {{nSrc}} source and {{nTgt}} target tokens. Count the query-key pairs of a full grid, a causal grid and the cross grid, the blocked causal pairs, and the total pairs in one encoder layer plus one decoder layer with its cross-attention. Further parts follow.`,
     steps: [
       {
         label: "Count the full grid",
+        formula: T`n^{2}`,
+        inWords: "every one of the n query tokens pairs with every one of the n key tokens.",
         calc: T`$n$ = {{n}} tokens, and every token may read every token
 $n^{2}$ = {{n}}·{{n}} = {{fullPairs}}`,
         why: "A full grid has one cell for every query and key pair.",
       },
       {
         label: "Count the causal rows",
+        formula: T`\sum_{i=1}^{n} i`,
+        inWords: "row i of a causal grid shows i pairs; add the rows.",
         calc: T`Visible per row: {{causalRows.0}}, {{causalRows.1}}, {{causalRows.2}}, {{causalRows.3}}
 {{causalRows.0}} + {{causalRows.1}} + {{causalRows.2}} + {{causalRows.3}} = {{causalPairs}}`,
         why: "Each row keeps the token itself and the tokens before it.",
       },
       {
         label: "Check with the formula",
+        formula: T`\dfrac{n(n+1)}{2}`,
+        inWords: "the triangle formula gives the same sum without listing the rows.",
         calc: T`$\frac{n(n+1)}{2}$ = {{n}}·{{nPlus1}} / 2 = {{causalPairs}}`,
         why: "The triangle formula gives the same count without listing the rows.",
       },
       {
         label: "Count the blocked pairs",
+        formula: T`n^{2}-\dfrac{n(n+1)}{2}`,
+        inWords: "the blocked pairs are the full grid minus the causal grid.",
         calc: T`{{fullPairs}} − {{causalPairs}} = {{blockedPairs}}`,
         why: "The blocked cells are the full grid minus the visible ones.",
       },
       {
         label: "Count the cross grid",
+        formula: T`n_q\,n_k`,
+        inWords: "every decoder token reads every source token.",
         calc: T`$n_q\,n_k$ = {{nTgt}}·{{nSrc}} = {{crossPairs}}`,
         why: "Each target token reads every source token, so the grid is target by source.",
       },
       {
         label: "Add one layer of each",
+        formula: T`\text{layer pairs}=\text{encoder}+\text{decoder}+\text{cross}`,
+        inWords: "the three grids are separate, so their visible pairs add.",
         calc: T`encoder {{encPairs}} + decoder {{decPairs}} + cross {{crossPairs}} = {{allPairs}}`,
         why: "The three grids are separate, so their visible pairs simply add.",
       },
       {
+        ask: T`Find the masking recipe for {{mlmN}} tokens: {{mlmPct}}% chosen, split {{mlmSplit.0}}%, {{mlmSplit.1}}% and {{mlmSplit.2}}% into [MASK], random word and unchanged.`,
         label: "Masked language modelling: the recipe",
+        formula: T`\text{chosen}=\text{share}\times n,\qquad \text{part}=\text{percent}\times\text{chosen}`,
+        inWords: "choose a share of the tokens, then take each percentage of the chosen ones.",
         calc: T`{{mlmPct}}% of {{mlmN}} tokens: {{mlmShare}} · {{mlmN}} = {{mlmChosen}} chosen
 [MASK]: {{mlmSplit.0}}% of {{mlmChosen}} = {{mlmMask}}
 random word: {{mlmSplit.1}}% of {{mlmChosen}} = {{mlmRandom}}
@@ -216,17 +233,23 @@ unchanged: {{mlmSplit.2}}% of {{mlmChosen}} = {{mlmKeep}}`,
         why: "Only the chosen tokens are hidden or changed; the model is scored on all of them.",
       },
       {
+        ask: T`Find the encoder input and decoder target lengths for a {{spanTokens}}-token sentence with spans of {{spanLens.0}} and {{spanLens.1}} tokens, each replaced by one sentinel.`,
         label: "Span corruption: the sizes",
+        formula: T`\text{input}=n-\text{removed}+\text{sentinels},\qquad \text{target}=\text{removed}+\text{sentinels}+1`,
+        inWords: "each span shrinks to one sentinel in the input; the target holds the spans, their sentinels and a last sentinel.",
         calc: T`{{spanTokens}} tokens, spans of {{spanLens.0}} and {{spanLens.1}}: {{spanCut}} removed, {{spanCount}} sentinels
 encoder input: {{spanTokens}} − {{spanCut}} + {{spanCount}} = {{spanInputLen}} tokens
 decoder target: {{spanCut}} + {{spanCount}} + 1 = {{spanTargetLen}} tokens`,
         why: "Each span shrinks to one sentinel in the input, and the target holds each sentinel with its span plus a last sentinel.",
       },
       {
+        ask: T`Find the total loss and mean loss when the right next tokens have probabilities {{f.nextProbs.0}}, {{f.nextProbs.1}} and {{f.nextProbs.2}}.`,
         label: "Causal language modelling: the loss",
+        formula: T`\text{loss}=-\dfrac{1}{\text{count}}\sum_t\log p\big(x_t\mid x_{<t}\big)`,
+        inWords: "average the surprise of each right next token.",
         calc: T`probabilities of the right next tokens: {{f.nextProbs.0}}, {{f.nextProbs.1}}, {{f.nextProbs.2}}
 −ln p = {{f.nextNll.0}}, {{f.nextNll.1}}, {{f.nextNll.2}}
-sum = {{f.clmSum}}; mean = {{f.clmSum}} / {{clmCount}} = {{f.clmMean}}`,
+sum = {{f.clmSum}} (exact; the rounded terms add to {{f.clmRoundedSum}}); mean = {{f.clmSum}} / {{clmCount}} = {{f.clmMean}}`,
         why: "A likely token costs little and an unlikely token costs a lot; the mean is the loss per position.",
       },
     ],

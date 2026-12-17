@@ -14,6 +14,8 @@ export function bind(subject) {
   const stats = dependencyStats(cat.dependency, cat.tokens.length);
   const dogsStats = dependencyStats(dogs.dependency, dogs.tokens.length);
   const lexRules = cat.cfg.filter((r) => /->\s*[a-z]/.test(r)).length; // right side starts lower-case = a word
+  const arrow = (r) => r.replace("->", "→");
+  const phraseRuleList = cat.cfg.filter((r) => !/->\s*[a-z]/.test(r));
   const detArcs = cat.dependency.arcs.filter((a) => a.rel === "det");
 
   // Compute-question input: the 7-word ambiguity sentence, not the 5-word worked example.
@@ -48,6 +50,8 @@ export function bind(subject) {
       dets: detArcs.map((a) => cat.tokens[a.dep - 1]).join(" and "),
       tags: cat.pos.join(", "),
       phraseNodes: phraseNodes.map((d) => d.lhs).join(", "),
+      rules: phraseRuleList.map(arrow).join("; "), // the grammar the student is given
+      rulesApplied: phraseNodes.map((d) => arrow(d.rule)).join("; "), // one rule use per phrase node, in tree order
       dogs: dogs.sentence,
       dogsRoot: dogs.tokens[dogs.dependency.root - 1],
       dogsArcs: arcLines(dogs),

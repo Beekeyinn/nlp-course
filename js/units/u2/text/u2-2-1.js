@@ -125,6 +125,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A sentence reads: {{s.studying}}. Treat each word as a token, lowercased, with no start or end markers. Find how many n-grams it has for each width $n$ from one to four, and list its bigrams. Then add one start marker and one end marker and recount the bigrams. Further parts follow.`,
     steps: [
       {
         label: "Count the words",
@@ -135,11 +136,13 @@ $L$ = {{studyingLength}}`,
       },
       {
         label: "Move the window at each width",
+        formula: T`\#\text{n-grams}=L-n+1`,
+        inWords: "count the places the window can start: one fewer for each extra word of width.",
         calc: T`$n$ = 1: {{studyingLength}} − 1 + 1 = {{studyingCounts.0}}
 $n$ = 2: {{studyingLength}} − 2 + 1 = {{studyingCounts.1}}
 $n$ = 3: {{studyingLength}} − 3 + 1 = {{studyingCounts.2}}
 $n$ = 4: {{studyingLength}} − 4 + 1 = {{studyingCounts.3}}`,
-        why: "Each extra word of width removes one place where the window can start.",
+        why: "Count start positions, not words: the window can start on the first word too, so add one to $L-n$.",
       },
       {
         label: "List the bigrams",
@@ -149,23 +152,34 @@ that is {{studyingCounts.1}} bigrams`,
       },
       {
         label: "Add the markers",
-        calc: T`$L$ = {{studyingLength}} + 2 = {{markedLength}}
+        formula: T`\#\text{n-grams}
+=(L+2)-n+1`,
+        inWords: "each marker is one more token, so the length becomes $L+2$ before the same count applies.",
+        calc: T`$L+2$ = {{studyingLength}} + 2 = {{markedLength}}
 bigrams: {{markedLength}} − 2 + 1 = {{markedBigrams}}`,
-        why: "The two markers make the sentence two tokens longer, so it gains two bigram windows.",
+        why: "Name the convention in an exam answer: with markers there are more bigrams, because the start and the end each belong to a pair.",
       },
       {
+        ask: T`Part 2: write the chain-rule probability of the last word, then its bigram version.`,
         label: "Keep one word of history",
+        formula: T`P(w_i\mid w_1\dots w_{i-1})
+\approx P(w_i\mid w_{i-1})`,
+        inWords: "predict a word from only the one word just before it, not from every earlier word.",
         // \text{{{x}}}: outer braces TeX, inner pair placeholder.
         calc: T`full history: $P(\text{{{s.w3}}}\mid\text{{{s.w0}}}\ \text{{{s.w1}}}\ \text{{{s.w2}}})$
 bigram: $P(\text{{{s.w3}}}\mid\text{{{s.w2}}})$`,
-        why: "The Markov step keeps only the word just before, which is short enough to count.",
+        why: "The cut loses long-distance context, but a one-word history repeats often enough in a corpus to be counted.",
       },
       {
+        ask: T`Part 3: with $V$ = {{c.vocab}} words, count the possible bigrams and trigrams.`,
         label: "Count the possible n-grams",
+        formula: T`\#\text{possible }n\text{-grams}=V^{\,n}`,
+        inWords: "multiply V by itself n times: every extra slot multiplies the table by V.",
         calc: T`$V$ = {{c.vocab}}
-$V^2$ = {{c.possible2}}
-$V^3$ = {{c.possible3}}`,
-        why: "Each of the n slots can hold any of the V words, so every extra slot multiplies the table by V.",
+$V^2$ = {{c.vocab}} × {{c.vocab}} = {{c.possible2}}
+$V^3$ = {{c.vocab}} × {{c.vocab}} × {{c.vocab}}
+= {{c.possible3}}`,
+        why: "A corpus shows only a tiny fraction of these n-grams, so most cells of the table stay at zero.",
       },
     ],
   },

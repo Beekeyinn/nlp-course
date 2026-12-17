@@ -22,7 +22,7 @@ export const subject = {
         "Going back t − k steps multiplies t − k such factors, one per step between the loss and the early state.",
       ],
       formula: T`\grad{\dfrac{\partial h_t}{\partial h_k}}=\prod_{j=k+1}^{t}
-\mathrm{diag}\!\left(1-h_j^{2}\right)W_{hh}`,
+\mathrm{diag}\!\left(1-h_j^{2}\right)W_{hh},\qquad c_j=w_{hh}\left(1-h_j^{2}\right)`,
       inWords: "one factor per step: the tanh slope times the recurrent weight; the gradient across a gap is all those factors multiplied together.",
       symbols: [
         { sym: "$\\dfrac{\\partial h_t}{\\partial h_k}$", means: "how much the state at step t changes when the earlier state at step k changes" },
@@ -33,6 +33,8 @@ export const subject = {
         { sym: "$\\mathrm{diag}$", means: "diagonal matrix built from the listed values" },
         { sym: "$1-h_j^{2}$", means: "slope of tanh at the state of step j" },
         { sym: "$W_{hh}$", means: "recurrent weights, from the old hidden state to the new one" },
+        { sym: "$w_{hh}$", means: "the same recurrent weight when the state is a single number" },
+        { sym: "$c_j$", means: "factor of step j: the recurrent weight times the tanh slope at that step" },
       ],
       figure: "A chain of cells with a factor printed on each backward arrow; a running product under the chain shrinks as the arrows pass.",
       pitfalls: [
@@ -48,6 +50,12 @@ export const subject = {
         "If every factor is 0.6, five steps leave 0.0778 and ten steps leave 0.0060.",
         "The product falls below 0.01 after 10 steps.",
         "The weights of early steps then barely change, so the network cannot learn long-range links.",
+      ],
+      formula: T`r^{n}`,
+      inWords: "one factor r repeated at every step; after n steps the gradient is r multiplied by itself n times.",
+      symbols: [
+        { sym: "$r$", means: "a factor that stays the same at every step" },
+        { sym: "$n$", means: "number of steps the gradient travels back, the gap" },
       ],
       figure: "A line chart of 0.6 to the power k for k from 0 to 20 falls toward zero; the 0.01 line is crossed at step 10.",
       pitfalls: [
@@ -158,6 +166,12 @@ export const subject = {
         "With f = 0.99, fifty steps leave 0.6050.",
         "The RNN factor 0.6 leaves 0.0060 after ten.",
       ],
+      formula: T`f^{n}`,
+      inWords: "a forget gate f close to 1, repeated for n steps, loses far less than a weight times a slope.",
+      symbols: [
+        { sym: "$f$", means: "forget gate, a step factor an LSTM can hold close to 1" },
+        { sym: "$n$", means: "number of steps the gradient travels back, the gap" },
+      ],
       figure: "Three curves over 50 steps: the RNN at 0.6 collapsing, the gate at 0.9 decaying slowly, the gate at 0.99 staying high.",
       pitfalls: [
         {
@@ -187,6 +201,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`An RNN has $w_{hh}$ = {{whh}} and four hidden states $h_1$ to $h_4$: {{hs.0}}, {{hs.1}}, {{hs.2}} and {{hs.3}}. Find the tanh slope of each step, the factor of each step and the product of the four factors, to four decimals, and say how much of the gradient is gone. Trap: a step's factor is the weight times the slope, not the slope alone.`,
     steps: [
       {
         label: "Pick the weight and the hidden values",
@@ -196,6 +211,8 @@ $h_1$ = {{hs.0}}   $h_2$ = {{hs.1}}   $h_3$ = {{hs.2}}   $h_4$ = {{hs.3}}`,
       },
       {
         label: "Find the tanh slope at each step",
+        formula: T`1-h_j^{2}`,
+        inWords: "one minus the square of the hidden value at step j is the slope of tanh there.",
         calc: T`$1-h_1^2$ = 1 − ({{hs.0}})² = {{f.slopes.0}}
 $1-h_2^2$ = 1 − ({{hs.1}})² = {{f.slopes.1}}
 $1-h_3^2$ = 1 − ({{hs.2}})² = {{f.slopes.2}}
@@ -204,25 +221,35 @@ $1-h_4^2$ = 1 − ({{hs.3}})² = {{f.slopes.3}}`,
       },
       {
         label: "Multiply each slope by the weight",
-        calc: T`{{whh}} × {{f.slopes.0}} = {{f.factors.0}}
-{{whh}} × {{f.slopes.1}} = {{f.factors.1}}
-{{whh}} × {{f.slopes.2}} = {{f.factors.2}}
-{{whh}} × {{f.slopes.3}} = {{f.factors.3}}`,
-        why: "The factor of a step is the weight times the slope at that step.",
+        formula: T`c_j=w_{hh}\,(1-h_j^{2})`,
+        inWords: "the factor of a step is the recurrent weight times the tanh slope at that step.",
+        calc: T`$c_1$ = {{whh}} × {{f.slopes.0}} = {{f.factors.0}}
+$c_2$ = {{whh}} × {{f.slopes.1}} = {{f.factors.1}}
+$c_3$ = {{whh}} × {{f.slopes.2}} = {{f.factors.2}}
+$c_4$ = {{whh}} × {{f.slopes.3}} = {{f.factors.3}}`,
+        why: "Both pieces are at most one for a tanh and a small weight, so each step shrinks the gradient.",
       },
       {
         label: "Multiply the factors",
-        calc: T`{{f.factors.0}} × {{f.factors.1}} × {{f.factors.2}} × {{f.factors.3}} = {{f.product}}
+        formula: T`\dfrac{\partial h_t}{\partial h_k}=\prod_{j=k+1}^{t}c_j`,
+        inWords: "multiply the factors of every step between the early state k and the later state t.",
+        calc: T`$\partial h_4/\partial h_0$ = {{f.factors.0}} × {{f.factors.1}} × {{f.factors.2}} × {{f.factors.3}} = {{f.product}}
 about {{gonePercent}} percent of the gradient is gone after {{gap}} steps`,
-        why: "The gradient across the whole gap is the product of the factors of the steps in it.",
+        why: "{{gap}} factors below one compound: the product is smaller than any single factor, so the early steps learn almost nothing.",
       },
       {
-        label: "Repeat one factor until it passes the line",
-        calc: "${{r}}^{{{beforeBelow}}}$ = {{f.atBefore}}, still above {{threshold}}\n${{r}}^{{{firstBelow}}}$ = {{f.atFirst}}, below {{threshold}}\nso the first step below the line is step {{firstBelow}}",
-        why: "A repeated factor is a power, and the line marks where the gradient is almost gone.",
+        label: "Repeat one factor until it falls below the threshold",
+        ask: T`A new factor of {{r}} repeats at every step. Find the first step at which the gradient falls below {{threshold}}.`,
+        formula: T`r^{n}`,
+        inWords: "repeating one factor n times gives that factor to the power n; look for the first n under the threshold.",
+        calc: "${{r}}^{{{beforeBelow}}}$ = {{f.atBefore}}, still above {{threshold}}\n${{r}}^{{{firstBelow}}}$ = {{f.atFirst}}, below {{threshold}}\nso the first step below the threshold is step {{firstBelow}}",
+        why: "A repeated factor is a power, and the threshold marks where the gradient is almost gone.",
       },
       {
         label: "Compare with a forget gate",
+        ask: T`Compare a forget gate of {{f1}} with the RNN factor {{gateRnn}} over {{gateSteps}} steps.`,
+        formula: T`f^{n}\ \text{versus}\ r^{n}`,
+        inWords: "raise each to the power n and compare the two results.",
         calc: "${{f1}}^{{{gateSteps}}}$ = {{f.gateShort}} for a forget gate\n${{gateRnn}}^{{{gateSteps}}}$ = {{f.rnnShort}} for the RNN factor",
         why: "A factor close to one loses far less over the same number of steps.",
       },

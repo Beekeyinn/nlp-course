@@ -686,3 +686,46 @@ describe("compute labels", () => {
     for (const v of Object.values(labels)) expect(v).toMatch(/^[a-z0-9][a-z0-9 -]*$/);
   });
 });
+
+describe("Work it out question and step asks (R117, R119)", () => {
+  const steps = subject.workItOut.steps;
+  it("the question gives gamma and beta and ends with the parts that follow", () => {
+    const q = fill(subject.workItOut.question, values);
+    expect(q).toContain("$\\gamma$ = 1 and $\\beta$ = 0");
+    expect(q).toMatch(/Further parts follow\.$/);
+    expect(q).not.toMatch(/each states its givens/);
+  });
+  it("steps 8 to 12 carry an ask with their givens; steps 1 to 7 none", () => {
+    steps.slice(0, 7).forEach((st) => expect(st.ask).toBeUndefined());
+    const asks = steps.slice(7).map((st) => fill(st.ask, values));
+    expect(asks[0]).toContain("= 512");
+    expect(asks[0]).toContain("= 2048");
+    expect(asks[1]).toContain("[1, 2, 3] and [5, 4, 1]");
+    expect(asks[2]).toContain("= 4 and warm-up = 4 steps");
+    expect(asks[3]).toContain("= 4 words and smoothing");
+    expect(asks[4]).toContain("[0.5000, -0.2500, 0.1250, 0.2500]");
+    expect(asks[4]).toContain("= 32,000");
+  });
+  it("step 8 names d_model and d_ff and says weights only", () => {
+    expect(fill(steps[7].calc, values)).toMatch(/^\$d_\{\\mathrm\{model\}\}\$ = 512, \$d_\{ff\}\$ = 2048 \(weights only, no biases\)\n/);
+  });
+  it("step 9 prints the variances to four decimals, not raw floats", () => {
+    const calc = fill(steps[8].calc, values);
+    expect(calc).toContain("variance 0.6667 gives");
+    expect(calc).toContain("variance 4 gives");
+    expect(calc).not.toMatch(/\d\.\d{5,}/);
+  });
+  it("step 10 states d_model = 4 before d_model^(-1/2) = 0.5000", () => {
+    const first = fill(steps[9].calc, values).split("\n")[0];
+    expect(first).toBe("$d_{\\mathrm{model}}$ = 4, so $d_{\\mathrm{model}}^{-1/2}$ = 0.5000, warm-up = 4 steps");
+  });
+  it("step 11 uses the smoothing symbol, defined in Theory", () => {
+    expect(steps[10].formula).toContain("\\epsilon_{\\mathrm{ls}}");
+    expect(subject.theory.flatMap((t) => t.symbols ?? []).map((x) => x.sym)).toContain("$\\epsilon_{\\mathrm{ls}}$");
+  });
+  it("step 12 keeps d_model = 4 for the scale and d_model = 512 for the saving", () => {
+    const lines = fill(steps[11].calc, values).split("\n");
+    expect(lines[0]).toBe("$d_{\\mathrm{model}}$ = 4, so $\\sqrt{d_{\\mathrm{model}}}$ = 2");
+    expect(lines[2]).toBe("with $V$ = 32,000 and $d_{\\mathrm{model}}$ = 512: 32,000 · 512 = 16,384,000 numbers saved");
+  });
+});

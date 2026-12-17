@@ -11,7 +11,7 @@ import { subject } from "../../../js/units/u1/text/u1-4-1.js";
 import { validateLegacy, validateSubject } from "../../../tests/content/validate.js";
 import { RAW_TEX, refHits } from "../../../tests/lib/patterns.js";
 import { bind } from "./u1-4-1.js";
-import { texts, rawLeaves, strLeaves } from "../test/subjectContract.js";
+import { texts, rawLeaves, strLeaves, symbolCount } from "../test/subjectContract.js";
 
 const ROOT = process.cwd();
 const src = (rel) => readFileSync(join(ROOT, rel), "utf8");
@@ -178,10 +178,10 @@ describe("content rules", () => {
   it("workItOut calc strings fill to the exact printed numbers (every placeholder is present)", () => {
     const calcs = subject.workItOut.steps.map((st) => fill(st.calc, values));
     expect(calcs).toEqual([
-      "Every student read a book\n3 students are in the class",
+      "Every student read a book\n3 students are in the class\nKind of ambiguity: scope",
       "all 3 students read the same book\nbooks needed: 1",
       "every student read a different book\nbooks needed: 3",
-      "3 - 1 = 2 more books in reading 2",
+      "3 − 1 = 2 more books in reading 2",
     ]);
   });
 
@@ -199,22 +199,27 @@ describe("content rules", () => {
     for (const t of all) {
       const out = fill(t.s, values);
       expect(out, t.path).not.toMatch(/\{\{|undefined|NaN|\bnull\b/);
-      expect(out.replace(/\$[^$]*\$/g, " "), t.path).not.toMatch(/\}\}/);
+      if (t.key !== "formula") expect(out.replace(/\$[^$]*\$/g, " "), t.path).not.toMatch(/\}\}/); // a formula may close two groups with }}
     }
   });
 
-  it("every $...$ segment renders through KaTeX with throwOnError (or none present)", () => {
-    const render = (tex) => katex.renderToString(tex, katexOptions({ throwOnError: true, displayMode: false }));
+  it("every $...$ segment and every formula renders through KaTeX with throwOnError", () => {
+    const render = (tex, displayMode = false) => katex.renderToString(tex, katexOptions({ throwOnError: true, displayMode }));
     let maths = 0;
     for (const t of texts(subject)) {
       const vals = /^s\.check\.4\./.test(t.path) ? { ...values, input: compute.input } : values;
+      if (t.key === "formula") {
+        expect(() => render(fill(t.s, vals), true), t.path).not.toThrow();
+        maths += 1;
+        continue;
+      }
       for (const p of splitMath(fill(t.s, vals))) {
         if (!p.math) continue;
         maths += 1;
         expect(() => render(p.text), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(0); // the subject uses no TeX: plain prose only
+    expect(maths).toBe(4 + symbolCount(subject)); // 4 formula blocks (1 theory, 3 in Work it out steps) and the Theory symbols; the prose uses no TeX
   });
 
   it("no exam or trainer in this subject (walk only)", () => {
@@ -233,8 +238,8 @@ describe("typed-literal guard (R38)", () => {
     // s.id is metadata; "Reading N" names the reading, not a count.
     const found = prose
       .filter((t) => t.path !== "s.id")
-      .map((t) => ({ path: t.path, s: bare(t.s).replace(/[Rr]eading \d/g, " ") }))
-      .flatMap((t) => (t.s.match(/\d+(?:\.\d+)?/g) ?? []).map((d) => `${t.path}:${d}`));
+      .map((t) => ({ path: t.path, key: t.key, s: bare(t.s).replace(/[Rr]eading \d/g, " ") }))
+      .flatMap((t) => (t.s.match(/\d+(?:\.\d+)?/g) ?? []).filter((d) => (t.key !== "formula" && t.key !== "inWords") || d.length > 1).map((d) => `${t.path}:${d}`)); // a formula and its In words line may hold a single digit
     expect(found).toEqual([]);
   });
 
@@ -261,8 +266,11 @@ describe("forbidden wording and raw TeX (R40 and class-material rule)", () => {
   });
 
   it("no raw TeX in any visible string", () => {
-    const bad = texts(subject).filter((t) => RAW_TEX.test(t.s)).map((t) => t.path);
-    expect(bad).toEqual([]);
+    // Maths is stripped first: a Theory symbol is $...$ by design and a formula is TeX by design.
+    const visible = texts(subject)
+      .filter((t) => t.key !== "formula")
+      .map((t) => ({ path: t.path, s: fill(t.s, /^s\.check\.4\./.test(t.path) ? { ...values, input: compute.input } : values).replace(/\$[^$]*\$/g, " ") }));
+    expect(visible.filter((x) => RAW_TEX.test(x.s)).map((x) => x.path)).toEqual([]);
   });
 });
 

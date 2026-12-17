@@ -1,5 +1,5 @@
 // 2.4.3 binding: bind(subject) -> raw values, values.f 4-dp strings, values.c count strings, compute data.
-// Reads subject.data; numbers from js/core/embeddings.js. Own helpers only: js/units/u2/figures/* is DOM-bound, never imported.
+// Reads subject.data; numbers from js/core/embeddings.js. Own helpers only.
 import { scaleVec, sgnsCost, sgnsGrad, sgnsUpdate, sigmoid, softplus, unigramProbs } from "../../../js/core/embeddings.js";
 import { fmt } from "../../../js/ui/format.js";
 import { fmtTree } from "./fmt-tree.js";
@@ -39,6 +39,9 @@ export function bind(subject) {
     probs: r.probs,
     terms: [softplus(-r.scores[0]), softplus(r.scores[1])], // -ln p+ and -ln(1 - p-)
     loss: r.loss,
+    // Sum of the two loss terms as printed at four decimals: can differ from the exact loss in the last digit.
+    lnPrinted0: -Math.log(Number(fmt(r.probs[0]))), // -ln of the printed probability: a hand reader's first term
+    termsSum: Number(fmt(softplus(-r.scores[0]))) + Number(fmt(softplus(r.scores[1]))),
     g,
     gradParts: [scaleVec(uPos, g[0]), scaleVec(uNeg, g[1])],
     gE: r.gE,
@@ -79,5 +82,8 @@ export function bind(subject) {
   // Scores print at 4 dp even when whole (1 -> 1.0000), like the probabilities beside them.
   const f = { ...fmtTree(raw), scores: raw.scores.map((x) => fmt(x)) };
 
-  return { values: { ...raw, f, c }, compute: { input: { ...ALT }, labels: { e1: "centre vector entry 1", e2: "centre vector entry 2", u1: "word vector entry 1", u2: "word vector entry 2" }, options } };
+  // Display string: first centre entry from the printed gradient entry, at five decimals (a tie at four).
+  const s = { eTie: fmt(e[0] - lr * Number(fmt(r.gE[0])), 5) };
+
+  return { values: { ...raw, f, c, s }, compute: { input: { ...ALT }, labels: { e1: "centre vector entry 1", e2: "centre vector entry 2", u1: "word vector entry 1", u2: "word vector entry 2" }, options } };
 }

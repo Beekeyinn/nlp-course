@@ -95,6 +95,13 @@ export const subject = {
         "The backward chain gives $\\partial L/\\partial h_3$ = −1.0694, δ₃ = −0.7227 and $\\partial L/\\partial h_2$ = −0.3613.",
         "It continues with δ₂ = −0.1808, $\\partial L/\\partial h_1$ = −0.0904 and δ₁ = −0.0380.",
       ],
+      formula: T`L=\tfrac{1}{2}(h_3-y)^2`,
+      inWords: "half the squared gap between the last state and its target.",
+      symbols: [
+        { sym: "$L$", means: "loss, how wrong the model is" },
+        { sym: "$h_3$", means: "last hidden state, the prediction" },
+        { sym: "$y$", means: "target the last state h₃ should match" },
+      ],
       figure: "The three cells run backwards with the gradient numbers printed on each arrow, shrinking in size from −1.0694 to −0.0380.",
     },
     {
@@ -226,6 +233,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A scalar RNN has $w_{hh}$ = {{p.whh}}, $w_{xh}$ = {{p.wxh}}, $b$ = {{p.b}} and $h_0$ = {{h0}}. It reads the inputs {{xs.0}}, {{xs.1}} and {{xs.2}}. The target for the last state is $y$ = {{y}}, the loss is $\tfrac{1}{2}(h_3-y)^2$ and the learning rate is $\eta$ = {{eta}}. Compute the three states, the loss, $\partial L/\partial w_{hh}$ and the updated $w_{hh}$ to four decimals, keeping full precision between steps. Trap: the weight gradient adds one term per step.`,
     steps: [
       {
         label: "Set up the unrolled RNN",
@@ -236,6 +244,8 @@ target $y$ = {{y}}, loss $L=\tfrac{1}{2}(h_3-y)^2$`,
       },
       {
         label: "Run the forward pass",
+        formula: T`h_t=\tanh\left(w_{hh}\,h_{t-1}+w_{xh}\,x_t+b\right)`,
+        inWords: "weigh the old state and the input, add the bias, then apply tanh; run it from step 1 to step 3.",
         calc: T`$h_1$ = tanh({{p.whh}}·{{h0}} + {{p.wxh}}·({{xs.0}}) + {{p.b}}) = {{f.h.0}}
 $h_2$ = tanh({{p.whh}}·{{f.h.0}} + {{p.wxh}}·({{xs.1}}) + {{p.b}}) = {{f.h.1}}
 $h_3$ = tanh({{p.whh}}·{{f.h.1}} + {{p.wxh}}·({{xs.2}}) + {{p.b}}) = {{f.h.2}}`,
@@ -243,18 +253,24 @@ $h_3$ = tanh({{p.whh}}·{{f.h.1}} + {{p.wxh}}·({{xs.2}}) + {{p.b}}) = {{f.h.2}}
       },
       {
         label: "Measure the loss",
+        formula: T`L=\tfrac{1}{2}(h_3-y)^2,\qquad \dfrac{\partial L}{\partial h_3}=h_3-y`,
+        inWords: "half the squared gap between the last state and the target; its gradient is the gap itself.",
         calc: T`$L$ = ½({{f.h.2}} − {{y}})² = {{f.loss}}
 $\partial L/\partial h_3$ = {{f.h.2}} − {{y}} = {{f.dh.3}}`,
         why: "The gradient at the last state is the gap between that state and the target.",
       },
       {
         label: "Pass back through the tanh",
+        formula: T`\delta_t=\dfrac{\partial L}{\partial h_t}\,(1-h_t^{2})`,
+        inWords: "multiply the gradient at a state by the tanh slope at that state to get the error at its pre-activation.",
         calc: T`$1-h_3^{2}$ = 1 − ({{f.h.2}})² = {{f.slopes.2}}
 $\delta_3$ = {{f.dh.3}} × {{f.slopes.2}} = {{f.delta.2}}`,
         why: "The slope 1 − h² scales the gradient on its way through each tanh.",
       },
       {
         label: "Pass back through time",
+        formula: T`\dfrac{\partial L}{\partial h_{t-1}}=w_{hh}\,\delta_t,\qquad \delta_{t-1}=\dfrac{\partial L}{\partial h_{t-1}}\,(1-h_{t-1}^{2})`,
+        inWords: "send the error back through the recurrent weight to the earlier state, then through that state's tanh slope.",
         calc: T`$\partial L/\partial h_2$ = {{p.whh}} × ({{f.delta.2}}) = {{f.dh.2}}
 $\delta_2$ = {{f.dh.2}} × {{f.slopes.1}} = {{f.delta.1}}
 $\partial L/\partial h_1$ = {{p.whh}} × ({{f.delta.1}}) = {{f.dh.1}}
@@ -263,6 +279,8 @@ $\delta_1$ = {{f.dh.1}} × {{f.slopes.0}} = {{f.delta.0}}`,
       },
       {
         label: "Add one term per step",
+        formula: T`\dfrac{\partial L}{\partial w_{hh}}=\sum_t\delta_t\,h_{t-1}`,
+        inWords: "each step contributes its error times the old state the weight multiplied; add the contributions over all steps.",
         calc: T`$\delta_1 h_0$ = {{f.delta.0}} × {{h0}} = {{f.terms.0}}
 $\delta_2 h_1$ = {{f.delta.1}} × {{f.h.0}} = {{f.terms.1}}
 $\delta_3 h_2$ = {{f.delta.2}} × {{f.h.1}} = {{f.terms.2}}
@@ -271,18 +289,25 @@ sum = {{f.gW}}`,
       },
       {
         label: "Update the weight",
+        formula: T`w_{hh}\leftarrow w_{hh}-\eta\,\dfrac{\partial L}{\partial w_{hh}}`,
+        inWords: "step against the gradient, by the learning rate times the gradient.",
         calc: T`$w_{hh}$ = {{p.whh}} − {{eta}} × ({{f.gW}}) = {{f.next}}
 loss with the new $w_{hh}$ = {{f.lossAfter}}, down from {{f.loss}}`,
         why: "A negative gradient raises the weight, and here that lowers the loss.",
       },
       {
         label: "Gradients of the input weight and the bias",
+        ask: T`For the same network, find the gradients of $w_{xh}$ and $b$. Then update both with the same learning rate and find the new loss.`,
+        formula: T`\dfrac{\partial L}{\partial w_{xh}}=\sum_t\delta_t\,x_t,\qquad \dfrac{\partial L}{\partial b}=\sum_t\delta_t`,
+        inWords: "the input weight multiplied each input, so its terms are error times input; the bias multiplied one, so its terms are the errors.",
         calc: T`$\partial L/\partial w_{xh}$ = {{f.delta.0}}·({{xs.0}}) + {{f.delta.1}}·({{xs.1}}) + {{f.delta.2}}·({{xs.2}}) = {{f.gWxh}}
 $\partial L/\partial b$ = {{f.delta.0}} + {{f.delta.1}} + {{f.delta.2}} = {{f.gb}}`,
-        why: "The input weight multiplied each input and the bias multiplied one, so each collects delta times that factor at every step.",
+        why: "Each term pairs an error with the factor the parameter multiplied, so the two gradients differ whenever the inputs are not all one.",
       },
       {
         label: "Update all three parameters",
+        formula: T`w_{xh}\leftarrow w_{xh}-\eta\,\dfrac{\partial L}{\partial w_{xh}},\qquad b\leftarrow b-\eta\,\dfrac{\partial L}{\partial b}`,
+        inWords: "the same step against the gradient for the input weight and the bias; the recurrent weight is moved as before.",
         calc: T`$w_{xh}$ = {{p.wxh}} − {{eta}} × ({{f.gWxh}}) = {{f.all.wxh}}
 $b$ = {{p.b}} − {{eta}} × ({{f.gb}}) = {{f.all.b}}
 with $w_{hh}$ = {{f.all.whh}} too, the loss is {{f.all.lossAfter}}, down from {{f.loss}}`,
@@ -290,6 +315,9 @@ with $w_{hh}$ = {{f.all.whh}} too, the loss is {{f.all.lossAfter}}, down from {{
       },
       {
         label: "Put a loss on every step",
+        ask: T`Now put a target on every step: {{seq.ys.0}}, {{seq.ys.1}} and {{seq.ys.2}}. Add every half squared gap for the total loss, then find the new $w_{hh}$ gradient.`,
+        formula: T`L=\sum_t\tfrac{1}{2}(h_t-y_t)^2`,
+        inWords: "add up the half squared gap of every step, each against its own target.",
         calc: T`targets: {{seq.ys.0}}, {{seq.ys.1}}, {{seq.ys.2}}
 $L_1$ = ½({{f.h.0}} − {{seq.ys.0}})² = {{f.seq.losses.0}}
 $L_2$ = ½({{f.h.1}} − {{seq.ys.1}})² = {{f.seq.losses.1}}
@@ -299,11 +327,13 @@ $L$ = {{f.seq.loss}}`,
       },
       {
         label: "Collect the error at every state",
+        formula: T`\dfrac{\partial L}{\partial h_t}=(h_t-y_t)+w_{hh}\,\delta_{t+1}`,
+        inWords: "each state hears its own gap to the target plus the error sent back from the step after it.",
         calc: T`$\partial L/\partial h_3$ = {{f.seq.own.2}}, so $\delta_3$ = {{f.seq.da.2}}
 $\partial L/\partial h_2$ = {{f.seq.own.1}} + {{p.whh}}·({{f.seq.da.2}}) = {{f.seq.dh.1}}, so $\delta_2$ = {{f.seq.da.1}}
 $\partial L/\partial h_1$ = {{f.seq.own.0}} + {{p.whh}}·({{f.seq.da.1}}) = {{f.seq.dh.0}}, so $\delta_1$ = {{f.seq.da.0}}
 $\partial L/\partial w_{hh}$ = {{f.seq.gWhh}}, against {{f.gW}} with a loss on the last step only`,
-        why: "Each state hears its own error and the error sent back from the step after it, so earlier states get a stronger signal than before.",
+        why: "Each state hears its own error and the error sent back from the step after it, so earlier states get a stronger signal than before. A hand sum of the printed numbers can differ from these exact values in the last digit.",
       },
     ],
   },

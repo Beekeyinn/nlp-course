@@ -207,9 +207,9 @@ describe("content rules", () => {
     });
   });
 
-  it("seeIt has eight captions and workItOut has eight steps", () => {
+  it("seeIt has eight captions and workItOut has seven steps", () => {
     expect(subject.seeIt.steps).toHaveLength(8);
-    expect(subject.workItOut.steps).toHaveLength(8);
+    expect(subject.workItOut.steps).toHaveLength(7);
   });
 
   it("every string field fills against the bound values, with no leftover braces", () => {

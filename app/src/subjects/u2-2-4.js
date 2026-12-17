@@ -61,6 +61,7 @@ export function bind(subject) {
     unseenCounts: [model.bigram.get(`${loveFactor.prev} ${loveFactor.next}`) ?? 0, model.context.get(loveFactor.prev)],
     // love AI, add-one smoothing
     smoothFactors: loveK1.factors.map((f) => f.p),
+    smoothCounts: loveK1.factors.map((f) => [model.bigram.get(`${f.prev} ${f.next}`) ?? 0, model.context.get(f.prev)]), // pair count, history count
     smoothProb: loveK1.prob,
     smoothPp: loveK1.perplexity,
     // three probabilities of the chain-to-root exam problem
@@ -88,7 +89,17 @@ export function bind(subject) {
     threeProductPp: [product(probs), perplexity(probs)],
   };
 
+  // Hand values the steps state beside the exact ones: printed factors multiplied, 2^H at the printed bits, root of the 4-dp product.
+  const r4 = (x) => Math.round(x * 1e4) / 1e4;
+  const handProd = r4(like.factors.map((f) => r4(f.p)).reduce((a, b) => a * b, 1) + 1e-9);
+
   const s = {
+    corpus: [...D.corpus.sentences],
+    handProd: handProd.toFixed(4),
+    bitsFromNats: (r4(like.crossEntropyNats) / Math.LN2).toFixed(4),
+    pairLove: [BOS, ...loveShown, EOS].slice(1).map((w, i) => `P(${w} | ${[BOS, ...loveShown, EOS][i]})`),
+    twoToHand: (2 ** r4(like.crossEntropyBits)).toFixed(4),
+    smoothPpHand: (r4(loveK1.prob) ** (-1 / loveK1.N)).toFixed(4),
     sentence: textOf("like-nlp"),
     tokens: shown.join(" "),
     predicted: `${shown.slice(1, -1).join(", ")} and ${EOS}`,

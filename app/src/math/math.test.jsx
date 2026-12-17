@@ -6,7 +6,7 @@ import { computeAccessibleName } from "dom-accessibility-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { speakTex, stackFormula } from "../../../js/shared/mathtext-core.js";
 import { Formula } from "./Formula.jsx";
-import { MathText, renderTex } from "./MathText.jsx";
+import { glueRanges, MathText, renderTex } from "./MathText.jsx";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cssText = readFileSync(resolve(here, "math.css"), "utf8");
@@ -547,5 +547,20 @@ describe("maths in accessible names (computeAccessibleName)", () => {
     const katexNodes = container.querySelectorAll(".katex");
     expect(katexNodes.length).toBeGreaterThanOrEqual(3);
     for (const k of katexNodes) expect(k.closest("[aria-hidden='true']")).not.toBeNull();
+  });
+});
+
+describe("glueRanges", () => {
+  const cut = (t) => glueRanges(t).map(([a, b]) => t.slice(a, b));
+  it("G1. outermost balanced group is one range; '= ' takes its lhs word and spaces", () => {
+    expect(cut("m = [[1, 1], [1, 2]] end")).toEqual(["m = [[1, 1], [1, 2]]"]);
+    expect(cut("v = 0.3302 ok")).toEqual(["v = 0.3302"]);
+    expect(cut(" = 0.3302")).toEqual([" = 0.3302"]); // maths lhs: MathText moves it inside
+    expect(cut("= 1")).toEqual(["= 1"]);
+  });
+  it("G2. no brackets and no '=' gives no ranges; ranges never overlap", () => {
+    expect(cut("plain words only")).toEqual([]);
+    const r = glueRanges("a = [1, 2] = 3 [4] = [5, [6]]");
+    for (let i = 1; i < r.length; i++) expect(r[i][0]).toBeGreaterThanOrEqual(r[i - 1][1]);
   });
 });

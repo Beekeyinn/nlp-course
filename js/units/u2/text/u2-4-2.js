@@ -83,6 +83,13 @@ export const subject = {
         "CBOW makes one example per target, 6.",
         "So skip-gram trains on more examples and is slower, but learns rare words better.",
       ],
+      formula: T`\text{skip-gram pairs}=\sum_i n_i\qquad\text{CBOW examples}=L`,
+      inWords: "add up the context words of every target; CBOW makes one example per target, so as many as there are words.",
+      symbols: [
+        { sym: "$n_i$", means: "number of context words in the window of target i" },
+        { sym: "$i$", means: "the position of a target in the sentence" },
+        { sym: "$L$", means: "number of words in the sentence" },
+      ],
       figure: "A bar for each window size showing 10 and 18 pairs for skip-gram and a flat bar of 6 for CBOW, labelled one example per target word.",
     },
     {
@@ -91,6 +98,17 @@ export const subject = {
         "Word2Vec keeps two tables, E for centre words and U for context words (v and v' in other texts), each M words by N numbers.",
         "A word's index picks its row of E; the dot product with a row of U scores a candidate, and the score becomes a probability.",
         "After training, the rows of E are the word vectors.",
+      ],
+      formula: T`\text{entries of one table}=M\times N\qquad\text{entries of both}=2\,M\,N\qquad s=e\cdot u^{+}\qquad p=\sigma(s)=\dfrac{1}{1+\exp(-s)}`,
+      inWords: "a table holds M rows of N numbers; a dot product scores a pair and the sigmoid turns the score into a probability.",
+      symbols: [
+        { sym: "$M$", means: "number of words in the vocabulary, the rows of each table" },
+        { sym: "$N$", means: "numbers stored per word, the columns of each table" },
+        { sym: "$e$", means: "the row of E for the centre word" },
+        { sym: "$u^{+}$", means: "the row of U for a true context word" },
+        { sym: "$s$", means: "score of the pair: the dot product of e and u" },
+        { sym: "$p$", means: "probability that the pair is a real neighbour pair" },
+        { sym: "$\\sigma$", means: "the sigmoid, which maps any score to a value between 0 and 1" },
       ],
       pitfalls: [
         {
@@ -118,9 +136,12 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A sentence reads “{{s.sentence}}”, and the window is $C$ = {{C}} words on each side. For the target {{s.target}}, find the window length, its context words and its skip-gram pairs, keeping a repeated word twice. Further parts follow.`,
     steps: [
       {
         label: "Set up the sentence and the window",
+        formula: T`\text{window length}=2C+1`,
+        inWords: "take C words on each side of the target, then add the target itself.",
         calc: T`Sentence: {{s.sentence}} ({{cbow}} words)
 Window: $C$ = {{C}} words on each side
 Window length: $2C+1$ = 2·{{C}} + 1 = {{windowLen}}`,
@@ -140,23 +161,32 @@ Context: {{s.satContext}}, so {{satCount}} words`,
         why: "Each context word makes one pair with the target, and the repeated word makes two.",
       },
       {
+        ask: T`Part 2: with $C$ = {{C}}, count the skip-gram pairs of every target in the sentence and the CBOW examples.`,
         label: "Count the pairs for every target",
-        calc: T`Pairs per target: {{perTarget2.0}} + {{perTarget2.1}} + {{perTarget2.2}} + {{perTarget2.3}} + {{perTarget2.4}} + {{perTarget2.5}} = {{pairs2}}
+        formula: T`\text{skip-gram pairs}=\sum_i n_i\qquad\text{CBOW examples}=L`,
+        inWords: "add the context words of all the targets; CBOW has one example per target.",
+        calc: T`Context words per target, in order: {{perTarget2.0}} + {{perTarget2.1}} + {{perTarget2.2}} + {{perTarget2.3}} + {{perTarget2.4}} + {{perTarget2.5}} = {{pairs2}} pairs
 CBOW: one example per target = {{cbow}}`,
         why: "The two ends of the sentence have fewer neighbours, so they make fewer pairs.",
       },
       {
+        ask: T`Part 3: a vocabulary of {{c.M}} words of {{N}} numbers each. Count the entries of one table and of both, E and U.`,
         label: "Count the table entries",
+        formula: T`\text{one table}=M\times N\qquad\text{both tables}=2\,M\,N`,
+        inWords: "one table has M rows of N numbers; there are two tables of the same shape.",
         calc: T`One table: {{c.M}} × {{N}} = {{c.one}} entries
 Both tables: 2 × {{c.one}} = {{c.both}} entries`,
         why: "E and U have the same shape, so the two tables hold twice as many entries as one.",
       },
       {
+        ask: T`Part 4: a centre row $e$ = [{{e.0}}, {{e.1}}] and a context row $u^+$ = [{{uPos.0}}, {{uPos.1}}]. Find the score and the probability to four decimals.`,
         label: "Score one pair with the two tables",
+        formula: T`s=e\cdot u^{+}\qquad p=\sigma(s)=\dfrac{1}{1+\exp(-s)}`,
+        inWords: "multiply the two rows entry by entry and add the products; the sigmoid of that score is the probability.",
         calc: T`$e$ = [{{e.0}}, {{e.1}}], true context $u^+$ = [{{uPos.0}}, {{uPos.1}}]
 score $e\cdot u^+$ = {{e.0}}·{{uPos.0}} + {{e.1}}·{{uPos.1}} = {{scores.0}}
-probability σ({{scores.0}}) = {{f.probs.0}}`,
-        why: "A high score for a real neighbour pair means the probability sits above one half.",
+probability σ({{scores.0}}) = 1 / (1 + exp(−{{scores.0}})) = 1 / (1 + {{s.expNeg}}) = {{f.probs.0}}`,
+        why: "A high score for a real neighbour pair means the probability sits above one half. exp(-{{scores.0}}) is kept to five decimals; four decimals ({{s.expNeg4}}) would give {{s.sigmaFromExp4}}.",
       },
     ],
   },

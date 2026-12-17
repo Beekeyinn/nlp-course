@@ -450,3 +450,18 @@ describe("registry wiring", () => {
     await expectRegistryWired("u8-2-3");
   });
 });
+
+describe("Work it out wording fixes", () => {
+  const { values } = bound;
+  const filled = (x) => fill(x, values);
+  it("the occlusion step says f(x) is v(N) and names the score once word i is taken out", () => {
+    const st = subject.workItOut.steps[2];
+    expect(st.inWords).toContain("$f(x)=v(N)$");
+    expect(st.inWords).toContain("the score once word $i$ is taken out");
+  });
+
+  it("the gradient Theory formula puts the probability on its own line", () => {
+    const t = subject.theory.find((x) => x.label === "Gradients: how sensitive is the output");
+    expect(t.formula.split("\n").at(-1)).toBe("P=\\dfrac{1}{1+e^{-f(x)}}");
+  });
+});

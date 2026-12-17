@@ -30,9 +30,9 @@ export const subject = {
       formula: T`X_{ij}=\sum_{\text{occurrences}}\dfrac{1}{d},\quad d=\text{distance between }i\text{ and }j`,
       inWords: "every time word j appears near word i, add the reciprocal of how far apart they are.",
       symbols: [
-        { sym: "$X_{ij}$", means: "co-occurrence weight: how strongly word j appears near word i" },
+        { sym: "$X_{ij}$", means: "co-occurrence entry: how strongly word j appears near word i" },
         { sym: "$\\sum_{\\text{occurrences}}$", means: "add up the term over every place j appears near i" },
-        { sym: "$d$", means: "number of positions between the two words" },
+        { sym: "$d$", means: "distance in positions between the two words (adjacent words have d = 1)" },
       ],
       pitfalls: [
         {
@@ -63,19 +63,22 @@ export const subject = {
         "It rises from 0 to 1 at a cutoff such as 100.",
       ],
       formula: T`J=\sum_{i,j}f(X_{ij})\bigl(\mathbf w_i\!\cdot\!\tilde{\mathbf w}_j+b_i+\tilde b_j-\ln X_{ij}\bigr)^2
-f(x)=\min\!\bigl((x/100)^{0.75},1\bigr)`,
+f(x)=\min\!\bigl((x/x_{\text{max}})^{\alpha},1\bigr)
+=\min\!\bigl((x/100)^{0.75},1\bigr)`,
       inWords: "make the vector dot product equal the log of the count, weighting each pair by how reliable its count is.",
       symbols: [
         { sym: "$J$", means: "the training loss to minimise" },
         { sym: "$\\sum_{i,j}$", means: "add up the term for every word pair" },
-        { sym: "$f(X_{ij})$", means: "weight that trusts reliable counts more" },
-        { sym: "$X_{ij}$", means: "co-occurrence count of words i and j" },
+        { sym: "$f(X_{ij})$", means: "the GloVe weight of that entry: trusts reliable counts more" },
+        { sym: "$X_{ij}$", means: "co-occurrence entry of words i and j" },
         { sym: "$\\mathbf w_i$", means: "vector of word i" },
         { sym: "$\\tilde{\\mathbf w}_j$", means: "context vector of word j" },
         { sym: "$b_i, \\tilde b_j$", means: "bias terms for word i and context word j" },
         { sym: "$\\ln$", means: "natural logarithm" },
         { sym: "$\\cdot$", means: "dot product: multiply matching entries and add them up" },
         { sym: "$x$", means: "the input count given to the weight function" },
+        { sym: "$x_{\\text{max}}$", means: "cutoff count: from here up the weight stays at its maximum" },
+        { sym: "$\\alpha$", means: "exponent of the weight curve below the cutoff" },
         { sym: "$\\min$", means: "the smaller of the two values" },
       ],
       figure: "A scatter plot of dot product against ln of count with points moving onto the diagonal line as training runs.",
@@ -104,24 +107,30 @@ f(x)=\min\!\bigl((x/100)^{0.75},1\bigr)`,
   },
   workItOut: {
     kind: "calc",
+    question: T`Three sentences are scanned with a window of {{window}}: {{s.sent.0}}; {{s.sent.1}}; {{s.sent.2}}. A pair of words $d$ places apart adds $1/d$ to its entry. Find the co-occurrence entry $X$ for the words {{wa}} and {{wb}}. Then find the GloVe weight $f(X)$ with cutoff {{xMax}} and exponent {{alpha}}. Give both to four decimals.`,
     steps: [
       {
         label: "Write the sentences as words",
         calc: `Sentence 1: {{s.sent.0}}
 Sentence 2: {{s.sent.1}}
 Sentence 3: {{s.sent.2}}
-Window {{window}}: a pair counts when its words are at most {{window}} places apart.`,
+Window {{window}}: a pair counts when its words are at most {{window}} places apart.
+The pair: {{wa}} and {{wb}}; a pair $d$ places apart adds $1/d$.`,
         why: "The window decides which pairs are close enough to count.",
       },
       {
         label: "Measure sentence 1",
+        formula: T`\text{add}=\dfrac{1}{d}`,
+        inWords: "a pair d places apart adds the reciprocal of d, so a closer pair adds more.",
         calc: `{{wb}} is word {{spots.0.b}} and {{wa}} is word {{spots.0.a}}
 distance d = {{gap.0}}, which fits the window
 add 1/{{gap.0}} = {{f.part.0}}`,
-        why: "A pair at distance d adds 1 divided by d.",
+        why: "The distance is a difference of word positions, so the window test and the weight read the same number.",
       },
       {
         label: "Measure sentences 2 and 3",
+        formula: T`\text{add}=\dfrac{1}{d}`,
+        inWords: "the same reciprocal, taken in every sentence that holds both words.",
         calc: `Sentence 2 has no {{wb}}, so it adds nothing
 {{wb}} is word {{spots.2.b}} and {{wa}} is word {{spots.2.a}}
 distance d = {{gap.2}}, so add 1/{{gap.2}} = {{f.part.2}}`,
@@ -129,13 +138,18 @@ distance d = {{gap.2}}, so add 1/{{gap.2}} = {{f.part.2}}`,
       },
       {
         label: "Add the contributions",
+        formula: T`X_{ij}=\sum_{\text{occurrences}}\dfrac{1}{d}`,
+        inWords: "the entry for a pair is the sum of 1/d over every place the pair occurs in the corpus.",
         calc: `X({{wa}}, {{wb}}) = {{f.part.0}} + {{f.part.2}} = {{f.xCell}}`,
-        why: "Contributions from every sentence add up, so the cell holds one total for the whole corpus.",
+        why: "Each sentence adds its own share, so the entry is one total over the whole corpus.",
       },
       {
+        ask: "Part 2: give the GloVe weight of this count, with cutoff {{xMax}} and exponent {{alpha}}.",
         label: "Weigh the count",
-        calc: `f(X) = (X / {{xMax}}) to the power {{alpha}}
-f = ({{f.xCell}} / {{xMax}}) to the power {{alpha}} = {{f.fCell}}`,
+        formula: T`f(x)=\min\!\bigl((x/x_{\text{max}})^{\alpha},1\bigr)`,
+        inWords: "divide the count by the cutoff, raise the result to the exponent, and let the weight reach at most 1.",
+        calc: `X = {{f.xCell}}, cutoff {{xMax}}, exponent {{alpha}}
+f = ({{f.xCell}} / {{xMax}}) to the power {{alpha}} = {{f.fCell}}, below 1, so the cap is not reached`,
         why: "A count this small gets a weight near zero, so the objective trusts it little.",
       },
     ],

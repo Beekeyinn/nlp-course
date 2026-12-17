@@ -273,8 +273,8 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    // No inline $...$ spans in this subject; the two display formulas (theory, table size) are the only maths.
-    expect(maths).toBe(2 + symbolCount(subject));
+    // 9 pieces: three Theory formulas, four Work it out step formulas and the inline $M$ and $N$ of the last calc.
+    expect(maths).toBe(9 + symbolCount(subject));
   });
 
   it("forbidden wording: no slide, lecture, class-material or sample-exam reference in any visible string", () => {

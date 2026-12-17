@@ -379,7 +379,7 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(2 + symbolCount(subject)); // theory formula and trainer TeX; the prose carries no inline $...$ in this subject
+    expect(maths).toBe(5 + symbolCount(subject)); // theory formula and trainer TeX, plus three step formulas; the prose carries no inline $...$ in this subject
   });
 
   it("forbidden wording: no slide, class-material or sample-exam reference, and no raw TeX outside rendered maths, in any visible string", () => {

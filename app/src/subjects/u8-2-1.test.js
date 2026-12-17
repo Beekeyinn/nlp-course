@@ -243,15 +243,17 @@ describe("theory: formula, symbols, table, Remember, reactOnly order", () => {
     expect(labels.slice(8)).toEqual(["Comparing two explainers", "Families of explanation methods compared", "Remember"]);
   });
 
-  it("one formula, with its In words line and symbols; every symbol is in the formula and has at most 20 words", () => {
-    expect(formulas()).toHaveLength(1);
-    const t = formulas()[0];
-    expect(t.inWords).toMatch(/\S/);
-    expect(t.symbols.length).toBeGreaterThan(3);
-    for (const s of t.symbols) {
-      expect(s.sym).toMatch(/^\$.+\$$/);
-      expect(t.formula.includes(s.sym.slice(1, -1)), s.sym).toBe(true);
-      expect(s.means.trim().split(/\s+/).length).toBeLessThanOrEqual(20);
+  it("two formulas (the attention output, the deletion scores), each with its In words line and symbols; every symbol is in the formula and has at most 20 words", () => {
+    expect(formulas()).toHaveLength(2);
+    expect(formulas().map((t) => t.label)).toEqual(["Is attention an explanation?", "Test faithfulness with deletion"]);
+    for (const t of formulas()) {
+      expect(t.inWords).toMatch(/\S/);
+      expect(t.symbols.length).toBeGreaterThan(3);
+      for (const s of t.symbols) {
+        expect(s.sym).toMatch(/^\$.+\$$/);
+        expect(t.formula.includes(s.sym.slice(1, -1)), s.sym).toBe(true);
+        expect(s.means.trim().split(/\s+/).length).toBeLessThanOrEqual(20);
+      }
     }
   });
 
@@ -497,5 +499,19 @@ describe("check 5: the faithfulness verdict only, apart from the compute questio
 
   it("its Correct entry prints the probability left after removing the top word", () => {
     expect(fill(q.why[2], values)).toContain(`leaves ${n.del.withoutTop}`);
+  });
+});
+
+describe("Work it out wording fixes", () => {
+  const { values } = bound;
+  const filled = (x) => fill(x, values);
+  it("the last reading step states the verdict in words, and the numbers back it", () => {
+    const calc = filled(subject.workItOut.steps[6].calc);
+    expect(calc).toContain("high drop on removal, low drop when kept alone: the rationale is faithful");
+    expect(values.deletion.comprehensiveness).toBeGreaterThan(values.deletion.sufficiency);
+  });
+
+  it("the comprehensiveness formula breaks after the equals sign", () => {
+    expect(subject.workItOut.steps[3].formula.split("\n")).toHaveLength(2);
   });
 });

@@ -237,7 +237,7 @@ describe("content rules", () => {
     expect(all.length).toBeGreaterThan(100);
     for (const t of all) {
       if (t.key === "formula" || t.key === "tex" || t.key === "sym") continue; // TeX braces, not placeholders
-      const out = fill(t.s, valsForPath(t.path, subject, bound));
+      const out = fill(t.s, valsForPath(t.path, subject, bound)).replace(/\$[^$]*\$/g, " "); // TeX braces inside $...$ are not placeholders
       expect(out, t.path).not.toMatch(/\{\{|\}\}|undefined|NaN/);
     }
   });
@@ -279,10 +279,10 @@ describe("content rules", () => {
     expect(JSON.stringify(bound)).not.toMatch(SLIDE_REF);
   });
 
-  it("the theory items with a formula: only one, with its In words line, symbols, and no typed digit", () => {
+  it("the theory items with a formula: two, with its In words line, symbols, and no typed digit", () => {
     const formulas = subject.theory.filter((t) => t.formula);
-    expect(formulas.map((t) => t.label)).toEqual(["How many examples fit"]);
-    const f = formulas[0];
+    expect(formulas.map((t) => t.label)).toEqual(["In-context learning against fine-tuning", "How many examples fit"]);
+    const f = formulas.at(-1);
     expect(f.inWords).toMatch(/\S/);
     expect(f.formula).not.toMatch(/\d/);
   });

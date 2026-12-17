@@ -45,6 +45,17 @@ export const subject = {
         "It ranks the documents by cosine, highest first.",
         "Unknown query words are not in the vocabulary and add nothing.",
       ],
+      formula: T`q_t=\mathrm{TF}(t,q)\times\mathrm{IDF}(t)\qquad q\cdot d_j=\sum_t q_t\,d_{j,t}\qquad\cos(q,d_j)=\dfrac{q\cdot d_j}{\lVert q\rVert\,\lVert d_j\rVert}`,
+      inWords: "weight each query word like a document word, add the products of matching weights, then divide by both lengths.",
+      symbols: [
+        { sym: "$q$", means: "the query vector, built over the same vocabulary as the documents" },
+        { sym: "$q_t$", means: "weight of word t in the query" },
+        { sym: "$t$", means: "a word of the vocabulary" },
+        { sym: "$\\mathrm{TF}(t,q)$", means: "share of the query's words that are t" },
+        { sym: "$\\mathrm{IDF}(t)$", means: "how rare t is across the documents" },
+        { sym: "$d_j$", means: "the vector of document j" },
+        { sym: "$d_{j,t}$", means: "weight of word t in document j" },
+      ],
       pitfalls: [
         {
           lead: "Same vocabulary, same weights.",
@@ -103,38 +114,55 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`Three documents (Doc 1, Doc 2, Doc 3) are “{{s.docs.0}}”, “{{s.docs.1}}” and “{{s.docs.2}}”, weighted by TF-IDF with $\log_{10}$ and no smoothing. Rank them against the query “{{s.queryText}}” by cosine, to four decimals, working Doc 3 in full. Round every weight to four decimals before you take the dot product and the lengths.`,
     steps: [
       {
-        label: "Vectorise the query",
-        calc: T`The query has {{queryLen}} words, so each word has TF = 1/{{queryLen}} = {{f.queryTf}}
-IDF of AI = {{f.idfAi}}   IDF of amazing = {{f.idfAmazing}}
+        label: "Vectorise the query and Doc 3",
+        formula: T`q_t=\mathrm{TF}(t,q)\times\mathrm{IDF}(t)\qquad d_{j,t}=\mathrm{TF}(t,d_j)\times\mathrm{IDF}(t)`,
+        inWords: "a word weighs its share of the text times the IDF that the documents give it, for the query and for a document alike.",
+        calc: T`query “{{s.queryText}}” has {{queryLen}} words, so each word has TF = 1/{{queryLen}} = {{f.queryTf}}
+$N$ = {{docsN}} documents; AI is in {{dfAi}} of them, amazing in {{dfAmazing}}
+IDF of AI = $\log_{10}$ ({{docsN}} / {{dfAi}}) = {{f.idfAi}}   IDF of amazing = $\log_{10}$ ({{docsN}} / {{dfAmazing}}) = {{f.idfAmazing}}
 weight of AI = {{f.queryTf}} · {{f.idfAi}} = {{f.qAi}}
-weight of amazing = {{f.queryTf}} · {{f.idfAmazing}} = {{f.qAmazing}}`,
-        why: "Each query word gets its TF times the IDF the documents give that word; every other word has weight 0.",
+weight of amazing = {{f.queryTf}} · {{f.idfAmazing}} = {{f.qAmazing}}
+Doc 3 = “{{s.docs.2}}” has {{len3}} words, so each TF = 1/{{len3}} = {{f.d3Tf}}
+“is” occurs in {{dfIs}} document: IDF of “is” = $\log_{10}$ ({{docsN}} / {{dfIs}}) = {{f.idfIs}}
+weight of AI = {{f.d3Tf}} · {{f.idfAi}} = {{f.d3Ai}}
+weight of is and of amazing = {{f.d3Tf}} · {{f.idfIs}} = {{f.d3Is}}`,
+        why: "Every other word of the vocabulary has weight 0. The weights use the exact IDF: the printed product for AI is {{s.qAiTie}}, which ends in a 5, so write {{f.qAi}} to match the exact value. Amazing, {{f.queryTf}} · {{f.idfAmazing}}, gives {{s.qAmTie}}, which also ends in a 5 and rounds up to {{f.qAmazing}}, the exact value.",
       },
       {
         label: "Dot product with Doc 3",
+        formula: T`q\cdot d_j=\sum_t q_t\,d_{j,t}`,
+        inWords: "multiply the query weight and the document weight of each word, then add the products.",
         calc: T`Doc 3 weights: AI {{f.d3Ai}}, amazing {{f.d3Amazing}}
 $q\cdot d_3$ = {{f.qAi}}·{{f.d3Ai}} + {{f.qAmazing}}·{{f.d3Amazing}} = {{f.dot3}}`,
         why: "Only a word with weight in both vectors adds to the dot product.",
       },
       {
         label: "Take both lengths",
-        calc: T`$\lVert q\rVert$ = {{f.normQ}}
-$\lVert d_3\rVert$ = {{f.norm3}}`,
-        why: "A length is the square root of the sum of the squared weights, here taken from weights rounded to four decimals, as by hand.",
+        formula: T`\lVert q\rVert=\sqrt{\sum_t q_t^2}\qquad\lVert d_j\rVert=\sqrt{\sum_t d_{j,t}^2}`,
+        inWords: "square each weight, add the squares and take the square root.",
+        calc: T`$\lVert q\rVert$ = √({{f.qAi}}² + {{f.qAmazing}}²) = {{f.normQ}}
+$\lVert d_3\rVert$ = √({{f.d3Ai}}² + {{f.d3Is}}² + {{f.d3Amazing}}²) = {{f.norm3}}`,
+        why: "Hand weights are rounded to four decimals, so the length of Doc 3 is {{f.norm3}}; exact weights give {{f.norm3Exact}}, one in the last digit, and the cosine is the same.",
       },
       {
         label: "Divide to get the cosine",
+        formula: T`\cos(q,d_j)=\dfrac{q\cdot d_j}{\lVert q\rVert\,\lVert d_j\rVert}`,
+        inWords: "divide the dot product by the product of the two lengths.",
         calc: T`$\cos(q,d_3)$ = {{f.dot3}} / ({{f.normQ}} · {{f.norm3}}) = {{f.cos3}}`,
         why: "The dot product over both lengths measures the angle, not the size of the documents.",
       },
       {
         label: "Score the others and rank",
-        calc: T`Doc 2 shares only AI: cosine {{f.scores.1}}
+        formula: T`\cos(q,d_j)=\dfrac{q\cdot d_j}{\lVert q\rVert\,\lVert d_j\rVert}`,
+        inWords: "the same cosine for each other document; then sort the scores from the largest to the smallest.",
+        calc: T`Doc 2 weights are {{f.d2W}}, {{f.d2W}}, {{f.d2W}}; its dot product with the query is {{f.qAi}}·{{f.d2W}} = {{f.dot2}}
+Doc 2 shares only AI: cosine {{f.scores.1}}
 Doc 1 shares no word: cosine {{f.scores.0}}
 Ranking: {{s.rank}}`,
-        why: "A larger cosine means a closer match, so the ranking starts at the largest.",
+        why: "A larger cosine means a closer match, so the ranking starts at the largest. Doc 2 is worked with exact weights, giving {{f.scores.1}}. With four-decimal weights and lengths it is {{f.cos2Hand}}, and with the dot product cut to {{f.dot2}} it is {{f.cos2Cut}}. The ranking does not change.",
       },
     ],
   },

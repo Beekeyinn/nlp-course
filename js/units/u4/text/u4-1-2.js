@@ -32,8 +32,8 @@ export const subject = {
       symbols: [
         { sym: "$a_j$", means: "attention weight (share) given to item j" },
         { sym: "$e$", means: "Euler's number; $e^{s}$ turns a score into a positive number" },
-        { sym: "$s_j$", means: "score of item j against the query" },
-        { sym: "$\\sum_{k}$", means: "add up over every item k" },
+        { sym: "$s_j, s_k$", means: "score of item j, or of any item k in the sum" },
+        { sym: "$\\sum_{j}, \\sum_{k}$", means: "add up over every item" },
         { sym: "$\\text{output}$", means: "the blended result" },
         { sym: "$\\attn{a}_j$", means: "weight of item j" },
         { sym: "$\\v{v}_j$", means: "value vector of item j" },
@@ -191,6 +191,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A query is scored against two keys and gets $s_1$ = {{scores.0}} and $s_2$ = {{scores.1}}. The keys hold the values $\v{v}_1$ = {{vals.0}} and $\v{v}_2$ = {{vals.1}}. Find the two softmax weights and the blended output. Give four decimals, and show that the output lies between the two values.`,
     steps: [
       {
         label: "Start from the scores and the values",
@@ -200,23 +201,31 @@ $\v{v}_1$ = {{vals.0}}   $\v{v}_2$ = {{vals.1}}`,
       },
       {
         label: "Raise e to each score",
+        formula: T`e^{s_j}`,
+        inWords: "raise e to the power of each score. The total of these values is the divisor in the next step.",
         calc: T`$e^{{{scores.0}}}$ = {{f.exps.0}}   $e^{{{scores.1}}}$ = {{f.exps.1}}
 sum = {{f.expSum}}`,
         why: "The exponential makes every score positive and keeps the bigger score bigger.",
       },
       {
         label: "Turn the scores into weights",
+        formula: T`a_j=\dfrac{e^{s_j}}{\sum_{k}e^{s_k}}`,
+        inWords: "divide each exponential by the total of all of them, so the weights are positive and add up to 1.",
         calc: T`$\attn{a}_1$ = {{f.exps.0}} / {{f.expSum}} = {{f.weights.0}}
 $\attn{a}_2$ = {{f.exps.1}} / {{f.expSum}} = {{f.weights.1}}`,
         why: "Dividing by the sum makes the weights add up to one.",
       },
       {
         label: "Blend the values",
+        formula: T`\text{output}=\sum_{j}\attn{a}_j\,\v{v}_j`,
+        inWords: "multiply each value by its weight and add the results.",
         calc: T`{{f.weights.0}}·{{vals.0}} + {{f.weights.1}}·{{vals.1}} = {{f.output}}`,
         why: "Each value is counted in proportion to its weight.",
       },
       {
         label: "Check the output is plausible",
+        formula: T`\min_j \v{v}_j\le\text{output}\le\max_j \v{v}_j`,
+        inWords: "weights that are positive and add up to 1 cannot push the output below the smallest value or above the largest.",
         calc: "{{vals.0}} < {{f.output}} < {{vals.1}}",
         why: "The output is an average with positive weights, so it lies between the two values.",
       },

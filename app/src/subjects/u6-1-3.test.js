@@ -220,8 +220,8 @@ describe("content rules", () => {
     expect(() => fill(subject.check[4].q, values)).toThrow(/missing value for \{\{input\.p\}\}/);
   });
 
-  it("the theory has nine groups and the last one is Remember with five points, and only one Remember", () => {
-    expect(subject.theory).toHaveLength(9);
+  it("the theory has ten groups and the last one is Remember with five points, and only one Remember", () => {
+    expect(subject.theory).toHaveLength(10);
     const last = subject.theory.at(-1);
     expect(last.label).toBe("Remember");
     expect(last.points).toHaveLength(5);
@@ -242,7 +242,7 @@ describe("content rules", () => {
 
   it("every formula has symbols; each symbol's TeX appears in its formula, and every formula has an In words line", () => {
     const formulas = subject.theory.filter((t) => t.formula);
-    expect(formulas.map((t) => t.label)).toEqual(["Worked example", "Checks and self-consistency", "Why more votes help"]);
+    expect(formulas.map((t) => t.label)).toEqual(["Worked example", "Checks and self-consistency", "Why more votes help", "A price problem with a discount"]);
     for (const t of formulas) {
       expect(t.symbols?.length ?? 0, t.label).toBeGreaterThan(0);
       expect(t.inWords, t.label).toMatch(/\S/);
@@ -467,6 +467,7 @@ const cleaned = (s) =>
     .replace(/\b\d+(-| )bullets?\b/g, " ") // task spec: exactly 3 bullets
     .replace(/[Ss]tep \d/g, " ") // step numbers
     .replace(/Pass \d/g, " ") // pass numbers
+    .replace(/Part \d/g, " ") // part numbers in a step ask
     .replace(/\b\d\)/g, " "); // enumerations 1) 2)
 const PROSE = PROSE_ALL.map((t) => cleaned(t.s)).join("\n");
 
@@ -552,7 +553,7 @@ const MUTANTS = [
   { id: "M2", kill: ["compute options: four finite numbers"], what: "compute option 0 becomes allRight 0.3430" },
   { id: "M3", kill: ["the tutor price", "the usable-samples checker"], what: "tutor discount read as 0.25" },
   { id: "M4", kill: ["every part answer starts"], what: "exam part 1.1 loses its '1 mark:' lead" },
-  { id: "M5", kill: ["the theory has nine groups"], what: "Remember moved above 'Why more votes help'" },
+  { id: "M5", kill: ["the theory has ten groups"], what: "Remember moved above 'Why more votes help'" },
   { id: "M6", kill: ["every formula has symbols"], what: "a symbol dropped from the majority formula" },
   { id: "M7", kill: ["every trainer part has an earn list"], what: "one trainer earn loses a '1 mark'" },
 ];

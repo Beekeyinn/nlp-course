@@ -29,13 +29,16 @@ export const subjectFixture = {
   intuition: { text: "Look {{d}}", figure: "INTUITIONFIG" },
   workItOut: {
     kind: "calc",
+    question: "Find the score $x$ for key size {{d}}. Give it to {{d}} decimals.",
     steps: [
       {
         label: "Score $x$ for the first key",
+        formula: "x = \\dfrac{q_1 \\cdot k_1}{\\sqrt{d_k}}",
+        inWords: "dot the query with the key, then divide by the root of {{d}}.",
         calc: "$q_1 \\cdot k_1$ = 2·1 + 1·0 = {{s}}",
         why: "because {{d}}",
       },
-      { label: "Step two", calc: "x = {{s}}", why: "because {{d}}" },
+      { label: "Step two", ask: "Part two: find $x$ again for key size {{d}}.", calc: "x = {{s}}", why: "because {{d}}" },
       { label: "Step three", calc: "x = {{s}}", why: "because {{d}}" },
     ],
   },

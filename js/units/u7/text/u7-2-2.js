@@ -24,6 +24,14 @@ export const subject = {
         "A classifier trained on English vectors therefore lands on similar regions for Hindi and Nepali sentences.",
         "The match is imperfect, and weaker for distant languages and different scripts.",
       ],
+      formula: T`z=w_1x+w_2y+b`,
+      inWords: "a classifier line scores a vector by weighting its two coordinates and adding a bias; the sign of the score is the label.",
+      symbols: [
+        { sym: "$z$", means: "the score of a vector: above zero the line calls it positive, below zero negative" },
+        { sym: "$x,\\ y$", means: "the two coordinates of a sentence vector in the toy picture" },
+        { sym: "$w_1,\\ w_2$", means: "the weights of the line on the first and the second coordinate" },
+        { sym: "$b$", means: "the bias: a fixed offset added to the score" },
+      ],
       figure: "A two-dimensional plot of sentence vectors where English, Hindi and Nepali positives sit near each other; a classifier line crosses all of them.",
       pitfalls: [
         { lead: "Transfer is uneven.", text: "Close languages with similar scripts usually transfer better. A good Hindi result does not predict Nepali." },
@@ -42,7 +50,7 @@ export const subject = {
 =\dfrac{\text{acc}_L}{\text{acc}_{\text{src}}}`,
       inWords: "how much accuracy is lost in the target language, as a difference and as a share of the source score.",
       symbols: [
-        { sym: "$\\text{gap}_L$", means: "the accuracy lost in target language L, as a difference in accuracy points" },
+        { sym: "$\\text{gap}_L$", means: "the accuracy lost in target language L, as a difference in accuracy" },
         { sym: "$\\text{retention}_L$", means: "the share of the source accuracy that language L keeps, as a ratio" },
         { sym: "$\\text{acc}_{\\text{src}}$", means: "the accuracy in the source language, where the model was fine-tuned" },
         { sym: "$\\text{acc}_L$", means: "the accuracy of the same model on a test set in the target language" },
@@ -132,6 +140,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A model fine-tuned on English scores {{a.src}} in English, {{a.acc.Hindi}} in Hindi and {{a.acc.Nepali}} in Nepali, with no Hindi or Nepali labels. Find the gap and the retention of each target language, the retention to four decimals, and say which language transfers worse. A second part follows.`,
     steps: [
       {
         label: "Write the source and target accuracy",
@@ -142,17 +151,21 @@ Nepali = {{a.acc.Nepali}}`,
       },
       {
         label: "Subtract to get each gap",
+        formula: T`\text{gap}_L=\text{acc}_{\text{src}}-\text{acc}_L`,
+        inWords: "the English accuracy minus the accuracy in language L.",
         calc: T`gap = source − target
 Hindi: {{a.src}} − {{a.acc.Hindi}} = {{a.gap.Hindi}}
 Nepali: {{a.src}} − {{a.acc.Nepali}} = {{a.gap.Nepali}}`,
-        why: "The gap is the accuracy lost, in points. A larger gap shows a weaker transfer.",
+        why: "The gap is the accuracy lost. A larger gap shows a weaker transfer.",
       },
       {
         label: "Divide to get each retention",
+        formula: T`\text{retention}_L=\dfrac{\text{acc}_L}{\text{acc}_{\text{src}}}`,
+        inWords: "the accuracy in language L divided by the English accuracy.",
         calc: T`retention = target / source
 Hindi: {{a.acc.Hindi}} / {{a.src}} = {{f.keep.Hindi}}
 Nepali: {{a.acc.Nepali}} / {{a.src}} = {{f.keep.Nepali}}`,
-        why: "Retention is the share of the English accuracy that the target keeps.",
+        why: "Retention is the share of the English accuracy that the target keeps, so it can be compared across sources of different strength.",
       },
       {
         label: "Compare the two languages",
@@ -161,7 +174,10 @@ lower retention: Nepali, {{f.keep.Nepali}} against {{f.keep.Hindi}}`,
         why: "A larger gap and a lower retention both say that Nepali transfers worse than Hindi here.",
       },
       {
+        ask: T`Second part: read the English line and the side counts in See it, then score the Nepali vector that missed.`,
         label: "Count the toy vectors on the right side",
+        formula: T`z=w_1x+w_2y+b`,
+        inWords: "weight the two coordinates of a vector and add the bias; a score above 0 means the line calls it positive.",
         calc: T`line: {{s.lineText}} > 0 means positive
 all: {{scatter.right}} of {{scatter.total}} on the right side
 Hindi: {{s.hindiSide}}; Nepali: {{s.nepaliSide}}

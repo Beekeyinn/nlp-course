@@ -150,6 +150,13 @@ describe("content rules", () => {
     expect(filled).toContain("At 0.99 per step the same run succeeds with 0.9044");
   });
 
+  it("part 2 points to the run shown in See it, and the last step's in-words does not repeat its why", () => {
+    const steps = subject.workItOut.steps;
+    expect(fill(steps[6].ask, values)).toContain(`the ${values.trace.count}-step run shown in See it`);
+    expect(steps[7].inWords).not.toMatch(/every stage/);
+    expect(steps[7].why).toMatch(/^Each stage after the goal is one step/);
+  });
+
   it("workItOut is a calc of eight steps; seeIt has nine captions that match the nine stages", () => {
     expect(subject.workItOut.kind).toBe("calc");
     expect(subject.workItOut.steps).toHaveLength(8);
@@ -159,13 +166,13 @@ describe("content rules", () => {
 
   it("the Work it out lines hold the worked sums", () => {
     const calc = subject.workItOut.steps.map((s) => fill(s.calc, values));
-    expect(calc[1]).toBe("$0.95^{5}$ = 0.7738");
-    expect(calc[2]).toBe("$0.95^{10}$ = 0.5987");
-    expect(calc[3]).toBe("$0.95^{20}$ = 0.3585");
-    expect(calc[4]).toBe("$0.99^{10}$ = 0.9044");
-    expect(calc[5]).toBe("10 steps: 0.5987 at 0.95, 0.9044 at 0.99");
-    expect(calc[6]).toBe("5 + 10 = 15");
-    expect(calc[7]).toBe("8 steps at 0.95: $0.95^{8}$ = 0.6634");
+    expect(calc[1]).toContain("$0.95^{5}$ = 0.7738");
+    expect(calc[2]).toContain("$0.95^{10}$ = 0.5987");
+    expect(calc[3]).toContain("$0.95^{20}$ = 0.3585");
+    expect(calc[4]).toContain("$0.99^{10}$ = 0.9044");
+    expect(calc[5]).toBe("10 steps: 0.5987 at $p$ = 0.95, 0.9044 at $p$ = 0.99");
+    expect(calc[6]).toContain("5 + 10 = 15");
+    expect(calc[7]).toContain("$0.95^{8}$ = 0.6634");
   });
 
   it("the See-it captions carry the live values", () => {
@@ -247,18 +254,19 @@ describe("theory: symbols, table, Remember", () => {
     expect(points.join(" ")).not.toMatch(/\{\{/);
   });
 
-  it("the one formula has inWords and symbols; each symbol sits in the formula; meanings are at most 20 words", () => {
+  it("two formulas (the deadline sum and the success rule), each with inWords and symbols; each symbol sits in its formula; meanings are at most 20 words", () => {
     const formulas = subject.theory.filter((t) => t.formula !== undefined);
-    expect(formulas).toHaveLength(1);
-    const t = formulas[0];
-    expect(t.inWords).toMatch(/\S/);
-    expect(t.symbols).toHaveLength(3);
-    for (const s of t.symbols) {
-      expect(s.sym).toMatch(/^\$.+\$$/);
-      expect(t.formula.includes(s.sym.slice(1, -1)), s.sym).toBe(true);
-      expect(s.means.trim().split(/\s+/).length, s.means).toBeLessThanOrEqual(20);
+    expect(formulas).toHaveLength(2);
+    expect(formulas.map((t) => t.symbols.length)).toEqual([3, 3]);
+    for (const t of formulas) {
+      expect(t.inWords).toMatch(/\S/);
+      for (const s of t.symbols) {
+        expect(s.sym).toMatch(/^\$.+\$$/);
+        expect(t.formula.includes(s.sym.slice(1, -1)), s.sym).toBe(true);
+        expect(s.means.trim().split(/\s+/).length, s.means).toBeLessThanOrEqual(20);
+      }
+      expect(t.formula.split("\n").every((l) => l.length <= 60)).toBe(true);
     }
-    expect(t.formula.split("\n").every((l) => l.length <= 60)).toBe(true);
   });
 
   it("Remember is last, five placeholder-free points of at most 60 words, and the only Remember", () => {

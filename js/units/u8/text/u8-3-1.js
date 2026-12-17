@@ -71,6 +71,7 @@ export const subject = {
         { sym: "$\\text{acc}_{\\text{all}}$", means: "the overall accuracy across every slice" },
         { sym: "$n_k$", means: "the number of cases in slice k" },
         { sym: "$a_k$", means: "the accuracy on slice k" },
+        { sym: "$k$", means: "one slice of the test set; the sum runs over every slice" },
       ],
       pitfalls: [
         { lead: "Average accuracy hides weak slices.", text: "Report the metric per group, language and topic. A 0.905 overall can contain a 0.50 slice." },
@@ -130,43 +131,58 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A sentiment classifier scores {{n.drop.clean}} accuracy on a test set of reviews and {{n.drop.perturbed}} on the same inputs with typos added (one word edited, {{t.edit.0}}). Find the drop, and the relative drop as a decimal to four places and as a percentage to one place. Further part follows: a second test set in two slices, its overall accuracy and where its errors come from.`,
     steps: [
       {
         label: "Accuracy on the clean test set",
-        calc: T`clean accuracy = {{n.drop.clean}}`,
+        calc: T`test set of reviews, for example “{{typo.0.clean}}”
+clean accuracy = {{n.drop.clean}}`,
         why: "Run the model on the test set exactly as it is. This is the baseline that every later number is compared with.",
       },
       {
         label: "Accuracy on the perturbed test set",
-        calc: T`perturbed accuracy = {{n.drop.perturbed}}`,
-        why: "Apply the harmless change, such as typos, to the same inputs and run the model again. The inputs are the same, so any fall is caused by the change.",
+        calc: T`same reviews with a typo added, for example “{{typo.0.typo}}”
+perturbed accuracy = {{n.drop.perturbed}}`,
+        why: "The inputs are the same and only the harmless change differs, so any fall is caused by the change.",
       },
       {
         label: "The drop",
+        formula: T`\Delta=\text{acc}_{\text{clean} }-\text{acc}_{\text{pert} }`,
+        inWords: "the clean accuracy minus the accuracy on the same inputs after the change.",
         calc: T`drop = {{n.drop.clean}} - {{n.drop.perturbed}} = {{n.drop.absolute}}`,
-        why: "Subtract the perturbed score from the clean one. A robust model keeps this number small.",
+        why: "A robust model keeps this number small.",
       },
       {
         label: "The drop as a share of the clean score",
+        formula: T`r=\dfrac{\Delta}{\text{acc}_{\text{clean} } }`,
+        inWords: "the drop divided by the clean accuracy: the share of the model's accuracy that the change removed.",
         calc: T`relative drop = {{n.drop.absolute}} / {{n.drop.clean}} = {{f.drop.relative}}, or {{t.relative}}`,
-        why: "Dividing by the clean score says how much of the model's accuracy the change removed.",
+        why: "The same absolute drop is a bigger share of a weaker model's score, so the share compares models fairly.",
       },
       {
+        ask: T`Part 2: {{slices.0.cases}} {{slices.0.name}} cases score {{n.slices.0.accuracy}}, {{slices.1.cases}} {{slices.1.name}} cases score {{n.slices.1.accuracy}}. Find the overall accuracy and the error shares.`,
         label: "A second test set, in two slices: correct cases in each",
+        formula: T`\text{correct in slice }k=n_k\,a_k`,
+        inWords: "a slice's size times its accuracy is the number of cases it gets right.",
         calc: T`{{slices.0.name}}: {{slices.0.cases}} × {{n.slices.0.accuracy}} = {{correct.0}}
 {{slices.1.name}}: {{slices.1.cases}} × {{n.slices.1.accuracy}} = {{correct.1}}`,
-        why: "A slice's accuracy times its size gives the number of cases it gets right.",
+        why: "Working in whole cases keeps the next step to one division.",
       },
       {
         label: "Overall accuracy",
+        formula: T`\text{acc}_{\text{all} }=\dfrac{\sum_k n_k\,a_k}{\sum_k n_k}`,
+        inWords: "add the correct cases of every slice and divide by all the cases.",
         calc: T`({{correct.0}} + {{correct.1}}) / {{cases}} = {{n.overall}}`,
-        why: "Add the correct cases of every slice and divide by all cases. The big slice counts for more, so a small weak slice hardly shows.",
+        why: "The big slice counts for more, so a small weak slice hardly shows in this number.",
       },
       {
         label: "Where the errors come from",
+        formula: T`\text{errors in slice }k=n_k-n_k\,a_k\qquad\text{error share}=\dfrac{\text{errors in the slice} }{\text{all errors} }`,
+        inWords: "a slice's errors are its cases minus its correct cases; its share is those errors over all errors.",
         calc: T`errors: {{slices.0.cases}} - {{correct.0}} = {{errors.0}} and {{slices.1.cases}} - {{correct.1}} = {{errors.1}}
-{{slices.1.name}} slice: {{t.caseShare}} of the cases, {{errors.1}} / {{errTotal}} = {{f.errShare}} of the errors`,
-        why: "Counting errors per slice shows that the small slice causes more than its share of the failures. These failing cases go into the regression suite.",
+{{slices.1.name}} slice: {{slices.1.cases}} / {{cases}} = {{t.caseShare}} of the cases, {{errors.1}} / {{errTotal}} = {{f.errShare}} of the errors
+{{slices.0.name}} slice: {{errors.0}} / {{errTotal}} = {{f.errShareCommon}} of the errors`,
+        why: "The small slice causes more than its share of the failures. These failing cases go into the regression suite.",
       },
     ],
   },

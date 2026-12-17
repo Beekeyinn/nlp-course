@@ -193,53 +193,69 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A prompt has instructions of $n_{\text{instr}}$ = {{instr}} tokens, a query of $n_{\text{query}}$ = {{query}} tokens and examples of $n_{\text{example}}$ = {{example}} tokens each. Find its length with no examples and with $k$ = {{k}} examples, the ratio of the two lengths and the extra tokens sent on every call. Further parts follow.`,
     steps: [
       {
         label: "List the parts of the prompt",
         calc: T`instructions: {{instr}} tokens
 each example: {{example}} tokens
 query: {{query}} tokens
-window: {{window}} tokens, with {{reserve}} kept for the answer`,
-        why: "Every part of the prompt is counted in tokens, and the answer needs room too.",
+number of examples: {{k}}`,
+        why: "Every part of the prompt is counted in tokens, and the examples are the part that grows with k.",
       },
       {
         label: "Count the zero-shot prompt",
+        formula: T`n_{\text{instr}}+n_{\text{query}}`,
+        inWords: "add the instruction tokens and the query tokens; with no examples there is no third term.",
         calc: T`$n_{\text{instr}} + n_{\text{query}}$ = {{instr}} + {{query}} = {{zero}}`,
-        why: "Zero-shot has no examples, so only the instructions and the query are sent.",
+        why: "This is the baseline: the shortest prompt that still carries the task and the question.",
       },
       {
         label: "Add the examples",
-        calc: T`$n_{\text{prompt}} = n_{\text{instr}} + k\,n_{\text{example}} + n_{\text{query}}$
-= {{instr}} + {{k}} × {{example}} + {{query}} = {{few}}`,
-        why: "Each example adds the same number of tokens, so the prompt grows in a straight line with k.",
+        formula: T`n_{\text{prompt}}=n_{\text{instr}}+k\,n_{\text{example}}\qquad{}+n_{\text{query}}`,
+        inWords: "each example adds its tokens once, so the prompt grows by the same step for every example.",
+        calc: T`$n_{\text{prompt}}$ = {{instr}} + {{k}} × {{example}} + {{query}} = {{few}}`,
+        why: "The growth is a straight line in k, so doubling the examples doubles the extra part only.",
       },
       {
         label: "Compare the two prompts",
-        calc: T`{{few}} / {{zero}} = {{ratio}}
-extra tokens on every call: {{few}} − {{zero}} = {{extra}}`,
+        formula: T`\text{ratio}=\dfrac{n_{\text{prompt}}}{n_{\text{instr}}+n_{\text{query}}}\qquad\text{extra}=k\,n_{\text{example}}`,
+        inWords: "the ratio divides the long prompt by the short one; the extra tokens are the examples alone.",
+        calc: T`ratio: {{few}} / {{zero}} = {{ratio}}
+extra per call: {{k}} × {{example}} = {{extra}}, the same as {{few}} − {{zero}}`,
         why: "The extra tokens are sent again on every call, so they cost money each time.",
       },
       {
+        ask: T`Part 2: the window is {{window}} tokens, with {{reserve}} kept for the answer. How many whole examples fit? Round down and check the fit.`,
         label: "Find the room for examples",
-        calc: T`{{window}} − {{instr}} − {{query}} − {{reserve}} = {{room}}`,
-        why: "Take the fixed parts and the reserve out of the window; what is left is for examples only.",
+        formula: T`\text{room}=W-n_{\text{instr}}-n_{\text{query}}\qquad{}-n_{\text{reserve}}`,
+        inWords: "start from the whole window and take away the instructions, the query and the tokens kept for the answer.",
+        calc: T`$W$ = {{window}}, $n_{\text{reserve}}$ = {{reserve}}
+{{window}} − {{instr}} − {{query}} − {{reserve}} = {{room}}`,
+        why: "What is left is the only space examples may use; anything more would push out the query or the answer.",
       },
       {
         label: "Count the examples that fit",
+        formula: T`k_{\max}=\text{floor}\!\left(\dfrac{\text{room}}{n_{\text{example}}}\right)`,
+        inWords: "divide the room by the tokens in one example and keep only the whole number.",
         calc: T`{{room}} / {{example}} = {{s.fitExact}}
-round down: {{fit}} examples`,
+$k_{\max}$ = floor({{s.fitExact}}) = {{fit}} examples`,
         why: "Only whole examples can be sent, so the division is rounded down, never up.",
       },
       {
         label: "Check the fit",
-        calc: T`{{instr}} + {{fit}} × {{example}} + {{query}} + {{reserve}} = {{usedFull}}, within {{window}}
-one more example: {{overFull}}, over {{window}}`,
+        formula: T`n_{\text{instr}}+k_{\max}\,n_{\text{example}}+n_{\text{query}}\qquad{}+n_{\text{reserve}}\le W`,
+        inWords: "add every part of the prompt and the tokens kept for the answer; the total must not pass the window.",
+        calc: T`{{fit}} examples: {{instr}} + {{fit}} × {{example}} + {{query}} + {{reserve}} = {{usedFull}}, within {{window}}
+{{fitMore}} examples: {{instr}} + {{fitMore}} × {{example}} + {{query}} + {{reserve}} = {{overFull}}, over {{window}}`,
         why: "One example more would overflow the window, so the count is the largest that fits.",
       },
       {
+        ask: T`Part 3: a toy model reads “{{s.query}}” Zero-shot: Negative {{f.p0.2}}, rambling {{f.p0.3}}; {{k}} examples: Negative {{f.p4.2}}, rambling {{f.p4.3}}. What changes?`,
         label: "Read the toy distribution",
         calc: T`zero-shot: Negative {{f.p0.2}}, rambling {{f.p0.3}}
-{{k}} examples: Negative {{f.p4.2}}, rambling {{f.p4.3}}`,
+{{k}} examples: Negative {{f.p4.2}}, rambling {{f.p4.3}}
+Negative goes {{s.negDir}} by {{f.shift.neg}}, rambling goes {{s.rambDir}} by {{f.shift.ramb}}`,
         why: "The toy model is hand-made; read only the direction: examples mainly teach the answer format.",
       },
     ],

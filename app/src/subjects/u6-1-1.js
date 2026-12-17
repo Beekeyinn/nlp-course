@@ -15,12 +15,16 @@ function run(z, T) {
   const scaled = z.map((x) => x / T);
   const exps = scaled.map(Math.exp);
   const sum = exps.reduce((a, b) => a + b, 0);
+  // The sum a student gets by adding the exponentials as printed (4 dp); it can differ from the exact sum in the last digit.
+  const handSum = exps.map((x) => Number(x.toFixed(4))).reduce((a, b) => a + b, 0);
   const probs = tempSoftmax(z, T);
   probs.forEach((p, i) => {
     if (Math.abs(p - exps[i] / sum) > 1e-9) throw new Error(`u6-1-1: hand softmax differs from tempSoftmax at T ${T}`);
   });
   const top = imax(probs);
-  return { T, scaled, exps, sum, probs, top: probs[top], topIndex: top, entropy: entropy(probs), loss: tokenLoss(probs[top]) };
+  // The terms -p ln p behind the entropy, each shown at 4 dp.
+  const entTerms = probs.map((p) => -p * Math.log(p));
+  return { T, scaled, exps, sum, handSum, probs, top: probs[top], topIndex: top, entropy: entropy(probs), entTerms, loss: tokenLoss(probs[top]) };
 }
 
 const strings = (r) => ({ T: String(r.T), scaled: list(r.scaled, one), exps: list(r.exps, four), probs: list(r.probs, four) });

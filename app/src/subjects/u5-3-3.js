@@ -87,6 +87,7 @@ export function bind(subject) {
     chosen: route.chosen,
     chosenNo: route.chosen.map((i) => i + 1),
     chosenProbs,
+    routerExpSum: scores.reduce((t, x) => t + Math.exp(x), 0), // softmax divisor
     keptSum,
     weights: route.weights,
     share: route.share,
@@ -110,6 +111,7 @@ export function bind(subject) {
     Cwords: `${sc.mant} × 10 to the power ${sc.exp}`,
     sharePct: String(Number(raw.sharePct.toFixed(4))), // percent without float noise
     scores: fmtVec(scores, 1),
+    exps: fmtVec(scores.map(Math.exp)),
     probs: fmtVec(route.probs),
     chinMant: chinOpts.map((o) => o.mant),
   };

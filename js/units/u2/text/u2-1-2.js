@@ -73,12 +73,13 @@ export const subject = {
         "In practice this means using observed frequencies.",
         "In “cat dog cat cat bird”, cat occurs 3 times in 5 words, so P(cat) = 3/5 = 0.6.",
       ],
-      formula: T`\hat P(w)=\dfrac{C(w)}{N}`,
+      formula: T`\hat P(w)=\dfrac{C(w)}{N}\qquad N=\sum_{w}C(w)`,
       inWords: "the estimate is the observed count divided by the number of tokens, nothing more.",
       symbols: [
         { sym: "$\\hat P(w)$", means: "estimated probability of word w, the hat marks an estimate" },
         { sym: "$C(w)$", means: "count of word w in the corpus" },
         { sym: "$N$", means: "total number of tokens in the corpus" },
+        { sym: "$\\sum_{w}$", means: "add up over every different word w in the vocabulary" },
       ],
       pitfalls: [
         {
@@ -129,6 +130,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`One text is the whole corpus: {{s.ex1Text}}. Split it on spaces, with no start or end markers, and count a repeated word each time it occurs. Find the number of tokens $N$, the vocabulary size $V$, the count of each word, then $P(\text{I})$ and $P(\text{Python})$ to four decimals. Further parts follow.`,
     steps: [
       {
         label: "Split the sentence into tokens",
@@ -143,23 +145,32 @@ Python: {{ex1.counts.3}}, is: {{ex1.counts.4}}, fun: {{ex1.counts.5}}`,
         why: "A word's count is how many times it occurs.",
       },
       {
-        label: "Count the distinct words",
+        label: "Count the distinct words and check the total",
+        formula: T`N=\sum_{w}C(w)`,
+        inWords: "add the counts of all the different words and you get back the number of tokens.",
         calc: T`V = {{ex1.V}}
 The counts add up to {{ex1.countSum}}, the same as N.`,
-        why: "The vocabulary counts each word once, while the counts together give back the number of tokens.",
+        why: "If the counts do not add up to N, a word was missed or counted twice; V stays the number of different words.",
       },
       {
         label: "Probability of I",
+        formula: T`\hat P(w)=\dfrac{C(w)}{N}`,
+        inWords: "the count of the word divided by the number of tokens.",
         calc: T`$P(\text{I})$ = {{ex1.counts.0}} / {{ex1.N}} = {{f.ex1.pI}}`,
-        why: "Divide the word's count by the total number of tokens.",
+        why: "Divide by N, the tokens, not by V: the probabilities of all the words must add up to one.",
       },
       {
         label: "Probability of Python",
+        formula: T`\hat P(w)=\dfrac{C(w)}{N}`,
+        inWords: "the same division with the count of Python; N does not change.",
         calc: T`$P(\text{Python})$ = {{ex1.counts.3}} / {{ex1.N}} = {{f.ex1.pPython}}`,
         why: "The total is the same, and the count is smaller, so the probability is smaller.",
       },
       {
+        ask: T`Part 2: find $P(\text{NLP}\mid\text{like})$ from pair counts, to four decimals.`,
         label: "Probability of NLP after like",
+        formula: T`P(B\mid A)=\dfrac{\text{count}(A\,B)}{\text{count}(A)}`,
+        inWords: "of the times A is seen as a first word, the fraction in which B follows it.",
         calc: T`Count(like NLP) = {{ex1.pairLikeNlp}}
 Count(like) = {{ex1.contextLike}}, from the pairs like NLP and like Python
 $P(\text{NLP}\mid\text{like})$ = {{ex1.pairLikeNlp}} / {{ex1.contextLike}} = {{f.ex1.pNlpGivenLike}}`,

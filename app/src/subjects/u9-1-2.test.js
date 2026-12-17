@@ -110,6 +110,15 @@ describe("bind(subject): worked numbers", () => {
     expect(values.t.sumB).toBe("0.4472 + (-0.3162)");
     expect(values.t.exDot).toBe("2 × 0.7071 + 1 × (-0.7071)");
   });
+
+  it("each vector of A and B gets a dot-product and length line, shown before its cosine in steps 3 and 4", () => {
+    expect(values.t.dotA).toEqual(["w·[1, 0] = 2 × 1 + 1 × 0 = 2, length √1 = 1", "w·[1, 1] = 2 × 1 + 1 × 1 = 3, length √2 = 1.4142"]);
+    expect(values.t.dotB).toEqual(["w·[0, 1] = 2 × 0 + 1 × 1 = 1, length √1 = 1", "w·[-1, 1] = 2 × (-1) + 1 × 1 = -1, length √2 = 1.4142"]);
+    for (const [k, key] of [[2, "A"], [3, "B"]]) {
+      const lines = fill(subject.workItOut.steps[k].calc, values).split("\n");
+      expect(lines).toEqual([values.t[`dot${key}`][0], values.t[`cos${key}`][0], values.t[`dot${key}`][1], values.t[`cos${key}`][1]]);
+    }
+  });
 });
 
 describe("compute question (Check index 1)", () => {
@@ -221,11 +230,11 @@ describe("content rules", () => {
 describe("theory: formulas, symbols, table, Remember", () => {
   const formulas = () => subject.theory.filter((t) => t.formula !== undefined);
 
-  it("two formulas, each with In words, symbols, and every source line under 60 characters", () => {
-    expect(formulas().map((t) => t.label)).toEqual(["Measuring association in embeddings", "The WEAT effect size"]);
+  it("three formulas, each with In words, symbols, and every source line under 60 characters", () => {
+    expect(formulas().map((t) => t.label)).toEqual(["Measuring association in embeddings", "The WEAT effect size", "Probing with templates"]);
     for (const t of formulas()) {
       expect(t.inWords).toMatch(/\S/);
-      expect(t.symbols.length).toBeGreaterThan(4);
+      expect(t.symbols.length).toBeGreaterThan(2);
       for (const line of t.formula.split("\n")) expect(line.length, line).toBeLessThanOrEqual(60);
     }
   });

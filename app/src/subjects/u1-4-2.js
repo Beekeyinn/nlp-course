@@ -89,6 +89,7 @@ export function bind(subject) {
       stemWord: stemmed.stem,
       stemmed: stemmed.w,
       stemGloss: stemGloss.w,
+      gain: dStem.scores[id1] - dPlain.scores[id1], // sense-1 matches that only the stemmer finds
     },
     river: { score1: rPlain.scores[id1], score2: rPlain.scores[id2], contextSize: rc.length },
     alt: {
@@ -110,6 +111,8 @@ export function bind(subject) {
     s: {
       appleSentence: apple.sentence.replace(/ \.$/, "."),
       tags: join(apple.tags),
+      tagged: join(apple.tokens.map((w, i) => `${w} ${apple.tags[i]}`)), // token and tag side by side
+      tagTypes: join(bio.tagTypes),
       entities: join(ap.entities.map((e) => `${e.text} (${e.type})`)),
       depSentence: dep.sentence,
       depContext: join(dc),

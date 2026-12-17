@@ -109,8 +109,12 @@ export function bind(subject) {
   const optionKeys = Object.keys(keyed);
   const options = Object.values(keyed);
 
+  // Givens of the Work it out question as text: entries as given, so 0.5 stays 0.5.
+  const mat = (M) => `[${M.map((r) => `[${r.join(", ")}]`).join(", ")}]`;
+  const m = { q0: `[${Q[0].join(", ")}]`, q1: `[${Q[1].join(", ")}]`, K: mat(K), V: mat(V) };
+
   return {
-    values: { ...raw, f: fmtTree(raw, { plainIntegers: false }) },
+    values: { ...raw, f: fmtTree(raw, { plainIntegers: false }), m },
     compute: { input: { q: [...ALT.q], K: ALT.K.map((k) => [...k]), dk: altDk }, options, optionKeys, labels: { q: "query", K: "source keys", dk: "key size" } },
   };
 }

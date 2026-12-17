@@ -11,7 +11,7 @@ import { subject } from "../../../js/units/u1/text/u1-1-1.js";
 import { validateLegacy, validateSubject } from "../../../tests/content/validate.js";
 import { RAW_TEX, refHits, refLines } from "../../../tests/lib/patterns.js";
 import { bind } from "./u1-1-1.js";
-import { texts, rawLeaves, strLeaves } from "../test/subjectContract.js";
+import { texts, rawLeaves, strLeaves, symbolCount } from "../test/subjectContract.js";
 
 const ROOT = process.cwd();
 const src = (rel) => readFileSync(join(ROOT, rel), "utf8");
@@ -197,22 +197,28 @@ describe("content rules", () => {
       const vals = /^s\.check\.4\./.test(t.path) ? CHECK_KEYS : values;
       const out = fill(t.s, vals);
       expect(out, t.path).not.toMatch(/\{\{|undefined|NaN/);
+      if (t.key === "formula") continue; // display TeX closes groups with "}}"
       expect(out.replace(/\$[^$]*\$/g, " "), t.path).not.toMatch(/\}\}/);
     }
   });
 
-  it("every $...$ segment renders through KaTeX with throwOnError; this subject has none, so the loop stays empty", () => {
+  it("every $...$ segment and every formula renders through KaTeX with throwOnError", () => {
     const render = (tex, displayMode) => katex.renderToString(tex, katexOptions({ throwOnError: true, displayMode }));
     let maths = 0;
     for (const t of texts(subject)) {
       const vals = /^s\.check\.4\./.test(t.path) ? CHECK_KEYS : values;
+      if (t.key === "formula") {
+        expect(() => render(fill(t.s, vals), true), t.path).not.toThrow();
+        maths += 1;
+        continue;
+      }
       for (const p of splitMath(fill(t.s, vals))) {
         if (!p.math) continue;
         maths += 1;
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(0);
+    expect(maths).toBe(2 + symbolCount(subject)); // the theory formula and the step formula; the prose carries no inline maths
   });
 });
 
@@ -295,7 +301,9 @@ describe("forbidden wording: no slide or sample-exam references, no raw TeX in a
   });
 
   it("no visible string holds raw TeX", () => {
-    const visible = texts(subject).map((t) => fill(t.s, t.path.startsWith("s.check.4") ? CHECK_KEYS : values));
+    const visible = texts(subject)
+      .filter((t) => t.key !== "formula")
+      .map((t) => fill(t.s, t.path.startsWith("s.check.4") ? CHECK_KEYS : values).replace(/\$[^$]*\$/g, " "));
     expect(visible.filter((s) => RAW_TEX.test(s))).toEqual([]);
   });
 });

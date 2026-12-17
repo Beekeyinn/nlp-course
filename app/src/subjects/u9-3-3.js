@@ -27,7 +27,7 @@ export function bind(subject) {
   const alt = split(D.altByType);
   const [routine, sensitive] = alt.byType;
 
-  const raw = { ...worked, alt };
+  const raw = { ...worked, typeCount: D.byType.length, alt };
 
   return {
     values: { ...raw, n: fmtTree(raw, { format: plain }), f: fmtTree(raw) },

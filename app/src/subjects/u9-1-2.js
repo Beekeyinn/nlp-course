@@ -14,6 +14,9 @@ const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 // cos(w, a) written out: dot / (lengths) = value.
 const cosLine = (w, a) => `cos(w, ${vec(a)}) = ${plain(dot(w, a))} / (${plain(norm(w))} × ${plain(norm(a))}) = ${plain(cosine(w, a))}`;
 
+// w . a written out entry by entry, then the length of a: w·[1, 1] = 2 × 1 + 1 × 1 = 3, length √2 = 1.4142.
+const dotLine = (w, a) => `w·${vec(a)} = ${w.map((x, i) => `${plain(x)} × ${bracket(a[i])}`).join(" + ")} = ${plain(dot(w, a))}, length √${plain(dot(a, a))} = ${plain(norm(a))}`;
+
 // Association with intermediates.
 function assoc(w, A, B) {
   const cosA = A.map((a) => cosine(w, a));
@@ -141,6 +144,8 @@ export function bind(subject) {
 
   const t = {
     wLen: `√(${w.map((x) => `${plain(x)} × ${plain(x)}`).join(" + ")}) = √${plain(dot(w, w))}`,
+    dotA: A.map((a) => dotLine(w, a)),
+    dotB: B.map((b) => dotLine(w, b)),
     cosA: A.map((a) => cosLine(w, a)),
     cosB: B.map((b) => cosLine(w, b)),
     sumA: main.cosA.map(bracket).join(" + "),

@@ -1,6 +1,7 @@
 // 2.4.2 binding: subject.data + js/core/embeddings.js only (its tokenize, not tfidf's). Raw numbers top level; f = 4-dp strings, c = thousands strings.
 // values.s = display strings (words, pair lists): the only string values; tests skip them.
 import { meanVec, skipgramPairs, sgnsUpdate, tableEntries, tokenize, windowSize } from "../../../js/core/embeddings.js";
+import { fmt } from "../../../js/ui/format.js";
 import { fmtTree } from "./fmt-tree.js";
 
 // Numbers -> fixed-decimal strings, same shape. fill() prints numbers raw, so display needs this.
@@ -112,6 +113,10 @@ export function bind(subject) {
     f: fmtTree(raw, { plainIntegers: false }),
     c: { M: thousands(M), one: thousands(one), both: thousands(2 * one), sumMN: thousands(M + N) },
     s: {
+      // exp(-score) of the true pair at five decimals: four decimals would make 1 / (1 + it) print 0.7310.
+      expNeg: fmt(Math.exp(-r.scores[0]), 5),
+      expNeg4: fmt(Math.exp(-r.scores[0])),
+      sigmaFromExp4: fmt(1 / (1 + Number(fmt(Math.exp(-r.scores[0]))))),
       sentence: D.targets.sat,
       target: "sat",
       window: sat.slice(Math.max(0, si - C), si + C + 1).join(" "),

@@ -128,6 +128,17 @@ export const subject = {
         "Both measure surface overlap: a correct paraphrase can score near zero and a fluent wrong summary can score high.",
         "ROUGE-W weights consecutive LCS matches and ROUGE-S counts skip-bigrams; ROUGE-1, ROUGE-2 and ROUGE-L are the common forms.",
       ],
+      formula: T`\text{BLEU}=\text{BP}\cdot\left(\prod_{n=1}^{N}P_n\right)^{1/N},\qquad\text{BP}=\min\big(1,\,e^{\,1-r/|\text{cand}|}\big)`,
+      inWords: "BLEU is the brevity penalty times the geometric mean of its precisions; the penalty applies only when the candidate is shorter than the reference.",
+      symbols: [
+        { sym: "$\\text{BLEU}$", means: "the BLEU score: the brevity penalty times the geometric mean of the precisions" },
+        { sym: "$\\text{BP}$", means: "the brevity penalty: 1 when the candidate is at least as long as the reference" },
+        { sym: "$P_n$", means: "the clipped precision of order n: shared n-grams over the candidate's n-grams" },
+        { sym: "$N$", means: "the highest n-gram order used, 2 for BLEU-2" },
+        { sym: "$r$", means: "the reference length in words, the same count as m in ROUGE-L" },
+        { sym: "$|\\text{cand}|$", means: "the candidate length in words" },
+        { sym: "$e$", means: "Euler's number, the base of the natural exponential" },
+      ],
       pitfalls: [
         { lead: "Overlap is not meaning.", text: "A faithful paraphrase scores low and a fluent summary that reverses a fact can score high. Use ROUGE with human or factuality checks." },
       ],
@@ -390,6 +401,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A summary “{{t.was.cand}}” is scored against the reference “{{t.was.ref}}”. Find ROUGE-1 recall and ROUGE-2 recall to four decimals, counting each word no more often than the reference holds it. Further parts follow: precision and F1 on a second pair, an LCS table with ROUGE-L, and BLEU-2 on the same pair.`,
     steps: [
       {
         label: "Write both summaries as words",
@@ -399,50 +411,80 @@ candidate: {{t.was.cand}}`,
       },
       {
         label: "ROUGE-1: count the shared words",
+        formula: T`\text{match}=\sum_{g}\min\big(c_{cand}(g),\ c_{ref}(g)\big)`,
+        inWords: "for each word take the smaller of its count in the candidate and in the reference, then add.",
         calc: T`shared: {{t.was.shared1}} = {{was.r1.match}} of {{was.r1.refTotal}} reference words`,
         why: "A candidate word is counted only as often as the reference has it, the same clipping as in BLEU.",
       },
       {
         label: "ROUGE-1 recall divides by the reference",
+        formula: T`R=\dfrac{\text{match} }{\#\text{ref n-grams} }`,
+        inWords: "the shared words divided by the number of words in the reference.",
         calc: T`recall = {{was.r1.match}} / {{was.r1.refTotal}} = {{f.was.r1.recall}}`,
         why: "The question is how much of the reference the candidate covers, so the reference size is the divisor.",
       },
       {
         label: "ROUGE-2: the same count on word pairs",
+        formula: T`R=\dfrac{\text{match} }{\#\text{ref n-grams} }`,
+        inWords: "the same division, with word pairs in place of words.",
         calc: T`reference pairs: {{t.was.refBi}}
 shared pairs: {{t.was.shared2}} = {{was.r2.match}} of {{was.r2.refTotal}}
 recall = {{was.r2.match}} / {{was.r2.refTotal}} = {{n.was.r2.recall}}`,
         why: "A word pair is shared only when both words sit side by side in both texts, so ROUGE-2 is never above ROUGE-1.",
       },
       {
+        ask: T`Part 2: score the summary “{{t.police.cand}}” against “{{t.police.ref}}” at ROUGE-1: recall, precision and F1.`,
         label: "Recall, precision and F1 on the second pair",
+        formula: T`R=\dfrac{\text{match} }{\#\text{ref n-grams} }\qquad P=\dfrac{\text{match} }{\#\text{cand n-grams} }\qquad F_1=\dfrac{2PR}{P+R}`,
+        inWords: "recall divides the shared words by the reference, precision divides them by the candidate, and F1 joins the two.",
         calc: T`shared words: {{t.police.shared1}} = {{police.r1.match}}
 recall = {{police.r1.match}} / {{police.r1.refTotal}} = {{n.police.r1.recall}}
 precision = {{police.r1.match}} / {{police.r1.candTotal}} = {{n.police.r1.precision}}
 F1 = 2 × {{n.police.r1.precision}} × {{n.police.r1.recall}} / ({{n.police.r1.precision}} + {{n.police.r1.recall}}) = {{n.police.r1.f}}`,
-        why: "Precision divides by the candidate and recall by the reference. The longer candidate adds words, which lowers precision but not recall.",
+        why: "The longer candidate adds words, which lowers precision but not recall.",
       },
       {
+        ask: T`Part 3: LCS table, reference “{{t.short.ref}}” down the side, candidate “{{t.short.cand}}” across.`,
         label: "Fill the LCS table, one row per reference word",
+        formula: T`L[i][j]=L[i-1][j-1]{+}1
+\quad(x_i=y_j)
+L[i][j]=\max\big(L[i-1][j],
+\qquad L[i][j-1]\big)
+\quad(\text{otherwise})`,
+        inWords: "a match takes the diagonal cell plus one; any other cell copies the larger of the cell above and the cell to its left.",
         calc: T`{{t.lcs.grid}}`,
-        why: "A match takes the diagonal cell plus 1; any other cell copies the larger of the cell above and the cell to its left.",
+        why: "Each cell holds the LCS of the two prefixes read so far, so the last cell is the LCS of the whole texts. Row and column 0 are 0, since an empty prefix shares nothing.",
       },
       {
         label: "Read the LCS and trace it back",
+        formula: T`\text{LCS}(X,Y)=L[m][n]`,
+        inWords: "the bottom-right cell of the table is the length of the longest common subsequence.",
         calc: T`bottom-right cell = {{short.l.lcs}}
 common subsequence: {{t.lcs.words}}`,
-        why: "The last cell holds the LCS length. Walking back from it along the matches gives the words, in order, that both texts share.",
+        why: "Walking back from the last cell along the matches gives the words, in order, that both texts share.",
       },
       {
+        ask: T`Part 4: find ROUGE-L recall, precision and F1 for the pair of Part 3.`,
         label: "ROUGE-L recall, precision and F1",
-        calc: T`recall = {{short.l.lcs}} / {{short.l.m}} = {{f.short.l.recall}}
+        formula: T`R_{lcs}=\dfrac{\text{LCS}(X,Y)}{m}\qquad P_{lcs}=\dfrac{\text{LCS}(X,Y)}{n}\qquad F_{lcs}=\dfrac{2R_{lcs}P_{lcs} }{R_{lcs}+P_{lcs} }`,
+        inWords: "the LCS length over the reference length gives recall, over the candidate length gives precision; F1 joins the two.",
+        calc: T`$m$ = {{short.l.m}} reference words, $n$ = {{short.l.n}} candidate words
+recall = {{short.l.lcs}} / {{short.l.m}} = {{f.short.l.recall}}
 precision = {{short.l.lcs}} / {{short.l.n}} = {{n.short.l.precision}}
-F1 = {{n.short.l.f}}`,
-        why: "The LCS length is divided by the reference length for recall and by the candidate length for precision, as with any overlap count.",
+F1 = 2 × {{f.short.l.recall}} × {{n.short.l.precision}} / ({{f.short.l.recall}} + {{n.short.l.precision}}) = {{f.short.l.f}}`,
+        why: "The LCS stands in for the match count, so a reordered candidate loses credit that ROUGE-1 would still give.",
       },
       {
+        ask: T`Part 5: find BLEU-2 for the pair of Part 3 and set it beside ROUGE-L.`,
         label: "Set it beside BLEU-2 on the same pair",
-        calc: T`BLEU-2: P1 = {{n.bleu.p1}}, P2 = {{n.bleu.p2}}, BP = {{f.bleu.bp}}, BLEU-2 = {{f.bleu.bleu2}}
+        formula: T`\text{BLEU}=\text{BP}\cdot
+\left(\prod_{n=1}^{N}P_n\right)^{1/N}
+\text{BP}=\min\big(1,\,e^{\,1-r/|\text{cand}|}\big)`,
+        inWords: "the geometric mean of the precisions, scaled by a penalty when the candidate is shorter than the reference.",
+        calc: T`$P_1$ = {{bleu.c1}} / {{bleu.t1}} = {{n.bleu.p1}}, $P_2$ = {{bleu.c2}} / {{bleu.t2}} = {{n.bleu.p2}}
+geometric mean = √({{n.bleu.p1}} × {{n.bleu.p2}}) = {{f.bleu.geo}}
+$|\text{cand}|$ = {{bleu.c}}, $r$ = {{bleu.r}}: BP = exp(1 - {{bleu.r}}/{{bleu.c}}) = {{f.bleu.bp}}
+BLEU-2 = {{f.bleu.bp}} × {{f.bleu.geo}} = {{f.bleu.bleu2}}
 ROUGE-L F1 = {{f.short.l.f}}`,
         why: "BLEU divides by the candidate and multiplies by a brevity penalty for the missing word. ROUGE divides by the reference and has no such penalty.",
       },

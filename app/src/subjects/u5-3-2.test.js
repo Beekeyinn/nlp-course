@@ -302,8 +302,9 @@ describe("fill and render over every string field", () => {
         expect(spoken, `${t.path}: ${p.text}`).not.toMatch(/\\/);
       }
     }
-    // 3 formulas (reward model, stay close, DPO) + 2 $y$ in the DPO inWords + 1 $e^{-1.5}$ in Work it out.
-    expect(maths).toBe(6);
+    // 3 Theory formulas (reward model, stay close, DPO) + 2 $y$ in the DPO inWords + 1 $e^{-1.5}$ in Work it out,
+    // + 20 in the symbol lists (10 + 8 entries, 2 more maths in their means) + 5 step formulas + 3 in the question and the penalty ask.
+    expect(maths).toBe(34);
   });
 
   it("the swapped-loss calc line fills with its printed loss", () => {

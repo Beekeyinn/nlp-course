@@ -107,13 +107,14 @@ export const subject = {
         "Self-consistency samples several reasoning chains and takes the majority answer.",
         "If five samples give 114, 114, 126, 114 and 112, the answer 114 wins with 3 of 5 votes, 60%.",
       ],
-      formula: T`\hat a=\arg\max_a\ \#\{\text{chains ending in }a\}`,
-      inWords: "run the reasoning several times and trust the answer that most chains agree on.",
+      formula: T`\hat a=\arg\max_a\ \#\{\text{chains ending in }a\}\qquad\text{share}=\dfrac{\text{votes for }\hat a}{n}`,
+      inWords: "run the reasoning several times and trust the answer that most chains agree on; its share is its votes over the number of chains.",
       symbols: [
         { sym: "$\\hat a$", means: "the answer the vote returns" },
         { sym: "$a$", means: "one candidate final answer" },
         { sym: "$\\#\\{\\text{chains ending in }a\\}$", means: "how many sampled chains end in that answer" },
         { sym: "$\\arg\\max_a$", means: "pick the answer $a$ with the largest count" },
+        { sym: "$n$", means: "number of sampled chains" },
       ],
       figure: "Five chain strands ending in five answer chips (114, 114, 126, 114, 112); a ballot box counts three 114s and highlights the winner.",
     },
@@ -143,6 +144,24 @@ export const subject = {
       figure: "A row of n chain dots, k of them filled as right; beside it the chance of the majority being right rising from the chance of one chain as n grows, for a chain right more often than not.",
     },
     {
+      label: "A price problem with a discount",
+      points: [
+        "The same layout carries a price problem: each line uses the line above it.",
+        "First the hours over all the weeks, then the price before the discount, then the discount, then the price to pay.",
+      ],
+      formula: T`g=r\,h\,w\qquad c=g-\delta\,g`,
+      inWords: "the price before the discount is rate times hours a week times weeks; the price to pay takes the discount share off it.",
+      symbols: [
+        { sym: T`$g$`, means: "price before the discount" },
+        { sym: T`$r$`, means: "price for one hour" },
+        { sym: T`$h$`, means: "hours each week" },
+        { sym: T`$w$`, means: "number of weeks" },
+        { sym: T`$c$`, means: "price to pay after the discount" },
+        { sym: T`$\delta$`, means: "the discount written as a fraction of the price" },
+      ],
+      figure: "Four stacked lines: hours, price before the discount, the discount, price to pay; each line reads the number above it.",
+    },
+    {
       label: "Remember",
       points: [
         "Chain-of-thought writes the steps before the answer; each step reads the one before it.",
@@ -161,37 +180,52 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A lab runs $b$ = {{lab.batches}} batches of $s$ = {{lab.perBatch}} samples, and $f$ = {{lab.failed}} samples fail quality control. Write the chain-of-thought steps and find two numbers: the total, then the usable samples $u$. Give the total its own line before you subtract. Further parts follow.`,
     steps: [
       {
         label: "Step 1: total",
-        calc: T`total = batches × samples per batch
-{{lab.batches}} × {{lab.perBatch}} = {{lab.total}}`,
+        formula: T`b\times s`,
+        inWords: "multiply the number of batches by the samples in each batch.",
+        calc: T`$b$ = {{lab.batches}} batches, $s$ = {{lab.perBatch}} samples each
+total = {{lab.batches}} × {{lab.perBatch}} = {{lab.total}}`,
         why: "The first step is one easy multiplication, and its result is written down.",
       },
       {
         label: "Step 2: subtract the failures",
-        calc: T`usable = total − failed
-{{lab.total}} − {{lab.failed}} = {{lab.usable}}`,
+        formula: T`u=b\times s-f`,
+        inWords: "the usable samples are the total from step 1 minus the samples that failed.",
+        calc: T`$f$ = {{lab.failed}} failed
+$u$ = {{lab.total}} − {{lab.failed}} = {{lab.usable}}`,
         why: "The second step reads the number written in step 1, like scratch paper.",
       },
       {
+        ask: T`Part 2: a tutor charges {{tutor.rate}} an hour, {{tutor.hoursPerWeek}} hours a week for {{tutor.weeks}} weeks, with {{tutor.discountPct}}% off the total. Find the price to pay.`,
         label: "A discount problem in steps",
-        calc: T`hours = {{tutor.hoursPerWeek}} × {{tutor.weeks}} = {{tutor.hours}}
-gross = {{tutor.rate}} × {{tutor.hours}} = {{tutor.gross}}
-saving = {{tutor.discount}} × {{tutor.gross}} = {{tutor.saving}}
-pay = {{tutor.gross}} − {{tutor.saving}} = {{tutor.pay}}`,
+        formula: T`g=r\,h\,w\qquad c=g-\delta\,g`,
+        inWords: "the price before the discount is rate times hours a week times weeks; the price to pay takes the discount share off it.",
+        calc: T`$r$ = {{tutor.rate}} an hour, $h$ = {{tutor.hoursPerWeek}} hours a week, $w$ = {{tutor.weeks}} weeks, $\delta$ = {{tutor.discountPct}}% = {{tutor.discount}}
+hours = $h\times w$ = {{tutor.hoursPerWeek}} × {{tutor.weeks}} = {{tutor.hours}}
+$g$ = {{tutor.rate}} × {{tutor.hours}} = {{tutor.gross}}
+$\delta\,g$ = {{tutor.discount}} × {{tutor.gross}} = {{tutor.saving}}
+$c$ = {{tutor.gross}} − {{tutor.saving}} = {{tutor.pay}}`,
         why: "Each line uses the line above it, so one slip is easy to spot.",
       },
       {
+        ask: T`Part 3: {{n}} chains for the lab problem end with {{s.votes}}. Which answer wins the vote, and with what share?`,
         label: "Sample several chains and count",
-        calc: T`{{n}} chains end with {{s.votes}}
+        formula: T`\hat a=\arg\max_a\ \#\{\text{chains with }a\}\qquad\text{share}=\dfrac{\text{votes for }\hat a}{n}`,
+        inWords: "count how many chains end in each answer and take the largest count; the share is its votes over the number of chains.",
+        calc: T`$n$ = {{n}} chains, ending with {{s.votes}}
 tally: {{s.tally}}
 {{vote.winner}} has {{vote.votes}} of {{n}} votes: {{vote.votes}} / {{n}} = {{vote.share}}`,
         why: "The most common answer wins; the odd ones are treated as slips in single chains.",
       },
       {
+        ask: T`Part 4: each chain is right with chance $p$ = {{p}} and the chains err independently. What is the chance that the majority is right?`,
         label: "How often is the majority right?",
-        calc: T`one chain is right with chance $p$ = {{p}}; a majority of {{n}} needs at least {{need}} right
+        formula: T`P(\text{majority right})\qquad{}=\sum_{k=m}^{n}\dfrac{n!}{k!\,(n-k)!}\,p^{k}(1-p)^{n-k}`,
+        inWords: "for each count of right chains from the smallest majority up to all, multiply the ways by its chance, then add.",
+        calc: T`$p$ = {{p}}, $n$ = {{n}} chains, so a majority needs at least $m$ = {{need}} right
 exactly {{terms.0.k}} right: {{terms.0.ways}} ways, chance {{f.terms.0.prob}}
 exactly {{terms.1.k}} right: {{terms.1.ways}} ways, chance {{f.terms.1.prob}}
 exactly {{terms.2.k}} right: {{terms.2.ways}} way, chance {{f.terms.2.prob}}

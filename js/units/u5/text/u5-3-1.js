@@ -38,6 +38,22 @@ export const subject = {
         "So the model learns what to answer, not to repeat the instruction.",
         "The weights change; the architecture does not.",
       ],
+      formula: T`c_t=-\ln p_t
+n=\sum_{t=1}^{T}m_t
+\mathcal{L}=\dfrac{\sum_{t=1}^{T}m_t\,c_t}{n}
+\mathcal{L}_{\mathrm{all} }=\dfrac1T\sum_{t=1}^{T}c_t`,
+      inWords: "add up the losses of the tokens the mask keeps and divide by how many were kept; keeping every token divides by T.",
+      symbols: [
+        { sym: "$c_t$", means: "loss of token t, minus the log of the probability it got" },
+        { sym: "$p_t$", means: "probability the model gave token t, given the tokens before it" },
+        { sym: "$m_t$", means: "mask: 1 if token t is in the loss, 0 if it is left out" },
+        { sym: "$t$", means: "position of a token in the pair" },
+        { sym: "$T$", means: "number of tokens in the pair, role tokens included" },
+        { sym: "$\\mathcal{L}$", means: "mean loss over the tokens the mask keeps" },
+        { sym: "$n$", means: "number of tokens kept, the sum of the mask" },
+        { sym: "$\\mathcal{L}_{\\mathrm{all} }$", means: "mean loss when every token counts" },
+        { sym: "$\\ln$", means: "natural logarithm" },
+      ],
       figure: "Token strip: instruction tokens greyed out, response tokens coloured, loss bars drawn only above the coloured ones.",
     },
     {
@@ -78,6 +94,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A chat template gives {{nAll}} tokens, the first {{nPrompt}} on the instruction side. Toy probabilities: instruction side {{s.promptProbs}}; response side {{s.respProbs}}. Put only the response tokens in the loss: find $-\ln p$ of each, then their mean, to four decimals. Trap: divide by the tokens kept, not by {{nAll}}.`,
     steps: [
       {
         label: "Write the pair with role tokens",
@@ -94,12 +111,17 @@ response side: {{s.respProbs}}`,
       },
       {
         label: "Mark the tokens that are in the loss",
-        calc: T`mask: {{s.maskPairs}}
+        formula: T`n=\sum_{t=1}^{T}m_t`,
+        inWords: "add the mask entries: the total is the number of tokens whose loss is kept.",
+        calc: T`mask $m_t$: {{s.maskPairs}}
+$n$ = {{s.maskSum}} = {{nResp}}
 tokens in the loss = {{nResp}} of {{nAll}}`,
         why: "A 1 means the token's loss is counted and a 0 means it is left out. Giving the instruction side 0 and the response side 1 is a common choice, not the only one.",
       },
       {
         label: "Loss of each response token",
+        formula: T`c_t=-\ln p_t`,
+        inWords: "the loss of a token is minus the natural log of the probability it got.",
         calc: T`{{resp.0.word}}: $-\ln$ {{f.resp.0.p}} = {{f.resp.0.loss}}
 {{resp.1.word}}: $-\ln$ {{f.resp.1.p}} = {{f.resp.1.loss}}
 {{resp.2.word}}: $-\ln$ {{f.resp.2.p}} = {{f.resp.2.loss}}
@@ -108,16 +130,23 @@ tokens in the loss = {{nResp}} of {{nAll}}`,
       },
       {
         label: "Average over the tokens in the loss",
+        formula: T`\mathcal{L}=\dfrac{\sum_{t=1}^{T}m_t\,c_t}{n}`,
+        inWords: "add the losses of the kept tokens, since the mask zeroes the rest, and divide by n.",
         calc: T`sum = {{f.sumResp}}
 mean = {{f.sumResp}} / {{nResp}} = {{f.meanResp}}`,
-        why: "The sum and the divisor both count only the response tokens, so the instruction tokens add nothing to either.",
+        why: "The sum and the divisor both count only the response tokens, so the instruction tokens add nothing to either. The four printed losses add to {{f.sumRespHand}}, the same as the exact sum.",
       },
       {
+        ask: T`Now score all {{nAll}} tokens, instruction side included, and compare this mean with the response-only mean.`,
         label: "Compare with scoring every token",
-        calc: T`all {{nAll}} tokens: sum = {{f.sumAll}}
+        formula: T`\mathcal{L}_{\mathrm{all} }=\dfrac1T\sum_{t=1}^{T}c_t`,
+        inWords: "give every token a 1: add all the losses and divide by the number of tokens.",
+        calc: T`instruction side losses: {{s.promptLosses}}
+instruction sum = {{f.sumPrompt}}
+all {{nAll}} tokens: sum = {{f.sumAll}}
 mean = {{f.sumAll}} / {{nAll}} = {{f.meanAll}}
 response only: mean = {{f.meanResp}}`,
-        why: "Scoring the instruction side adds its {{f.sumPrompt}} to the sum and {{nPrompt}} to the divisor, so the mean moves from {{f.meanResp}} to {{f.meanAll}}.",
+        why: "Scoring the instruction side adds its {{f.sumPrompt}} to the sum and {{nPrompt}} to the divisor, so the mean moves from {{f.meanResp}} to {{f.meanAll}}. The five printed instruction losses add to {{f.sumPromptHand}}, one digit off the exact {{f.sumPrompt}}. Adding all {{nAll}} printed losses by hand gives {{f.sumAllHand}}, also one digit off the exact {{f.sumAll}}.",
       },
     ],
   },

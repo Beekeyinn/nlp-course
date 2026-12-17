@@ -60,7 +60,11 @@ export function bind(subject) {
     o2: order(o2),
     geo: b2.geoMean,
     bleu2: b2.bleu,
+    lg: 1 - b2.r / b2.c, // exponent inside the brevity penalty: 0 when c equals r
+    o3: order(b4.orders[2]),
+    o4: order(b4.orders[3]),
     p: b4.orders.map((o) => o.p),
+    pAdd: b4s.orders.map((o) => o.pUsed), // add-one smoothed precisions; order 1 stays raw
     bleu4: b4.bleu,
     add1: b4s.bleu,
     pairs1: clippedPairs(candTok, refTok, 1),

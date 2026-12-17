@@ -49,13 +49,18 @@ export const subject = {
         "Judge claims, not the whole text, since one false claim hides inside many true ones.",
       ],
       formula: T`\text{faithfulness}=\frac{\text{supported}}{\text{claims}}\qquad
-\text{hallucination rate}=1-\text{faithfulness}`,
-      inWords: "the share of the answer's statements that the source supports; the rest are unsupported.",
+\text{hallucination rate}=1-\text{faithfulness}\qquad
+F=\dfrac{s}{n}\qquad h=1-F`,
+      inWords: "the share of the answer's statements that the source supports; the rest are unsupported. In letters: F, s, n and h.",
       symbols: [
         { sym: "$\\text{faithfulness}$", means: "the share of the answer's claims that the source supports" },
         { sym: "$\\text{supported}$", means: "the number of claims the source supports" },
         { sym: "$\\text{claims}$", means: "the number of claims the answer makes in all" },
         { sym: "$\\text{hallucination rate}$", means: "the share of claims the source does not support, one minus faithfulness" },
+        { sym: "$F$", means: "faithfulness, written as a letter: supported claims over all claims" },
+        { sym: "$s$", means: "the number of claims the source supports" },
+        { sym: "$n$", means: "the number of claims the answer makes in all" },
+        { sym: "$h$", means: "the hallucination rate, written as a letter: one minus F" },
       ],
       figure: "An answer split into five claim chips, four ticked in green and one crossed in red, with 4/5 = 0.8 beneath.",
       pitfalls: [
@@ -69,6 +74,13 @@ export const subject = {
         "Self-consistency: 5 samples that agree 4 times give agreement 0.8.",
         "Human review before use is the last rung.",
         "Each rung lowers the rate; none guarantees truth.",
+      ],
+      formula: T`a=\dfrac{n_{\text{agree}}}{n_{\text{samples}}}`,
+      inWords: "the share of the sampled answers that agree with each other; it measures stability, not truth.",
+      symbols: [
+        { sym: "$a$", means: "the agreement: the share of the samples that agree" },
+        { sym: "$n_{\\text{agree}}$", means: "the number of samples that agree with each other" },
+        { sym: "$n_{\\text{samples}}$", means: "the number of answers sampled" },
       ],
       figure: "A ladder with six rungs from data to human review, each rung labelled with the failure it reduces.",
       pitfalls: [
@@ -245,10 +257,12 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A model answers "{{question}}" using a retrieved passage of {{sentences}} sentences. The passage and the {{total}} claims are given in step 1. Judge each claim against the passage, then find the faithfulness and the hallucination rate. A claim the passage does not support counts against faithfulness even if it is true. Two more parts follow.`,
     steps: [
       {
-        label: "Split the answer into claims",
-        calc: T`claim 1: {{claims.0}}
+        label: "Read the passage and split the answer into claims",
+        calc: T`passage: {{passage.0}} {{passage.1}} {{passage.2}}
+claim 1: {{claims.0}}
 claim 2: {{claims.1}}
 claim 3: {{claims.2}}
 claim 4: {{claims.3}}
@@ -257,8 +271,7 @@ claim 5: {{claims.4}}`,
       },
       {
         label: "Check each claim against the source",
-        calc: T`source: {{passage.0}} {{passage.1}} {{passage.2}}
-claim 1: {{t.verdict.0}}
+        calc: T`claim 1: {{t.verdict.0}}
 claim 2: {{t.verdict.1}}
 claim 3: {{t.verdict.2}}
 claim 4: {{t.verdict.3}}
@@ -267,27 +280,41 @@ claim 5: {{t.verdict.4}}`,
       },
       {
         label: "Count the supported claims",
-        calc: T`supported = {{supported}} of {{total}} claims`,
+        calc: T`$s$ = {{supported}} supported, of $n$ = {{total}} claims`,
         why: "Faithfulness counts only what the source backs, so the unsupported claim is left out of the numerator.",
       },
       {
         label: "Divide to get faithfulness",
-        calc: T`faithfulness = {{supported}} / {{total}} = {{n.faith}}`,
-        why: "The ratio is the share of the answer that the source supports.",
+        formula: T`F=\dfrac{s}{n}`,
+        inWords: "divide the supported claims by all the claims the answer makes.",
+        calc: T`$F$ = {{supported}} / {{total}} = {{n.faith}}`,
+        why: "A claim that is true but missing from the passage is still unsupported, so it lowers this ratio.",
       },
       {
         label: "Subtract from 1 to get the hallucination rate",
-        calc: T`rate = 1 - {{n.faith}} = {{n.rate}}`,
-        why: "The rate is the share left unsupported, so faithfulness and rate add to 1.",
+        formula: T`h=1-F`,
+        inWords: "take the faithfulness away from one to get the share left unsupported.",
+        calc: T`$h$ = 1 - {{n.faith}} = {{n.rate}}`,
+        why: "Faithfulness and the rate always add to one, so a check is that the two figures sum to one.",
       },
       {
+        ask: T`Part 2: retrieval finds a correct passage with probability {{n.rag.retrieval}}; the model then stays faithful with probability {{n.rag.gen}}. Find the chance of a faithful answer.`,
         label: "Multiply the stages of a retrieval pipeline",
-        calc: T`{{n.rag.retrieval}} × {{n.rag.gen}} = {{n.rag.chain}}`,
-        why: "An answer is faithful only if retrieval finds a correct passage and the model then stays faithful. With independent stages the chances multiply, so the chain is lower than either.",
+        formula: T`P(\text{faithful answer})\approx
+P(\text{good retrieval})\times
+P(\text{faithful}\mid\text{good retrieval})`,
+        inWords: "multiply the chance that retrieval succeeds by the chance that the model then stays faithful.",
+        calc: T`retrieval succeeds: {{n.rag.retrieval}}; the model is then faithful: {{n.rag.gen}}
+faithful answer: {{n.rag.retrieval}} × {{n.rag.gen}} = {{n.rag.chain}}`,
+        why: "The chain is lower than either stage, and independent stages multiply. If retrieval returns the wrong passage the model can be faithfully wrong.",
       },
       {
+        ask: T`Part 3: {{agree}} of {{samples}} sampled answers agree with each other. Find the agreement.`,
         label: "Measure agreement across samples",
-        calc: T`agreement = {{agree}} / {{samples}} = {{n.agreement}}`,
+        formula: T`a=\dfrac{n_{\text{agree}}}{n_{\text{samples}}}`,
+        inWords: "divide the number of samples that agree by the number of samples drawn.",
+        calc: T`$n_{\text{agree}}$ = {{agree}}, $n_{\text{samples}}$ = {{samples}}
+$a$ = {{agree}} / {{samples}} = {{n.agreement}}`,
         why: "Agreement shows how stable the model is. It does not show truth: a systematic error can repeat in every sample.",
       },
     ],

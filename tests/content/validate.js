@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { computeLabelErrors } from "../../js/shared/compute-labels.js";
 import { splitTop } from "../../js/shared/mathtext-core.js";
+import { texSymbols } from "./tex-symbols.js";
 
 const words = (s) => String(s).replace(/\$[^$]*\$/g, " ").trim().split(/\s+/).filter(Boolean).length;
 const isStr = (x) => typeof x === "string" && x.trim() !== "";
@@ -16,6 +17,12 @@ export function strayNumbers(calc) {
     .replace(/[_^](?:\{[^}]*\}|\\[A-Za-z]+|.)/g, " ");
   return (bare.match(/\d+(?:\.\d+)?/g) ?? []).filter((n) => n.length > 1);
 }
+
+// Every subject needs a workItOut.question (all 94 have one since WQ-9). Word limits on the rendered text: workItOutQuestion.test.js (vitest).
+export const REQUIRE_QUESTION = true;
+const QUESTION_MAX = 70;
+const IN_WORDS_MAX = 25;
+const ASK_MAX = 25;
 
 /** Rules for a migrated subject's new fields. Returns error messages; empty = valid. */
 export function validateSubject(s) {
@@ -29,12 +36,25 @@ export function validateSubject(s) {
 
   const w = s.workItOut;
   if (!w || !["calc", "walk"].includes(w.kind)) err(`workItOut.kind must be "calc" or "walk"`);
+  if (w && w.question === undefined) {
+    if (REQUIRE_QUESTION) err("workItOut needs a question");
+  } else if (w) {
+    if (!isStr(w.question)) err("workItOut.question must be a non-empty string");
+    else {
+      if (words(w.question) > QUESTION_MAX) err(`workItOut.question is ${words(w.question)} words (max ${QUESTION_MAX})`);
+      const bad = strayNumbers(w.question);
+      if (bad.length) err(`workItOut.question has number(s) outside {{}}: ${bad.join(", ")}`);
+    }
+  }
   if (!w || !Array.isArray(w.steps) || w.steps.length < 2) err("workItOut needs at least 2 steps");
   else {
+    const defined = theorySymbols(s);
     w.steps.forEach((st, n) => {
       if (!isStr(st.label) || !isStr(st.calc) || !isStr(st.why)) return err(`workItOut step ${n} needs label, calc, why`);
       const bad = strayNumbers(st.calc);
       if (bad.length) err(`workItOut step ${n} calc has number(s) outside {{}}: ${bad.join(", ")}`);
+      stepFormulaErrors(st, n, defined).forEach(err);
+      stepAskErrors(st, n).forEach(err);
     });
   }
 
@@ -64,6 +84,51 @@ export function validateSubject(s) {
     if (k !== 1) err(`check needs exactly 1 compute question (got ${k})`);
   }
   e.push(...validateImages(s));
+  return e;
+}
+
+/** Symbol keys of every Theory symbol-list entry of the subject (D81). */
+function theorySymbols(s) {
+  const keys = new Set();
+  for (const t of s.theory ?? []) for (const x of t.symbols ?? []) texSymbols(x?.sym ?? "").forEach((k) => keys.add(k));
+  return keys;
+}
+
+/**
+ * Optional step fields: formula (symbolic TeX, no stray numbers) and inWords (<= 25 words); each needs the other.
+ * Every symbol of the formula must be in a Theory symbol list of the same subject (D81).
+ */
+function stepFormulaErrors(st, n, defined) {
+  const e = [];
+  const at = `workItOut step ${n}`;
+  const hasF = st.formula !== undefined;
+  const hasW = st.inWords !== undefined;
+  if (hasF) {
+    if (!isStr(st.formula)) e.push(`${at} formula must be a non-empty string`);
+    else {
+      const bad = strayNumbers(st.formula);
+      if (bad.length) e.push(`${at} formula has number(s) outside {{}}: ${bad.join(", ")}`);
+      for (const k of texSymbols(st.formula)) if (!defined.has(k)) e.push(`${at} formula symbol "${k}" is not in a Theory symbol list`);
+    }
+    if (!hasW) e.push(`${at} formula without inWords`);
+  }
+  if (hasW) {
+    if (!isStr(st.inWords)) e.push(`${at} inWords must be a non-empty string`);
+    else if (words(st.inWords) > IN_WORDS_MAX) e.push(`${at} inWords is ${words(st.inWords)} words (max ${IN_WORDS_MAX})`);
+    if (!hasF) e.push(`${at} inWords without formula`);
+  }
+  return e;
+}
+
+/** Optional step `ask` (several-part steps): non-empty string, <= 25 words without inline maths, digit rule. */
+function stepAskErrors(st, n) {
+  if (st.ask === undefined) return [];
+  const at = `workItOut step ${n} ask`;
+  if (!isStr(st.ask)) return [`${at} must be a non-empty string`];
+  const e = [];
+  if (words(st.ask) > ASK_MAX) e.push(`${at} is ${words(st.ask)} words (max ${ASK_MAX})`);
+  const bad = strayNumbers(st.ask);
+  if (bad.length) e.push(`${at} has number(s) outside {{}}: ${bad.join(", ")}`);
   return e;
 }
 

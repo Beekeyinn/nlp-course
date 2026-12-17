@@ -317,12 +317,12 @@ describe("content rules", () => {
     expect(JSON.stringify(bound)).not.toMatch(SLIDE_REF);
   });
 
-  it("the two formulas: the BLEU-2 formula has no digit beyond its name, and the BP formula's only digit is the constant 1", () => {
+  it("the two formulas: the BLEU-2 formula has no digit beyond its name, and the BP formula's digits are the constant 1 and the 1 to 4 of BLEU-4, p_1 to p_4 and the exponent 1/4", () => {
     const formulas = subject.theory.filter((t) => t.formula);
     expect(formulas.map((t) => t.label)).toEqual(["Scoring a translation", "Penalising a short candidate"]);
     const [bleu, bp] = formulas;
     expect(bleu.formula.replace(/BLEU-2/g, "").replace(/_\d/g, "")).not.toMatch(/\d/); // subscripts p_1, p_2 are digits too
-    expect((bp.formula.match(/\d/g) ?? []).every((d) => d === "1")).toBe(true);
+    expect((bp.formula.match(/\d/g) ?? []).every((d) => ["1", "2", "3", "4"].includes(d))).toBe(true);
     for (const t of formulas) expect(t.inWords, t.label).toMatch(/\S/);
   });
 

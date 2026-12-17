@@ -51,6 +51,16 @@ export const subject = {
         { sym: "$-\\infty$", means: "minus infinity: softmax turns it into weight exactly zero" },
         { sym: "$n$", means: "number of tokens in the sequence" },
         { sym: "$\\text{visible pairs}$", means: "count of query-key pairs the mask lets through" },
+        { sym: "$\\q{q}, \\k{k}_j$", means: "query vector of the token and key vector of token j" },
+        { sym: "$\\cdot$", means: "dot product: multiply entry by entry, then add" },
+        { sym: "$s_j$", means: "raw score of key j: the query dotted with that key" },
+        { sym: "$d_k$", means: "width of each key vector" },
+        { sym: "$\\tilde s_j, \\tilde s_l$", means: "masked score of key j or key l: the scaled score plus its mask entry" },
+        { sym: "$e$", means: "Euler's number, used to turn scores into positive numbers" },
+        { sym: "$\\attn{a}_j$", means: "attention weight on key j" },
+        { sym: "$\\sum_j, \\sum_l$", means: "add up the terms over every key j or l" },
+        { sym: "$z$", means: "output vector of the token" },
+        { sym: "$\\v{v}_j$", means: "value vector of token j" },
       ],
       pitfalls: [
         {
@@ -157,9 +167,12 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A decoder reads the tokens {{tokens.0}}, {{tokens.1}}, {{tokens.2}} with $\q{Q}$ = $\k{K}$ = {{m.Q}}, $\v{V}$ = {{m.V}} and $d_k$ = {{dk}}. Using a causal mask, find the attention weights and the output of the token {{tokens.1}}, then the weights of the token {{tokens.0}}. Give weights and output to four decimals; round the weights first, then multiply by $\v{V}$.`,
     steps: [
       {
         label: "Score the token against every key",
+        formula: T`s_j=\q{q}\cdot\k{k}_j`,
+        inWords: "multiply the token's query by one key entry by entry, then add. Do it for every key, later ones too.",
         calc: T`$\q{q}_2$ = [{{Q.1.0}}, {{Q.1.1}}], the token {{tokens.1}}
 $\q{q}_2\cdot\k{k}_1$ = {{Q.1.0}}·{{K.0.0}} + {{Q.1.1}}·{{K.0.1}} = {{triScores.1.0}}
 $\q{q}_2\cdot\k{k}_2$ = {{Q.1.0}}·{{K.1.0}} + {{Q.1.1}}·{{K.1.1}} = {{triScores.1.1}}
@@ -168,6 +181,8 @@ $\q{q}_2\cdot\k{k}_3$ = {{Q.1.0}}·{{K.2.0}} + {{Q.1.1}}·{{K.2.1}} = {{triScore
       },
       {
         label: "Scale the scores",
+        formula: T`\dfrac{s_j}{\sqrt{d_k}}`,
+        inWords: "divide every score by the square root of the key size.",
         calc: T`$d_k$ = {{dk}}, so $\sqrt{d_k}$ = {{f.sqrtDk}}
 {{triScores.1.0}} / {{f.sqrtDk}} = {{f.triScaledFree.1.0}}
 {{triScores.1.1}} / {{f.sqrtDk}} = {{f.triScaledFree.1.1}}
@@ -176,6 +191,8 @@ $\q{q}_2\cdot\k{k}_3$ = {{Q.1.0}}·{{K.2.0}} + {{Q.1.1}}·{{K.2.1}} = {{triScore
       },
       {
         label: "Block the keys after this token",
+        formula: T`\tilde s_j=\dfrac{s_j}{\sqrt{d_k}}+\mask{M}_{ij}`,
+        inWords: "add the mask entry to each scaled score: 0 for the token itself and the past, minus infinity for the future.",
         calc: T`key 1 ({{tokens.0}}): {{f.triScaledFree.1.0}} + 0 = {{f.triScaledFree.1.0}}
 key 2 ({{tokens.1}}): {{f.triScaledFree.1.1}} + 0 = {{f.triScaledFree.1.1}}
 key 3 ({{tokens.2}}): {{f.triScaledFree.1.2}} + $-\infty$ = $-\infty$`,
@@ -183,6 +200,8 @@ key 3 ({{tokens.2}}): {{f.triScaledFree.1.2}} + $-\infty$ = $-\infty$`,
       },
       {
         label: "Softmax over the open keys",
+        formula: T`\attn{a}_j=\dfrac{e^{\tilde s_j}}{\sum_l e^{\tilde s_l}}`,
+        inWords: "raise e to each masked score and divide by the total, so the open weights add up to 1.",
         calc: T`$e^{{{f.triScaledFree.1.0}}}$ = {{f.row2Exps.0}}
 $e^{{{f.triScaledFree.1.1}}}$ = {{f.row2Exps.1}}
 $e^{-\infty}$ = 0
@@ -194,16 +213,21 @@ $\attn{a}_3$ = {{triWeights.1.2}}`,
       },
       {
         label: "Check the row, then the first token",
+        formula: T`\sum_j\attn{a}_j=1`,
+        inWords: "the weights of one token add up to 1.",
         calc: T`{{f.triWeights.1.0}} + {{f.triWeights.1.1}} + {{triWeights.1.2}} = {{f.rowSums.1}}
 first token {{tokens.0}}: [{{triWeights.0.0}}, {{triWeights.0.1}}, {{triWeights.0.2}}]`,
         why: "A row always adds up to one, and the first token has a single open key, so its weight is one.",
       },
       {
         label: "Blend the visible values",
+        formula: T`z=\sum_j\attn{a}_j\,\v{v}_j`,
+        inWords: "multiply each value row by its weight and add the rows.",
         calc: T`$\v{v}_1$ = [{{V.0.0}}, {{V.0.1}}], $\v{v}_2$ = [{{V.1.0}}, {{V.1.1}}]
 {{f.triWeights.1.0}}·{{V.0.0}} + {{f.triWeights.1.1}}·{{V.1.0}} = {{f.triOutputHand.1.0}}
 {{f.triWeights.1.0}}·{{V.0.1}} + {{f.triWeights.1.1}}·{{V.1.1}} = {{f.triOutputHand.1.1}}
-unrounded weights give [{{f.triOutput.1.0}}, {{f.triOutput.1.1}}]`,
+unrounded weights give [{{f.triOutput.1.0}}, {{f.triOutput.1.1}}]
+$z$ = [{{f.triOutputHand.1.0}}, {{f.triOutputHand.1.1}}] by hand (weights rounded first)`,
         why: "Value 3 is not used: its weight is zero, so the future cannot reach this output.",
       },
     ],

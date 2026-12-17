@@ -49,6 +49,8 @@ export const subject = {
       symbols: [
         { sym: "$n$", means: "number of tokens, or steps, in the sequence" },
         { sym: "$\\lambda$", means: "factor the signal is multiplied by at each step" },
+        { sym: "$k$", means: "number of steps taken so far" },
+        { sym: "$s_k$", means: "signal left after k steps, starting from 1" },
         { sym: "$\\approx$", means: "roughly equal to" },
       ],
       figure: "Bar chart of lambda to the power k for k = 1..50 with lambda 0.9 (falling curve) and 1.1 (rising curve); the values at k = 10 and 50 labelled.",
@@ -149,33 +151,40 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A signal starts at 1 and every step of a recurrent chain multiplies it by a factor $\lambda$. Take $\lambda$ = {{fast}}, then $\lambda$ = {{grow}}. Find the signal after {{near}} steps and after {{far}} steps for the first factor, and after {{far}} steps for the second. Give four decimals and say which factor fades the signal and which blows it up.`,
     steps: [
       {
         label: "Pick the factor and the length",
-        calc: T`$\lambda$ = {{fast}} fades, $\lambda$ = {{grow}} grows
-the chain is {{far}} steps long and the signal starts at 1`,
+        calc: T`$\lambda$ = {{fast}} and $\lambda$ = {{grow}}
+the signal starts at 1; the chain is {{near}} steps, then {{far}} steps long`,
         why: "Every step of the chain multiplies the signal by the same factor.",
       },
       {
         label: "Multiply once, then again",
-        calc: T`after one step: 1 · {{fast}} = {{fast}}
-after two steps: {{fast}} · {{fast}} = {{f.decay2}}`,
+        formula: T`s_k=\lambda\,s_{k-1}`,
+        inWords: "each step multiplies the signal by the factor, so the new signal is the old signal times the factor.",
+        calc: T`after one step: 1 · {{f.fast}} = {{f.fast}}
+after two steps: {{f.fast}} · {{f.fast}} = {{f.decay2}}`,
         why: "Each extra step multiplies by the factor one more time.",
       },
       {
         label: "Jump to the near end",
+        formula: T`s_k=\lambda^{k}`,
+        inWords: "k steps multiply by the factor k times, which is the factor to the power k.",
         calc: "${{fast}}^{{{near}}}$ = {{f.decayNear}}\nthat is {{fast}} multiplied {{near}} times",
         why: "Repeated multiplication is a power of the factor, so there is no need to multiply step by step.",
       },
       {
         label: "Jump to the far end",
+        formula: T`s_k=\lambda^{k}`,
+        inWords: "raise each factor to the far chain length. The same rule gives the fading value and the growing one.",
         calc: "${{fast}}^{{{far}}}$ = {{f.decayFar}}\n${{grow}}^{{{far}}}$ = {{f.growFar}}",
         why: "The same power rule works for any chain length and for either factor.",
       },
       {
         label: "Read the result",
-        calc: T`fading: {{f.decayFar}} of the signal is left, so the first token hardly reaches the last one
-growing: the signal is {{f.growFar}} times its start`,
+        calc: T`$\lambda$ = {{f.fast}} fades: {{f.decayFar}} of the signal is left, so the first token hardly reaches the last one
+$\lambda$ = {{f.grow}} blows up: the signal is {{f.growFar}} times its start`,
         why: "A factor below 1 gives a vanishing gradient and a factor above 1 an exploding one.",
       },
     ],

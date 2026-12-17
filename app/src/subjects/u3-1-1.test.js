@@ -377,9 +377,8 @@ describe("content rules", () => {
     expect(subject.seeIt.steps).toHaveLength(5);
   });
 
-  it("the printed sum of the worked shares is 1.0000 (the calc step names the unrounded total)", () => {
-    // The shares print at 4 dp and add to 0.9999 as printed; the step shows the unrounded sum 1.0000. Recorded in the report.
-    expect(fill(subject.workItOut.steps[4].calc, values)).toBe("0.6652 + 0.2447 + 0.0900 = 1.0000");
+  it("the calc line adds the printed shares to 0.9999 by hand and names 1.0000 as the unrounded sum", () => {
+    expect(fill(subject.workItOut.steps[4].calc, values)).toBe("0.6652 + 0.2447 + 0.0900 adds to 0.9999 by hand, 1.0000 unrounded");
   });
 
   it("step 5 says 1.0000 is the unrounded sum, because the printed shares add to 0.9999 by hand", () => {

@@ -113,10 +113,18 @@
   border-radius: 50%;
 }
 .work-body { min-width: 0; flex: 1; }
+.work-ask { margin: 0 0 var(--sp-1); font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); overflow-wrap: anywhere; } /* part prompt: small and muted, above the label; no new colour */
 .work-label { margin: 0 0 var(--sp-1); font-weight: var(--fw-strong); }
-.work-calc { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-s); white-space: pre-wrap; overflow-wrap: anywhere; }
+.work-calc { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-s); white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto; max-width: 100%; } /* glued groups (.math-glue) never wrap, so a wide one scrolls the strip: last resort */
 .work-calc-mono { font-family: var(--font-mono); }
 .work-why { margin: var(--sp-1) 0 0; color: var(--ink-muted); }
+/* Question: own --surface-2 block above the steps card; tag is Check's .check-tag. */
+.work-question { max-width: var(--w-prose); margin: 0 0 var(--gap-block); padding: var(--pad-card); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-m); }
+.work-question > .check-tag { margin: 0 0 var(--sp-2); }
+.work-question-text { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+/* Step formula: Formula component, borderless inside the steps card (no card in card, DESIGN 9). The calc strip is the only inset; spacing separates. In words stays muted beneath. */
+.work-body .formula-block { margin: 0 0 var(--sp-2); }
+.work-body .formula { padding: var(--sp-1) 0; border: 0; border-radius: 0; background: none; }
 
 .section-error { padding: var(--pad-card); border: 1px solid var(--ink-muted); border-radius: var(--r-m); background: var(--surface); }
 .section-error code { font-family: var(--font-mono); overflow-wrap: anywhere; }

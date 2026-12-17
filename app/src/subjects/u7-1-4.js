@@ -86,6 +86,8 @@ export function bind(subject) {
     sum: on.rows.map((r) => r.counted.map((c) => c.n).join(" + ")),
     repeated: withCounts(on.repeated),
     shared: matches.map(([i]) => candTokens[i]).join(", "),
+    // Stop words that occur in the document, in order of first appearance.
+    stops: [...new Set(doc.flatMap((x) => x.toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) ?? []))].filter((w) => D.stopWords.includes(w)).join(", "),
   };
 
   return {

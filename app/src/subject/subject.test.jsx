@@ -7,6 +7,7 @@ import { StrictMode, useState } from "react";
 import { createMemoryRouter, RouterProvider, useParams } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { unitById } from "../../../js/curriculum.js";
+import { MathText } from "../math/MathText.jsx";
 import { boundFixture, subjectFixture } from "../test/fixtures/subject.js";
 import { hintDomId, panelDomId, presentTabs, TAB_OF, tabDomId } from "./groups.js";
 import { SECTION_IDS, SECTION_TITLES } from "./sections.js";
@@ -628,16 +629,65 @@ describe("work it out calc", () => {
     renderSubject();
     const calc = el("work").querySelectorAll(".work-calc")[0];
     expect(calc.querySelector(".katex")).not.toBeNull();
-    const plain = [...calc.childNodes]
-      .filter((n) => n.nodeType === Node.TEXT_NODE)
-      .map((n) => n.textContent)
-      .join("");
-    expect(plain).toBe(" = 2·1 + 1·0 = 1.41");
+    // Plain text nodes only (the maths is skipped); "= value" is one nowrap span holding its lhs maths.
+    const plainOf = (root) => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let t = "";
+      for (let n; (n = w.nextNode()); ) if (!n.parentElement.closest(".math-inline")) t += n.data;
+      return t;
+    };
+    expect(plainOf(calc)).toBe(" = 2·1 + 1·0 = 1.41");
+    const glues = [...calc.querySelectorAll(".math-glue")];
+    expect(glues.map(plainOf)).toEqual([" = 2·1", "1·0 = 1.41"]);
+    // The lhs maths sits inside the first span: no break between "$x$" and " = value".
+    expect(glues[0].querySelector(".math-inline")).not.toBeNull();
+    expect(glues[1].querySelector(".math-inline")).toBeNull();
+    expect(calc.querySelectorAll(".math-inline")).toHaveLength(1);
   });
 
-  it("W5. no .formula or .formula-block inside any work step, and no button in the section", () => {
+  it("W4b. brackets and '= value' are nowrap glue; the strip scrolls only as a last resort", () => {
+    const html = (text) => {
+      const { container } = render(<MathText text={text} glue />);
+      return [...container.querySelectorAll(".math-glue")].map((n) => n.textContent);
+    };
+    expect(html("0.6698·[3, 2] + 0.3302·[1, 4]\nby hand: [2.3396, 2.6604]")).toEqual(["[3, 2]", "[1, 4]", "[2.3396, 2.6604]"]);
+    expect(html("a = [0.6698, 0.3302]\nsum = 3.1")).toEqual(["a = [0.6698, 0.3302]", "sum = 3.1"]);
+    expect(html("no glue here, ok")).toEqual([]);
+    // Nested matrix is one span; a mixed "lhs = matrix" keeps the space before "=" inside the span.
+    expect(html("M = [[1, 1], [1, 2]] ok")).toEqual(["M = [[1, 1], [1, 2]]"]);
+    expect(html("x = [[1, 0], [0, 1]]")).toEqual(["x = [[1, 0], [0, 1]]"]);
+    expect(html("[[1, 1], [1, 2]]")).toEqual(["[[1, 1], [1, 2]]"]);
+    // The span owns the word before '=' (and its spaces), so no break can leave '=' first on a line.
+    expect(html("so 2 + 1 = 3, p  = 1")).toEqual(["1 = 3,", "p  = 1"]);
+    expect(html("a = [1, 2] = [3]")).toEqual(["a = [1, 2] = [3]"]);
+    for (const g of html("p = 1, q = [2, 3] and r =   4")) expect(g).not.toMatch(/^\s*=/);
+    // Maths before " = value" joins the span (no break after the maths); other maths stays outside.
+    const m = render(<MathText text="$x$ = [1, 2] and $y$ + [3]" glue />).container;
+    const sp = [...m.querySelectorAll(".math-glue")];
+    expect(sp).toHaveLength(2);
+    expect(sp[0].querySelector(".math-inline")).not.toBeNull();
+    expect(sp[0].textContent).toMatch(/ = \[1, 2\]$/);
+    expect(sp[1].querySelector(".math-inline")).toBeNull();
+    expect(m.querySelectorAll(".math-inline")).toHaveLength(2);
+    // Idempotent: same text, same spans; never a glue inside a glue.
+    const a = render(<MathText text="x = [[1, 0], [0, 1]], y = 2" glue />).container;
+    const b = render(<MathText text="x = [[1, 0], [0, 1]], y = 2" glue />).container;
+    expect(a.innerHTML).toBe(b.innerHTML);
+    expect(a.querySelector(".math-glue .math-glue")).toBeNull();
+    // Too-long outer group: inner groups glue instead; unbalanced '[' stays plain.
+    const long = "[" + "[1, 2], ".repeat(12) + "[3, 4]]";
+    expect(html(long).length).toBeGreaterThan(1);
+    expect(html("a [1, 2 broken")).toEqual([]);
+    const css = readFileSync(resolve(here, "subject.css"), "utf8");
+    expect(css.match(/(?:^|\n)\.work-calc\s*\{([^}]*)\}/)[1]).toMatch(/overflow-x:\s*auto/);
+    expect(readFileSync(resolve(here, "../math/math.css"), "utf8")).toMatch(/\.math-glue\s*\{\s*white-space:\s*nowrap/);
+  });
+
+  it("W5. a .formula block sits only inside a step that authored one, before its .work-calc, and no button in the section", () => {
     renderSubject();
-    expect(document.querySelectorAll("#work .work-step .formula, #work .work-step .formula-block")).toHaveLength(0);
+    const steps = [...document.querySelectorAll("#work .work-step")];
+    expect(steps.map((st) => st.querySelectorAll(".formula-block").length)).toEqual([1, 0, 0]);
+    expect(document.querySelectorAll("#work > .formula, #work > .formula-block, #work .work-question .formula")).toHaveLength(0);
     expect(el("work").querySelectorAll("button")).toHaveLength(0);
   });
 
@@ -656,6 +706,110 @@ describe("work it out calc", () => {
     expect(calc).toMatch(/overflow-wrap:\s*anywhere/);
     expect(calc).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
     expect(block(".work-calc-mono")).toMatch(/font-family:\s*var\(--font-mono\)/);
+  });
+});
+
+describe("work it out question and step formula", () => {
+  const without = (patch) => ({ ...subjectFixture, workItOut: { ...subjectFixture.workItOut, ...patch } });
+
+  it("WQ1. a question renders before the list, outside it, tagged and filled", () => {
+    renderSubject();
+    const q = el("work").querySelector(".work-question");
+    const ol = el("work").querySelector("ol.work-steps");
+    expect(q).not.toBeNull();
+    expect(ol.contains(q)).toBe(false);
+    expect(q.compareDocumentPosition(ol) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(q.querySelector(".check-tag")).toHaveTextContent("Question");
+    expect(q.querySelector(".work-question-text").textContent).toContain("key size 2");
+    expect(q.querySelector(".katex")).not.toBeNull();
+    expect(q.textContent).not.toContain("{{");
+    expect(within(el("work")).getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("WQ2. no question renders no block, and the list is unchanged", () => {
+    renderSubject({ subject: without({ question: undefined }) });
+    expect(el("work").querySelector(".work-question")).toBeNull();
+    expect(within(el("work")).getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("WQ3. a walk subject takes a question too", () => {
+    renderSubject({ subject: without({ kind: "walk" }) });
+    expect(el("work").querySelector(".work-question")).not.toBeNull();
+  });
+
+  it("WQ4. step formula, then In words, then the one calc, then why", () => {
+    renderSubject();
+    const body = el("work").querySelector(".work-step .work-body");
+    const kids = [...body.children].map((c) => c.className.split(" ")[0]);
+    expect(kids).toEqual(["work-label", "formula-block", "work-calc", "work-why"]);
+    const block = body.querySelector(".formula-block");
+    expect([...block.children].map((c) => c.className.split(" ")[0])).toEqual(["formula", "in-words"]);
+    expect(block.querySelector(".in-words")).toHaveTextContent("In words: dot the query with the key, then divide by the root of 2.");
+    expect(block.querySelector(".formula .katex")).not.toBeNull();
+    expect(block.textContent).not.toContain("{{");
+    expect(body.querySelectorAll(".work-calc")).toHaveLength(1);
+  });
+
+  it("WQ5. a step with no formula shows neither the formula nor In words", () => {
+    renderSubject();
+    const step = el("work").querySelectorAll(".work-step")[1];
+    expect(step.querySelector(".formula-block")).toBeNull();
+    expect(step.textContent).not.toContain("In words:");
+  });
+
+  it("WQ6. subject.css: question block and step formula use tokens, no colour literal", () => {
+    const css = readFileSync(resolve(here, "subject.css"), "utf8");
+    const rules = css.split("\n").filter((l) => /^\.work-(question|body \.formula)/.test(l)).join("\n");
+    expect(rules).toMatch(/\.work-question\s*\{[^}]*background:\s*var\(--surface-2\)/);
+    expect(rules).toMatch(/\.work-question\s*\{[^}]*padding:\s*var\(--pad-card\)/);
+    expect(rules).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
+  });
+
+  it("WQ7. the step formula panel is borderless inside the steps card (no card in card)", () => {
+    const css = readFileSync(resolve(here, "subject.css"), "utf8");
+    const rule = css.match(/\n\.work-body \.formula\s*\{([^}]*)\}/)[1];
+    expect(rule).toMatch(/border:\s*0/);
+    expect(rule).toMatch(/background:\s*none/);
+  });
+
+  it("WQA1. a step ask renders in its li, before the label, filled with maths; steps without it render none", () => {
+    renderSubject();
+    const steps = el("work").querySelectorAll(".work-step");
+    expect(el("work").querySelectorAll(".work-ask")).toHaveLength(1);
+    const ask = steps[1].querySelector(".work-ask");
+    expect(ask.tagName).toBe("P");
+    expect(steps[1].contains(ask)).toBe(true);
+    expect(ask).toHaveTextContent("Part two: find");
+    expect(ask).toHaveTextContent("key size 2");
+    expect(ask.querySelector(".katex")).not.toBeNull();
+    expect(ask.textContent).not.toContain("{{");
+    expect(ask.textContent).not.toContain("$");
+    expect(steps[0].querySelector(".work-ask")).toBeNull();
+    expect(steps[2].querySelector(".work-ask")).toBeNull();
+  });
+
+  it("WQA2. reading order is ask, label, formula, calc, why; still one calc per step and the same listitem count", () => {
+    const withAsk = (st) => ({ ...st, ask: "Part one: score $x$ for key size {{d}}." });
+    renderSubject({ subject: without({ steps: subjectFixture.workItOut.steps.map(withAsk) }) });
+    const body = el("work").querySelector(".work-step .work-body");
+    expect([...body.children].map((c) => c.className.split(" ")[0])).toEqual(["work-ask", "work-label", "formula-block", "work-calc", "work-why"]);
+    const steps = el("work").querySelectorAll(".work-step");
+    steps.forEach((st) => {
+      expect(st.querySelectorAll(".work-calc")).toHaveLength(1);
+      expect(st.querySelectorAll(".work-ask")).toHaveLength(1);
+    });
+    expect(within(el("work")).getAllByRole("listitem")).toHaveLength(3);
+    expect(el("work").textContent).not.toContain("{{");
+  });
+
+  it("WQA3. subject.css: .work-ask is small and muted on tokens, no colour literal and no new heading", () => {
+    const css = readFileSync(resolve(here, "subject.css"), "utf8");
+    const rule = css.match(/\n\.work-ask\s*\{([^}]*)\}/)[1];
+    expect(rule).toMatch(/font-size:\s*var\(--fs-s\)/);
+    expect(rule).toMatch(/color:\s*var\(--ink-muted\)/);
+    expect(rule).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
+    renderSubject();
+    expect(el("work").querySelector(".work-ask").closest("h1,h2,h3,h4")).toBeNull();
   });
 });
 

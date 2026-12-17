@@ -23,6 +23,25 @@ export const subject = {
         "When the end-of-sequence token has been read the encoder stops.",
         "Only its final states matter.",
       ],
+      formula: T`\gatehi{f_t}=\sigma\!\left(W_f\cdot[h_{t-1},x_t]+b_f\right)
+\cell{C_t}=\gatehi{f_t}*\cell{C_{t-1}}+\gatehi{i_t}*\tilde{C}_t
+\hid{h_t}=\gatehi{o_t}*\tanh\!\left(\cell{C_t}\right)`,
+      inWords: "each gate squashes a weighted sum of the old hidden state and the new input; the cell keeps a share f of the old memory and adds a share i of the candidate; h shows a share o of tanh C.",
+      symbols: [
+        { sym: "$f_t$", means: "forget gate at step t, how much old memory to keep" },
+        { sym: "$\\sigma$", means: "sigmoid, squeezes a number to between 0 and 1" },
+        { sym: "$W_f$", means: "forget gate weight matrix; the other gates have their own" },
+        { sym: "$[h_{t-1},x_t]$", means: "old hidden state and new input stacked into one vector" },
+        { sym: "$b_f$", means: "forget gate bias" },
+        { sym: "$C_t$", means: "cell state (long-term memory) at step t; $c_m$ below is the last one" },
+        { sym: "$*$", means: "entry-by-entry multiplication" },
+        { sym: "$C_{t-1}$", means: "cell state from the previous step" },
+        { sym: "$i_t$", means: "input gate at step t, how much new content to write" },
+        { sym: "$\\tilde{C}_t$", means: "candidate memory, the new content on offer" },
+        { sym: "$h_t$", means: "hidden state (the memory) at step t" },
+        { sym: "$o_t$", means: "output gate at step t, how much memory to reveal" },
+        { sym: "$\\tanh$", means: "squeezes a number to between −1 and 1" },
+      ],
       figure: "The encoder chain lights up one token at a time; per-step outputs fade away and the last pair of states glows.",
       pitfalls: [
         {
@@ -38,12 +57,13 @@ export const subject = {
         "It is the only link between the two networks, so it must hold the meaning of the whole input.",
         "Its size is fixed: with $n_h$ = 4 it has 4 + 4 = 8 numbers whether the input has 5 tokens or 50.",
       ],
-      formula: T`\text{context}=(\hid{h_m},\ \cell{c_m})`,
-      inWords: "the encoder's last hidden state and last cell state, copied to the decoder as its starting memory.",
+      formula: T`\text{context}=(\hid{h_m},\ \cell{c_m}),\qquad \text{size}=2n_h`,
+      inWords: "the encoder's last hidden state and last cell state, copied to the decoder as its starting memory; together they hold twice the hidden size in numbers.",
       symbols: [
         { sym: "$\\text{context}$", means: "summary of the source sentence passed to the decoder" },
         { sym: "$h_m$", means: "encoder's last hidden state, step m is the last input step" },
         { sym: "$c_m$", means: "encoder's last cell state" },
+        { sym: "$n_h$", means: "number of hidden units, the width of each state" },
       ],
       figure: "Two inputs of different lengths, 5 tokens and 50, both squeeze into the same 8-slot vector; the slot count stays the same.",
       pitfalls: [
@@ -191,6 +211,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A scalar LSTM encoder uses gates $\sigma(w_h h_{t-1}+w_x x_t+b)$ and a tanh candidate. Weights $(w_h, w_x, b)$: forget $({{p.fh}}, {{p.fx}}, {{p.fb}})$, input $({{p.ih}}, {{p.ix}}, {{p.ib}})$, candidate $({{p.Ch}}, {{p.Cx}}, {{p.Cb}})$, output $({{p.oh}}, {{p.ox}}, {{p.ob}})$. From $h_0$ = {{h0}} and $C_0$ = {{c0}} it reads $x_1$ = {{xs.0}}, $x_2$ = {{xs.1}}, $x_3$ = {{xs.2}}. Find $C_t$ and $h_t$ after each token, to four decimals. Carry full precision between steps.`,
     steps: [
       {
         label: "Set the weights and the inputs",
@@ -204,31 +225,57 @@ start: $\hid{h_0}$ = {{h0}}, $\cell{C_0}$ = {{c0}}`,
       },
       {
         label: "Encoder step 1",
-        calc: T`$z$ = [{{enc.0.hPrev}}, {{enc.0.x}}]
-$f_1$ = {{f.enc.0.f}}   $i_1$ = {{f.enc.0.i}}   $\tilde C_1$ = {{f.enc.0.cand}}   $o_1$ = {{f.enc.0.o}}
-$\cell{C_1}$ = $f_1 C_0 + i_1 \tilde C_1$ = {{f.enc.0.c}}
-$\hid{h_1}$ = $o_1 \tanh(C_1)$ = {{f.enc.0.h}}`,
+        formula: T`\gatehi{f_t}=\sigma\!\left(W_f\cdot[h_{t-1},x_t]+b_f\right)
+\cell{C_t}=\gatehi{f_t}*\cell{C_{t-1}}+\gatehi{i_t}*\tilde{C}_t
+\hid{h_t}=\gatehi{o_t}*\tanh\!\left(\cell{C_t}\right)`,
+        inWords: "gates squash the weighted stack; the cell keeps f of the old memory and adds i of the candidate; h is o of tanh C.",
+        calc: T`token 1: $[h_0, x_1]$ = [{{f.enc.0.hPrev}}, {{f.enc.0.x}}]
+weighted sums: forget {{f.enc.0.pre.f}}, input {{f.enc.0.pre.i}}, candidate {{f.enc.0.pre.C}}, output {{f.enc.0.pre.o}}
+$f_1$ = $\sigma$({{f.enc.0.pre.f}}) = {{f.enc.0.f}}   $i_1$ = $\sigma$({{f.enc.0.pre.i}}) = {{f.enc.0.i}}
+$\tilde C_1$ = tanh({{f.enc.0.pre.C}}) = {{f.enc.0.cand}}   $o_1$ = $\sigma$({{f.enc.0.pre.o}}) = {{f.enc.0.o}}
+$\cell{C_1}$ = $f_1 C_0 + i_1 \tilde C_1$ = {{f.enc.0.f}}·({{f.enc.0.cPrev}}) + {{f.enc.0.i}}·({{f.enc.0.cand}}) = {{f.enc.0.c}}
+$\hid{h_1}$ = $o_1 \tanh(C_1)$ = {{f.enc.0.o}}·tanh({{f.enc.0.c}}) = {{f.enc.0.h}}`,
         why: "The gates decide what to keep and what to write, then the output gate shows part of the cell as the hidden state.",
       },
       {
         label: "Encoder steps 2 and 3",
-        calc: T`step 2 reads [{{f.enc.1.hPrev}}, {{enc.1.x}}]: $\cell{C_2}$ = {{f.enc.1.c}}, $\hid{h_2}$ = {{f.enc.1.h}}
-step 3 reads [{{f.enc.2.hPrev}}, {{enc.2.x}}]: $\cell{C_3}$ = {{f.enc.2.c}}, $\hid{h_3}$ = {{f.enc.2.h}}`,
-        why: "Each step reuses the same weights and overwrites the state with a new pair of the same size.",
+        formula: T`\cell{C_t}=\gatehi{f_t}*\cell{C_{t-1}}+\gatehi{i_t}*\tilde{C}_t
+\hid{h_t}=\gatehi{o_t}*\tanh\!\left(\cell{C_t}\right)`,
+        inWords: "apply the update again, once per token, starting from the hidden and cell state the previous token left.",
+        calc: T`token 2: $[h_1, x_2]$ = [{{f.enc.1.hPrev}}, {{f.enc.1.x}}]
+weighted sums: forget {{f.enc.1.pre.f}}, input {{f.enc.1.pre.i}}, candidate {{f.enc.1.pre.C}}, output {{f.enc.1.pre.o}}
+$f_2$ = $\sigma$({{f.enc.1.pre.f}}) = {{f.enc.1.f}}   $i_2$ = $\sigma$({{f.enc.1.pre.i}}) = {{f.enc.1.i}}
+$\tilde C_2$ = tanh({{f.enc.1.pre.C}}) = {{f.enc.1.cand}}   $o_2$ = $\sigma$({{f.enc.1.pre.o}}) = {{f.enc.1.o}}
+$\cell{C_2}$ = $f_2 C_1 + i_2 \tilde C_2$ = {{f.enc.1.f}}·({{f.enc.1.cPrev}}) + {{f.enc.1.i}}·({{f.enc.1.cand}}) = {{f.enc.1.c}}
+$\hid{h_2}$ = $o_2 \tanh(C_2)$ = {{f.enc.1.o}}·tanh({{f.enc.1.c}}) = {{f.enc.1.h}}
+token 3: $[h_2, x_3]$ = [{{f.enc.2.hPrev}}, {{f.enc.2.x}}]
+weighted sums: forget {{f.enc.2.pre.f}}, input {{f.enc.2.pre.i}}, candidate {{f.enc.2.pre.C}}, output {{f.enc.2.pre.o}}
+$f_3$ = $\sigma$({{f.enc.2.pre.f}}) = {{f.enc.2.f}}   $i_3$ = $\sigma$({{f.enc.2.pre.i}}) = {{f.enc.2.i}}
+$\tilde C_3$ = tanh({{f.enc.2.pre.C}}) = {{f.enc.2.cand}}   $o_3$ = $\sigma$({{f.enc.2.pre.o}}) = {{f.enc.2.o}}
+$\cell{C_3}$ = $f_3 C_2 + i_3 \tilde C_3$ = {{f.enc.2.f}}·({{f.enc.2.cPrev}}) + {{f.enc.2.i}}·({{f.enc.2.cand}}) = {{f.enc.2.c}}
+$\hid{h_3}$ = $o_3 \tanh(C_3)$ = {{f.enc.2.o}}·tanh({{f.enc.2.c}}) = {{f.enc.2.h}}`,
+        why: T`Multiplying the printed gates gives {{f.hand.c2}} for $C_2$; the exact value kept here is {{f.enc.1.c}}.`,
       },
       {
         label: "Keep the final states as the context",
-        calc: T`context = ($\hid{h_3}$, $\cell{C_3}$) = ({{f.ctxH}}, {{f.ctxC}})
+        ask: T`Part 2: give the context, which is the final $h$ and $C$, then count its numbers for $n_h$ = {{nh}} with {{shortInput}} tokens and with {{longInput}}.`,
+        formula: T`\text{context}=(\hid{h_m},\ \cell{c_m}),\qquad \text{size}=2n_h`,
+        inWords: "the last hidden state and the last cell state are the context; it holds twice the hidden size in numbers, however long the input.",
+        calc: T`context = ($\hid{h_3}$, $\cell{C_3}$) = ({{f.ctxH}}, {{f.ctxC}}), so $m$ = 3
 with $n_h$ = {{nh}}, the context has {{nh}} + {{nh}} = {{ctxSize}} numbers for {{shortInput}} tokens or {{longInput}}`,
-        why: "Only the last pair crosses to the decoder, so the context size depends on the hidden size, not on the input length.",
+        why: "Each step overwrites the state at a fixed size, so {{longInput}} tokens leave the same {{ctxSize}} numbers as {{shortInput}}, and the start of a long input is squeezed out first.",
       },
       {
         label: "Run the first decoder step",
+        ask: T`Part 3: start the decoder from the context with the same weights and read input {{decX}}. Give $h'_1$ and $C'_1$ to four decimals.`,
+        formula: T`\cell{C_t}=\gatehi{f_t}*\cell{C_{t-1}}+\gatehi{i_t}*\tilde{C}_t
+\hid{h_t}=\gatehi{o_t}*\tanh\!\left(\cell{C_t}\right)`,
+        inWords: "the same update, with the context as the old hidden and cell state and the decoder input as x.",
         calc: T`start from ({{f.ctxH}}, {{f.ctxC}}), input {{decX}}
 $f$ = {{f.dec.f}}   $i$ = {{f.dec.i}}   $\tilde C$ = {{f.dec.cand}}   $o$ = {{f.dec.o}}
 $\cell{C'_1}$ = $f\,C_3 + i\,\tilde C$ = {{f.dec.c}}
 $\hid{h'_1}$ = $o \tanh(C'_1)$ = {{f.dec.h}}`,
-        why: "The decoder uses the context as its starting memory and then steps like any LSTM.",
+        why: T`The decoder uses the context as its starting memory and then steps like any LSTM. Starting from the printed context ({{f.ctxH}}, {{f.ctxC}}) gives $h'_1$ = {{f.hand.decH}} instead of {{f.dec.h}}.`,
       },
     ],
   },

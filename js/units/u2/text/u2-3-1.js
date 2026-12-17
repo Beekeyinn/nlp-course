@@ -31,7 +31,7 @@ export const subject = {
         "In the document “cat cat dog bird”, cat occurs 2 times in 4 words, so TF(cat) = 0.5.",
         "TF divides by the total number of words in that document.",
       ],
-      formula: T`\mathrm{TF}(t,d)=\dfrac{\text{count of }t\text{ in }d}{\text{total words in }d}`,
+      formula: T`\mathrm{TF}(t,d)=\dfrac{\text{count of }t\text{ in }d}{\text{words in }d}`,
       inWords: "the share of this document's words that are this word.",
       symbols: [
         { sym: "$\\mathrm{TF}(t,d)$", means: "term frequency: how prominent word t is in document d" },
@@ -88,10 +88,12 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A document reads “{{s.doc}}”. Split it into words, list the distinct words and count each one. Find the term frequency of every word to four decimals, then check that the counts add up to the document length and the TF values to one. Divide by the number of words, not the number of distinct words.`,
     steps: [
       {
         label: "Split the document into words",
-        calc: T`words: {{s.words}}
+        calc: T`document: “{{s.doc}}”
+words: {{s.words}}
 $N$ = {{words}} words`,
         why: "The number of words is the length every count will be divided by.",
       },
@@ -109,15 +111,26 @@ $V$ = {{vocabSize}} words`,
       },
       {
         label: "Divide each count by the length",
-        calc: T`$\mathrm{TF}$({{s.shown.0}}) = {{counts.0}} / {{words}} = {{f.tf.0}}
-$\mathrm{TF}$({{s.shown.3}}) = {{counts.3}} / {{words}} = {{f.tf.3}}`,
-        why: "A word seen twice gets twice the share of a word seen once.",
+        formula: T`\mathrm{TF}(t,d)=\dfrac{\text{count of }t\text{ in }d}{\text{words in }d}`,
+        inWords: "take the count of one word and divide it by the number of words in the whole document. Do it for each word.",
+        calc: T`divide by $N$ = {{words}} words
+$\mathrm{TF}$({{s.shown.0}}) = {{counts.0}} / {{words}} = {{f.tf.0}}
+$\mathrm{TF}$({{s.shown.1}}) = {{counts.1}} / {{words}} = {{f.tf.1}}
+$\mathrm{TF}$({{s.shown.2}}) = {{counts.2}} / {{words}} = {{f.tf.2}}
+$\mathrm{TF}$({{s.shown.3}}) = {{counts.3}} / {{words}} = {{f.tf.3}}
+$\mathrm{TF}$({{s.shown.4}}) = {{counts.4}} / {{words}} = {{f.tf.4}}
+$\mathrm{TF}$({{s.shown.5}}) = {{counts.5}} / {{words}} = {{f.tf.5}}`,
+        why: "The divisor is all {{words}} words, repeats included, not the {{vocabSize}} distinct ones. A word seen twice gets twice the share of a word seen once.",
       },
       {
         label: "Check the totals",
-        calc: T`counts add up to {{countSum}}, the length of the document
+        formula: T`\sum_t\text{count of }t=\text{words in }d\qquad\sum_t \mathrm{TF}(t,d)=1`,
+        inWords: "adding the counts of all the words gives the length of the document, and adding all the shares gives one.",
+        calc: T`{{counts.0}} + {{counts.1}} + {{counts.2}} + {{counts.3}} + {{counts.4}} + {{counts.5}} = {{countSum}}
+counts add up to {{countSum}}, the length of the document
+{{f.tf.0}} + {{f.tf.1}} + {{f.tf.2}} + {{f.tf.3}} + {{f.tf.4}} + {{f.tf.5}} = {{f.tfSumHand}}
 TF values add up to {{f.tfSum}}`,
-        why: "The shares of one document always add up to 1, and the counts add up to its length.",
+        why: "The shares of one document always add up to 1. Adding the printed four-decimal values gives {{f.tfSumHand}}, a last-digit gap against the exact {{f.tfSum}}.",
       },
     ],
   },

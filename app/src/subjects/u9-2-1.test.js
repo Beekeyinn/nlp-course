@@ -196,6 +196,16 @@ describe("content rules", () => {
     expect(() => fill(subject.check[2].q, values)).toThrow(/missing value/);
   });
 
+  it("step 1 gives the passage and the five claims, step 2 only the verdicts; the question points to step 1", () => {
+    const [one, two, , , , six] = subject.workItOut.steps.map((s) => fill(s.calc, values));
+    expect(one.split("\n")[0]).toMatch(/^passage: /);
+    expect(one.split("\n")).toHaveLength(1 + TOTAL);
+    expect(two).not.toMatch(/passage|source/);
+    expect(two.split("\n")).toEqual(["claim 1: supported", "claim 2: supported", "claim 3: supported", "claim 4: supported", "claim 5: not supported"]);
+    expect(fill(subject.workItOut.question, values)).toContain(`The passage and the ${TOTAL} claims are given in step 1.`);
+    expect(six.split("\n")).toEqual(["retrieval succeeds: 0.9; the model is then faithful: 0.95", "faithful answer: 0.9 × 0.95 = 0.855"]);
+  });
+
   it("the Intuition text is at most 80 words and prints the worked numbers", () => {
     const filled = fill(subject.intuition.text, values);
     expect(filled.replace(/\$[^$]*\$/g, " ").split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(80);
@@ -270,8 +280,8 @@ describe("theory: formulas, symbols, table, Remember", () => {
     expect(subject.theory[9].reactOnly).toBe(true);
   });
 
-  it("two formulas, each with inWords and symbols; every symbol's TeX sits in its formula; meanings are at most 20 words", () => {
-    expect(formulas()).toHaveLength(2);
+  it("three formulas (claims, agreement, retrieval chain), each with inWords and symbols; every symbol's TeX sits in its formula; meanings are at most 20 words", () => {
+    expect(formulas()).toHaveLength(3);
     for (const t of formulas()) {
       expect(t.inWords, t.label).toMatch(/\S/);
       expect(t.symbols.length, t.label).toBeGreaterThan(0);
@@ -505,7 +515,7 @@ describe("illustrative inputs come from data", () => {
     d.data.selfConsistency = { samples: 4, agree: 3 };
     const b = bind(d);
     expect(b.values.agreement).toBeCloseTo(0.75, 12);
-    expect(fill(d.workItOut.steps[6].calc, b.values)).toBe("agreement = 3 / 4 = 0.75");
+    expect(fill(d.workItOut.steps[6].calc, b.values)).toContain("$a$ = 3 / 4 = 0.75");
   });
 
   it("the illustrative summary is marked as authored in the data", () => {

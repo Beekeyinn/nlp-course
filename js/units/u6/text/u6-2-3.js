@@ -176,6 +176,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A retriever returns chunks {{rc.chunkIds.0}}, {{rc.chunkIds.1}}, {{rc.chunkIds.2}}, {{rc.chunkIds.3}} and {{rc.chunkIds.4}} in that order. Relevant (1) or not (0): {{rc.rels.0}}, {{rc.rels.1}}, {{rc.rels.2}}, {{rc.rels.3}}, {{rc.rels.4}}; {{rc.total}} relevant chunks exist. Find Recall@{{rc.K}} and Precision@{{rc.K}} to four decimals. Later parts find MRR, DCG and nDCG, then two variants; for nDCG also divide the two-decimal DCG and IDCG. Trap: recall divides by what exists, precision by $K$.`,
     steps: [
       {
         label: "Mark each ranked chunk relevant or not",
@@ -186,48 +187,68 @@ relevant chunks that exist: {{rc.total}}`,
       },
       {
         label: "Recall and precision",
-        calc: T`Recall@{{rc.K}} = {{rc.found}} / {{rc.total}} = {{f.rc.recall}}
-Precision@{{rc.K}} = {{rc.found}} / {{rc.K}} = {{f.rc.precision}}`,
-        why: "Same count on top, different bottom: recall divides by what exists, precision by what was returned.",
+        formula: T`\text{Recall@}K=\dfrac{\text{found in top }K}{\text{all relevant}}\qquad \text{Precision@}K=\dfrac{\text{found in top }K}{K}`,
+        inWords: "recall divides the relevant chunks found by those that exist; precision divides the same count by $K$.",
+        calc: T`$K$ = {{rc.K}}, relevant found in the top {{rc.K}} = {{rc.found}}, relevant that exist = {{rc.total}}
+Recall@{{rc.K}} = {{rc.found}} / {{rc.total}} = {{g.rc.recall}}
+Precision@{{rc.K}} = {{rc.found}} / {{rc.K}} = {{g.rc.precision}}`,
+        why: "Extra irrelevant chunks lower precision but leave recall alone, so a full recall can come with a poor precision.",
       },
       {
+        ask: T`Three queries find their first relevant chunk at ranks {{mr.ranks.0}}, {{mr.ranks.1}} and {{mr.ranks.2}}. Find the reciprocal ranks and the MRR.`,
         label: "Reciprocal rank of three queries",
-        calc: T`first hits at ranks {{mr.ranks.0}}, {{mr.ranks.1}}, {{mr.ranks.2}}
-1 / {{mr.ranks.0}} = {{f.mr.recips.0}}, 1 / {{mr.ranks.1}} = {{f.mr.recips.1}}, 1 / {{mr.ranks.2}} = {{f.mr.recips.2}}
-MRR = ({{f.mr.recips.0}} + {{f.mr.recips.1}} + {{f.mr.recips.2}}) / {{mr.n}} = {{f.mr.mrr}}`,
-        why: "Each query earns one over the rank of its first relevant result; the mean over queries is the MRR.",
+        formula: T`\text{MRR}=\dfrac1Q\sum_{j=1}^{Q}\dfrac{1}{\text{rank}_j}`,
+        inWords: "take one over the rank of each query's first relevant chunk, add them and divide by the number of queries.",
+        calc: T`$Q$ = {{mr.n}} queries, first hits at ranks {{mr.ranks.0}}, {{mr.ranks.1}}, {{mr.ranks.2}}
+1 / {{mr.ranks.0}} = {{g.mr.recips.0}}, 1 / {{mr.ranks.1}} = {{g.mr.recips.1}}, 1 / {{mr.ranks.2}} = {{g.mr.recips.2}}
+MRR = ({{g.mr.recips.0}} + {{g.mr.recips.1}} + {{g.mr.recips.2}}) / {{mr.n}} = {{f.mr.mrr}}`,
+        why: "A first hit at the top earns full credit and a later one earns less; MRR ignores every relevant chunk after the first.",
       },
       {
+        ask: T`Ranked grades are {{nd.rels.0}}, {{nd.rels.1}}, {{nd.rels.2}} and {{nd.rels.3}}. Find DCG, IDCG and nDCG at $K$ = {{nd.K}}.`,
         label: "Gain and discount for graded relevance",
-        calc: T`grades {{nd.rels.0}}, {{nd.rels.1}}, {{nd.rels.2}}, {{nd.rels.3}}
-gain = 2^grade − 1: {{nd.terms.0.gain}}, {{nd.terms.1.gain}}, {{nd.terms.2.gain}}, {{nd.terms.3.gain}}
-discount = log2(rank + 1): {{f.nd.terms.0.discount}}, {{f.nd.terms.1.discount}}, {{f.nd.terms.2.discount}}, {{f.nd.terms.3.discount}}`,
-        why: "A high grade earns a large gain, and a low position divides it by a larger number.",
+        formula: T`\text{gain}=2^{rel_i}-1\qquad \text{discount}=\log_2(i+1)`,
+        inWords: "the gain grows quickly with the grade; the discount grows slowly with the position $i$.",
+        calc: T`grades $rel_i$: {{nd.rels.0}}, {{nd.rels.1}}, {{nd.rels.2}}, {{nd.rels.3}}
+gain $2^{rel_i}-1$: {{nd.terms.0.gain}}, {{nd.terms.1.gain}}, {{nd.terms.2.gain}}, {{nd.terms.3.gain}}
+discount $\log_2(i+1)$ at ranks 1 to {{nd.K}}: {{f.nd.terms.0.discount}}, {{f.nd.terms.1.discount}}, {{f.nd.terms.2.discount}}, {{f.nd.terms.3.discount}}`,
+        why: "A top grade is worth far more than a lower one, and the logarithm keeps the discount gentle for later ranks.",
       },
       {
         label: "Add the terms to get DCG",
-        calc: T`terms = gain / discount: {{f.nd.terms.0.term}}, {{f.nd.terms.1.term}}, {{f.nd.terms.2.term}}, {{f.nd.terms.3.term}}
-DCG@{{nd.K}} = {{f.nd.dcg}}`,
+        formula: T`\text{DCG@}K=\sum_{i=1}^{K}\dfrac{2^{rel_i}-1}{\log_2(i+1)}`,
+        inWords: "divide each gain by its discount to get a term, then add the terms of the first $K$ positions.",
+        calc: T`terms = gain / discount: {{nd.terms.0.gain}} / {{f.nd.terms.0.discount}} = {{f.nd.terms.0.term}}, {{nd.terms.1.gain}} / {{f.nd.terms.1.discount}} = {{f.nd.terms.1.term}}, {{nd.terms.2.gain}} / {{f.nd.terms.2.discount}} = {{f.nd.terms.2.term}}, {{nd.terms.3.gain}} / {{f.nd.terms.3.discount}} = {{f.nd.terms.3.term}}
+DCG@{{nd.K}} = {{f.nd.terms.0.term}} + {{f.nd.terms.1.term}} + {{f.nd.terms.2.term}} + {{f.nd.terms.3.term}} = {{f.nd.dcg}}`,
         why: "The sum rewards putting high grades early; the same grades in a worse order would give a smaller sum.",
       },
       {
         label: "Sort the grades for the ideal DCG",
+        formula: T`\text{IDCG@}K=\text{DCG@}K\text{ (sorted)}`,
+        inWords: "sort the same grades from best to worst, then compute the DCG of that order.",
         calc: T`ideal order: {{nd.ideal.0}}, {{nd.ideal.1}}, {{nd.ideal.2}}, {{nd.ideal.3}}
-terms: {{f.nd.idTerms.0.term}}, {{f.nd.idTerms.1.term}}, {{f.nd.idTerms.2.term}}, {{f.nd.idTerms.3.term}}
-IDCG@{{nd.K}} = {{f.nd.idcg}}`,
-        why: "The ideal ranking is the best possible order of the same grades, so its DCG is the ceiling.",
+terms: {{nd.idTerms.0.gain}} / {{f.nd.idTerms.0.discount}} = {{f.nd.idTerms.0.term}}, {{nd.idTerms.1.gain}} / {{f.nd.idTerms.1.discount}} = {{f.nd.idTerms.1.term}}, {{nd.idTerms.2.gain}} / {{f.nd.idTerms.2.discount}} = {{f.nd.idTerms.2.term}}, {{nd.idTerms.3.gain}} / {{f.nd.idTerms.3.discount}} = {{f.nd.idTerms.3.term}}
+IDCG@{{nd.K}} = {{f.nd.idTerms.0.term}} + {{f.nd.idTerms.1.term}} + {{f.nd.idTerms.2.term}} + {{f.nd.idTerms.3.term}} = {{f.nd.idcg}}`,
+        why: "The ideal ranking is the best possible order of the same grades, so its DCG is the ceiling. Dividing by the printed discount gives {{u.idHand}} for the second term; the exact discount gives {{f.nd.idTerms.1.term}}, which the sum uses.",
       },
       {
         label: "Divide to get nDCG",
+        formula: T`\text{nDCG@}K=\dfrac{\text{DCG@}K}{\text{IDCG@}K}`,
+        inWords: "divide the actual DCG by the ideal DCG; a perfect order scores one.",
         calc: T`nDCG@{{nd.K}} = {{f.nd.dcg}} / {{f.nd.idcg}} = {{f.nd.ndcg}}
-rounded first: {{nd.hand.dcg}} / {{nd.hand.idcg}} = {{f.nd.hand.ndcg}}`,
-        why: "Both ways round to the same two-decimal answer; the unrounded division is the exact one.",
+two-decimal values: {{nd.hand.dcg}} / {{nd.hand.idcg}} = {{f.nd.hand.ndcg}}`,
+        why: "The exact division gives {{f.nd.ndcg}} and the two-decimal division {{f.nd.hand.ndcg}}: they differ in the last digits and agree at two decimals, {{u.nd2}}.",
       },
       {
+        ask: T`With {{rc.moreTotal}} relevant chunks existing, find the hit rate and the coverage recall. Add a missed grade-{{ms.allRels.4}} chunk and find nDCG.`,
         label: "Two variants to know",
-        calc: T`hit rate = {{rc.hit}}, but coverage recall with {{rc.moreTotal}} relevant chunks existing = {{rc.found}} / {{rc.moreTotal}} = {{f.rc.recallMore}}
-missed grade added: IDCG@{{nd.K}} = {{f.ms.idcg}}, nDCG@{{nd.K}} = {{f.ms.ndcg}}`,
-        why: "A hit rate can be full while coverage is half, and an ideal list built from every relevant chunk is stricter.",
+        formula: T`\text{hit rate}=1\text{ if top }K\text{ has a hit}\qquad \text{coverage recall}=\dfrac{\text{found}}{\text{all that exist}}\qquad \text{IDCG@}K=\text{DCG@}K\text{ (all grades)}`,
+        inWords: "hit rate: one if the top K holds a relevant chunk. Coverage recall: divide by all that exist. Ideal list: every relevant grade.",
+        calc: T`hit rate = {{rc.hit}}: a relevant chunk is in the top {{rc.K}}
+coverage recall = {{rc.found}} / {{rc.moreTotal}} = {{f.rc.recallMore}}
+with the missed grade-{{ms.allRels.4}} chunk, ideal grades {{ms.ideal.0}}, {{ms.ideal.1}}, {{ms.ideal.2}}, {{ms.ideal.3}}: terms {{f.ms.idTerms.0.term}}, {{f.ms.idTerms.1.term}}, {{f.ms.idTerms.2.term}}, {{f.ms.idTerms.3.term}}
+IDCG@{{nd.K}} = {{f.ms.idcg}}, nDCG@{{nd.K}} = {{f.ms.dcg}} / {{f.ms.idcg}} = {{f.ms.ndcg}}`,
+        why: "A hit rate can be full while coverage is half, and an ideal list built from every relevant chunk is stricter. Dividing {{ms.idTerms.1.gain}} by the printed discount {{f.ms.idTerms.1.discount}} gives {{f.ms.hand.term}} and an IDCG of {{f.ms.hand.idcg}}; the exact discount gives {{f.ms.idTerms.1.term}} and {{f.ms.idcg}}. nDCG is {{f.ms.ndcg}} either way.",
       },
     ],
   },

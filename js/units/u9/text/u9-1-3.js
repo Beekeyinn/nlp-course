@@ -163,6 +163,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A release holds {{count}} records, each with an age band and a postcode: {{t.rec.0}}; {{t.rec.1}}; {{t.rec.2}}; {{t.rec.3}}; {{t.rec.4}}; {{t.rec.5}}. Find k, the size of the smallest group of identical records. Then widen the bands {{ageFrom.0}} and {{ageFrom.1}} to {{wideAge}} and the postcodes {{t.postFrom}} to {{wideCode}}, group again and find k. A second part follows.`,
     steps: [
       {
         label: "List the records",
@@ -183,7 +184,10 @@ export const subject = {
       },
       {
         label: "Take the smallest group",
-        calc: T`k = min({{t.sizesBefore}}) = {{kBefore}}
+        formula: T`k=\min_{g}\ |g|`,
+        inWords: "count the records in each group and keep the smallest count; that count is k.",
+        calc: T`group sizes $|g|$: {{t.sizesBefore}}
+$k$ = min({{t.sizesBefore}}) = {{kBefore}}
 smallest group: {{t.smallestBefore}}`,
         why: "The weakest group sets the guarantee. A person who is alone in a group is unique, however large the other groups are.",
       },
@@ -195,17 +199,22 @@ postcode: {{t.postFrom}} become {{wideCode}}`,
       },
       {
         label: "Group again and take the smallest",
+        formula: T`k=\min_{g}\ |g|`,
+        inWords: "the same rule on the widened table: the smallest group size is the new k.",
         calc: T`{{t.after.0}}
 {{t.after.1}}
-k = min({{t.sizesAfter}}) = {{kAfter}}`,
+$k$ = min({{t.sizesAfter}}) = {{kAfter}}`,
         why: "The smallest group now holds {{kAfter}} records, so no one stands alone. The cost is detail: the age bands and postcodes are less exact.",
       },
       {
+        ask: T`Part 2: a count query has sensitivity {{sens}}. Find the Laplace noise scale for $\varepsilon$ = {{n.eps.0}} and for $\varepsilon$ = {{n.eps.1}}.`,
         label: "Find the noise scale for a count query",
-        calc: T`sensitivity = {{sens}}
-ε = {{n.eps.0}}: scale = {{sens}} / {{n.eps.0}} = {{n.scale.0}}
-ε = {{n.eps.1}}: scale = {{sens}} / {{n.eps.1}} = {{n.scale.1}}`,
-        why: "One person joining or leaving changes a count by at most the sensitivity. Dividing by ε sets the noise: a smaller ε gives a larger scale, so more privacy at the cost of accuracy.",
+        formula: T`\text{scale}=\dfrac{\Delta f}{\varepsilon}`,
+        inWords: "divide the most one person can change the answer by the privacy budget to get the noise scale.",
+        calc: T`$\Delta f$ = {{sens}}
+$\varepsilon$ = {{n.eps.0}}: scale = {{sens}} / {{n.eps.0}} = {{n.scale.0}}
+$\varepsilon$ = {{n.eps.1}}: scale = {{sens}} / {{n.eps.1}} = {{n.scale.1}}`,
+        why: "A smaller ε gives a larger scale, so more noise and more privacy, at the cost of accuracy.",
       },
     ],
   },

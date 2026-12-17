@@ -312,8 +312,8 @@ describe("content rules", () => {
 
   it("the calc steps fill exactly as written: the two senses, the blend and the idiom mean", () => {
     const calc0 = fill(subject.workItOut.steps[0].calc, values);
-    expect(calc0).toContain("finance = [0.9, 0, 0.4, 0]");
-    expect(calc0).toContain("river = [0, 0.9, 0, 0.4]");
+    expect(calc0).toContain("finance sense = [0.9, 0, 0.4, 0]");
+    expect(calc0).toContain("river sense = [0, 0.9, 0, 0.4]");
     const calc2 = fill(subject.workItOut.steps[2].calc, values);
     expect(calc2).toContain("[0.45, 0.45, 0.2, 0.2]");
     const calc5 = fill(subject.workItOut.steps[5].calc, values);

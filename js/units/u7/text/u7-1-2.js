@@ -23,14 +23,16 @@ export const subject = {
         "In The mountain is 8849 metres high, token 8849 has start score 3.1 and metres has end score 2.2.",
         "The span 8849 metres scores 3.1 + 2.2 = 5.3.",
       ],
-      formula: T`\text{span}=\arg\max_{i\le j}\,(s_i+e_j)`,
-      inWords: "choose the span whose start token and end token have the best combined score, with the start before the end.",
+      formula: T`\text{span}=\arg\max_{i\le j}\,(s_i+e_j)\qquad N=\dfrac{L\,(L+1)}{2}`,
+      inWords: "choose the span whose start token and end token have the best combined score, with the start before the end. A passage of L tokens has L times (L plus 1), divided by 2, legal pairs.",
       symbols: [
         { sym: "$\\text{span}$", means: "the chosen answer span, from token i to token j" },
         { sym: "$s_i$", means: "start score of token i: how strongly the answer is judged to begin there" },
         { sym: "$e_j$", means: "end score of token j: how strongly the answer is judged to end there" },
         { sym: "$i,\\ j$", means: "start and end positions, counted from 0, with i at most j" },
         { sym: "$\\arg\\max$", means: "pick the pair of positions whose sum is largest" },
+        { sym: "$L$", means: "the number of tokens in the passage" },
+        { sym: "$N$", means: "the number of legal pairs: pairs of start and end positions with the start not after the end" },
       ],
       figure: "A passage with two score rows above its tokens, start scores and end scores, and the best span bracketed with its total.",
       pitfalls: [
@@ -45,7 +47,7 @@ export const subject = {
         "Gold Mount Everest, prediction Everest: precision 1/1 = 1 and recall 1/2 = 0.5.",
         "F1 = 2 × 1 × 0.5 / 1.5 = 0.6667, while EM = 0.",
       ],
-      formula: T`F_1=\dfrac{2PR}{P+R},\quad P=\dfrac{m}{n_{\text{pred}}},\quad R=\dfrac{m}{n_{\text{gold}}}`,
+      formula: T`F_1=\dfrac{2PR}{P+R},\qquad P=\dfrac{m}{n_{\text{pred}}},\qquad R=\dfrac{m}{n_{\text{gold}}}`,
       inWords: "compare the words of the predicted answer with the words of the gold answer, rewarding overlap in both directions.",
       symbols: [
         { sym: "$F_1$", means: "token F1: the harmonic mean of precision and recall, from 0 to 1" },
@@ -149,6 +151,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A reader reads the passage "{{s.passage}}" for the question "{{s.question}}" It gives the start scores {{m.starts}} and the end scores {{m.ends}}, one per token, with positions counted from 0. Find the best legal span (start at or before end), its score, and the number of legal pairs. A second part follows.`,
     steps: [
       {
         label: "Score every token as a start and as an end",
@@ -159,13 +162,17 @@ end scores: {{m.ends}}`,
       },
       {
         label: "Keep only the legal pairs",
+        formula: T`i\le j\qquad N=\dfrac{L\,(L+1)}{2}`,
+        inWords: "a pair is legal when the start is not after the end; L tokens give L times (L plus 1), divided by 2, such pairs.",
         calc: T`pairs: {{nTokens}} starts × {{nTokens}} ends = {{pairCount}}
-legal (start index ≤ end index): {{legalCount}}
-not allowed: {{illegalCount}}, for example start index {{best.j}} with end index {{best.i}}`,
+legal (start index ≤ end index): {{nTokens}} × ({{nTokens}} + 1) / 2 = {{legalCount}}
+not allowed: {{pairCount}} − {{legalCount}} = {{illegalCount}}, for example start index {{best.j}} with end index {{best.i}}`,
         why: "A span reads left to right, so the end cannot come before the start.",
       },
       {
         label: "Add the start and end score of each candidate",
+        formula: T`s_i+e_j`,
+        inWords: "add the start score of token i to the end score of token j.",
         calc: T`{{pair.a}} to {{pair.a}}: {{n.pair.as}} + {{n.pair.ae}} = {{n.pair.aa}}
 {{pair.a}} to {{pair.b}}: {{n.pair.as}} + {{n.pair.be}} = {{n.pair.ab}}
 {{pair.b}} to {{pair.b}}: {{n.pair.bs}} + {{n.pair.be}} = {{n.pair.bb}}
@@ -174,11 +181,14 @@ not allowed: {{illegalCount}}, for example start index {{best.j}} with end index
       },
       {
         label: "Take the best legal sum",
+        formula: T`\arg\max_{i\le j}\,(s_i+e_j)`,
+        inWords: "among the legal pairs, take the one whose start-plus-end sum is largest.",
         calc: T`best span: {{s.bestSpan}}
-score: {{n.best.score}}`,
+score: {{n.pair.as}} + {{n.pair.be}} = {{n.best.score}}`,
         why: "The reader answers with the highest-scoring legal span.",
       },
       {
+        ask: T`Second part: score the prediction {{s.pred}} against the gold {{s.gold}} after lowercasing: precision, recall, token F1 (four decimals) and exact match.`,
         label: "Normalise the prediction and the gold answer",
         calc: T`prediction: {{s.pred}} → {{s.predNorm}}
 gold: {{s.gold}} → {{s.goldNorm}}
@@ -187,6 +197,8 @@ shared words: {{match.common}}`,
       },
       {
         label: "Precision, recall and F1",
+        formula: T`P=\dfrac{m}{n_{\text{pred}}}\qquad R=\dfrac{m}{n_{\text{gold}}}\qquad F_1=\dfrac{2PR}{P+R}`,
+        inWords: "precision and recall divide the shared words by each answer's length; F1 combines them so that a low one pulls it down.",
         calc: T`P = {{match.common}} / {{match.predLen}} = {{n.match.precision}}
 R = {{match.common}} / {{match.goldLen}} = {{n.match.recall}}
 F1 = 2 × {{n.match.precision}} × {{n.match.recall}} / {{n.sumPR}} = {{n.match.f1}}`,

@@ -289,7 +289,7 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(24 + symbolCount(subject)); // maths pieces in this subject; a count change means prose moved, so re-check it
+    expect(maths).toBe(32 + symbolCount(subject)); // maths pieces in this subject (24 + question 4 + step formulas 4); a count change means prose moved, so re-check it
   });
 
   it("the intuition note and checks do not use a raw TeX leak or the forbidden class-material wording (SLIDE_REF, EXAM_REF, RAW_TEX)", () => {

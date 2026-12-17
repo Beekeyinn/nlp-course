@@ -124,6 +124,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`Words have three features, Gender, Age and Royalty: boy = [{{royal.boy.0}}, {{royal.boy.1}}, {{royal.boy.2}}], girl = [{{royal.girl.0}}, {{royal.girl.1}}, {{royal.girl.2}}] and queen = [{{royal.queen.0}}, {{royal.queen.1}}, {{royal.queen.2}}]. Find the Euclidean distance from boy to girl and to queen, then the cosine of boy with each, to four decimals. Say which word is closer to boy by distance and which by cosine.`,
     steps: [
       {
         label: "Write the three vectors",
@@ -134,35 +135,49 @@ $\text{queen}$ = [{{royal.queen.0}}, {{royal.queen.1}}, {{royal.queen.2}}]`,
       },
       {
         label: "Distance from boy to girl",
-        calc: T`gaps boy − girl = [{{diff.girl.0}}, {{diff.girl.1}}, {{diff.girl.2}}]
-squared gaps add up to {{sumSq.girl}}
-distance = square root of {{sumSq.girl}} = {{f.dGirl}}`,
-        why: "Square each gap, add them up, then take the square root.",
+        formula: T`d(A,B)=\sqrt{\sum_i(A_i-B_i)^2}`,
+        inWords: "subtract the vectors entry by entry, square each gap, add the squares, then take the square root.",
+        calc: T`A = boy, B = girl
+gaps boy − girl = [{{diff.girl.0}}, {{diff.girl.1}}, {{diff.girl.2}}]
+squared gaps [{{sq.girl.0}}, {{sq.girl.1}}, {{sq.girl.2}}] add up to {{sumSq.girl}}
+distance = square root of {{sumSq.girl}} = {{f4.dGirl}}`,
+        why: "Squaring makes every gap positive, so a gap in one direction cannot cancel a gap in the other.",
       },
       {
         label: "Distance from boy to queen",
-        calc: T`gaps boy − queen = [{{diff.queen.0}}, {{diff.queen.1}}, {{diff.queen.2}}]
-squared gaps add up to {{sumSq.queen}}
-distance = square root of {{sumSq.queen}} = {{f.dQueen}}`,
+        formula: T`d(A,B)=\sqrt{\sum_i(A_i-B_i)^2}`,
+        inWords: "the same recipe with queen as the second vector.",
+        calc: T`A = boy, B = queen
+gaps boy − queen = [{{diff.queen.0}}, {{diff.queen.1}}, {{diff.queen.2}}]
+squared gaps [{{sq.queen.0}}, {{sq.queen.1}}, {{sq.queen.2}}] add up to {{sumSq.queen}}
+distance = square root of {{sumSq.queen}} = {{f4.dQueen}}`,
         why: "The same steps give a larger distance, because queen differs from boy in all three features.",
       },
       {
+        ask: "Part 2: find the cosine of boy with girl and with queen.",
         label: "Cosine of boy and girl",
-        calc: T`dot product = {{royal.boy.0}}·{{royal.girl.0}} + {{royal.boy.1}}·{{royal.girl.1}} + {{royal.boy.2}}·{{royal.girl.2}} = {{dotGirl}}
+        formula: T`\cos(A,B)=\dfrac{A\cdot B}{\lVert A\rVert\,\lVert B\rVert}`,
+        inWords: "divide the dot product of the two vectors by the product of their lengths.",
+        calc: T`A = boy, B = girl
+dot product = {{royal.boy.0}}·{{royal.girl.0}} + {{royal.boy.1}}·{{royal.girl.1}} + {{royal.boy.2}}·{{royal.girl.2}} = {{dotGirl}}
 lengths: boy {{f.normBoy}}, girl {{f.normGirl}}
 cosine = {{dotGirl}} / ({{f.normBoy}} × {{f.normGirl}}) = {{f.cosGirl}}`,
         why: "Dividing by both lengths leaves only the direction.",
       },
       {
         label: "Cosine of boy and queen",
-        calc: T`dot product = {{royal.boy.0}}·{{royal.queen.0}} + {{royal.boy.1}}·{{royal.queen.1}} + {{royal.boy.2}}·{{royal.queen.2}} = {{dotQueen}}
+        formula: T`\cos(A,B)=\dfrac{A\cdot B}{\lVert A\rVert\,\lVert B\rVert}`,
+        inWords: "the same recipe with queen as the second vector.",
+        calc: T`A = boy, B = queen
+dot product = {{royal.boy.0}}·{{royal.queen.0}} + {{royal.boy.1}}·{{royal.queen.1}} + {{royal.boy.2}}·{{royal.queen.2}} = {{dotQueen}}
 lengths: boy {{f.normBoy}}, queen {{f.normQueen}}
 cosine = {{dotQueen}} / ({{f.normBoy}} × {{f.normQueen}}) = {{f.cosQueen}}`,
         why: "A bigger cosine means the arrows point closer to the same way.",
       },
       {
+        ask: "Part 3: say which word is closer to boy by distance, and which by cosine.",
         label: "Compare the two rankings",
-        calc: T`of these two words, by distance: girl {{f.dGirl}} is below queen {{f.dQueen}}, so girl is closer
+        calc: T`of these two words, by distance: girl {{f4.dGirl}} is below queen {{f4.dQueen}}, so girl is closer
 of these two words, by cosine: queen {{f.cosQueen}} is above girl {{f.cosGirl}}, so queen is closer`,
         why: "A small distance and a large cosine both mean close, but they need not pick the same word.",
       },

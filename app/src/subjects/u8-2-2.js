@@ -31,6 +31,9 @@ export function bind(subject) {
     classes,
     truth: D.confusion.truth,
     pred: D.confusion.pred,
+    // same labels run together, for a compact line of text
+    truthRun: truth.join(""),
+    predRun: pred.join(""),
     total: truth.length,
     pairs: truth.map((a, i) => ({ truth: a, pred: pred[i] })),
     counts,

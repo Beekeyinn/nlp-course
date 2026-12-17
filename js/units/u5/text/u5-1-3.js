@@ -1,4 +1,6 @@
 // 5.1.3 Transfer learning in NLP. Plain data, no DOM. Numbers: js/core/foundation.js headParams; js/core/lm.js modelParams, loraSummary.
+const T = String.raw;
+
 export const subject = {
   id: "u5-1-3",
   title: "Transfer learning",
@@ -29,6 +31,19 @@ export const subject = {
         "Need the most adaptation and have the resources: full fine-tuning.",
         "Memory tight or many task variants: LoRA is often chosen, with one small adapter per task.",
         "A fast baseline, or little labelled data: often freeze the backbone and train only a head.",
+      ],
+      formula: T`\text{head}=d\,C+C
+\text{adapter pair}=r\,d+d\,r
+\text{LoRA}=L\,t\,(r\,d+d\,r)
+\text{share}=\dfrac{\text{trained}}{P}`,
+      inWords: "a head has one weight per width and class plus one bias per class; LoRA adds two thin matrices to each adapted square matrix; a share divides what a route trains by the whole model.",
+      symbols: [
+        { sym: "$d$", means: "model width: the length of each token vector" },
+        { sym: "$C$", means: "number of classes the head scores" },
+        { sym: "$r$", means: "adapter rank: the inner width of the two thin matrices" },
+        { sym: "$L$", means: "number of layers" },
+        { sym: "$t$", means: "adapted matrices in each layer" },
+        { sym: "$P$", means: "counted parameters of the whole checkpoint" },
       ],
       figure: "Decision tree: three yes-or-no questions (data size, GPU memory, number of tasks) ending at feature extraction, LoRA or full fine-tuning.",
     },
@@ -65,6 +80,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`BERT-base has $L$ = {{layers}} layers, width $d$ = {{dModel}} and $P$ = {{c.total}} counted parameters. For a task with $C$ = {{classes}} classes, count what each route trains: a new head; LoRA of rank $r$ = {{r}} on {{targets}} matrices of size $d$ by $d$ per layer; full fine-tuning. Give each as a percent of the total, to four decimals. Count the head only for the first route.`,
     steps: [
       {
         label: "The checkpoint to adapt",
@@ -75,39 +91,54 @@ published, about {{s.pubTotal}}`,
       },
       {
         label: "Route 1, feature extraction: count the head",
-        calc: `weights = {{dModel}} · {{classes}} = {{c.head.weights}}
+        formula: T`\text{head}=d\,C+C`,
+        inWords: "one weight for each pair of width and class, plus one bias for each class.",
+        calc: `$d$ = {{dModel}}, $C$ = {{classes}} classes
+weights = {{dModel}} · {{classes}} = {{c.head.weights}}
 biases = {{classes}}
 head = {{c.head.weights}} + {{classes}} = {{c.head.params}}`,
-        why: "The head is one linear layer: a weight for every pair of width and class, plus one bias per class. The checkpoint stays frozen.",
+        why: "Trap: leaving out the biases undercounts the head. The checkpoint stays frozen, so only the head numbers are trained.",
       },
       {
         label: "Route 1: share trained",
-        calc: "{{c.head.params}} of {{c.total}} = {{f.head.pct}}%",
-        why: "The trained parameters are divided by the checkpoint's parameters and written as a percent.",
+        formula: T`\text{share}=\dfrac{\text{trained}}{P}`,
+        inWords: "divide what the route trains by the whole checkpoint, then write the result as a percent.",
+        calc: "$P$ = {{c.total}}\n{{c.head.params}} of {{c.total}} = {{f.head.pct}}%",
+        why: "Trap: the denominator is the whole checkpoint, not the head; dividing the head by itself would give a full share.",
       },
       {
         label: "Route 2, LoRA: one adapter pair",
-        calc: `matrix A: {{r}} · {{dModel}} = {{c.lora.a}}
+        formula: T`r\,d+d\,r`,
+        inWords: "matrix A holds r rows of width d and matrix B holds d rows of width r.",
+        calc: `$r$ = {{r}}, $d$ = {{dModel}}
+matrix A: {{r}} · {{dModel}} = {{c.lora.a}}
 matrix B: {{dModel}} · {{r}} = {{c.lora.b}}
 one pair = {{c.lora.a}} + {{c.lora.b}} = {{c.lora.perMatrix}}`,
-        why: "LoRA adds two small matrices beside a weight matrix: A of rank by width and B of width by rank. Only these are trained.",
+        why: "Trap: count both matrices, since A alone is half the pair. The pair holds far fewer numbers than the width-by-width matrix it adapts.",
       },
       {
         label: "Route 2: every adapted matrix",
-        calc: `per layer: {{targets}} · {{c.lora.perMatrix}} = {{c.lora.perLayer}}
+        formula: T`L\,t\,(r\,d+d\,r)`,
+        inWords: "one pair's numbers, times the adapted matrices in a layer, times the layers.",
+        calc: `$t$ = {{targets}} matrices per layer, $L$ = {{layers}} layers
+per layer: {{targets}} · {{c.lora.perMatrix}} = {{c.lora.perLayer}}
 {{layers}} layers: {{layers}} · {{c.lora.perLayer}} = {{c.lora.total}}`,
         why: "Here the query and value matrices of each layer get one adapter pair each, so a layer holds two pairs.",
       },
       {
         label: "Route 2: share trained",
+        formula: T`\text{share}=\dfrac{\text{trained}}{P}`,
+        inWords: "divide the adapter numbers by the whole checkpoint.",
         calc: "{{c.lora.total}} of {{c.total}} = {{f.lora.pct}}%",
         why: "The adapters are a small part of the checkpoint, and the frozen original weights are not counted as trained.",
       },
       {
         label: "Route 3, full fine-tuning",
+        formula: T`\text{trained}=P`,
+        inWords: "every parameter gets updated, so the trained count is the whole checkpoint.",
         calc: `trained = every parameter = {{c.total}}
 {{c.total}} of {{c.total}} = {{f.full.pct}}%`,
-        why: "Every weight of the checkpoint gets a gradient and an update, so the trained share is the whole.",
+        why: "Full fine-tuning also keeps a gradient and optimiser state for every weight, so it needs far more memory and time than the other two routes.",
       },
       {
         label: "Compare the three routes",

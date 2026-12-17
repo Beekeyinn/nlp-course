@@ -179,10 +179,14 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`Give the dependency parse of {{s.sentence}} with Universal Dependencies labels. Count the words, name the root, list every arc as head to dependent with its relation, and count the arcs; the root marker is not an arc. Step 1 holds the tags and phrase rules. A second part, on the phrase tree, follows.`,
     steps: [
       {
-        label: "Count the words",
-        calc: "Words: {{s.tokens}}\n$n$ = {{words}}",
+        label: "Write down the sentence and count the words",
+        calc: T`Words: {{s.tokens}}
+$n$ = {{words}}
+Tags: {{s.tags}}
+Phrase rules: {{s.rules}}`,
         why: "Every word except one will need a head, so the word count comes first.",
       },
       {
@@ -197,13 +201,21 @@ export const subject = {
       },
       {
         label: "Count the arcs",
+        formula: T`\#\text{arcs}=n-1`,
+        inWords: "one arc for every word except the root, which has no head.",
         calc: "$n - 1$ = {{words}} − 1 = {{arcs}}",
-        why: "There is one arc fewer than words, because the root has no head; the root marker is not an arc.",
+        why: "The root marker only shows which word is the root; it is not an arc, and the {{arcs}} arcs listed above confirm the count.",
       },
       {
+        ask: "Part 2: build the phrase tree from the tags and rules in step 1, then count its phrase nodes, word tags and all nodes.",
         label: "Count the phrases in the tree",
-        calc: "Phrase nodes: {{s.phraseNodes}} = {{phrases}}\nWord tags: {{s.tags}} = {{tags}}\nAll nodes: {{phrases}} + {{tags}} = {{nodes}}",
-        why: "A phrase groups words, while a tag labels one word, so only the first line counts as phrases.",
+        formula: T`S\to NP\;VP\qquad NP\to DT\;NN\qquad VP\to VBD\;NP`,
+        inWords: "each time a rule rewrites S, NP or VP, the tree gains a phrase node; DT, NN and VBD only tag single words.",
+        calc: T`Rules used: {{s.rulesApplied}}
+Phrase nodes: {{s.phraseNodes}} = {{phrases}}
+Word tags: {{s.tags}} = {{tags}}
+All nodes: {{phrases}} + {{tags}} = {{nodes}}`,
+        why: "NP counts twice, because one NP sits in the subject and another inside the VP; a tag labels one word and is not a phrase.",
       },
     ],
   },

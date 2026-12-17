@@ -53,6 +53,8 @@ describe("binding: the email confusion matrix", () => {
     expect(values.conf.total).toBe(10);
     expect(values.conf.pairs).toHaveLength(10);
     expect(values.conf.pairs[2]).toEqual({ truth: "S", pred: "N" });
+    expect(values.conf.truthRun).toBe("SSSSNNNNNN");
+    expect(values.conf.predRun).toBe("SSNSNNSNNN");
   });
 
   it("every row of the row shares adds up to one", () => {
@@ -501,5 +503,29 @@ describe("check 2: the row-sum check, not the 'bright cell is not proof' idea of
 describe("registry wiring", () => {
   it("u8-2-2 loads, binds and has lazy Intuition and See figures", async () => {
     await expectRegistryWired("u8-2-2");
+  });
+});
+
+describe("Work it out wording fixes", () => {
+  const { values } = bound;
+  const filled = (x) => fill(x, values);
+  it("the question names two weightings; Part 2 gives the labels run together and asks for the diagonal", () => {
+    expect(subject.workItOut.question).toContain("two weightings that give one output");
+    const ask = filled(subject.workItOut.steps[1].ask);
+    expect(ask).toContain("true SSSSNNNNNN, predicted SSNSNNSNNN");
+    expect(ask).toContain("read the diagonal");
+  });
+
+  it("the cell formula is split over three short lines", () => {
+    const lines = subject.workItOut.steps[1].formula.split("\n");
+    expect(lines).toHaveLength(3);
+    for (const l of lines) expect(l.trim().length).toBeLessThan(40);
+  });
+
+  it("Part 4 calls the value rows v1, v2 and v3, so the letter A stays the attention matrix", () => {
+    const st = subject.workItOut.steps[8];
+    expect(st.calc).toContain("$v_1$ = ");
+    expect(st.calc).toContain("$v_3$ = ");
+    expect(`${st.ask}${st.calc}${st.inWords}`).not.toMatch(/\bA, B\b|\bA = |\bB = |\bD = /);
   });
 });

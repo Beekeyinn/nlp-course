@@ -103,6 +103,7 @@ export function bind(subject) {
     lr: step.lr.toFixed(5), // plain decimal, never e-notation (site rule)
     wNew: step.after.toFixed(6),
     wChange: step.change.toFixed(6),
+    wShare: (step.change / step.weight).toFixed(6), // change as a share of the weight, plain decimal
     bertPub: `${facts.bertBasePublished.value / 1e6} million`,
     pAttn: raw.shares.attn.toFixed(2),
     pFf: raw.shares.ff.toFixed(2),

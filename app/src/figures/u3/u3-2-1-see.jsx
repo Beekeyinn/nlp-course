@@ -40,10 +40,10 @@ const unrolled = (t) => {
       row: 1,
       at: 2 + t,
       width: W,
-      body: { lines: [`old h${sub(t)} = ${hPrev(t)}`, `sum a${sub(n)} = {{f.a.${t}}}`, `new h${sub(n)} = {{f.h.${t}}}`] },
+      body: { lines: [`old h${sub(t)} = ${hPrev(t)}`, `sum z${sub(n)} = {{f.a.${t}}}`, `new h${sub(n)} = {{f.h.${t}}}`] },
       title: `Cell, step ${n}`,
       lines: [
-        String.raw`$a_${n}$ = {{whh}}·${hPrev(t)} + {{wxh}}·{{xs.${t}}} + {{b}} = {{f.a.${t}}}`,
+        String.raw`$z_${n}$ = {{whh}}·${hPrev(t)} + {{wxh}}·{{xs.${t}}} + {{b}} = {{f.a.${t}}}`,
         String.raw`$h_${n}$ = tanh({{f.a.${t}}}) = {{f.h.${t}}}`,
       ],
     },
@@ -82,7 +82,7 @@ const run = (t) => (v) => ({
   inLabel: `Step ${t + 1} in`,
   outLabel: "Out",
   input: [item(`x${sub(t + 1)}`, v.f.xs[t]), item(`h${sub(t)}`, t === 0 ? v.f.h0 : v.f.h[t - 1])],
-  output: [item(`a${sub(t + 1)}`, v.f.a[t]), item(`h${sub(t + 1)}`, v.f.h[t])],
+  output: [item(`z${sub(t + 1)}`, v.f.a[t]), item(`h${sub(t + 1)}`, v.f.h[t])],
 });
 const STRIP = [
   (v) => ({ inLabel: "Same in every copy", input: [item("wₕₕ", v.f.whh), item("wₓₕ", v.f.wxh), item("b", v.f.b)], outLabel: "Loops back", output: [{ value: "hₜ comes back as hₜ₋₁ of the next step" }] }),

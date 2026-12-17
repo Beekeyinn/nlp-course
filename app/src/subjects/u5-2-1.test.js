@@ -357,13 +357,16 @@ describe("typed-literal guard (R38)", () => {
       "0 + 1 + 2 = 3",
       "1 + 0 + 1 = 2",
       "3 + 0 + 1 = 4",
-      "input vector $x$ = [3, 3, 2, 4]",
+      "input vector $x_i$ = [3, 3, 2, 4]",
       "Full grid: 6 × 6 = 36 reads, so no cell is blocked.",
-      "attention weights of token 6: [0.1629, 0.1308, 0.1571, 0.1464, 0.1153, 0.2875]",
-      "output row $h$ = [0.3902, 0.4240, 0.4358, 1.2022]",
+      "values from the toy run: attention weights of token 6 = [0.1629, 0.1308, 0.1571, 0.1464, 0.1153, 0.2875]",
+      "values from the toy run: output row $h_i$ = [0.3902, 0.4240, 0.4358, 1.2022]",
+      "$x_1$ = [0.5000, 1.0000, 0.0000, 1.0000]",
+      "$x_6$ = [-0.5589, 0.6837, 0.4500, 1.3988], the [MASK] row",
+      "score for token 1: $x_6 \\cdot x_1$ / √4 = 1.8030 / 2 = 0.9015",
       "largest score: mat = 2.2716",
       "mat: 0.3597",
-      "$d_{head}$ = 768 / 12 = 64",
+      "$d_{\\mathrm{head} }$ = 768 / 12 = 64",
       "attention: 4·768·768 = 2,359,296",
       "feed-forward: 2·768·3072 = 4,718,592",
       "one layer: 2,359,296 + 4,718,592 = 7,077,888",
@@ -391,7 +394,8 @@ describe("typed-literal guard (R38)", () => {
   });
 
   it("every decimal typed in visible prose is a printed bound value or a theory number", () => {
-    const known = new Set(["0.1629", "0.1308", "0.1571", "0.1464", "0.1153", "0.2875", "0.3902", "0.4240", "0.4358", "1.2022", "2.2716", "0.3597", "0.15"]);
+    const rowNumbers = values.s.rows.join(" ").match(/-?\d+\.\d+/g).map((x) => x.replace("-", ""));
+    const known = new Set(["0.1629", "0.1308", "0.1571", "0.1464", "0.1153", "0.2875", "0.3902", "0.4240", "0.4358", "1.2022", "2.2716", "0.3597", "0.15", values.s.dot1, values.s.score1, ...rowNumbers]);
     const found = new Set();
     for (const t of visible) {
       const bare = t.filled.replace(/[_^](?:\{[^}]*\}|\\[A-Za-z]+|.)/g, " ");
@@ -436,7 +440,7 @@ describe("Unit 5 extras", () => {
 
   it("no printed toy weight is 0.0000 or below 0.1 in the mask row", () => {
     for (const w of values.fam.att.weights[5]) expect(w).toBeGreaterThan(0.1);
-    expect(joined).not.toMatch(/0\.0000/);
+    expect(values.s.maskWeights).not.toMatch(/0\.0000/); // the toy input rows may hold a 0.0000 entry; weights may not
   });
 
   it("thousands strings: body, embeddings, vocab", () => {

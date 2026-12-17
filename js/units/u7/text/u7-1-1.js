@@ -60,6 +60,16 @@ export const subject = {
         "A model that always says positive scores 0.90 when 90 percent of reviews are positive.",
         "Report precision, recall and F1 per class, then macro-average across classes; the formulas are in Unit 8.",
       ],
+      formula: T`A=\dfrac{k}{n},\qquad R=\dfrac{h}{m}`,
+      inWords: "accuracy counts every correct label; recall of a class counts only the reviews of that class that the model found.",
+      symbols: [
+        { sym: "$A$", means: "accuracy: the share of all reviews that get the right label" },
+        { sym: "$k$", means: "the number of reviews labelled correctly" },
+        { sym: "$n$", means: "the number of reviews in the data" },
+        { sym: "$R$", means: "recall of the negative class: the share of negative reviews that were found" },
+        { sym: "$h$", means: "the number of negative reviews the model labelled negative" },
+        { sym: "$m$", means: "the number of negative reviews in the data" },
+      ],
       figure: "A bar of 90 positive and 10 negative reviews, a model that predicts all positive, accuracy 0.90 but negative recall 0.",
       pitfalls: [
         { lead: "Accuracy hides a rare class.", text: "A model that predicts the majority class gets high accuracy and zero recall for the minority class." },
@@ -113,6 +123,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A linear sentiment model gives great the weight {{n.w.great}}, plot {{n.w.plot}} and slow {{n.w.slow}}, with bias $b$ = {{n.b}}. For the review "{{s.review}}", find the score $z$ and P(positive) to four decimals, then the label at threshold {{n.threshold}}. A word with no weight adds nothing. A second part follows.`,
     steps: [
       {
         label: "Pick out the words that have a weight",
@@ -128,22 +139,31 @@ bias b = {{n.b}}`,
       },
       {
         label: "Add them to get z",
+        formula: T`z=\sum_i w_i x_i+b`,
+        inWords: "multiply each weight by 1 if its word is present and 0 if not, add the products, then add the bias.",
         calc: T`z = {{n.w.great}} + {{n.w.plot}} + ({{n.w.slow}}) + {{n.b}} = {{n.z}}`,
-        why: "Each word present has x = 1, so its weight is added once.",
+        why: "Each word present has x = 1, so its weight is added once; a negative weight is added with its minus sign.",
       },
       {
         label: "Raise e to the power minus z",
+        formula: T`e^{-z}`,
+        inWords: "e raised to the negative of the score: a larger score gives a smaller number.",
         calc: T`exp(−z) = exp(−{{n.z}}) = {{f.expNeg}}`,
-        why: "This is the term in the sigmoid denominator; it gets smaller as z grows.",
+        why: "The term is always positive, so the denominator of the sigmoid is above 1 and P stays between 0 and 1.",
       },
       {
         label: "Squash to a probability and label",
+        formula: T`P(\text{positive})=\dfrac{1}{1+e^{-z}}`,
+        inWords: "divide 1 by one plus the number from the last step; the result lies between 0 and 1.",
         calc: T`P(positive) = 1 / (1 + {{f.expNeg}}) = {{f.p}}
 {{f.p}} ≥ {{n.threshold}}, so the label is {{s.label}}`,
         why: "The sigmoid turns the unbounded score into a probability that can be compared with the threshold.",
       },
       {
+        ask: T`Second part: a model that always says positive meets {{imb.positive}} positive and {{imb.negative}} negative reviews; find its accuracy and its negative recall.`,
         label: "Check accuracy on imbalanced data",
+        formula: T`A=\dfrac{k}{n},\qquad R=\dfrac{h}{m}`,
+        inWords: "accuracy is the share of all reviews that are right; negative recall is the share of negative reviews that were found.",
         calc: T`always positive: accuracy = {{imb.positive}} / {{imb.n}} = {{n.base.accuracy}}
 negative recall = {{n.base.found}} / {{imb.negative}} = {{n.base.negativeRecall}}`,
         why: "Accuracy looks high, but not one negative review is found, so report recall per class.",

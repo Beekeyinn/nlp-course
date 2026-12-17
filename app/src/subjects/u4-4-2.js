@@ -83,6 +83,8 @@ export function bind(subject) {
     nextNll: ob.nextProbs.map(nll),
     clmCount: loss.count,
     clmSum: loss.sum,
+    // The four-decimal terms as printed, added: 2.3025, where the exact sum prints 2.3026.
+    clmRoundedSum: ob.nextProbs.map(nll).reduce((a, v) => a + Math.round(v * 1e4) / 1e4, 0),
     clmMean: loss.mean,
     clmLoss: [loss.sum, loss.mean],
     // Compute-question explanations.

@@ -28,13 +28,16 @@ export function bind(subject) {
   if (forced.count === 0) throw new Error("u5-2-2: chain needs at least one word (mean would be NaN)");
   // Hand sum: add the printed (4 dp) losses, not forced.sum (differs in the last digit). forced.sum stays the unrounded check.
   const handSum = sum(chain.map((c) => r4(c.loss)));
+  // Unrounded route, for the "how the exact value differs" notes: product of the table's own chances, and minus its log.
+  const exactProduct = words.reduce((t, word, i) => t * bigramProb(model, i ? words[i - 1] : START, word), 1);
 
   // Greedy loop: top word, append, repeat. The toy sees only the last word.
   const greedy = [];
   let cur = ex.greedy.start;
   for (let i = 0; i < ex.greedy.steps; i++) {
     const top = predictAR(model, cur)[0];
-    greedy.push({ from: cur, word: top.word, p: top.p });
+    const next = predictAR(model, cur);
+    greedy.push({ from: cur, word: top.word, p: top.p, second: next[1] }); // runner-up: the calc shows it beside the top word
     cur = top.word;
   }
   const greedyNext = predictAR(model, cur)[0].word;
@@ -65,9 +68,12 @@ export function bind(subject) {
     chainCount: forced.count,
     chainProduct: product(chain.map((c) => c.p)),
     chainProductLoss: nll(r4(product(chain.map((c) => c.p)))), // loss of the printed (4 dp) product, for the rounding note
+    chainProductExact: exactProduct,
+    chainLossSumExact: nll(exactProduct), // sum of the unrounded losses = minus ln of the unrounded product
     chainLossSum: handSum,
     chainLossMean: handSum / forced.count,
     greedy,
+    greedyN: ex.greedy.steps,
     greedySentence: [ex.greedy.start, ...greedy.map((g) => g.word)].join(" "),
     greedyEnd: cur,
     greedyNext,
@@ -95,6 +101,8 @@ export function bind(subject) {
     chain: raw.chain,
     chainProduct: raw.chainProduct,
     chainProductLoss: raw.chainProductLoss,
+    chainProductExact: raw.chainProductExact,
+    chainLossSumExact: raw.chainLossSumExact,
     chainLossSum: raw.chainLossSum,
     chainLossMean: raw.chainLossMean,
     greedy: raw.greedy,

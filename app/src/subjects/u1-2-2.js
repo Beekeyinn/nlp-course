@@ -57,6 +57,7 @@ export function bind(_subject) {
     top: first.slice(0, 5).map((c) => c.count),
     tieCount: tied.length,
     tieTop: first[0].count,
+    pairTie: first[5].count, // the sixth pair ties the fifth
     mergeCount: run.merges.length,
     mergeCounts: run.counts,
     // One entry per merge: corpus size after it, and the pair types counted before it.
@@ -87,6 +88,8 @@ export function bind(_subject) {
       words: start.map((w) => w.word),
       split: start.map(row),
       pair: first.slice(0, 5).map((c) => name(c.pair)),
+      pairTie: name(first[5].pair),
+      baseList: run.base.join(" "),
       tied: tied.map((c) => name(c.pair)).join(", "),
       merge: run.merges.map((m) => name(m.pair)),
       mergeSymbol: run.merges.map((m) => m.symbol),

@@ -123,7 +123,7 @@ export function bind(subject) {
   };
 
   // Display text for placeholders: sentence as typed, tokens as written (split on spaces).
-  const s = { cdb: cdbText, ex1Tokens: ex1Text.split(/\s+/).join(", "), altPrev: ALT_PREV };
+  const s = { cdb: cdbText, ex1Text, ex1Tokens: ex1Text.split(/\s+/).join(", "), altPrev: ALT_PREV };
 
   // Right value plus three common mistakes, ascending so the position gives nothing away (correct = index 0 here).
   const options = [alt.p, alt.byPairs, alt.byVocab, alt.cond].sort((a, b) => a - b);

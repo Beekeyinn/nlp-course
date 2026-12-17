@@ -1,4 +1,6 @@
 // 1.4.1 Semantics and pragmatics. Plain data, no DOM.
+const T = String.raw;
+
 export const subject = {
   id: "u1-4-1",
   title: "Semantics and pragmatics",
@@ -65,6 +67,13 @@ export const subject = {
         "Every student read a book may mean one shared book or a different book each; this is scope ambiguity.",
         "Context dependence adds more: the same sentence means different things in different situations.",
       ],
+      formula: T`B_{\text{shared}}=1,\qquad B_{\text{each}}=s,\qquad B_{\text{each}}-B_{\text{shared}}=s-1`,
+      inWords: "the shared reading needs one book, the book-each reading needs one per student, so it needs s − 1 more books.",
+      symbols: [
+        { sym: "$B_{\\text{shared}}$", means: "number of different books the one-shared-book reading needs" },
+        { sym: "$B_{\\text{each}}$", means: "number of different books the book-for-each-student reading needs" },
+        { sym: "$s$", means: "number of students in the class" },
+      ],
       figure: "Two diagrams for Every student read a book: one book shared by all students, and one book per student.",
     },
     {
@@ -117,25 +126,32 @@ export const subject = {
   },
   workItOut: {
     kind: "walk",
+    question: T`The sentence {{s.sentence}} is said of a class of {{students}} students. Name the kind of ambiguity it has, state its {{readings}} readings in words, and find how many different books each reading needs and how many more books the second reading needs than the first.`,
     steps: [
       {
-        label: "Fix the sentence and the class",
-        calc: "Every student read a book\n{{students}} students are in the class",
-        why: "The words and the structure stay fixed; only the meaning is open.",
+        label: "Fix the sentence and name the ambiguity",
+        calc: "Every student read a book\n{{students}} students are in the class\nKind of ambiguity: scope",
+        why: "The words and the structure stay fixed, so the readings differ only in whether a book is chosen once or again for every student: that is scope.",
       },
       {
         label: "Reading 1: one shared book",
+        formula: T`B_{\text{shared}}=1`,
+        inWords: "the shared reading needs just one book, whatever the class size.",
         calc: "all {{students}} students read the same book\nbooks needed: {{shared}}",
         why: "Here the word a points to one book that everybody read.",
       },
       {
         label: "Reading 2: a book each",
+        formula: T`B_{\text{each}}=s`,
+        inWords: "each student reads a different book, so the number of books equals the number of students.",
         calc: "every student read a different book\nbooks needed: {{each}}",
-        why: "Here a book is chosen again for every student.",
+        why: "Each student has a different book, so the count is one book per student, however large the class.",
       },
       {
         label: "Compare the readings",
-        calc: "{{each}} - {{shared}} = {{extra}} more books in reading 2",
+        formula: T`B_{\text{each}}-B_{\text{shared}}=s-1`,
+        inWords: "the extra books are the book-each count minus the shared count, which is one fewer than the number of students.",
+        calc: "{{each}} − {{shared}} = {{extra}} more books in reading 2",
         why: "One sentence makes two different claims about the world, so a system needs context to choose.",
       },
     ],

@@ -66,6 +66,8 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question:
+      "The words with their tags are {{s.given}} (n noun, v verb, a adjective). Stem each word with the Porter rules and name the rule that fires (1a, 1b or 1c, or none); a final y after a consonant becomes i. Look up each lemma with its tag. Then count the distinct stems, the distinct lemmas and the stems that are not real words.",
     steps: [
       {
         label: "List the words with their tags",
@@ -84,6 +86,8 @@ export const subject = {
       },
       {
         label: "Look up each lemma with its tag",
+        formula: T`\text{lemma}=\text{lexicon}(w,\text{pos})`,
+        inWords: "the lemma comes from looking the word up in the lexicon together with its tag.",
         calc: `{{s.w.0}} as {{s.posName.0}} → {{s.lemma.0}}   ({{s.how.0}})
 {{s.w.1}} as {{s.posName.1}} → {{s.lemma.1}}   ({{s.how.1}})
 {{s.w.2}} as {{s.posName.2}} → {{s.lemma.2}}   ({{s.how.2}})

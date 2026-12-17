@@ -132,7 +132,7 @@ export const subject = {
         "Sigmoid output with cross-entropy: δ₂ = ŷ − y = −0.5756.",
         "Output weights: $\\partial L/\\partial W_2$ = δ₂ h = [−0.0574, −0.3479].",
         "Hidden error: send δ₂ back through $W_2$, then times the tanh slope: δ₁ = [−0.5699, 0.3654].",
-        "First layer: $\\partial L/\\partial W_1$ = δ₁ xᵀ. A bias gradient is its δ.",
+        "First layer: $\\partial L/\\partial W_1$ = δ₁ $\\mathbf{x}^{\\top}$. A bias gradient is its δ.",
       ],
       formula: T`\delta_2=\hat y-y,\quad \dfrac{\partial L}{\partial W_2}=\delta_2\,\mathbf{h}^{\top},\quad \delta_1=\left(W_2^{\top}\delta_2\right)\odot\left(1-\mathbf{h}^{2}\right),\quad \dfrac{\partial L}{\partial W_1}=\delta_1\,\mathbf{x}^{\top}`,
       inWords: "the output error is prediction minus label; each weight gradient is its layer's error times the input that weight saw; the hidden error is the output error sent back through the weights and scaled by the tanh slope.",
@@ -142,7 +142,7 @@ export const subject = {
         { sym: "$y$", means: "true label" },
         { sym: "$\\dfrac{\\partial L}{\\partial W_2}$", means: "gradient of the loss for the output weights" },
         { sym: "$\\mathbf{h}$", means: "hidden layer output vector" },
-        { sym: "$^{\\mathsf{T}}$", means: "transpose (the ⊤ superscript): swap rows and columns" },
+        { sym: "$^{\\top}$", means: "transpose: swap rows and columns" },
         { sym: "$\\delta_1$", means: "error at the hidden layer" },
         { sym: "$W_2$", means: "output layer weight matrix" },
         { sym: "$\\odot$", means: "entry-by-entry multiplication" },
@@ -190,6 +190,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A 2-2-1 network reads $\mathbf{x}$ = {{m.x}}. Hidden layer: $W_1$ = {{m.W1}}, $\mathbf{b}_1$ = {{m.b1}}, tanh. Output layer: $W_2$ = {{m.W2}}, $b_2$ = {{m.b2}}, sigmoid; label {{label}}. Compute the hidden values, the output probability and the cross-entropy loss to four decimals. Trap: add the bias before the activation. Keep full precision; hand products of printed numbers can differ in the last digit.`,
     steps: [
       {
         label: "Write down the input and the weights",
@@ -200,13 +201,17 @@ $W_2$ = [[{{W2.0.0}}, {{W2.0.1}}]]   $b_2$ = {{b2.0}}`,
       },
       {
         label: "Hidden pre-activations",
+        formula: T`\mathbf{z}_1=W_1\mathbf{x}+\mathbf{b}_1`,
+        inWords: "each hidden neuron weighs the inputs with its own row of the matrix, then adds its own bias.",
         calc: T`row 1: {{W1.0.0}}·({{x.0}}) + ({{W1.0.1}})·({{x.1}}) = {{f.pre1.0}}
 row 2: {{W1.1.0}}·({{x.0}}) + ({{W1.1.1}})·({{x.1}}) = {{f.pre1.1}}
-$\mathbf{a}=W_1\mathbf{x}+\mathbf{b}_1$ = [{{f.pre1.0}}, {{f.pre1.1}}] + [{{b1.0}}, {{b1.1}}] = [{{f.a1.0}}, {{f.a1.1}}]`,
+$\mathbf{z}_1=W_1\mathbf{x}+\mathbf{b}_1$ = [{{f.pre1.0}}, {{f.pre1.1}}] + [{{b1.0}}, {{b1.1}}] = [{{f.a1.0}}, {{f.a1.1}}]`,
         why: "The bias is added to the weighted sum before any activation is applied.",
       },
       {
         label: "Hidden values",
+        formula: T`\mathbf{h}=\tanh(\mathbf{z}_1)`,
+        inWords: "apply tanh to every pre-activation, one at a time.",
         calc: T`tanh({{f.a1.0}}) = {{f.h1.0}}
 tanh({{f.a1.1}}) = {{f.h1.1}}
 $\mathbf{h}$ = [{{f.h1.0}}, {{f.h1.1}}]`,
@@ -214,21 +219,30 @@ $\mathbf{h}$ = [{{f.h1.0}}, {{f.h1.1}}]`,
       },
       {
         label: "Output pre-activation",
-        calc: T`$z=W_2\mathbf{h}+b_2$ = {{W2.0.0}}·({{f.h1.0}}) + ({{W2.0.1}})·({{f.h1.1}}) + ({{b2.0}}) = {{f.zOut}}`,
+        formula: T`z_2=W_2\mathbf{h}+b_2`,
+        inWords: "weigh the two hidden values with the output row, then add the output bias.",
+        calc: T`$z_2=W_2\mathbf{h}+b_2$ = {{W2.0.0}}·({{f.h1.0}}) + ({{W2.0.1}})·({{f.h1.1}}) + ({{b2.0}}) = {{f.zOut}}`,
         why: "The output neuron weighs the two hidden values the same way each hidden neuron weighed the inputs.",
       },
       {
         label: "Output probability",
-        calc: T`$y=\dfrac{1}{1+e^{-z}}$ = 1 / (1 + $e^{{{f.negZ}}}$) = 1 / (1 + {{f.expNegZ}}) = {{f.y}}`,
-        why: "Sigmoid turns the pre-activation into a number between zero and one that can be read as a probability.",
+        formula: T`\hat y=\sigma(z_2)=\dfrac{1}{1+e^{-z_2}}`,
+        inWords: "feed the output pre-activation to the sigmoid function to get a probability.",
+        calc: T`$\hat y=\dfrac{1}{1+e^{-z_2}}$ = 1 / (1 + $e^{{{f.negZ}}}$) = 1 / (1 + {{f.expNegZ}}) = {{f.y}}`,
+        why: "The sign of $z_2$ decides the side: positive gives a probability above one half, negative below it, and zero exactly one half.",
       },
       {
         label: "Cross-entropy loss",
-        calc: T`label = {{label}}, so $L=-\ln y$ = −ln({{f.y}}) = {{f.loss}}`,
+        formula: T`L=-\ln p_{\text{correct}}`,
+        inWords: "take the natural log of the probability given to the correct label, then flip the sign.",
+        calc: T`label = {{label}}, so $L=-\ln \hat y$ = −ln({{f.y}}) = {{f.loss}}`,
         why: "The loss is the minus log of the probability given to the correct answer, so a probability below one half gives a large loss.",
       },
       {
         label: "Error and gradients at the output",
+        ask: T`Now run the backward pass on the same network and label {{label}}: find the output error and the gradients of $W_2$ and $b_2$.`,
+        formula: T`\delta_2=\hat y-y,\qquad \dfrac{\partial L}{\partial W_2}=\delta_2\,\mathbf{h}^{\top},\qquad \dfrac{\partial L}{\partial b_2}=\delta_2`,
+        inWords: "the output error is the prediction minus the label; the weight gradient is that error times the hidden values it multiplied.",
         calc: T`$\delta_2=\hat y-y$ = {{f.y}} − {{label}} = {{f.back.d2}}
 $\partial L/\partial W_2=\delta_2\mathbf{h}^{\top}$ = {{f.back.d2}} × [{{f.h1.0}}, {{f.h1.1}}] = [{{f.back.gW2.0}}, {{f.back.gW2.1}}]
 $\partial L/\partial b_2=\delta_2$ = {{f.back.gb2}}`,
@@ -236,28 +250,42 @@ $\partial L/\partial b_2=\delta_2$ = {{f.back.gb2}}`,
       },
       {
         label: "Send the error back to the hidden layer",
+        ask: T`Then send the error back: find the hidden-layer error and the gradients of $W_1$ and $\mathbf{b}_1$.`,
+        formula: T`\delta_1=\left(W_2^{\top}\delta_2\right)\odot\left(1-\mathbf{h}^{2}\right)`,
+        inWords: "send the output error back through the output weights, then scale each entry by the tanh slope at that hidden neuron.",
         calc: T`$W_2^{\top}\delta_2$ = [{{W2.0.0}}, {{W2.0.1}}] × {{f.back.d2}} = [{{f.back.dh.0}}, {{f.back.dh.1}}]
 slopes $1-h^2$ = [{{f.back.slope.0}}, {{f.back.slope.1}}]
 $\delta_1$ = [{{f.back.dh.0}} × {{f.back.slope.0}}, {{f.back.dh.1}} × {{f.back.slope.1}}] = [{{f.back.d1.0}}, {{f.back.d1.1}}]`,
-        why: "The error goes back through the same weights it came forward through, then through each tanh slope.",
+        why: "The error goes back through the same weights it came forward through, then through each tanh slope. Multiplying the printed numbers by hand gives {{f.back.hand.d1.1}} for the second entry; the exact value kept here is {{f.back.d1.1}}.",
       },
       {
         label: "Gradients of the first layer",
+        formula: T`\dfrac{\partial L}{\partial W_1}=\delta_1\,\mathbf{x}^{\top},\qquad \dfrac{\partial L}{\partial \mathbf{b}_1}=\delta_1`,
+        inWords: "each weight gradient is its neuron's error times the input that weight carried; a bias gradient is the error itself.",
         calc: T`$\partial L/\partial W_1=\delta_1\mathbf{x}^{\top}$
 row 1: {{f.back.d1.0}} × [{{x.0}}, {{x.1}}] = [{{f.back.gW1.0.0}}, {{f.back.gW1.0.1}}]
 row 2: {{f.back.d1.1}} × [{{x.0}}, {{x.1}}] = [{{f.back.gW1.1.0}}, {{f.back.gW1.1.1}}]
 $\partial L/\partial \mathbf{b}_1=\delta_1$ = [{{f.back.gb1.0}}, {{f.back.gb1.1}}]`,
-        why: "Each first-layer weight gradient is the error of its hidden neuron times the input that weight carried.",
+        why: T`Multiplying the printed errors by {{x.1}} gives {{f.back.hand.gW1.0.1}} and {{f.back.hand.gW1.1.1}} for the second column; the exact values kept here are {{f.back.gW1.0.1}} and {{f.back.gW1.1.1}}.`,
       },
       {
         label: "Update the weights",
+        ask: T`Update every weight with learning rate $\eta$ = {{eta}}. Then find the new output probability and the new loss.`,
+        formula: T`W\leftarrow W-\eta\,\dfrac{\partial L}{\partial W}`,
+        inWords: "subtract the learning rate times the gradient from each weight, and the same for every bias.",
         calc: T`$W_2$ = [{{W2.0.0}} − {{eta}}·({{f.back.gW2.0}}), {{W2.0.1}} − {{eta}}·({{f.back.gW2.1}})] = [{{f.back.next.W2.0}}, {{f.back.next.W2.1}}]
-the other weights and biases move the same way, with $\eta$ = {{eta}}
-new output y = {{f.back.yAfter}}, loss = {{f.back.lossAfter}}, down from {{f.loss}}`,
-        why: "Every weight steps against its gradient, so the output moves toward the label and the loss falls.",
+$b_2$ = {{b2.0}} − {{eta}}·({{f.back.gb2}}) = {{f.back.next.b2}}
+$W_1$ row 1 = [{{W1.0.0}} − {{eta}}·({{f.back.gW1.0.0}}), ({{W1.0.1}}) − {{eta}}·({{f.back.gW1.0.1}})] = [{{f.back.next.W1.0.0}}, {{f.back.next.W1.0.1}}]
+$W_1$ row 2 = [{{W1.1.0}} − {{eta}}·({{f.back.gW1.1.0}}), {{W1.1.1}} − {{eta}}·({{f.back.gW1.1.1}})] = [{{f.back.next.W1.1.0}}, {{f.back.next.W1.1.1}}]
+$\mathbf{b}_1$ = [{{b1.0}} − {{eta}}·({{f.back.gb1.0}}), {{b1.1}} − {{eta}}·({{f.back.gb1.1}})] = [{{f.back.next.b1.0}}, {{f.back.next.b1.1}}]
+new output $\hat y$ = {{f.back.yAfter}}, loss = {{f.back.lossAfter}}, down from {{f.loss}}`,
+        why: T`Every weight steps against its gradient, so the output moves toward the label and the loss falls. Updating the printed numbers by hand gives $\hat y$ = {{f.back.hand.yAfter}}, not {{f.back.yAfter}}, because the second $W_2$ entry and some first-layer entries sit exactly halfway between two four-decimal numbers.`,
       },
       {
         label: "Take the activation away",
+        ask: T`Remove the activation and the biases. Find $W_2(W_1\mathbf{x})$ and $(W_2W_1)\mathbf{x}$, then the value with tanh between the layers.`,
+        formula: T`W_2(W_1\mathbf{x})=(W_2W_1)\mathbf{x}`,
+        inWords: "two stacked linear layers give the same answer as one layer whose matrix is their product.",
         calc: T`$W_2W_1$ = [{{f.combined.0.0}}, {{f.combined.0.1}}]
 $W_2(W_1\mathbf{x})$ = {{f.twoLayers}}
 $(W_2W_1)\mathbf{x}$ = {{f.oneLayer}}

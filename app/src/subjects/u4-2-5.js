@@ -91,5 +91,5 @@ export function bind(subject) {
   const optionKeys = Object.keys(keyed);
   const options = Object.values(keyed);
 
-  return { values: { ...raw, f: fmtTree(raw, { plainIntegers: false }), m: { scoreTable: mat(tab.S), corrRow: `[${corr.row.join(", ")}]` } }, compute: { input: { scores: [...ALT.scores], dk: ALT.dk }, options, optionKeys, labels: { scores: "scores", dk: "key size" } } };
+  return { values: { ...raw, f: fmtTree(raw, { plainIntegers: false }), m: { Q: mat(Q), K: mat(K), scoreTable: mat(tab.S), corrRow: `[${corr.row.join(", ")}]` } }, compute: { input: { scores: [...ALT.scores], dk: ALT.dk }, options, optionKeys, labels: { scores: "scores", dk: "key size" } } };
 }

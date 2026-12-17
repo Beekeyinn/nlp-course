@@ -54,9 +54,12 @@ describe("binding: the worked test set", () => {
   it("the rare slice is 10 percent of the cases and 52.6 percent of the errors", () => {
     near(values.caseShare, 0.1);
     near(values.errShare, 50 / 95);
+    near(values.errShareCommon, 45 / 95);
+    near(values.errShare + values.errShareCommon, 1);
     expect(t.caseShare).toBe("10 percent");
     expect(t.errShare).toBe("52.6 percent");
     expect(f.errShare).toBe("0.5263");
+    expect(f.errShareCommon).toBe("0.4737");
     expect(t.rareWrong).toBe("50 percent");
   });
 
@@ -315,10 +318,10 @@ describe("theory: formula, symbols, table, Remember, reactOnly order", () => {
     expect(labels.slice(6)).toEqual(["Behavioural tests compared", "Remember"]);
   });
 
-  it("two formulas (the drop, the overall accuracy), each with its In words line and symbols; every symbol is in the formula, at most 20 words each, lines under 60 characters", () => {
+  it("two formulas (the drop, the overall accuracy; the second also names the slice index), each with its In words line and symbols; every symbol is in the formula, at most 20 words each, lines under 60 characters", () => {
     const formulas = subject.theory.filter((x) => x.formula !== undefined);
     expect(formulas.map((x) => x.label)).toEqual(["Measure the drop", "Error analysis and slices"]);
-    expect(formulas.map((x) => x.symbols.length)).toEqual([4, 3]);
+    expect(formulas.map((x) => x.symbols.length)).toEqual([4, 4]);
     for (const item of formulas) {
       expect(item.inWords).toMatch(/\S/);
       for (const s of item.symbols) {
@@ -439,5 +442,13 @@ describe("illustrative inputs come from data", () => {
 describe("registry wiring", () => {
   it("u8-3-1 loads, binds and has lazy Intuition and See figures", async () => {
     await expectRegistryWired("u8-3-1");
+  });
+});
+
+describe("Work it out wording fixes", () => {
+  const { values } = bound;
+  const filled = (x) => fill(x, values);
+  it("the last step also prints the common slice's share of the errors", () => {
+    expect(filled(subject.workItOut.steps[6].calc)).toContain("common slice: 45 / 95 = 0.4737 of the errors");
   });
 });

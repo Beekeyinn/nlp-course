@@ -177,11 +177,20 @@ describe("theory: table, Remember", () => {
     for (const x of subject.theory.slice(5)) expect(x.reactOnly, x.label).toBe(true);
   });
 
-  it("no formula, so no symbols", () => {
-    for (const x of subject.theory) {
-      expect(x.formula).toBeUndefined();
-      expect(x.symbols).toBeUndefined();
+  it("only Measuring an assistant has a formula, with inWords, symbols whose TeX sits in the formula, and lines of at most 60 characters", () => {
+    for (const x of subject.theory.filter((y) => y.label !== "Measuring an assistant")) {
+      expect(x.formula, x.label).toBeUndefined();
+      expect(x.symbols, x.label).toBeUndefined();
     }
+    const m = subject.theory.find((y) => y.label === "Measuring an assistant");
+    expect(m.inWords).toMatch(/\S/);
+    for (const s of m.symbols) {
+      expect(m.formula.includes(s.sym.slice(1, -1).replace(/\\\\/g, "\\")), s.sym).toBe(true);
+      expect(s.means.trim().split(/\s+/).length, s.means).toBeLessThanOrEqual(20);
+    }
+    const lines = m.formula.split("\n");
+    lines.forEach((l) => expect(l.length).toBeLessThanOrEqual(60));
+    lines.slice(0, -1).forEach((l) => expect(l.trim().endsWith("\\qquad")).toBe(true));
   });
 
   it("table shape: one table, three columns, three rows, no empty cell", () => {

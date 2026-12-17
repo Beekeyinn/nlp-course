@@ -182,40 +182,51 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A scalar GRU step reads $x_t$ = {{x}} with $h_{t-1}$ = {{hPrev}}, and has no biases. A gate is $\sigma(w_h h_{t-1}+w_x x_t)$; the candidate is $\tanh(w_h r_t h_{t-1}+w_x x_t)$. Weights $(w_h, w_x)$: update $({{p.zh}}, {{p.zx}})$, reset $({{p.rh}}, {{p.rx}})$, candidate $({{p.ch}}, {{p.cx}})$. Compute the update gate $z_t$, the reset gate $r_t$, $\tilde h_t$ and $h_t$ to four decimals. Trap: the reset gate scales $h_{t-1}$ inside the candidate only, never the final state.`,
     steps: [
       {
         label: "Set up the step",
-        calc: T`$x_t$ = {{x}}, $h_{t-1}$ = {{hPrev}}
-update gate weights: ({{p.zh}}, {{p.zx}})
-reset gate weights: ({{p.rh}}, {{p.rx}})
-candidate weights: ({{p.ch}}, {{p.cx}})`,
+        calc: T`$x_t$ = {{x}}, $h_{t-1}$ = {{hPrev}}, no biases
+update gate weights (hidden, input): ({{p.zh}}, {{p.zx}})
+reset gate weights (hidden, input): ({{p.rh}}, {{p.rx}})
+candidate weights (hidden, input): ({{p.ch}}, {{p.cx}})`,
         why: "Two inputs and three pairs of weights are all one GRU step needs.",
       },
       {
         label: "Update gate",
+        formula: T`\gatehi{z_t}=\sigma\!\left(W_z\cdot[h_{t-1},x_t]\right)`,
+        inWords: "weight the stacked old state and new input, add the products, then squash the sum to between 0 and 1.",
         calc: T`{{p.zh}}·{{hPrev}} + {{p.zx}}·{{x}} = {{f.zPre}}
-$\gatehi{z_t}$ = σ({{f.zPre}}) = {{f.z}}`,
+$\gatehi{z_t}$ = $\sigma$({{f.zPre}}) = {{f.z}}`,
         why: "The update gate says how much new content may replace the old state.",
       },
       {
         label: "Reset gate",
+        formula: T`\gatehi{r_t}=\sigma\!\left(W_r\cdot[h_{t-1},x_t]\right)`,
+        inWords: "the same weighted sum with the reset weights, squashed to between 0 and 1.",
         calc: T`{{p.rh}}·{{hPrev}} + {{p.rx}}·{{x}} = {{f.rPre}}
-$\gatehi{r_t}$ = σ({{f.rPre}}) = {{f.r}}`,
+$\gatehi{r_t}$ = $\sigma$({{f.rPre}}) = {{f.r}}`,
         why: "The reset gate says how much of the old state the candidate may read.",
       },
       {
         label: "Reset the old state",
+        formula: T`\gatehi{r_t}*h_{t-1}`,
+        inWords: "multiply the old state by the reset gate. A gate near 0 hides the past from the candidate.",
         calc: T`$\gatehi{r_t}$·$h_{t-1}$ = {{f.r}}·{{hPrev}} = {{f.rh}}`,
         why: "The old state is scaled before it reaches the candidate, not after.",
       },
       {
         label: "Build the candidate",
+        formula: T`\tilde h_t=\tanh\!\left(W\cdot[\gatehi{r_t}*h_{t-1},\,x_t]\right)`,
+        inWords: "weight the stack of the reset state and the new input, add the products, then squash the sum with tanh.",
         calc: T`{{p.ch}}·{{f.rh}} + {{p.cx}}·{{x}} = {{f.candPre}}
 $\tilde h_t$ = tanh({{f.candPre}}) = {{f.cand}}`,
         why: "The candidate is a tanh layer on the reset state and the new input.",
       },
       {
         label: "Blend old and new",
+        formula: T`\hid{h_t}=(1-\gatehi{z_t})*h_{t-1}+\gatehi{z_t}*\tilde h_t`,
+        inWords: "keep the share 1 minus z of the old state and take the share z of the candidate.",
         calc: T`1 − $\gatehi{z_t}$ = {{f.keep}}
 $h_t$ = {{f.keep}}·{{hPrev}} + {{f.z}}·{{f.cand}} = {{f.keepPart}} + {{f.writePart}} = {{f.h}}`,
         why: "The two fractions add to one, so the new state lies between the old state and the candidate.",

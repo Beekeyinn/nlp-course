@@ -307,7 +307,7 @@ describe("content rules", () => {
 
 describe("exam rules", () => {
   it("exam length is the old count, since 6.1.1 is not an Important subject (old count + 2 only when Important)", () => {
-    const OLD_EXAM_PROBLEMS = 1; // js/pages/u6-1-1.js mounted one exam problem
+    const OLD_EXAM_PROBLEMS = 1; // the old page mounted one exam problem
     expect(isImportantSubject("u6-1-1")).toBe(false);
     expect(subject.exam).toHaveLength(isImportantSubject("u6-1-1") ? OLD_EXAM_PROBLEMS + 2 : OLD_EXAM_PROBLEMS);
   });

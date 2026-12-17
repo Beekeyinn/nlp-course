@@ -42,7 +42,7 @@ export function bind(subject) {
   const L = D.linearLogit;
   const z = logit(L);
   const zWithout = logit(L, L.words.map((_, i) => i !== 0));
-  const lin = { words: L.words, weights: L.weights, bias: L.bias, z, p: sigmoid(z), zWithout, pWithout: sigmoid(zWithout), occl: sigmoid(z) - sigmoid(zWithout) };
+  const lin = { words: L.words, weights: L.weights, bias: L.bias, z, expNeg: Math.exp(-z), denom: 1 + Math.exp(-z), p: sigmoid(z), zWithout, pWithout: sigmoid(zWithout), occl: sigmoid(z) - sigmoid(zWithout) };
 
   const lime = {
     sigma: D.lime.sigma,
@@ -79,7 +79,13 @@ export function bind(subject) {
 
   const t = {
     nb: { gain: nb.gains.map((g) => add(g[0], g[1])), phiAdd: add(nb.shap[0], nb.shap[1]), occAdd: add(nb.occ[0], nb.occ[1]) },
-    lin: { sum: sumText([...lin.weights, lin.bias]), without: sumText([...lin.weights.slice(1), lin.bias]) },
+    lin: {
+      sum: sumText([...lin.weights, lin.bias]),
+      without: sumText([...lin.weights.slice(1), lin.bias]),
+      names: `${lin.words.slice(0, -1).join(", ")} and ${lin.words[lin.words.length - 1]}`,
+      ws: `${lin.weights.slice(0, -1).map(trim4).join(", ")} and ${trim4(lin.weights[lin.weights.length - 1])}`,
+    },
+    lime: { d: `${lime.distances.slice(0, -1).map(trim4).join(", ")} and ${trim4(lime.distances[lime.distances.length - 1])}` },
   };
 
   return {

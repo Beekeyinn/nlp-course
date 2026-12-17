@@ -442,7 +442,7 @@ describe("keyed options and pinned reasons", () => {
 
   it("Work it out step 6 says the instruction side adds to the sum and to the divisor nPrompt (5), not nResp", () => {
     const calc = fill(subject.workItOut.steps[5].why, values);
-    expect(calc).toBe("Scoring the instruction side adds its 9.0438 to the sum and 5 to the divisor, so the mean moves from 1.1057 to 1.4963.");
+    expect(calc).toBe("Scoring the instruction side adds its 9.0438 to the sum and 5 to the divisor, so the mean moves from 1.1057 to 1.4963. The five printed instruction losses add to 9.0437, one digit off the exact 9.0438. Adding all 9 printed losses by hand gives 13.4665, also one digit off the exact 13.4666.");
   });
 });
 

@@ -508,21 +508,24 @@ describe("number format in the compute question (R69)", () => {
 describe("exact printed text (review pins)", () => {
   const L = (...lines) => lines.join("\n");
   const CALC = [
-    "4·$d^2$ = 4·768·768 = 2,359,296",
-    "2·$d$·$d_{ff}$ = 2·768·3072 = 4,718,592",
-    L("one layer = 2,359,296 + 4,718,592 = 7,077,888", "12 layers: 12·7,077,888 = 84,934,656"),
-    "30,522·768 = 23,440,896",
+    L("$d$ = 768", "4·$d^2$ = 4·768·768 = 2,359,296"),
+    L("$d$ = 768, $d_{ff}$ = 3072", "2·$d$·$d_{ff}$ = 2·768·3072 = 4,718,592"),
+    L("one layer = 2,359,296 + 4,718,592 = 7,077,888", "$L$ = 12 layers: 12·7,077,888 = 84,934,656"),
+    L("$V$ = 30,522, $d$ = 768", "30,522·768 = 23,440,896"),
     "84,934,656 + 23,440,896 = 108,375,552",
     L("BERT-base, counted: 108,375,552", "BERT-base, published: about 110 million"),
     L(
-      String.raw`$\theta \leftarrow \theta - \eta\,g$`,
       "weight $\\theta$ = 0.500000, gradient $g$ = 0.8 (a toy value), learning rate $\\eta$ = 0.00002",
-      "new $\\theta$ = 0.500000 − 0.00002·0.8 = 0.499984",
+      "new $\\theta$ = 0.500000 - 0.00002·0.8 = 0.499984",
     ),
-    L("change = 0.500000 − 0.499984 = 0.000016", "that is 0.0032% of the weight"),
-    L("head = 768·3 + 3 = 2307", "2307 against 108,375,552 is 0.0021%"),
     L(
-      "one 4096 by 4096 matrix, rank 8: 8·4096 + 8·4096 = 65,536",
+      "change = $\\eta \\cdot g$ = 0.00002·0.8 = 0.000016 (check: 0.500000 - 0.499984)",
+      "share = 0.000016 / 0.500000 = 0.000032 = 0.0032%",
+    ),
+    L("$d$ = 768, $C$ = 3 classes", "head = 768·3 + 3 = 2307", "2307 against 108,375,552 is 0.0021%"),
+    L(
+      "$m$ = 4096, $k$ = 4096, $r$ = 8, $L$ = 32, $t$ = 2",
+      "one matrix: 8·4096 + 8·4096 = 65,536",
       "32 layers, 2 matrices each: 32·2·65,536 = 4,194,304",
       "the adapted matrices hold 1,073,741,824, so LoRA trains 0.3906%",
     ),

@@ -35,8 +35,15 @@ export const subject = {
         "Five steps: load the checkpoint, tokenize the data, attach a task head, train on the task loss, evaluate, save. Full fine-tuning trains every weight; LoRA, only small added matrices.",
         "It is gradient descent (BERT's paper used the Adam variant) with a small learning rate such as {{s.lr}}.",
       ],
-      formula: T`\theta\leftarrow\theta-\eta\,\nabla_\theta\,\mathcal{L}_{\text{task}}(\theta)`,
+      formula: T`\theta\leftarrow\theta-\eta\,g,\qquad g=\nabla_\theta\,\mathcal{L}_{\text{task}}(\theta)`,
       inWords: "each weight takes a small step downhill on the task loss, starting from the pretrained value instead of from random numbers.",
+      symbols: [
+        { sym: "$\\theta$", means: "one weight of the model; every weight is updated the same way" },
+        { sym: "$\\leftarrow$", means: "is replaced by" },
+        { sym: "$\\eta$", means: "learning rate: how far one step moves the weight" },
+        { sym: "$g$", means: "gradient: the slope of the loss on the labelled task data at this weight" },
+        { sym: "$\\nabla_\\theta$", means: "slope of the loss with respect to the weight" },
+      ],
       pitfalls: [
         { lead: "A large learning rate erases pretraining.", text: "Big steps overwrite what the checkpoint knew, a loss called catastrophic forgetting. Use a small learning rate, few epochs, or freeze most weights." },
         { lead: "Keep the original tokenizer.", text: "The checkpoint's embeddings are tied to its vocabulary. Fine-tune with the same tokenizer that pretraining used, or the token ids mean the wrong things." },
@@ -49,6 +56,20 @@ export const subject = {
         "Feature extraction freezes the backbone and trains only a new head: cheap, good for small data.",
         "Full fine-tuning updates every weight: strongest adaptation, most memory.",
         "PEFT methods such as LoRA freeze most weights and train a few added ones: a middle path for large models.",
+      ],
+      formula: T`\text{head}=d\,C+C
+\text{LoRA}=r\,m+r\,k
+\text{LoRA total}=L\,t\,(r\,m+r\,k)
+\text{share}=\dfrac{r\,m+r\,k}{m\,k}`,
+      inWords: "a head has one weight per width and class plus one bias per class; LoRA trains two thin matrices per adapted matrix, and its share is that count over the matrix size.",
+      symbols: [
+        { sym: "$d$", means: "model width: the length of each token vector" },
+        { sym: "$C$", means: "number of classes the head scores" },
+        { sym: "$r$", means: "adapter rank: the inner width of the two thin matrices" },
+        { sym: "$m$", means: "rows of the matrix being adapted" },
+        { sym: "$k$", means: "columns of the matrix being adapted" },
+        { sym: "$L$", means: "number of layers" },
+        { sym: "$t$", means: "adapted matrices in each layer" },
       ],
       figure: "Three bars of the same height. Frozen part grey, trained part coloured: a thin slice for the head, the whole bar for full fine-tuning, a few thin stripes for LoRA.",
     },
@@ -71,6 +92,13 @@ export const subject = {
       ],
       formula: T`P\approx L\,(4d^2+2d\,d_{ff})+V\,d`,
       inWords: "layers times (attention plus feed-forward numbers), plus one d-length vector for every word in the vocabulary; biases and norms are ignored.",
+      symbols: [
+        { sym: "$P$", means: "counted number of weights in the model" },
+        { sym: "$L$", means: "number of layers" },
+        { sym: "$d$", means: "model width: the length of each token vector" },
+        { sym: "$d_{ff}$", means: "feed-forward width: the size of the wide hidden layer" },
+        { sym: "$V$", means: "vocabulary size: the number of tokens in the word list" },
+      ],
       pitfalls: [
         { lead: "The count is approximate.", text: "It ignores biases, layer-norm weights and the position table, so it gives 108 million. The published BERT-base size is about 110 million. Use the formula in the exam and say it is approximate." },
       ],
@@ -93,30 +121,44 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`An encoder has $L$ = {{layers}} layers, width $d$ = {{dModel}}, feed-forward width $d_{ff}$ = {{dff}} and a vocabulary of $V$ = {{c.vocab}} tokens. Count the attention and feed-forward numbers in one layer, then the embedding table and the total. Ignore biases and norms, and compare the count with the published size of {{s.bertPub}}. Further parts follow.`,
     steps: [
       {
         label: "Attention numbers in one layer",
-        calc: T`4·$d^2$ = 4·{{dModel}}·{{dModel}} = {{c.attn}}`,
+        formula: T`4\,d^{2}`,
+        inWords: "each of the four matrices holds d times d numbers, so the layer holds four times d squared.",
+        calc: T`$d$ = {{dModel}}
+4·$d^2$ = 4·{{dModel}}·{{dModel}} = {{c.attn}}`,
         why: "Four matrices of d by d: queries, keys, values and the output.",
       },
       {
         label: "Feed-forward numbers in one layer",
-        calc: T`2·$d$·$d_{ff}$ = 2·{{dModel}}·{{dff}} = {{c.ff}}`,
+        formula: T`2\,d\,d_{ff}`,
+        inWords: "each of the two matrices holds d times the feed-forward width numbers, so the block holds twice that.",
+        calc: T`$d$ = {{dModel}}, $d_{ff}$ = {{dff}}
+2·$d$·$d_{ff}$ = 2·{{dModel}}·{{dff}} = {{c.ff}}`,
         why: "Two matrices: one widens each token's vector and one narrows it back.",
       },
       {
         label: "One layer, then every layer",
+        formula: T`L\,(4\,d^{2}+2\,d\,d_{ff})`,
+        inWords: "add the attention and feed-forward numbers of one layer, then multiply by the layer count.",
         calc: T`one layer = {{c.attn}} + {{c.ff}} = {{c.perLayer}}
-{{layers}} layers: {{layers}}·{{c.perLayer}} = {{c.body}}`,
+$L$ = {{layers}} layers: {{layers}}·{{c.perLayer}} = {{c.body}}`,
         why: "Every layer has the same shape, so the layer count multiplies one layer's numbers.",
       },
       {
         label: "The embedding table",
-        calc: T`{{c.vocab}}·{{dModel}} = {{c.emb}}`,
+        formula: T`V\,d`,
+        inWords: "vocabulary size times model width.",
+        calc: T`$V$ = {{c.vocab}}, $d$ = {{dModel}}
+{{c.vocab}}·{{dModel}} = {{c.emb}}`,
         why: "The table holds one vector of d numbers for every token in the vocabulary.",
       },
       {
         label: "The total, counted",
+        formula: T`P\approx L\,(4\,d^{2}+2\,d\,d_{ff})+V\,d`,
+        inWords: "the numbers of every layer plus the embedding numbers: attention and feed-forward per layer, then one vector per vocabulary token.",
         calc: T`{{c.body}} + {{c.emb}} = {{c.total}}`,
         why: "Biases, layer-norm weights and the position table are left out, so this counts the main matrices only.",
       },
@@ -127,27 +169,39 @@ BERT-base, published: about {{s.bertPub}}`,
         why: "The published size is rounded and the count leaves some weights out, so the two differ a little.",
       },
       {
+        ask: T`Take one step: $\theta$ = {{s.w}}, $g$ = {{s.grad}}, $\eta$ = {{s.lr}}. Find the new weight and the change as a share of the weight.`,
         label: "One gradient step on one weight",
-        calc: T`$\theta \leftarrow \theta - \eta\,g$
-weight $\theta$ = {{s.w}}, gradient $g$ = {{s.grad}} (a toy value), learning rate $\eta$ = {{s.lr}}
-new $\theta$ = {{s.w}} − {{s.lr}}·{{s.grad}} = {{s.wNew}}`,
-        why: "The weight moves against the gradient by the learning rate times the gradient.",
+        formula: T`\theta\leftarrow\theta-\eta\,g`,
+        inWords: "move the weight against the gradient by the learning rate times the gradient.",
+        calc: T`weight $\theta$ = {{s.w}}, gradient $g$ = {{s.grad}} (a toy value), learning rate $\eta$ = {{s.lr}}
+new $\theta$ = {{s.w}} - {{s.lr}}·{{s.grad}} = {{s.wNew}}`,
+        why: "Trap: the sign. A positive gradient means the loss rises with the weight, so the step lowers the weight; a negative gradient raises it.",
       },
       {
         label: "How small the nudge is",
-        calc: T`change = {{s.w}} − {{s.wNew}} = {{s.wChange}}
-that is {{f.pctChange}}% of the weight`,
+        formula: T`\text{change}=\eta\,g,\qquad \text{share}=\dfrac{\eta\,g}{\theta}`,
+        inWords: "the change is the learning rate times the gradient; the share compares it with the weight.",
+        calc: T`change = $\eta \cdot g$ = {{s.lr}}·{{s.grad}} = {{s.wChange}} (check: {{s.w}} - {{s.wNew}})
+share = {{s.wChange}} / {{s.w}} = {{s.wShare}} = {{f.pctChange}}%`,
         why: "A small learning rate moves each weight by a tiny share, so pretrained values are nudged, not overwritten.",
       },
       {
+        ask: T`Attach a task head for $C$ = {{classes}} classes to the width $d$ = {{dModel}}. Count its numbers and their share of the total.`,
         label: "The new head",
-        calc: T`head = {{dModel}}·{{classes}} + {{classes}} = {{headN}}
+        formula: T`\text{head}=d\,C+C,\qquad \text{share}=\dfrac{d\,C+C}{P}`,
+        inWords: "one weight per pair of width and class, plus one bias per class; the share divides by the model total.",
+        calc: T`$d$ = {{dModel}}, $C$ = {{classes}} classes
+head = {{dModel}}·{{classes}} + {{classes}} = {{headN}}
 {{headN}} against {{c.total}} is {{f.headPct}}%`,
         why: "A linear head maps the d-length vector to one score per class and adds one bias per class.",
       },
       {
+        ask: T`Count LoRA numbers for a {{lo.d}} by {{lo.k}} matrix at rank $r$ = {{lo.r}}, adapted in {{lo.targets}} matrices per layer over {{lo.layers}} layers, with the share.`,
         label: "LoRA counts on a large matrix",
-        calc: T`one {{lo.d}} by {{lo.k}} matrix, rank {{lo.r}}: {{lo.r}}·{{lo.d}} + {{lo.r}}·{{lo.k}} = {{c.lo.perMatrix}}
+        formula: T`\text{LoRA total}=L\,t\,(r\,m+r\,k),\qquad \text{share}=\dfrac{r\,m+r\,k}{m\,k}`,
+        inWords: "two thin matrices cost r·m plus r·k numbers; multiply by layers and matrices per layer, and divide by the matrix size.",
+        calc: T`$m$ = {{lo.d}}, $k$ = {{lo.k}}, $r$ = {{lo.r}}, $L$ = {{lo.layers}}, $t$ = {{lo.targets}}
+one matrix: {{lo.r}}·{{lo.d}} + {{lo.r}}·{{lo.k}} = {{c.lo.perMatrix}}
 {{lo.layers}} layers, {{lo.targets}} matrices each: {{lo.layers}}·{{lo.targets}}·{{c.lo.perMatrix}} = {{c.lo.total}}
 the adapted matrices hold {{c.lo.adapted}}, so LoRA trains {{f.lo.totalPct}}%`,
         why: "LoRA freezes the matrix and trains two thin factors, which hold far fewer numbers.",

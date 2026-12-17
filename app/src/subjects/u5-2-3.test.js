@@ -38,6 +38,11 @@ const ROPE_1 = [Math.cos(1), Math.sin(1)];
 const ROPE_2 = [Math.cos(2), Math.sin(2)];
 // Score for query [1, 2], key [3, 1] at (5, 2) and (7, 4): the angle difference is pi/4 exactly, the gap is 3.
 const GAP_SCORE = Math.sqrt(50) * Math.cos(Math.PI / 4 + 3);
+// Independent turned query [1, 2] and key [3, 1] for the two position pairs, and the score from them cut to four decimals first.
+const turnPair = ([a, b], t) => [a * Math.cos(t) - b * Math.sin(t), a * Math.sin(t) + b * Math.cos(t)];
+const cut4 = (v) => Number(v.toFixed(4));
+const TURNED = [[5, 2], [7, 4]].map(([m, n]) => ({ q: turnPair([1, 2], m), k: turnPair([3, 1], n) }));
+const HAND = TURNED.map(({ q, k }) => cut4(q[0]) * cut4(k[0]) + cut4(q[1]) * cut4(k[1]));
 
 // LLaMA-7B: 32 layers, d 4096, d_ff 11008, vocab 32000, untied tables.
 const L7 = { L: 32, D: 4096, DFF: 11008, V: 32000 };
@@ -332,14 +337,15 @@ describe("content rules", () => {
     for (const frag of [
       "mean = (3 + 4) / 2 = 3.5",
       "standard deviation = 0.5",
-      "(3 − 3.5) / 0.5 = -1.0000",
-      "(4 − 3.5) / 0.5 = 1.0000",
-      "position 1: [cos 1, sin 1] = [0.5403, 0.8415]",
-      "position 2: [cos 2, sin 2] = [-0.4161, 0.9093]",
-      "positions 5 and 2, gap 3: score = -5.6556",
+      "(3 - 3.5) / 0.5 = -1.0000",
+      "(4 - 3.5) / 0.5 = 1.0000",
+      "position 1: [1·cos 1 - 0·sin 1, 1·sin 1 + 0·cos 1] = [0.5403, 0.8415]",
+      "position 2: [1·cos 2 - 0·sin 2, 1·sin 2 + 0·cos 2] = [-0.4161, 0.9093]",
+      "positions 5 and 2, gap 3: turned $q$ = [2.2015, -0.3916], turned $k$ = [-2.1577, 2.3117]",
+      "dot product = 2.2015·(-2.1577) + (-0.3916)·2.3117 = -5.6556 (exact)",
       "positions 7 and 4, gap 3: score = -5.6556",
       "attention = 4·$d^2$ = 4·4096·4096 = 67,108,864",
-      "SwiGLU = 3·$d$·$d_{ff}$ = 3·4096·11,008 = 135,266,304",
+      "SwiGLU = 3·$d$·$d_{\\mathrm{ff} }$ = 3·4096·11,008 = 135,266,304",
       "32 layers: 32·202,375,168 = 6,476,005,376",
       "total = 6,476,005,376 + 131,072,000 + 131,072,000 = 6,738,149,376",
       "encoder: 12·(2,359,296 + 4,718,592) = 84,934,656",
@@ -543,7 +549,7 @@ describe("typed-literal guard (R38)", () => {
   // Every closed value this subject prints, with the toy numbers recomputed above.
   const CLOSED = [
     RMS34, ...RMS_OUT, ...LN_OUT, 3.5, 0.5, 12.5, 3, 4, 9, 16, 25, 50, 7, 1, 2, 11, 6, 5, 4, 10, 12, 16, 32, 25,
-    ...ROPE_1, ...ROPE_2, GAP_SCORE, 4096, 11008, 32000, 32128, 768, 3072, 6.7, 220, 6.738,
+    ...ROPE_1, ...ROPE_2, GAP_SCORE, ...TURNED.flatMap(({ q, k }) => [...q, ...k]), ...HAND, 4096, 11008, 32000, 32128, 768, 3072, 6.7, 220, 6.738,
     ATT, FF, LAYER, BODY, EMB, TOT, 2 * EMB, FF_TWO, T_ATT, T_FF, T_ENC, T_DEC, T_EMB, T_TOT,
     ...ALT_OPTS, Math.sqrt(50), Math.sqrt(25 + 1e-6), 3.0000017, 1.4, 0.28, 5, 7.0710678,
     ...toy.W.flat(), ...toy.res1.flat(), ...toy.res2.flat(), ...toy.probs, ...toy.norm1.flat(), toy.rmsLast1, toy.rmsLast2,
@@ -678,7 +684,7 @@ describe("Unit 5 extras", () => {
   });
 
   it("the RMSNorm and LayerNorm reworded lines are present and the old direction claim is gone", () => {
-    expect(joined).toContain("giving [−1, 1] to four decimals");
+    expect(joined).toContain("giving [-1, 1] to four decimals");
     expect(joined).toContain("It rescales only, so the vector keeps its direction; LayerNorm centres and then rescales.");
     expect(joined).not.toContain("Both keep the vector's direction in their own way");
   });

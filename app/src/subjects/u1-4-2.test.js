@@ -253,7 +253,7 @@ describe("content rules", () => {
   });
 
   it("the calc steps and See captions fill with the real numbers", () => {
-    expect(fill(subject.workItOut.steps[0].calc, values)).toContain("12 tokens, tagged: B-ORG, I-ORG, O, O, O, B-PER, I-PER, O, B-LOC, O, B-DATE, O");
+    expect(fill(subject.workItOut.steps[0].calc, values)).toContain("12 tokens, tagged: Apple B-ORG, Inc. I-ORG, was O, founded O, by O, Steve B-PER, Jobs I-PER, in O, Cupertino B-LOC, in O, 1976 B-DATE, . O");
     expect(fill(subject.seeIt.steps[2].caption, values)).toBe("Count the B tags: 4 entities, not the 6 tokens that are not O.");
     expect(fill(subject.seeIt.steps[7].caption, values)).toBe("Matching word forms, deposited and deposits count as one match: the overlaps become 2 and 0.");
   });

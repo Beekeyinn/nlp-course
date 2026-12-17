@@ -282,8 +282,9 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    // Two theory formulas plus the one $...$ in check question 3.
-    expect(maths).toBe(3 + symbolCount(subject));
+    // Two theory formulas plus the one $...$ in check question 3, then the Work it out additions:
+    // four step formulas, four $...$ in the question and two in the first step's calc.
+    expect(maths).toBe(3 + symbolCount(subject) + 4 + 4 + 2);
   });
 
   it("the theory formula for X_ij keeps the 1/d weight and the objective keeps the 100 cutoff and power 0.75", () => {

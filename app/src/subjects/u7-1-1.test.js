@@ -354,11 +354,13 @@ describe("content rules", () => {
     expect(JSON.stringify(bound)).not.toMatch(SLIDE_REF);
   });
 
-  it("the one formula has an In words line and no decimal number: the sigmoid denominators are symbols, not values", () => {
+  it("two formulas (the linear score, then accuracy and recall) each have an In words line and no decimal number: they are symbols, not values", () => {
     const formulas = subject.theory.filter((t) => t.formula);
-    expect(formulas.map((t) => t.label)).toEqual(["A linear score by hand"]);
-    expect(formulas[0].inWords).toMatch(/\S/);
-    expect(formulas[0].formula).not.toMatch(/\d\.\d/);
+    expect(formulas.map((t) => t.label)).toEqual(["A linear score by hand", "Measure it correctly"]);
+    for (const f of formulas) {
+      expect(f.inWords).toMatch(/\S/);
+      expect(f.formula).not.toMatch(/\d\.\d/);
+    }
   });
 
   it("every formula has symbols; each symbol's TeX appears in its formula, and every symbol has a meaning", () => {

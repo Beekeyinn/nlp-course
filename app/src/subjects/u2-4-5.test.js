@@ -219,10 +219,10 @@ describe("content rules", () => {
 
   it("workItOut calc lines fill to the real piece strings and counts", () => {
     const st = subject.workItOut.steps;
-    expect(fill(st[2].calc, values)).toBe("$9 - 3 + 1 = 7$ pieces");
-    expect(fill(st[3].calc, values)).toBe("<pl, pla, lay, ayi, yin, ing, ng>");
-    expect(fill(st[4].calc, values)).toBe("$7 - 3 + 1 = 5$ pieces: pla, lay, ayi, yin, ing");
-    expect(fill(st[6].calc, values)).toBe("$3 \\div 10 = 0.3000$");
+    expect(fill(st[2].calc, values)).toBe("marked length 9, window size $n$ = 3\n$9 - 3 + 1 = 7$ pieces");
+    expect(fill(st[3].calc, values)).toBe("windows of 3 characters along <playing>:\n<pl, pla, lay, ayi, yin, ing, ng>");
+    expect(fill(st[4].calc, values)).toBe("word length 7, window size $n$ = 3\n$7 - 3 + 1 = 5$ pieces: pla, lay, ayi, yin, ing");
+    expect(fill(st[6].calc, values)).toBe("playing has 7 pieces, played has 6, shared 3\ndistinct in both: $7 + 6 - 3 = 10$\n$3 \\div 10 = 0.3000$");
   });
 
   it("seeIt has seven captions and workItOut has seven steps of kind calc", () => {

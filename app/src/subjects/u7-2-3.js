@@ -114,6 +114,7 @@ export function bind(subject) {
     sweep,
     sweepMax,
     vocab,
+    vocabForms: vocab.suffixes + 1, // bare stem plus each suffix
     alt,
     // Exam checker keys: one flat answer per part, in the order the part asks.
     exCount: [sent.words, sent.codePoints, sent.clusters, sent.bytes],
@@ -127,6 +128,8 @@ export function bind(subject) {
     picker: D.picker,
     forms,
     stems: D.stems,
+    stemList: D.stems.join(", "),
+    suffixList: D.suffixes.join(", "),
     sundarPoints: codePoints(sundar.text).map((c) => c.char).join(", "),
     sundarClusters: graphemeFallback(sundar.text).join(", "),
     nepalkoClusters: graphemeFallback(nepalko.text).join(", "),

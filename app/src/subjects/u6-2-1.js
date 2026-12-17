@@ -4,7 +4,7 @@ import { cosine } from "../../../js/core/tfidf.js";
 import { denseRetrieval, exactSearch, indexMemory, ivfSearch, kmeans, makePoints, probeCurve, rankOf, recallOf } from "../../../js/core/rag.js";
 import { ivfWork } from "../../../js/core/retrieval.js";
 import { hybridScore, rrfFuse } from "../../../js/core/grounding.js";
-import { fmt } from "../../../js/ui/format.js";
+import { fmt, fmtVec } from "../../../js/ui/format.js";
 import { fmtTree } from "./fmt-tree.js";
 
 // Plain number: trailing zeros trimmed, so 1 and 0 print as typed and 0.7 as 0.7.
@@ -53,7 +53,7 @@ export function bind(subject) {
 
   const sc = D.scale;
   const work = ivfWork(sc);
-  const scale = { ...sc, cellSize: sc.n / sc.cells, work, speedup: Math.round(sc.n / work), exactCost: sc.n * sc.dim };
+  const scale = { ...sc, cellSize: sc.n / sc.cells, work, speedup: Math.round(sc.n / work), exactCost: sc.n * sc.dim, ratio: sc.n / work };
   const big = indexMemory(D.memory);
   const ES = D.examScale;
   const exWork = ivfWork(ES);
@@ -104,6 +104,7 @@ export function bind(subject) {
     norms: dn.norms,
     qNorm: dn.qNorm,
     cosines: dn.cosines,
+    denoms: dn.norms.map((n) => dn.qNorm * n),
     order: dn.order,
     top: dn.top,
     topIds: dn.top.map((i) => i + 1),
@@ -149,12 +150,13 @@ export function bind(subject) {
     q: text(q),
     C: C.map(text),
     cosines: text(dn.cosines),
+    cosines4: fmtVec(dn.cosines), // all four decimals, so a zero prints 0.0000
     hybDense: text(dn.cosines),
     hybSparse: text(H.sparse),
   };
 
   return {
-    values: { ...raw, f: fmtTree(raw), n: fmtTree(raw, { format: plain }), g, u, m },
+    values: { ...raw, f: fmtTree(raw), h: fmtTree({ qNorm: dn.qNorm, norms: dn.norms, denoms: raw.denoms, cosines: dn.cosines }, { plainIntegers: false }), n: fmtTree(raw, { format: plain }), g, u, m },
     compute: {
       input: { q: text(ALT.q), c: text(ALT.c) },
       options: Object.values(keyed),

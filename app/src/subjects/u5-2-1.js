@@ -1,7 +1,7 @@
 // 5.2.1 binding (takes the loaded text subject, so the text stays out of the entry chunk): raw numbers at top level, 4-dp strings under values.f, thousands strings under values.c. Every number comes from js/core.
-import { add, visiblePairs } from "../../../js/core/attention.js";
+import { add, dot, visiblePairs } from "../../../js/core/attention.js";
 import { MODEL_PRESETS, modelParams } from "../../../js/core/lm.js";
-import { fmtVec } from "../../../js/ui/format.js";
+import { fmt, fmtVec } from "../../../js/ui/format.js";
 import { fmtTree } from "./fmt-tree.js";
 import { familyData } from "./u5-family.js";
 
@@ -60,6 +60,12 @@ export function bind(subject) {
     sentence: fam.tokens.map((t, i) => (i === fam.headRow ? "[MASK]" : t)).join(" "),
     maskWeights: fmtVec(maskWeights),
     hidden: fmtVec(fam.hidden),
+    // Toy input rows x_j = word row + position encoding (famForward adds no segment row), one per token.
+    rows: fam.Xp.map((r) => fmtVec(r)),
+    // Worked score of the [MASK] token against token 1: x_6 . x_1 / sqrt(width).
+    dot1: fmt(dot(fam.Xp[fam.headRow], fam.Xp[0])),
+    rootW: String(Math.sqrt(fam.X[0].length)),
+    score1: fmt(dot(fam.Xp[fam.headRow], fam.Xp[0]) / Math.sqrt(fam.X[0].length)),
   };
 
   // Thousands separators for the big counts.

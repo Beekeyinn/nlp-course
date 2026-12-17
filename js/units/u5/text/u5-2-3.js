@@ -56,37 +56,66 @@ export const subject = {
       points: [
         "RMSNorm divides a vector by its root-mean-square and does not subtract the mean.",
         "For x = [3, 4] the root-mean-square is 3.5355, so RMSNorm gives [0.8485, 1.1314].",
-        "LayerNorm subtracts the mean 3.5 first and divides by the standard deviation 0.5, giving [−1, 1] to four decimals.",
+        "LayerNorm subtracts the mean 3.5 first and divides by the standard deviation 0.5, giving [-1, 1] to four decimals.",
       ],
-      formula: T`\text{RMSNorm}(x)=\dfrac{x}{\sqrt{\tfrac1d\sum_i x_i^2+\epsilon}}`,
-      inWords: "rescale the vector so its average size is 1, without shifting its centre.",
+      formula: T`\text{RMSNorm}(x)=\dfrac{x}{\sqrt{\tfrac1d\sum_i x_i^2+\epsilon}}
+\text{LayerNorm}(x)=\dfrac{x-\mu}{\sigma}`,
+      inWords: "rescale the vector so its average size is 1, without shifting its centre. LayerNorm centres it first, then divides by the standard deviation.",
+      symbols: [
+        { sym: "$x$", means: "the vector of numbers to normalise, one token" },
+        { sym: "$x_i$", means: "entry i of x" },
+        { sym: "$i$", means: "entry position, from 1 to d" },
+        { sym: "$d$", means: "number of entries in x, the width of a token vector" },
+        { sym: "$\\epsilon$", means: "tiny constant that keeps the division safe" },
+        { sym: "$\\mu$", means: "mean of the entries; LayerNorm subtracts it, RMSNorm does not" },
+        { sym: "$\\sigma$", means: "standard deviation of the entries; LayerNorm divides by it" },
+      ],
       pitfalls: [
         { lead: "RMSNorm skips the mean.", text: "It rescales only, so the vector keeps its direction; LayerNorm centres and then rescales. The outputs differ." },
       ],
-      figure: "The vector [3, 4] drawn as a point; RMSNorm moves it along its own direction, LayerNorm moves it to [−1, 1].",
+      figure: "The vector [3, 4] drawn as a point; RMSNorm moves it along its own direction, LayerNorm moves it to [-1, 1].",
     },
     {
       label: "RoPE: position as a rotation",
       points: [
         "RoPE rotates each pair of query and key numbers by an angle proportional to the position.",
         "For the pair [1, 0] at position 1 with unit frequency, the rotation by 1 radian gives [cos 1, sin 1] = [0.5403, 0.8415].",
-        "The query-key dot product then depends only on the distance m − n.",
+        "The query-key dot product then depends only on the distance m - n.",
       ],
-      formula: T`\text{RoPE}(x,p)=\begin{bmatrix}\cos p\theta&-\sin p\theta\\ \sin p\theta&\cos p\theta\end{bmatrix}x`,
-      inWords: "position becomes an angle: rotating the query by m and the key by n leaves only the angle m minus n between them.",
+      formula: T`\text{RoPE}(u,p)=\begin{bmatrix}\cos p\theta&-\sin p\theta\\ \sin p\theta&\cos p\theta\end{bmatrix}u\\
+s=\mathrm{RoPE}(q,m)\cdot\mathrm{RoPE}(k,n)`,
+      inWords: "position becomes an angle: rotating the query by m and the key by n leaves only the angle m minus n between them; the score is the dot product of the turned pair.",
+      symbols: [
+        { sym: "$u = (u_1, u_2)$", means: "the pair of query or key numbers to turn" },
+        { sym: "$p$", means: "position of the token" },
+        { sym: "$\\theta$", means: "angle added per position, in radians; 1 for the pair used here" },
+        { sym: "$q, k$", means: "query pair and key pair" },
+        { sym: "$m, n$", means: "positions of the query and of the key" },
+        { sym: "$s$", means: "attention score: dot product of the turned query and turned key" },
+      ],
       figure: "Two arrows rotating on a circle for positions 0, 1, 2; the angle between a query arrow and a key arrow is shown to depend on their gap only.",
     },
     {
       label: "Counting LLaMA-7B",
       points: [
         "With 32 layers, width 4096, feed-forward width 11,008 and vocabulary 32,000, attention holds 4d² = 67,108,864 numbers.",
-        "SwiGLU holds 3·d·$d_{ff}$ = 135,266,304, so a layer has 202,375,168 and 32 layers have 6,476,005,376.",
+        "SwiGLU holds 3·d·$d_{\\mathrm{ff} }$ = 135,266,304, so a layer has 202,375,168 and 32 layers have 6,476,005,376.",
         "Untied input and output tables add 2 × 131,072,000, so the total is 6,738,149,376.",
       ],
-      formula: T`P\approx L\,(4d^2+3d\,d_{ff})+2\,V\,d`,
-      inWords: "layers times (attention plus gated feed-forward numbers), plus separate input and output vocabulary tables.",
+      formula: T`P\approx L\,(4d^2+3d\,d_{\mathrm{ff} })+2\,V\,d
+P=L_{\mathrm{enc} }(4d^{2}+2d\,d_{\mathrm{ff} })
+{}+L_{\mathrm{dec} }(2\times4d^{2}+2d\,d_{\mathrm{ff} })+V\,d`,
+      inWords: "layers times (attention plus gated feed-forward numbers), plus separate input and output vocabulary tables. A T5 model counts encoder and decoder layers separately.",
+      symbols: [
+        { sym: "$P$", means: "number of weights counted" },
+        { sym: "$L$", means: "number of layers" },
+        { sym: "$L_{\\mathrm{enc} }, L_{\\mathrm{dec} }$", means: "number of encoder layers and of decoder layers (T5)" },
+        { sym: "$d$", means: "width of each token vector" },
+        { sym: "$d_{\\mathrm{ff} }$", means: "width of the hidden feed-forward layer" },
+        { sym: "$V$", means: "number of words in the vocabulary" },
+      ],
       pitfalls: [
-        { lead: "SwiGLU has three matrices.", text: "A plain feed-forward layer has two weight matrices, SwiGLU three, which is why the count uses 3·d·$d_{ff}$. LLaMA picks $d_{ff}$ near 8d/3 to keep the total close to a standard model." },
+        { lead: "SwiGLU has three matrices.", text: "A plain feed-forward layer has two weight matrices, SwiGLU three, which is why the count uses 3·d·$d_{\\mathrm{ff} }$. LLaMA picks $d_{\\mathrm{ff} }$ near 8d/3 to keep the total close to a standard model." },
       ],
       figure: "Stack of 32 layers with per-layer counts, and two embedding blocks (input, output) either side of it, a running total at the bottom.",
     },
@@ -98,6 +127,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`T5 corrupts the sentence “{{s.spanFull}}” by hiding the span “{{spanHidden.0}}” and the span “{{spanHidden.1}}”, each replaced by one sentinel (<X> first, then <Y>). Write the encoder input and the decoder target. Trap: the target ends with one extra sentinel, <Z>. Further parts follow.`,
     steps: [
       {
         label: "Hide spans in a sentence (T5)",
@@ -109,14 +139,19 @@ decoder target: {{s.spanTarget}}`,
         why: "Each hidden span becomes one sentinel in the input; the target lists each sentinel with its span, then one last sentinel.",
       },
       {
+        ask: T`Take $x$ = [{{rmsX.0}}, {{rmsX.1}}]. Find its RMSNorm and its LayerNorm to four decimals, ignoring $\epsilon$ in the hand route.`,
         label: "RMSNorm: square the numbers and average",
-        calc: T`x = [{{rmsX.0}}, {{rmsX.1}}]
+        formula: T`\mathrm{ms}=\dfrac1d\sum_{i=1}^{d}x_i^{2}`,
+        inWords: "square every entry, add the squares and divide by how many entries there are.",
+        calc: T`$x$ = [{{rmsX.0}}, {{rmsX.1}}], $d$ = {{dimX}}
 {{rmsX.0}}·{{rmsX.0}} = {{sq.0}}, {{rmsX.1}}·{{rmsX.1}} = {{sq.1}}
 mean square = ({{sq.0}} + {{sq.1}}) / {{dimX}} = {{meanSq}}`,
         why: "The name gives the order: square, take the mean, then take the root.",
       },
       {
         label: "RMSNorm: take the root and divide",
+        formula: T`\dfrac{x_i}{\sqrt{\mathrm{ms}+\epsilon}}`,
+        inWords: "divide each entry by the root of the mean square; the tiny constant only keeps the division safe.",
         calc: T`root mean square = {{f.rms}}
 {{rmsX.0}} / {{f.rms}} = {{f.rmsOut.0}}
 {{rmsX.1}} / {{f.rms}} = {{f.rmsOut.1}}`,
@@ -124,50 +159,81 @@ mean square = ({{sq.0}} + {{sq.1}}) / {{dimX}} = {{meanSq}}`,
       },
       {
         label: "LayerNorm on the same pair",
+        formula: T`\mu=\dfrac1d\sum_{i=1}^{d}x_i
+\sigma=\sqrt{\dfrac1d\sum_{i=1}^{d}(x_i-\mu)^{2}}
+\dfrac{x_i-\mu}{\sigma}`,
+        inWords: "subtract the mean from each entry, then divide by the standard deviation of the entries.",
         calc: T`mean = ({{rmsX.0}} + {{rmsX.1}}) / {{dimX}} = {{meanX}}
+variance = (({{rmsX.0}} - {{meanX}})² + ({{rmsX.1}} - {{meanX}})²) / {{dimX}} = {{varX}}
 standard deviation = {{stdX}}
-({{rmsX.0}} − {{meanX}}) / {{stdX}} = {{f.lnOut.0}}
-({{rmsX.1}} − {{meanX}}) / {{stdX}} = {{f.lnOut.1}}`,
+({{rmsX.0}} - {{meanX}}) / {{stdX}} = {{f.lnOut.0}}
+({{rmsX.1}} - {{meanX}}) / {{stdX}} = {{f.lnOut.1}}`,
         why: "LayerNorm centres the numbers on zero first. The exact results sit a hair inside 1 because of the tiny ε, which the four-decimal print hides.",
       },
       {
+        ask: T`Turn the pair [{{ropePair.0}}, {{ropePair.1}}] by positions {{ropePos}} and {{ropePos2}}, with angle = position in radians. Give four decimals.`,
         label: "RoPE: turn a pair by its position",
-        calc: T`pair = [{{ropePair.0}}, {{ropePair.1}}], angle in radians = position
-position {{ropePos}}: [cos {{ropePos}}, sin {{ropePos}}] = [{{f.ropeOut.0}}, {{f.ropeOut.1}}]
-position {{ropePos2}}: [cos {{ropePos2}}, sin {{ropePos2}}] = [{{f.ropeOut2.0}}, {{f.ropeOut2.1}}]`,
+        formula: T`u'_1=u_1\cos p\theta-u_2\sin p\theta
+u'_2=u_1\sin p\theta+u_2\cos p\theta`,
+        inWords: "each new entry mixes both old entries with the cosine and sine of the angle p times theta.",
+        calc: T`pair $u$ = [{{ropePair.0}}, {{ropePair.1}}], $\theta$ = {{ropeTheta}}, so the angle $p\theta$ in radians = position
+position {{ropePos}}: [{{ropePair.0}}·cos {{ropePos}} - {{ropePair.1}}·sin {{ropePos}}, {{ropePair.0}}·sin {{ropePos}} + {{ropePair.1}}·cos {{ropePos}}] = [{{f.ropeOut.0}}, {{f.ropeOut.1}}]
+position {{ropePos2}}: [{{ropePair.0}}·cos {{ropePos2}} - {{ropePair.1}}·sin {{ropePos2}}, {{ropePair.0}}·sin {{ropePos2}} + {{ropePair.1}}·cos {{ropePos2}}] = [{{f.ropeOut2.0}}, {{f.ropeOut2.1}}]`,
         why: "A turn keeps the length of the pair, so only its direction carries the position.",
       },
       {
+        ask: T`With query [{{ropeQ.0}}, {{ropeQ.1}}] and key [{{ropeK.0}}, {{ropeK.1}}], find the score at positions {{rs.0.m}} and {{rs.0.n}}, then at {{rs.1.m}} and {{rs.1.n}}.`,
         label: "RoPE: the score depends on the gap",
-        calc: T`query = [{{ropeQ.0}}, {{ropeQ.1}}], key = [{{ropeK.0}}, {{ropeK.1}}]
-positions {{rs.0.m}} and {{rs.0.n}}, gap {{rs.0.gap}}: score = {{f.rs.0.score}}
+        formula: T`s=\mathrm{RoPE}(q,m)\cdot\mathrm{RoPE}(k,n)`,
+        inWords: "turn the query by its position and the key by its own, then take the dot product. Only m minus n matters.",
+        calc: T`query $q$ = [{{ropeQ.0}}, {{ropeQ.1}}], key $k$ = [{{ropeK.0}}, {{ropeK.1}}]
+positions {{rs.0.m}} and {{rs.0.n}}, gap {{rs.0.gap}}: turned $q$ = [{{f.rs.0.q.0}}, {{f.rs.0.q.1}}], turned $k$ = [{{f.rs.0.k.0}}, {{f.rs.0.k.1}}]
+dot product = {{f.rs.0.q.0}}·({{f.rs.0.k.0}}) + ({{f.rs.0.q.1}})·{{f.rs.0.k.1}} = {{f.rs.0.score}} (exact)
 positions {{rs.1.m}} and {{rs.1.n}}, gap {{rs.1.gap}}: score = {{f.rs.1.score}}`,
-        why: "The query and the key each turn by their own position, and only the gap between the two angles reaches the score.",
+        why: "The exact score is {{f.rs.0.score}} both times; cutting the turned vectors to four decimals first changes the last digit, to {{f.rs.0.hand}} and {{f.rs.1.hand}}.",
       },
       {
+        ask: T`Count the weights of LLaMA-7B: {{layers}} layers, width {{dModel}}, feed-forward width {{c.dff}}, vocabulary {{c.vocab}}, SwiGLU, separate input and output tables. Ignore biases and norms.`,
         label: "Count one LLaMA layer",
-        calc: T`attention = {{attnMats}}·$d^2$ = {{attnMats}}·{{dModel}}·{{dModel}} = {{c.attn}}
-SwiGLU = {{ffMats}}·$d$·$d_{ff}$ = {{ffMats}}·{{dModel}}·{{c.dff}} = {{c.ff}}
+        formula: T`\text{attention}=4\,d^{2}
+\text{SwiGLU}=3\,d\,d_{\mathrm{ff} }
+\text{one layer}=4\,d^{2}+3\,d\,d_{\mathrm{ff} }`,
+        inWords: "four square attention matrices plus three feed-forward matrices of width $d$ by $d_{\\mathrm{ff} }$.",
+        calc: T`$d$ = {{dModel}}, $d_{\mathrm{ff} }$ = {{c.dff}}
+attention = {{attnMats}}·$d^2$ = {{attnMats}}·{{dModel}}·{{dModel}} = {{c.attn}}
+SwiGLU = {{ffMats}}·$d$·$d_{\mathrm{ff} }$ = {{ffMats}}·{{dModel}}·{{c.dff}} = {{c.ff}}
 one layer = {{c.attn}} + {{c.ff}} = {{c.perLayer}}`,
         why: "A plain feed-forward layer has two weight matrices; SwiGLU adds a third, the gate.",
       },
       {
         label: "Add all layers and the two tables",
-        calc: T`{{layers}} layers: {{layers}}·{{c.perLayer}} = {{c.body}}
+        formula: T`P=L\,(4\,d^{2}+3\,d\,d_{\mathrm{ff} })+2\,V\,d`,
+        inWords: "all layers, plus one input table and one output table of one row per word.",
+        calc: T`$L$ = {{layers}}, $V$ = {{c.vocab}}
+{{layers}} layers: {{layers}}·{{c.perLayer}} = {{c.body}}
 input table: {{c.vocab}}·{{dModel}} = {{c.emb}}
 output table: {{c.vocab}}·{{dModel}} = {{c.head}}
 total = {{c.body}} + {{c.emb}} + {{c.head}} = {{c.total}}`,
         why: "Untied tables are two separate matrices of the same size, so both are counted. Biases and norm weights are left out.",
       },
       {
+        ask: T`Count the T5 baseline: {{t5Layers}} encoder and {{t5DecLayers}} decoder layers, width {{t5DModel}}, feed-forward width {{t5Dff}}, vocabulary {{c.t5Vocab}}, one shared table. Weights only.`,
         label: "Count the T5 baseline",
-        calc: T`encoder: {{t5Layers}}·({{c.t5Attn}} + {{c.t5Ff}}) = {{c.t5Enc}}
+        formula: T`\text{encoder}=L_{\mathrm{enc} }(4d^{2}+2d\,d_{\mathrm{ff} })
+\text{decoder}=L_{\mathrm{dec} }(2\times4d^{2}+2d\,d_{\mathrm{ff} })
+P=\text{encoder}+\text{decoder}+V\,d`,
+        inWords: "a decoder layer counts attention twice, once over its own tokens and once over the encoder; add one token table.",
+        calc: T`$d$ = {{t5DModel}}, $d_{\mathrm{ff} }$ = {{t5Dff}}, $V$ = {{c.t5Vocab}}
+attention per layer: {{attnMats}}·{{t5DModel}}·{{t5DModel}} = {{c.t5Attn}}
+feed-forward per layer: {{t5FfMats}}·{{t5DModel}}·{{t5Dff}} = {{c.t5Ff}}
+encoder: {{t5Layers}}·({{c.t5Attn}} + {{c.t5Ff}}) = {{c.t5Enc}}
 decoder: {{t5DecLayers}}·({{t5DecAttn}}·{{c.t5Attn}} + {{c.t5Ff}}) = {{c.t5DecBody}}
 embedding table: {{c.t5Vocab}}·{{t5DModel}} = {{c.t5Emb}}
 total = {{c.t5Enc}} + {{c.t5DecBody}} + {{c.t5Emb}} = {{c.t5Total}}`,
-        why: "A decoder layer has two attention blocks, one over its own tokens and one over the encoder output, so attention is counted twice.",
+        why: "Trap: only attention doubles in a decoder layer; its feed-forward part is counted once. An encoder layer has no cross-attention.",
       },
       {
+        ask: T`Compare each counted total with the published size of LLaMA-7B and of the T5 baseline.`,
         label: "Counted next to published",
         calc: T`LLaMA-7B, counted: {{c.total}}
 LLaMA-7B, published (the LLaMA paper's table row for the smallest model): about {{s.llamaPub}}

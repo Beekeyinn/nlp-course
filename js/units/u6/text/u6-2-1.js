@@ -32,6 +32,7 @@ export const subject = {
         { sym: "$q\\cdot c$", means: "dot product: multiply matching numbers, then add" },
         { sym: "$\\lVert q\\rVert,\\ \\lVert c\\rVert$", means: "the lengths of the two vectors" },
         { sym: "$q_i,\\ c_i$", means: "the i-th number of each vector" },
+        { sym: "$\\sum_i$", means: "add over every position i of the vectors" },
       ],
       figure: "Two arrows from the origin with the angle between them shaded; the cosine value updates as one arrow rotates, equal to 1 at zero angle.",
       pitfalls: [
@@ -76,6 +77,15 @@ export const subject = {
         "An approximate nearest-neighbour (ANN) index checks only likely regions.",
         "IVF groups vectors into cells with k-means and probes the nearest nprobe cells.",
         "HNSW walks a layered graph from sparse top layers to dense bottom ones.",
+      ],
+      formula: T`\text{exact multiplications}=N\,d\qquad\text{IVF comparisons}=n_{\text{probe}}\,\dfrac{N}{n_{\text{cells}}}+n_{\text{cells}}\qquad\text{speed-up}=\dfrac{N}{\text{IVF comparisons}}`,
+      inWords: "an exact scan multiplies all N vectors by d numbers; IVF compares only the vectors in the probed cells plus the cell centres; the speed-up is the ratio of comparisons.",
+      symbols: [
+        { sym: T`$N$`, means: "number of vectors stored" },
+        { sym: T`$d$`, means: "numbers per vector, the dimension" },
+        { sym: T`$n_{\text{cells}}$`, means: "number of cells the vectors are grouped into" },
+        { sym: T`$n_{\text{probe}}$`, means: "number of nearest cells the search scans" },
+        { sym: T`$\text{speed-up}$`, means: "how many times fewer comparisons the index makes" },
       ],
       figure: "60-point scatter in six cells: left, every point scanned; right, only the nprobe nearest cells filled in, with the query cross and missed neighbours ringed with a dashed line.",
       pitfalls: [
@@ -158,17 +168,17 @@ export const subject = {
       label: "Combining two rankings",
       points: [
         "Semantic search ranks the chunks {{hyb.semList.0}}, {{hyb.semList.1}}, {{hyb.semList.2}}; keyword search ranks them {{hyb.kwList.0}}, {{hyb.kwList.1}}, {{hyb.kwList.2}}.",
-        "Rank fusion adds 1 / (k + rank) from each list, with k = {{hyb.k}}. Fused scores: {{f.hyb.rrf.0}}, {{f.hyb.rrf.1}}, {{f.hyb.rrf.2}}, so {{hyb.firstRrf}} wins.",
+        "Rank fusion adds 1 / ($k_{\\text{RRF}}$ + rank) from each list, with $k_{\\text{RRF}}$ = {{hyb.k}}. Fused scores: {{f.hyb.rrf.0}}, {{f.hyb.rrf.1}}, {{f.hyb.rrf.2}}, so {{hyb.firstRrf}} wins.",
         "A weighted blend mixes the scores instead: alpha = {{n.hyb.alpha}} gives {{f.hyb.blend.0}}, {{f.hyb.blend.1}}, {{f.hyb.blend.2}}.",
       ],
-      formula: T`\text{RRF}(\text{chunk})=\sum_{r}\dfrac{1}{k+\operatorname{rank}_r(\text{chunk})},\qquad s_{\text{hybrid}}=\alpha\,s_{\text{dense}}+(1-\alpha)\,s_{\text{sparse}}`,
+      formula: T`\text{RRF}(\text{chunk})=\sum_{r}\dfrac{1}{k_{\text{RRF}}+\operatorname{rank}_r(\text{chunk})},\qquad s_{\text{hybrid}}=\alpha\,s_{\text{dense}}+(1-\alpha)\,s_{\text{sparse}}`,
       inWords: "fusion adds one share per list, larger for a better rank; the blend takes a weighted average of the two scores.",
       symbols: [
         { sym: "$\\text{RRF}(\\text{chunk})$", means: "the fused score of one chunk; higher is better" },
         { sym: "$s_{\\text{hybrid}}$", means: "the weighted blend of the dense and sparse scores of one chunk" },
         { sym: "$r$", means: "one ranked list, for example the semantic list or the keyword list" },
         { sym: "$\\operatorname{rank}_r(\\text{chunk})$", means: "position of the chunk in list r, counting from 1" },
-        { sym: "$k$", means: "a constant that softens the gap between top ranks" },
+        { sym: "$k_{\\text{RRF}}$", means: "a constant that softens the gap between top ranks" },
         { sym: "$\\alpha$", means: "weight on the dense score, between 0 and 1" },
         { sym: "$s_{\\text{dense}},\\ s_{\\text{sparse}}$", means: "the semantic score and the keyword score of one chunk" },
       ],
@@ -199,46 +209,58 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A query vector $q$ = {{m.q}} meets three chunk vectors: $c_1$ = {{m.C.0}}, $c_2$ = {{m.C.1}} and $c_3$ = {{m.C.2}}. Compute the dot product, both lengths and the cosine for each chunk, to four decimals, then rank them and keep the top $k$ = {{k}}. Chunks 1 and 2 tie on the dot product: say why their cosines differ. Further parts follow.`,
     steps: [
       {
         label: "Write the query and the chunks as vectors",
-        calc: T`query q = {{m.q}}
-chunk c1 = {{m.C.0}}, c2 = {{m.C.1}}, c3 = {{m.C.2}}`,
+        calc: T`query $q$ = {{m.q}}
+chunk $c_1$ = {{m.C.0}}, $c_2$ = {{m.C.1}}, $c_3$ = {{m.C.2}}`,
         why: "The texts are already embedded; the search only compares vectors.",
       },
       {
         label: "Take the dot product with each chunk",
-        calc: T`q·c1 = {{q.0}}·{{C.0.0}} + {{q.1}}·{{C.0.1}} = {{dots.0}}
-q·c2 = {{q.0}}·{{C.1.0}} + {{q.1}}·{{C.1.1}} = {{dots.1}}
-q·c3 = {{q.0}}·({{C.2.0}}) + {{q.1}}·{{C.2.1}} = {{dots.2}}`,
-        why: "Multiply matching numbers and add them up.",
+        formula: T`q\cdot c=\sum_i q_i c_i`,
+        inWords: "multiply the two vectors entry by entry, then add the products.",
+        calc: T`$q\cdot c_1$ = {{q.0}}·{{C.0.0}} + {{q.1}}·{{C.0.1}} = {{dots.0}}
+$q\cdot c_2$ = {{q.0}}·{{C.1.0}} + {{q.1}}·{{C.1.1}} = {{dots.1}}
+$q\cdot c_3$ = {{q.0}}·({{C.2.0}}) + {{q.1}}·{{C.2.1}} = {{dots.2}}`,
+        why: "The dot product is large when the two vectors are big and point the same way, so it mixes size with direction.",
       },
       {
         label: "Measure the lengths",
-        calc: T`|q| = √(({{q.0}})² + ({{q.1}})²) = {{f.qNorm}}
-|c1| = √(({{C.0.0}})² + ({{C.0.1}})²) = {{f.norms.0}}
-|c2| = √(({{C.1.0}})² + ({{C.1.1}})²) = {{f.norms.1}}
-|c3| = √(({{C.2.0}})² + ({{C.2.1}})²) = {{f.norms.2}}`,
+        formula: T`\lVert q\rVert=\sqrt{\sum_i q_i^2}\qquad\lVert c\rVert=\sqrt{\sum_i c_i^2}`,
+        inWords: "square every entry, add the squares and take the square root.",
+        calc: T`$\lVert q\rVert$ = √(({{q.0}})² + ({{q.1}})²) = {{h.qNorm}}
+$\lVert c_1\rVert$ = √(({{C.0.0}})² + ({{C.0.1}})²) = {{h.norms.0}}
+$\lVert c_2\rVert$ = √(({{C.1.0}})² + ({{C.1.1}})²) = {{h.norms.1}}
+$\lVert c_3\rVert$ = √(({{C.2.0}})² + ({{C.2.1}})²) = {{h.norms.2}}`,
         why: "Dividing by the lengths later removes the effect of size and leaves direction.",
       },
       {
         label: "Divide to get each cosine",
-        calc: T`cos(q, c1) = {{dots.0}} / ({{f.qNorm}} × {{f.norms.0}}) = {{f.cosines.0}}
-cos(q, c2) = {{dots.1}} / ({{f.qNorm}} × {{f.norms.1}}) = {{f.cosines.1}}
-cos(q, c3) = {{dots.2}} / ({{f.qNorm}} × {{f.norms.2}}) = {{f.cosines.2}}`,
-        why: "Chunks 1 and 2 have the same dot product, but chunk 2 is longer, so its direction is further from the query.",
+        formula: T`\cos(q,c)=\dfrac{q\cdot c}{\lVert q\rVert\,\lVert c\rVert}`,
+        inWords: "divide the dot product by the product of the two lengths.",
+        calc: T`$\cos(q,c_1)$ = {{dots.0}} / ({{h.qNorm}} × {{h.norms.0}}) = {{dots.0}} / {{h.denoms.0}} = {{h.cosines.0}}
+$\cos(q,c_2)$ = {{dots.1}} / ({{h.qNorm}} × {{h.norms.1}}) = {{dots.1}} / {{h.denoms.1}} = {{h.cosines.1}}
+$\cos(q,c_3)$ = {{dots.2}} / ({{h.qNorm}} × {{h.norms.2}}) = {{dots.2}} / {{h.denoms.2}} = {{h.cosines.2}}`,
+        why: "Chunks 1 and 2 tie on the dot product, but the longer chunk 2 sits under a bigger divisor, so its cosine is smaller.",
       },
       {
         label: "Sort and keep the top k",
-        calc: T`cosines: {{m.cosines}}
+        calc: T`cosines: {{m.cosines4}}
 top-{{k}}: chunk {{topIds.0}}, then chunk {{topIds.1}}`,
         why: "The highest cosine is the closest in direction, so those chunks go to the next stage.",
       },
       {
+        ask: T`Part 2: $N$ = {{g.scale.n}} vectors of $d$ = {{scale.dim}} numbers sit in {{scale.cells}} cells, and IVF probes {{scale.nprobe}}. Find both costs and the speed-up.`,
         label: "Count the work an index saves",
-        calc: T`exact: {{g.scale.n}} vectors × {{scale.dim}} numbers = {{g.scale.exactCost}} multiplications
-IVF: {{scale.nprobe}} × {{g.scale.cellSize}} + {{scale.cells}} = {{g.scale.work}} comparisons, about {{scale.speedup}} times fewer`,
-        why: "The index compares the query with the cell centres, then scans only the nearest cells.",
+        formula: T`\text{exact}=N\,d\qquad\text{IVF}=n_{\text{probe}}\,\dfrac{N}{n_{\text{cells}}}+n_{\text{cells}}\qquad\text{speed-up}=\dfrac{N}{\text{IVF}}`,
+        inWords: "exact scans N vectors; IVF compares the query with the vectors in the probed cells and with the cell centres; speed-up is their ratio.",
+        calc: T`$N$ = {{g.scale.n}}, $d$ = {{scale.dim}}, $n_{\text{cells}}$ = {{scale.cells}}, $n_{\text{probe}}$ = {{scale.nprobe}}
+exact: {{g.scale.n}} × {{scale.dim}} = {{g.scale.exactCost}} multiplications
+IVF: {{scale.nprobe}} × {{g.scale.cellSize}} + {{scale.cells}} = {{g.scale.work}} comparisons
+speed-up: {{g.scale.n}} / {{g.scale.work}} = {{f.scale.ratio}}, about {{scale.speedup}} times fewer comparisons`,
+        why: "The index compares the query with the cell centres, then scans only the nearest cells. Each IVF comparison also costs $d$ multiplications, so the speed-up in multiplications is the same ratio, {{g.scale.n}} / {{g.scale.work}}.",
       },
     ],
   },

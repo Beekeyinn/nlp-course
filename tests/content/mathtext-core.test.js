@@ -242,3 +242,23 @@ test("speakTex of a stacked result speaks every row", () => {
   assert.ok(three.includes("a+b") && three.includes("c+d") && three.includes("e"), three);
   assert.ok(!/begin|end|aligned|\\\\/.test(three), three);
 });
+
+test("splitMath: null gives no segments; two math pieces keep their text", () => {
+  assert.deepEqual(splitMath(null), []);
+  assert.deepEqual(splitMath("a $x$ b $y$ c"), [
+    { math: false, text: "a " },
+    { math: true, text: "x" },
+    { math: false, text: " b " },
+    { math: true, text: "y" },
+    { math: false, text: " c" },
+  ]);
+  assert.deepEqual(splitMath("\\$5 and $y$"), [{ math: false, text: "$5 and " }, { math: true, text: "y" }]);
+});
+
+test("speakTex: subscripts, text, dfrac, infinity power and matrix rows", () => {
+  assert.ok(speakTex("x_i").includes("x sub i"));
+  assert.equal(speakTex("d_{\\text{model}}"), "d sub model");
+  assert.equal(speakTex("\\dfrac{a}{b}"), "a over b");
+  assert.equal(speakTex("e^{-\\infty}"), "e to the power - infinity");
+  assert.equal(speakTex("\\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}"), "matrix with rows 1, 2; 3, 4");
+});

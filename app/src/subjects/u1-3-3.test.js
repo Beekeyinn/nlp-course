@@ -252,7 +252,7 @@ describe("content rules", () => {
         expect(() => render(p.text, false), `${t.path}: ${p.text}`).not.toThrow();
       }
     }
-    expect(maths).toBe(6 + symbolCount(subject)); // 4 formula blocks (3 theory, 1 trainer) and 2 inline $...$ in workItOut.
+    expect(maths).toBe(8 + symbolCount(subject)); // 6 formula blocks (3 theory, 1 trainer, 2 in Work it out steps) and 2 inline $...$ in workItOut.
   });
 
   it("visible text carries no slide, lecture, class-material or sample-exam wording, and no raw TeX outside maths", () => {

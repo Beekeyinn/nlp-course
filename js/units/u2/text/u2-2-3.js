@@ -214,6 +214,7 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question: T`A bigram model is trained on {{s.corpus.0}}; {{s.corpus.1}}; {{s.corpus.2}}, with no markers, and its vocabulary has $V$ = {{V}} words. Use add-one smoothing to find the probability of like, love and AI after I, to four decimals. Add $V$, not 1, to the history count. Further parts follow.`,
     steps: [
       {
         label: "Count what follows I",
@@ -223,6 +224,8 @@ $C(\text{I})$ = {{C}}, and the vocabulary has $V$ = {{V}} words`,
       },
       {
         label: "Add 1 to every pair count",
+        formula: T`C(w_{n-1}\,w_n)+1`,
+        inWords: "add one to every pair count, the unseen pair too.",
         calc: T`like: {{count.like}} + 1 = {{plusOne.like}}
 love: {{count.love}} + 1 = {{plusOne.love}}
 AI: {{count.ai}} + 1 = {{plusOne.ai}}`,
@@ -230,22 +233,31 @@ AI: {{count.ai}} + 1 = {{plusOne.ai}}`,
       },
       {
         label: "Grow the total by V",
-        calc: T`{{C}} + {{V}} = {{total}}`,
-        why: "Each of the V possible next words gained 1, so the total gains V and the row can still add to one.",
+        formula: T`C(w_{n-1})+V`,
+        inWords: "the history count grows by V, one for each word that can follow.",
+        calc: T`$C(\text{I})$ + $V$ = {{C}} + {{V}} = {{total}}`,
+        why: "Adding 1 instead of V would leave a row that adds up to more than one.",
       },
       {
         label: "Divide",
+        formula: T`P(w_n\mid w_{n-1})
+=\dfrac{C(w_{n-1}\,w_n)+1}{C(w_{n-1})+V}`,
+        inWords: "the raised pair count over the raised history count.",
         calc: T`$P(\text{like}\mid\text{I})$ = {{plusOne.like}} / {{total}} = {{f.lap.like}}
 $P(\text{love}\mid\text{I})$ = {{plusOne.love}} / {{total}} = {{f.lap.love}}
 $P(\text{AI}\mid\text{I})$ = {{plusOne.ai}} / {{total}} = {{f.lap.ai}}`,
         why: "AI now has a small positive probability, taken from like and love.",
       },
       {
+        ask: T`Part 2: with $k$ = {{kSmall}}, find $P(\text{like}\mid\text{I})$ and $P(\text{AI}\mid\text{I})$ by add-k smoothing.`,
         label: "Try a smaller k",
-        calc: T`$k$ = {{kSmall}}
-like: ({{count.like}} + {{kSmall}}) / ({{C}} + {{kSmall}}·{{V}}) = {{f.addk.like}}
-AI: ({{count.ai}} + {{kSmall}}) / ({{C}} + {{kSmall}}·{{V}}) = {{f.addk.ai}}`,
-        why: "A smaller k gives the unseen pair less and leaves more to the seen pairs.",
+        formula: T`P_k(w_n\mid w_{n-1})
+=\dfrac{C(w_{n-1}\,w_n)+k}{C(w_{n-1})+kV}`,
+        inWords: "add k to the pair count and k times V to the history count; a small k takes less from the seen pairs.",
+        calc: T`$k$ = {{kSmall}}, so $C(\text{I})$ + $kV$ = {{C}} + {{kSmall}}·{{V}} = {{addkDen}}
+like: ({{count.like}} + {{kSmall}}) / {{addkDen}} = {{f.addk.like}}
+AI: ({{count.ai}} + {{kSmall}}) / {{addkDen}} = {{f.addk.ai}}`,
+        why: "Add-one gives AI {{f.lap.ai}} but cuts like from {{f.mle.like}} to {{f.lap.like}}; at this k, like keeps {{f.addk.like}}, close to {{f.mle.like}}.",
       },
     ],
   },

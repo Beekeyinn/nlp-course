@@ -99,7 +99,7 @@ export default function Intuition321({ values }) {
               </div>
               <div>
                 <dt>
-                  Sum before tanh <MathText text={`$a_${t + 1}$`} />
+                  Sum before tanh <MathText text={`$z_${t + 1}$`} />
                 </dt>
                 <dd>{fmt(s.a)}</dd>
               </div>

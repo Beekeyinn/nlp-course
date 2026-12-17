@@ -51,6 +51,13 @@ export const subject = {
         "This is the practice sentence used throughout the unit.",
         "The next subject covers tokenization in detail.",
       ],
+      formula: T`n_{\text{tok}}=n_{\text{word}}+n_{\text{punct}}`,
+      inWords: "the number of tokens is the number of words plus the number of punctuation marks counted as tokens.",
+      symbols: [
+        { sym: "$n_{\\text{tok}}$", means: "number of tokens" },
+        { sym: "$n_{\\text{word}}$", means: "number of words" },
+        { sym: "$n_{\\text{punct}}$", means: "number of punctuation marks counted as tokens, here the full stop" },
+      ],
       figure: "Practice sentence breaks into 10 boxes; the final dot box is outlined and labelled optional.",
     },
     {
@@ -69,6 +76,13 @@ export const subject = {
         "Stop words are very common function words such as the, were, than and other.",
         "Removing them shrinks the text: the example keeps cats, running, faster and animals, 4 of 9 words.",
         "Common lists also contain not.",
+      ],
+      formula: T`n_{\text{kept}}=n_{\text{word}}-n_{\text{stop}}`,
+      inWords: "the words that stay are the words you started with, minus every occurrence of a stop word.",
+      symbols: [
+        { sym: "$n_{\\text{kept}}$", means: "number of words left after removal" },
+        { sym: "$n_{\\text{word}}$", means: "number of words before removal" },
+        { sym: "$n_{\\text{stop}}$", means: "number of stop-word occurrences removed, repeats counted" },
       ],
       pitfalls: [
         {
@@ -121,6 +135,8 @@ export const subject = {
   },
   workItOut: {
     kind: "calc",
+    question:
+      "Take the sentence {{s.sentence}} Tokenize it, lower-case it and drop the full stop, remove every occurrence of the stop words the, were, than and other, then stem the kept words, tag them (Penn tags) and lemmatize them. Give the token count before the full stop is dropped, the words left after each step, and the stems, tags and lemmas.",
     steps: [
       {
         label: "Start with the sentence",
@@ -129,16 +145,22 @@ export const subject = {
       },
       {
         label: "Cut it into tokens",
+        formula: T`n_{\text{tok}}=n_{\text{word}}+n_{\text{punct}}`,
+        inWords: "count the words, add the full stop, and the total is the number of tokens.",
         calc: "{{words}} words + {{punct}} full stop = {{tokens}} tokens",
         why: "The full stop is a token of its own until a later step drops it.",
       },
       {
         label: "Lower-case and drop the full stop",
+        formula: T`n_{\text{word}}=n_{\text{tok}}-n_{\text{punct}}`,
+        inWords: "take the full stop away from the tokens and only the words are left.",
         calc: "${{tokens}} - {{punct}} = {{words}}$ tokens\nThe and the merge into one form: {{types}} distinct words",
         why: "Lower-casing merges forms that differ only in capitals, so the count of distinct words can only fall.",
       },
       {
         label: "Remove the stop words",
+        formula: T`n_{\text{kept}}=n_{\text{word}}-n_{\text{stop}}`,
+        inWords: "subtract the number of stop-word occurrences from the number of words.",
         calc: "stop words found: {{s.stopFound}}\n${{words}} - {{removed}} = {{kept}}$ words kept: {{s.kept}}",
         why: "Every occurrence goes, so the repeated the is removed twice.",
       },

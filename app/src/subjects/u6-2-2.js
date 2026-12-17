@@ -1,6 +1,6 @@
 // 6.2.2 binding (takes the loaded text subject, so the text stays out of the entry chunk): raw numbers at top level,
 // 4-dp strings under values.f, small display strings under values.m. Every number comes from js/core.
-import { chunkCount, rerank, retrieve } from "../../../js/core/rag.js";
+import { chunkCount, groundedness, rerank, retrieve } from "../../../js/core/rag.js";
 import { chunkSpans } from "../../../js/core/retrieval.js";
 import { contextBudget } from "../../../js/core/generation.js";
 import { fmtTree } from "./fmt-tree.js";
@@ -38,6 +38,19 @@ export function bind(subject) {
   rag.reranked.forEach((x) => {
     if (Math.abs(W * x.score + W * x.coverage - x.rerankScore) > 1e-12) throw new Error("6.2.2: rerank weight no longer 0.5");
   });
+
+  // Words found and words in all behind each support score: the two answer sentences and the closed-book answer.
+  const gChunks = rag.chunks.map(({ id, text }) => ({ id, text }));
+  const counts = (answer, shown) =>
+    groundedness(answer, gChunks, rag.threshold).sentences.map((s, i) => {
+      const c = { found: s.tokens.length - s.missing.length, total: s.tokens.length };
+      if (Math.abs(c.found / c.total - shown[i].support) > 1e-12) throw new Error("6.2.2: word counts no longer match the groundedness support");
+      return c;
+    });
+  const gr = { answer: counts(rag.answer.text, rag.grounded.sentences), closed: counts(rag.closed.text, rag.closed.grounded.sentences) };
+
+  // The chunks the answer cites, with their texts: step 8 states them as the evidence.
+  const ev = rag.answer.cites.map((id) => ({ id, text: gChunks.find((c) => c.id === id).text }));
 
   // Worked context budget: rule and question tokens come from the toy prompt, chunks are full size.
   const seg = rag.prompt.segments;
@@ -109,6 +122,8 @@ export function bind(subject) {
     toy: E.toyWindow,
     alt,
     design,
+    gr,
+    ev,
     // Exam checker keys: one flat answer per part, in the order the part asks.
     exChunks: [ch.stride, ch.count],
     exChunksAlt: wide.count,
@@ -119,7 +134,7 @@ export function bind(subject) {
   };
 
   return {
-    values: { ...raw, f: fmtTree(raw, { plainIntegers: false }), m: { w: String(W) } },
+    values: { ...raw, f: fmtTree(raw, { plainIntegers: false }), m: { w: String(W), tau: String(Number(rag.threshold.toFixed(4))) } },
     compute: {
       input: { words: A.words, size: A.size, overlap: A.overlap },
       options: Object.values(keyed),
