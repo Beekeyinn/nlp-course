@@ -35,6 +35,7 @@ const GROUP_TOP = 28; // head room for repeat badge
 const PITCH = 12; // lane pitch (gutters, channels, corridors); Flow default
 export const MAP_PITCH = 16; // maps: 12 reads as one doubled line. Flow stays 12: 16 scrolls u6-2-2 at 902
 const LANE_START = 12; // first lane sits this far off a column or band edge: room for the 10px arrowhead
+const LANE_HOP = 28; // maps: mid-band left lane this far off boxes. Hop (6 wide) of edge landing there clears arrowhead (10)
 const LEFT_LANES = 3; // lanes in the left gutter
 const RIGHT_LANES = 4; // lanes in the right gutter
 const gutterW = (pitch, lanes) => EDGE_AIR + LANE_START + pitch * (lanes - 1); // gutter width for n lanes. left: return edge climbs, turns into target. right: return edges leave last column
@@ -45,6 +46,8 @@ const LANE_CAP = 4; // lanes per column edge: corridor right of a column, left l
 const ARRIVAL_CAP = 4; // arrowheads on one side of one box
 const ARRIVAL_INBAND = 2; // same, on a left side that also keeps an in-band edge
 const LAND_STEP = 16; // spread of arrowheads that land on one side of one box (12 read as one doubled arrow)
+const BASE_AIR = 12; // slanted line: head base sits off its tip. Bases >= this apart (head 10 + 2)
+const LEVEL = 10; // map straight edge with ends this close in height: drawn exactly level
 const WRAP_H_MIN = 1500; // wrapped taller than this (~2 laptop screens) and 1.5 tallest bands, with WRAP_LANES or more parallel channels: scroll instead
 const WRAP_H_TALL = 1.5;
 const WRAP_LANES = 3; // a chain (fewer parallel channels under a band) reads like text however tall: always wraps
@@ -490,7 +493,8 @@ export function equalLanes(nodes, part = () => 0) {
 
 /**
  * Offsets along the side for arrowheads that share one side of one box, so each reads as its own edge (>= LAND_STEP apart).
- * items[i] = { key: "box|side", order, fixed? } or null. fixed = offset the edge already holds (a band wrap): it keeps it, the rest step around it.
+ * items[i] = { key: "box|side", order, fixed?, lean? } or null. fixed = offset the edge already holds (a band wrap, a level map edge): it keeps it, the rest step around it.
+ * lean = how far a slanted line's arrowhead base sits off its tip along the side. lean < 0: line comes from the smaller y (or x) side. The free arrowhead steps to that side, bases kept BASE_AIR apart.
  */
 export function spreadArrivals(items) {
   const groups = new Map();
@@ -499,14 +503,26 @@ export function spreadArrivals(items) {
   for (const list of groups.values()) {
     const free = list.filter((i) => items[i].fixed === undefined).sort((a, b) => items[a].order - items[b].order);
     if (list.length < 2 || !free.length) continue;
-    const taken = list.filter((i) => items[i].fixed !== undefined).map((i) => items[i].fixed);
-    const slots = [];
-    if (!taken.length) free.forEach((_, k) => slots.push((k - (free.length - 1) / 2) * LAND_STEP));
+    const taken = list.filter((i) => items[i].fixed !== undefined).map((i) => items[i]);
+    const leans = free.map((i) => items[i].lean ?? 0);
+    const far = (o) => taken.every((t) => Math.abs(t.fixed - o) >= LAND_STEP);
+    // Slot o for lean l: bases BASE_AIR apart, and the line diverges from a fixed one going back (leans from below land below it), so they never cross.
+    const clear = (o, l) => taken.every((t) => Math.abs(t.fixed + (t.lean ?? 0) - o - l) >= BASE_AIR && (o - t.fixed) * (l - (t.lean ?? 0)) >= 0);
+    let slots;
+    if (!taken.length) slots = free.map((_, k) => (k - (free.length - 1) / 2) * LAND_STEP);
     else {
-      for (let k = 0; slots.length < free.length; k += 1) {
-        for (const o of k ? [k, -k] : [0]) if (slots.length < free.length && taken.every((x) => Math.abs(x - o * LAND_STEP) >= LAND_STEP)) slots.push(o * LAND_STEP);
-      }
-      slots.sort((a, b) => a - b);
+      // Candidates centre out. Slots sorted take the free arrivals in order, so test each slot against the lean of its own arrival.
+      const cands = [0];
+      for (let k = 1; k <= free.length + 1 + Math.ceil(Math.max(...taken.map((t) => Math.abs(t.fixed))) / LAND_STEP); k += 1) cands.push(...(leans[0] < 0 ? [-k, k] : [k, -k]));
+      const pick = (from, got, strict) => {
+        if (got.length === free.length) return !strict || [...got].sort((a, b) => a - b).every((o, k) => clear(o, leans[k])) ? got : null;
+        for (let c = from; c < cands.length; c += 1) {
+          const r = far(cands[c] * LAND_STEP) ? pick(c + 1, [...got, cands[c] * LAND_STEP], strict) : null;
+          if (r) return r;
+        }
+        return null;
+      };
+      slots = (pick(0, [], true) ?? pick(0, [], false)).sort((a, b) => a - b);
     }
     free.forEach((i, k) => {
       out[i] = slots[k];
@@ -530,6 +546,43 @@ function landings(edges, byId) {
 export function spreadLandings(edges, byId) {
   const off = spreadArrivals(landings(edges, byId));
   return edges.map((e, i) => (off[i] === undefined ? e : { ...e, landOff: off[i] }));
+}
+
+/** Map edge in canvas px; off steps the arrowhead along its side. */
+export function mapGeometry(e, byId, off = 0) {
+  const s = byId.get(e.source);
+  const t = byId.get(e.target);
+  if (t.x < s.x + s.w) {
+    const down = t.y >= s.y;
+    return { x1: s.x + s.w / 2, y1: down ? s.y + s.h : s.y, x2: t.x + t.w / 2 + off, y2: down ? t.y : t.y + t.h };
+  }
+  return { x1: s.x + s.w, y1: s.y + s.h / 2, x2: t.x, y2: t.y + t.h / 2 + off };
+}
+
+/**
+ * Arrowhead offset per map edge (wrap edges keep their own).
+ * Level edge keeps its row, drawn exactly level, unless another fixed arrowhead is within LAND_STEP: then it steps like a slanted one.
+ * A slanted one steps to the side it comes from.
+ */
+export function mapLandOffsets(edges, byId) {
+  const info = edges.map((e) => {
+    const [s, t] = [byId.get(e.source), byId.get(e.target)];
+    const wrap = e.route === "wrap";
+    const side = wrap ? { t: "top", b: "bottom", l: "left" }[e.land] : t.x < s.x + s.w ? (t.y >= s.y ? "top" : "bottom") : "left";
+    const across = side === "top" || side === "bottom";
+    const g = wrap ? null : mapGeometry(e, byId);
+    const [run, along] = g ? (across ? [g.y2 - g.y1, g.x2 - g.x1] : [g.x2 - g.x1, g.y2 - g.y1]) : [0, 0];
+    const level = g && Math.abs(along) <= LEVEL;
+    // ponytail: run 0 with along != 0 leans a full ARROW; only run 0 and along 0 has no direction.
+    const lean = wrap || (run === 0 && along === 0) ? 0 : (-ARROW * along) / Math.hypot(run, along);
+    // Slots top to bottom by approach: a line from higher up lands higher, so none cross.
+    return { key: `${e.target}|${side}`, order: lean + (across ? s.x + s.w / 2 : s.y + s.h / 2) * 1e-6, fixed: wrap ? (e.land === "l" ? e.dy : e.dx) ?? 0 : level ? 0 - along : undefined, lean, level };
+  });
+  // Level rows too close to another fixed one (a wrap, or a level edge 6px over) would land under LAND_STEP: release them.
+  const crowded = info.map((a, i) => a.level && info.some((b, j) => j !== i && b.key === a.key && b.fixed !== undefined && Math.abs(b.fixed - a.fixed) < LAND_STEP));
+  const held = info.map((a, i) => (crowded[i] ? { ...a, fixed: undefined } : a));
+  const off = spreadArrivals(held);
+  return off.map((o, i) => o ?? (edges[i].route !== "wrap" ? held[i].fixed : undefined));
 }
 
 // Lane badge corner: right (default) unless a line crosses it there and the left corner is clear.
@@ -639,7 +692,7 @@ const FIRST = "first"; // key of left gutter lanes: every band's first column sh
  *          | b target bottom (backward, lowest).
  *   forward channel: under source band (b, c) or just above target band (r, t: gutter slot past all bands if it skips one).
  *   backward: leave t, r or c (c: one band up), up right gutter, channel under target band, land t, l or b. c + t: null (corridor climbs through target band).
- * Lanes: first LANE_START off the edge they run beside, then pitch apart (PITCH; maps pass MAP_PITCH). Group cut by band edge: one frame per band (layout).
+ * Lanes: first LANE_START off the edge they run beside (maps: LANE_HOP in a mid-band column), then pitch apart (PITCH; maps pass MAP_PITCH). Group cut by band edge: one frame per band (layout).
  * ponytail: every cut enumerated, fine to ~20 columns (registry max far below).
  */
 export function wrapBands(nodes0, edges, groups, avail, pitch = PITCH) {
@@ -779,13 +832,15 @@ export function wrapBands(nodes0, edges, groups, avail, pitch = PITCH) {
       leftRank.set(c, r);
     }
     const leftLanes = (key) => 1 + Math.max(-1, ...(leftUsed.get(key) ?? []).map((u) => u.r));
+    // Map lane in a mid-band column: far enough off its boxes for the hop of a straight edge landing there.
+    const leftStart = (key) => (pitch === MAP_PITCH && key !== FIRST ? LANE_HOP : LANE_START);
     if ([...corr.values()].some((l) => l.length > LANE_CAP)) return null;
     if ([...leftUsed.keys()].some((k) => leftLanes(k) > (k === FIRST ? LEFT_LANES : LANE_CAP))) return null;
     // A column gap holds the right lanes of the column before it and the left lanes of the column after it.
     for (const b of bands) {
       for (let i = 1; i < b.cols.length; i += 1) {
         const n = (corr.get(b.cols[i - 1])?.length ?? 0) + leftLanes(b.cols[i]);
-        if (n && pitch * n + 2 * LANE_START - pitch > b.cols[i].l - b.cols[i - 1].r) return null;
+        if (n && pitch * (n - 1) + LANE_START + (leftLanes(b.cols[i]) ? leftStart(b.cols[i]) : LANE_START) > b.cols[i].l - b.cols[i - 1].r) return null;
       }
     }
     const gutterL = leftLanes(FIRST) ? gutterW(pitch, leftLanes(FIRST)) : 0; // left gutter this figure needs
@@ -900,7 +955,10 @@ export function wrapBands(nodes0, edges, groups, avail, pitch = PITCH) {
       // An in-band edge on the left side keeps its middle: the others land above it, the outer lane lowest.
       const held = keepsMiddle(t, "left");
       if (l.length > (held ? ARRIVAL_INBAND : ARRIVAL_CAP)) return null;
-      l.forEach((c, i) => dyOf.set(c, (held ? i - l.length : i - (l.length - 1) / 2) * LAND_STEP));
+      // Map: lanes land under a slanted edge from above: it crosses their stem, not their corner.
+      const ins = edges.filter((e) => idx.get(e.target) === t && bandOf[idx.get(e.source)] === bandOf[t] && (e.toSide ?? "left") === "left");
+      const under = pitch === MAP_PITCH && ins.length > 0 && ins.every((e) => mid(idx.get(e.source)) < mid(t) - LEVEL);
+      l.forEach((c, i) => dyOf.set(c, (held ? (under ? i + 1 : i - l.length) : i - (l.length - 1) / 2) * LAND_STEP));
     }
     // A leaver (t top, b bottom, r and c right) whose side keeps an in-band edge at its middle steps off it, past the landings there:
     // never a stub along that edge. Right side: below, clear of the label above the line.
@@ -942,7 +1000,7 @@ export function wrapBands(nodes0, edges, groups, avail, pitch = PITCH) {
         up,
         out,
         rise,
-        inn: c.land === "l" ? box[c.t].x - colOf[c.t].l + LANE_START + pitch * leftRank.get(c) : undefined,
+        inn: c.land === "l" ? box[c.t].x - colOf[c.t].l + leftStart(leftKey(c)) + pitch * leftRank.get(c) : undefined,
         dx: dxOf.get(c),
         dy: dyOf.get(c),
         ox: oxOf.get(c),

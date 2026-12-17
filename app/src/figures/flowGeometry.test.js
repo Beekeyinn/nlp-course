@@ -1,6 +1,7 @@
 // Geometry: gap widening, lane heights, arrowhead spread, and the label slot (layout step-stable).
 import { describe, expect, it } from "vitest";
-import { BOX_H, BOX_W, boxSize, equalLanes, hopPath, hopsOf, labelGap, labelText, labelWidth, layout, MAP_PITCH, spreadArrivals, spreadLandings, widenGaps, wrapBands } from "./flowGeometry.js";
+import { BOX_H, BOX_W, boxSize, edgeShape, equalLanes, hopPath, hopsOf, labelGap, labelText, labelWidth, layout, MAP_PITCH, mapGeometry, mapLandOffsets, spreadArrivals, spreadLandings, widenGaps, wrapBands } from "./flowGeometry.js";
+import { unitMaps } from "../pages/unitMaps.js";
 
 const LONG = "[0.1234, 0.5678, 0.9012]"; // 24 chars
 const box = (id, x, y = 0, extra = {}) => ({ id, label: id, position: { x, y }, ...extra });
@@ -329,5 +330,165 @@ describe("hopPath", () => {
     const plain = hopPath(pts, undefined);
     expect(hopPath(pts, new Map())).toBe(plain);
     expect(plain).not.toContain("Q100 42");
+  });
+});
+
+describe("spreadArrivals: slanted lines (lean)", () => {
+  it("a steep line from above does not land its arrowhead base on a wrap's head: bases 12 px apart or more", () => {
+    const [, free] = spreadArrivals([
+      { key: "t|left", order: 0, fixed: -16, lean: 0 },
+      { key: "t|left", order: 1, lean: -8.3 },
+    ]);
+    expect(Math.abs(-16 - (free - 8.3))).toBeGreaterThanOrEqual(12);
+    expect(Math.abs(-16 - free)).toBeGreaterThanOrEqual(16);
+  });
+
+  it("a line from above steps up, one from below steps down, around a level edge that keeps its row", () => {
+    const [, up] = spreadArrivals([{ key: "t|left", order: 0, fixed: 0, lean: 0 }, { key: "t|left", order: 1, lean: -9 }]);
+    const [, down] = spreadArrivals([{ key: "t|left", order: 0, fixed: 0, lean: 0 }, { key: "t|left", order: 1, lean: 9 }]);
+    expect(up).toBe(-16);
+    expect(down).toBe(16);
+  });
+
+  it("a line from above and one from below take +-16 around a level edge, so none crosses it", () => {
+    const off = spreadArrivals([
+      { key: "t|left", order: 0, fixed: 0, lean: 0 },
+      { key: "t|left", order: -9, lean: -9 },
+      { key: "t|left", order: 9, lean: 9 },
+    ]);
+    expect(off).toEqual([undefined, -16, 16]);
+  });
+
+  it("two lines from below both land below a level edge, never above it", () => {
+    const off = spreadArrivals([
+      { key: "t|left", order: 0, fixed: 0, lean: 0 },
+      { key: "t|left", order: 3, lean: 3 },
+      { key: "t|left", order: 9.5, lean: 9.5 },
+    ]);
+    expect(off[1]).toBeGreaterThan(0);
+    expect(off[2]).toBeGreaterThan(off[1] + 15);
+  });
+
+  it("without lean it is unchanged: the free arrival takes the first clear slot below", () => {
+    const [, free] = spreadArrivals([{ key: "t|left", order: 0, fixed: 0 }, { key: "t|left", order: 1 }]);
+    expect(free).toBe(16);
+  });
+});
+
+describe("map landings", () => {
+  const rect = (x, y) => ({ x, y, w: 184, h: 76 });
+  const byId = new Map([
+    ["a", rect(0, 100)],
+    ["b", rect(256, 0)],
+    ["c", rect(512, 100)],
+  ]);
+  const edges = [
+    { id: "a>c", source: "a", target: "c" },
+    { id: "b>c", source: "b", target: "c" },
+  ];
+
+  it("a level edge is drawn exactly level and the slanted one steps up, off its row", () => {
+    const off = mapLandOffsets(edges, byId);
+    const g = mapGeometry(edges[0], byId, off[0]);
+    expect(g.y2).toBe(g.y1);
+    expect(off[1]).toBeLessThanOrEqual(-16);
+  });
+
+  describe("level edges that crowd another fixed arrowhead", () => {
+    const target = rect(512, 100);
+    const ends = (edgesIn, nodes) => {
+      const ids = new Map([["c", target], ...nodes]);
+      const off = mapLandOffsets(edgesIn, ids);
+      return edgesIn.map((e, i) => (e.route === "wrap" ? ids.get(e.target).y + 38 + (e.dy ?? 0) : mapGeometry(e, ids, off[i]).y2));
+    };
+
+    it("two level edges whose sources sit 6 px apart land at least 16 px apart", () => {
+      const y = ends(
+        [{ id: "a>c", source: "a", target: "c" }, { id: "b>c", source: "b", target: "c" }],
+        [["a", rect(0, 100)], ["b", rect(0, 106)]],
+      );
+      expect(Math.abs(y[0] - y[1])).toBeGreaterThanOrEqual(16);
+    });
+
+    it("a level edge 10 px off a wrap's offset 0 steps off it by 16 px or more", () => {
+      const y = ends(
+        [{ id: "w>c", source: "w", target: "c", route: "wrap", land: "l", dy: 0 }, { id: "a>c", source: "a", target: "c" }],
+        [["w", rect(0, 300)], ["a", rect(0, 110)]],
+      );
+      expect(Math.abs(y[0] - y[1])).toBeGreaterThanOrEqual(16);
+    });
+
+    it("a level edge with no other fixed arrowhead near keeps its row, drawn exactly level", () => {
+      const ids = new Map([["c", target], ["a", rect(0, 106)], ["w", rect(0, 300)]]);
+      const es = [{ id: "w>c", source: "w", target: "c", route: "wrap", land: "l", dy: -32 }, { id: "a>c", source: "a", target: "c" }];
+      const off = mapLandOffsets(es, ids);
+      const g = mapGeometry(es[1], ids, off[1]);
+      expect(g.y2).toBe(g.y1);
+    });
+
+    it("boxes that touch (no run) and a purely vertical lean give finite offsets, not NaN", () => {
+      const ids = new Map([["c", target], ["a", rect(328, 100)], ["b", rect(328, 110)], ["d", rect(0, 100)]]);
+      const es = ["a", "b", "d"].map((s) => ({ id: `${s}>c`, source: s, target: "c" }));
+      const off = mapLandOffsets(es, ids);
+      expect(off.every(Number.isFinite)).toBe(true);
+    });
+  });
+
+  it("every arrowhead centre on one side is 16 px or more from the next, on every unit map at the six column widths", () => {
+    for (const { nodes, edges: es } of Object.values(unitMaps)) {
+      for (const avail of [902, 988, 1062, 1118, 1204, 1278]) {
+        const sized = nodes.map((n) => ({ ...n, width: 184, height: 76 }));
+        const fit = wrapBands(sized, es, [], avail, MAP_PITCH) ?? { nodes: sized, edges: es };
+        const ids = new Map(fit.nodes.map((n) => [n.id, { x: n.position.x + 8, y: n.position.y + 8, w: n.width, h: n.height }]));
+        const off = mapLandOffsets(fit.edges, ids);
+        const heads = new Map();
+        fit.edges.forEach((e, i) => {
+          const p = e.route === "wrap" ? edgeShape(e, ids).pts : (({ x1, y1, x2, y2 }) => [{ x: x1, y: y1 }, { x: x2, y: y2 }])(mapGeometry(e, ids, off[i]));
+          const [a, z] = [p[p.length - 2], p[p.length - 1]];
+          const len = Math.hypot(z.x - a.x, z.y - a.y) || 1;
+          const side = Math.abs(z.x - a.x) > Math.abs(z.y - a.y) ? (z.x > a.x ? "l" : "r") : z.y > a.y ? "t" : "b";
+          const k = `${e.target}${side}`;
+          heads.set(k, [...(heads.get(k) ?? []), { x: z.x - ((z.x - a.x) / len) * 5, y: z.y - ((z.y - a.y) / len) * 5 }]);
+        });
+        for (const l of heads.values()) for (let i = 0; i < l.length; i += 1) for (let j = i + 1; j < l.length; j += 1) expect(Math.hypot(l[i].x - l[j].x, l[i].y - l[j].y)).toBeGreaterThanOrEqual(15.9);
+      }
+    }
+  });
+});
+
+describe("wrapBands lane offset: Flow default is untouched by the map hop", () => {
+  const lanesOf = (pitch) => {
+    const { nodes, edges } = unitMaps.u2;
+    const fit = wrapBands(nodes.map((n) => ({ ...n, width: 184, height: 76 })), edges, [], 1204, pitch);
+    return fit.edges.filter((e) => e.route === "wrap" && e.land === "l").map((e) => e.inn);
+  };
+
+  it("at the default pitch every left lane sits exactly 12 + 12 x rank off its box, never 28", () => {
+    const inn = lanesOf(undefined);
+    expect(inn.length).toBeGreaterThan(0);
+    for (const v of inn) expect((v - 12) % 12).toBe(0);
+    expect(inn).not.toContain(28);
+  });
+
+  it("MAP_PITCH puts a mid-band left lane 28 px off its box", () => {
+    expect(lanesOf(MAP_PITCH)).toContain(28);
+  });
+});
+
+describe("wrapBands on a map: lanes clear of boxes that take a hop", () => {
+  const fit = () => {
+    const { nodes, edges } = unitMaps.u3;
+    return wrapBands(nodes.map((n) => ({ ...n, width: 184, height: 76 })), edges, [], 902, MAP_PITCH);
+  };
+
+  it("the left lane of a mid-band column runs 28 px off its boxes, so a hop clears the arrowhead (10)", () => {
+    const e = fit().edges.find((x) => x.id === "u3-4-1>u3-4-2");
+    expect(e.land).toBe("l");
+    expect(e.inn).toBeGreaterThanOrEqual(28);
+  });
+
+  it("a lane that lands where a slanted edge comes from above lands below it, so the edge crosses its stem, not its corner", () => {
+    const e = fit().edges.find((x) => x.id === "u3-4-1>u3-4-2");
+    expect(e.dy).toBeGreaterThan(0);
   });
 });

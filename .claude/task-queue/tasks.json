@@ -11,45 +11,6 @@
   ],
   "tasks": [
     {
-      "id": "R-1",
-      "title": "Shell for subject pages",
-      "status": "done",
-      "notes": "Built and browser-checked; review fixes applied."
-    },
-    {
-      "id": "R-2",
-      "title": "Unit 1 subject pages",
-      "status": "done",
-      "notes": "15 pages, 0 console errors; tests 1772 unit, 87/88 e2e (1 runtime skip)."
-    },
-    {
-      "id": "R-5",
-      "title": "Motion + colour rework, wide-layout hidden-beat fix",
-      "status": "done",
-      "depends_on": [],
-      "blast_radius": "js/ui/*, css/*, js/units/u1/figures/*, DESIGN.md, DECISIONS.md"
-    },
-    {
-      "id": "R-6",
-      "title": "Content text Units 2-9 + Exam focus",
-      "status": "done",
-      "notes": "U3 done (9 subj, 4 checks; parts proposals in report: 3-3-2 all six). U2 done (18 subj, 6 checks; ALL parts: 2-2-2,2-2-4,2-3-2,2-4-2,2-5-1; theory,step,exam,pitfalls: 2-1-2,2-2-1,2-2-3,2-3-3,2-4-3; theory,step,pitfalls: 2-3-1,2-5-2; rest theory,pitfalls; retitle u2-4-2 'Word2Vec: CBOW and skip-gram'). data.computed entries are descriptive strings -> page builders map to js/core calls.",
-      "depends_on": [],
-      "blast_radius": "js/units/u2..u9/text, js/units/focus/text (new only)"
-    },
-    {
-      "id": "R-7",
-      "title": "Pages for Units 2-9",
-      "status": "done",
-      "notes": "U5 built, UNVERIFIED (builder ran nothing): needs node --check, tests/core/foundation.test.js for js/core/foundation.js (values in builder report: nll(0.62)=0.4780, preferenceProb(2,0.5)=0.8176, loss 0.2014, klObjective 1.7, scalingBudget(7e9) D=1.4e11 C=5.88e21, moeRoute share 0.25), Playwright on 13 pages, subject count 89->90 in DESIGN 1.2 + tests. Consolidation: u5/kit.js examItem/trainerPart/withFormula/formatters. rows.js missing h import fixed by session 2026-12-13. | 2026-12-13: U5 core test + node --check dispatched. | U5 verified: node --check clean on all u5 files; tests/core/foundation.test.js 6/6 pass. Remaining U5: Playwright on pages (after R-10), subject count 89->90 (R-12). | 2026-12-13: u4/u5/u7 pages exist but built=false in js/curriculum.js -> e2e skip them; flip built + run subjects.spec per unit is the next R-7 step. | User saw 'Old pages, not rebuilt yet' on u2-u9. Dispatched: flip built for u4/u5/u7 + e2e fixes. Then build pages for u2,u3,u6,u8,u9. | 2026-12-13 user: build u2,u3,u6,u8,u9. Builders dispatched (ports 8702/8703/8706/8708/8709), brief notes/page-brief.md + corrections (shell renders points/pitfalls; theoryBeats override options). Session flips built after verification; then UX review per unit. | u6 built (9 pages + css/pages/u6.css + per-page stubs), UNVERIFIED (builder ran nothing). Haiku verify dispatched (port 8716). Open: figure text with theory ('what examples teach', failure-fix chips) -> trim; trainerPart duplicated u1/parts.js vs u5/kit.js -> R-9. | u4/u5/u7 built=true; yarn test green (1778 unit, 188 e2e). Added u4-4-2, u4-4-3, u4 check pages + checks.js, u7 parts lists, css/pages/u4.css + per-page stubs. Screenshots for UX review dispatched. NOTE: never run two yarn test at once (port 8765 shared). | u3 built (9 subj + 4 check, bind/maps live literals, encdec figure), unverified -> haiku verify+shots (8713). Consolidation: u3/bind.js copies u4/bind.js; toyFlow. | u6 fix agent running. | UX review u4/u5/u7 running. | u8 built (8 subj + 3 check, new figures heat/attrib/robust/fair, kit+checks), builder-verified (no errors, beats<=59, test:unit pass). Keyboard/RM/shots dispatched (8718). Shared fix pending after builders: trainer overflow at 375px from wide KaTeX -> move .prep fix from u8.css to components.css (affects u1 e.g. u1-2-2). | u6 fixes done (beat 56w, figure theory removed -> u6-1-2 failure-mode points; slider focus not reproducible: K starts at max). Session fixed missing scrollRegion import in u1/figures/rows.js (broke table figure states). u6 built=true (curriculum.js:79). subjects+pedagogy specs running; u6 needs shots + UX review. | Built flags now: u1,u3,u4,u5,u6,u7,u8,u9 true; u2 pending verify (haiku running, 8702). u3 e2e 31/31. UX review u4/5/7 -> 3 fix agents (shared: formula stacking, null/ids in cards, .u1-t underline, sidebar scroll, trainer overflow -> components.css; u4: Exam Q labels->neutral, figure theory, practise closed, u4-2-3 default, u4-4-1 cut, seg labels; u5/u7: figure theory, lora is-miss, leftovers, raw maths, quoted examples, padded pitfalls). UX review u3/u6/u8 running; u8/u9 specs running. Decision: 'Exam Qn' labels = class-material refs -> neutral titles (record in D12). | Shared fixes done: stackQquad in u1/kit.js, .formula fade+focus (components.css ~95-135), card null/PB ids removed (9 module exam.js), tree.js revealCurrent, trainer overflow general rule (u8 copy removed), .u1-t underline (NOT visually verified). u5/u7 review fixes done incl. check text. Pending: u4 fixes, u2 verify+u9 shots, UX review u3/u6/u8. | u4 review fixes done (neutral titles, figure theory out, practise closed, u4-2-3 hues, u4-4-1 fit, seg key). u2 verified clean (24 pages); session reworded prose 'undefined' in u2 (flows.js, u2-5-1, u2-3-2, u2-3-3); flip u2 after R-13 fixes check-2-5. UX review u2/u9 running; u3/u6/u8 running. | UX review u3/u6/u8 done -> 3 fix agents (figure theory, garbled quotes, exam headings + closed details, u3-4-2 overflow, u6 IVF colour-only + 12px min, u8 Q6 ref, reveal wording). Shared lows for R-9: beat label size vs bullets, trainer answer spacing. | u2 built=true -> ALL 9 units built (curriculum.js has no false flags). | u6 review fixes done (quotes, legends neutral, IVF shapes+digits, 12px, marksOf, $\u2026$ in u6-2-3). u8 review fixes done (Q6 ref removed, figure theory out, Unicode in trainer/exam sinks, quotes, exam headings + closed details, u8-3-2 dataflow scroll+cue in u8.css). Reveal wording kept (next step -> answer is intentional). Untraced: two raw '^' on u6-1-3 (not in u6 sources) -> final scan. | UX review u2/u9 done (all units now reviewed). Fix agents: shared (old-card tag labels, wide inputs, dataflow active-box scroll + general overflow fix, .mat-ed bracket, bare-beat min-height, examItem card structure), u2 (figure theory, textbook IDF, quotes, maths, Note tags, dup step bodies), u9 (real dataflows for 9.1.2/9.2.1/9.3.2, figure theory, checks 1 numeric/page, maths, cleanup tableRow + u9.css copy). | u2 review fixes done. Shared fixes done (card titles only, wide given inputs, dataflow revealActive + .dataflow pinned + swipe cue, .mat-ed, beat min-heights clamp, examItem card). OPEN: scroll-sync misses 1 beat/page after min-height change (u2-3-2 18/20, u1-1-2 13/14, u2-2-2 10/11) -> same agent investigating; nMin/nMax label map pending. | u3 review fixes done (figure theory -> 2 new bullets, $\u2026$ + Unicode subs, quotes, exam Problem headings + closed details, u3 dataflow min-width + 3x3 encdec, Note tags). | u9 review fixes done (numFlow dataflows 9.1.2/9.2.1/9.3.2 on ctx.figures.dataflow, figure theory out, 1 numeric/check page, TeX powers, Note tags, cleanup). Scroll-sync misses were a script artefact (all beats reached). FINAL: yarn test + u9 flow browser checks + site-wide raw-notation scan + screenshots, and final code review of shared code, running.",
-      "depends_on": [
-        "R-10",
-        "R-5",
-        "R-6"
-      ],
-      "blast_radius": "js/pages/u2-*..u9-*, js/units/uN/figures, js/curriculum.js (session-owned outline edits), old module redirects"
-    },
-    {
       "id": "R-8",
       "title": "Exam focus page + sample papers",
       "status": "pending",
@@ -59,58 +20,6 @@
         "R-6"
       ],
       "blast_radius": "js/pages/focus-*, js/curriculum.js, mock-exam pool"
-    },
-    {
-      "id": "R-9",
-      "title": "Tests, review, fixes, hand-off",
-      "status": "done",
-      "depends_on": [
-        "R-7",
-        "R-8"
-      ],
-      "blast_radius": "tests/, all pages",
-      "notes": " Cleanup backlog: remove dead legacy pitfallsPart/pitfallBeats/foldLegacyPitfalls/it.text path + re-exports in u3/u4 kits; dead .q-src/.source CSS (components.css ~64,76,961); unrendered source:/sources: fields in js/modules. Consolidate u3/bind.js+u4/bind.js; trainerPart u1/parts.js vs u5/kit.js; PROGRESS.md + DESIGN.md per-unit status. Consolidate examItem (u5/u7/u8), u8-chip/bar/cell vs u1 styles. u9/figures/flow.js local tableRow workaround (rows.js now fixed) -> use rows.js; u9.css trainer overflow fix duplicates shared fix -> remove after components.css fix; u2 bullets/flowPart/checker -> u1 kit. Final code review must cover shared changes: js/units/u1/kit.js stackQquad, css/components.css formula/trainer, js/ui/tree.js, js/modules/*/exam.js; visual check of stacked formulas + .u1-t squiggle. Shared .dataflow grid sizes to SVG width -> page overflow at 375; u8.css and u3 have local fixes -> move to components.css. Exam problem headings/collapsing now per-kit (u3/u6/u8) -> consolidate. examItem copies in u7/u8/u9 kits -> use u1/parts.js examItem. Marks shown twice (kit 'Problem N \u00b7 M marks' h3 + examItem/old-card marks pill) in u3/u8 (u6?) -> one shared problem heading/collapse in u1/parts.js, drop per-kit copies. | 2026-12-13 final code review: session fixed stackQquad offset (kit.js:27 i+7->i+6, verified). Fix agent: mathify loop + splitMath export, formula fade @supports, trainer nested scroll, exam heading/marks consolidation (u1 examItem numbering/collapse, tol, plural; remove kit copies), spokenText powers, swipe cue only on overflow, revealActive resize. Then haiku unit tests for stackQquad + splitMath. | Final run: unit 1778/1778, e2e 327/328 (u3-3-1 beat 77w). u9 flows verified at 3 viewports. Notation scan 158 hits/36 pages -> content agent (mathify on exam/trainer in subject.js + conversions + u3-3-1 trim + u9 clamp feedback + quoted examples). Visual check by session: stacked formula (u4-1-1) and .u1-t squiggle (u5-3-1) OK. | Review fixes done (splitMath, mathify guard + observer disconnect, formula @supports, trainer scroll, one shared examItem w/ numbering+collapse+tol, speakTex, swipe cue on overflow, revealActive resize); e2e 328/328. Unit tests for stackQquad/splitMath/speakTex dispatched. Remaining cleanup after content agent: legacy pitfalls code (pitfallsPart/pitfallBeats/foldLegacyPitfalls/it.text + u3/u4 re-exports), dead CSS (.q-src, .source, .u3-prob*, .u8-prob-h, .u6-item*). | Final cleanup agent: fmtMat v.map crash on focus reveals (focus-word2vec, focus-mha, focus-heatmaps), consolidate watchMath into mathtext.js, delete legacy pitfall code + dead CSS, final yarn test. Then small final review of subject.js/mathtext/watchMath. | Final cleanup done (fmtMat crash: reveal flattens mixed arrays; watchMath in mathtext.js; legacy pitfall code + dead CSS removed); yarn test 1793 unit + 328 e2e pass. Docs done (DESIGN shared helpers, D12 amendment, D13 inline maths, PROGRESS rebuild section, page-brief). Focus 'sample paper'/'Q5' scrub dispatched. TODO: extend tests/lib/patterns.js SLIDE_REF to sample paper/exam + 'exam Qn' and cover focus pages; final review pending. | Final: yarn test green (unit pass; e2e 481/481) with new lints (EXAM_REF, raw TeX, focus.spec, mock-exam phases, u5-3-3 superscript)."
-    },
-    {
-      "id": "R-10",
-      "title": "Renderer + schema: bullet theory, per-item pitfalls, no Source line, no empty step beats",
-      "status": "done",
-      "depends_on": [],
-      "changes": "js/units/u1/kit.js, js/units/u5/kit.js (and any other uN/kit.js), js/ui/subject.js, js/ui/sections.js, js/curriculum.js PART_ORDER + part strings, css/components.css (list + pitfall callout styles)",
-      "contract": "theory item {label, points: string[] (legacy text string still accepted), formula?, inWords?, pitfalls?: [{lead,text}]}; subject.pitfalls legacy fallback rendered per-subject until data migrated; source field ignored",
-      "blast_radius": "all subject pages; tests/e2e/subjects.spec.js",
-      "notes": "Built: points/pitfalls/step body/no Source; legacy fold onto last theory beat. UX + code review dispatched. | Code review: accept 1 (buildPart renders b.points), 2 (fold: no-op return, scope 'have' to host or warn, keep {label,html} beats), 3 (warn when points overrides live text), 4 (drop source in kit + app.js comment), 5 (notes tagged 'Note' not 'Pitfall'), 6 (dead css :1256). Await UX review then one fix agent. | UX review in; fix agent dispatched (pitfall override option, buildPart points, fold safety, div callout + Note tag, css margins, dev demo). | Fixes landed: pitfalls override option, buildPart points, safe fold w/ warn, div.pitfall + Note tag, css margins, dev demo. e2e u1 23/27 (only slide-lint from js/modules). DESIGN.md sync dispatched."
-    },
-    {
-      "id": "R-11",
-      "title": "Content pass per unit u1-u9: bullets, per-item pitfalls, scrub slide refs, procedural-only captions",
-      "status": "done",
-      "depends_on": [
-        "R-10"
-      ],
-      "changes": "js/units/uN/text/*.js, js/units/uN/figures/*.js visible labels/captions, js/pages/uN-*.js step captions",
-      "blast_radius": "content only; one agent per unit",
-      "notes": "Brief: .claude/task-queue/R-11-brief.md. Agents: u1,u2,u3,u4,u5,u6,u7+u9,u8. | u3 accepted: 66 theory->points, 44 pitfalls moved; remaining 'slide' hits are code identifiers only (verified). One item ~75 words (u3-3-2 Shapes and parameters). | u6 accepted: 67 points, 47 pitfalls; session fixed visible 'slide a window' -> 'move a window' (rag.js:153). Told remaining agents visible verb 'slide' fails lint. | u4 accepted: 86 points, 73 pitfalls, pitfallsPart removed from 11 pages, unit tests 1778/1778; e2e not exercised (u4 not marked built in manifest). | u2 accepted: 105 points, 87 pitfall callouts, visible 'slide' verbs and 'lecturer' labels removed; no pages yet. | u1 done: 71 points, 50 pitfalls, step bodies on dataflow pages, stepperFigure import fixed; e2e u1 23/27 (4 slide-lint from js/modules/preprocessing shared exam text). Live pitfalls now static; wire via theoryBeats pitfalls option after fix lands: u1-1-2 i0p1, u1-2-1 i0p0, u1-2-2 i0p0+i1p0, u1-2-3 i0p0-2, u1-3-2 i0p0+i2p0, u1-3-3 i4p0, u1-4-2 i2p0. | u7+u9 done: 85 points, 74 pitfalls; u7/parts.js livePitfalls helper duplicates theoryBeats option -> consolidate in R-9. | u8 done: 59 points, 51 pitfalls; facts overrides reshaped to {i:{j:fn}}. | js/modules scrub dispatched (shared exam/trainer text shows on unit pages). | u1 live pitfalls wired on 7 pages (Viterbi log pitfall is i4p0). e2e u1 25/27: u1-2-3 slide-lint (js/modules scrub pending) + trace ENOENT (concurrent playwright runs). | u7 livePitfalls helper removed, uses shared option. | u5 done: 65 points, 45 pitfalls, live overrides via points/pitfalls options; unit tests 1778 pass; not render-tested (u5 built=false). Remaining: js/modules scrub. | js/modules scrub done: source span dropped in all exam renderers, ~130 strings rewritten; e2e u1 27/27, pedagogy 20/20, unit 1778. Final: removing old-module source() lines + flipping pedagogy test to forbid [data-source]. | yarn test 2026-12-13: unit 1778/1778, e2e 98 pass 1 skip 0 fail. Awaiting final code review. | Final code review: overrides all aligned, no removed-field consumers. Follow-ups routed: renderer polish (space in pitfall tag, pane li caption, out-of-range warn, u1 esc + dup pitfalls), u4/u5/u7 verifier (u4 css 404, u7 parts lists, u7-1-2 61 words, awkward joins), unit builders (beats >60 words, dup bullet/pitfall, u2 mistakes esc)."
-    },
-    {
-      "id": "R-12",
-      "title": "Docs + tests for new rules",
-      "status": "done",
-      "depends_on": [
-        "R-10"
-      ],
-      "changes": "DECISIONS.md, DESIGN.md, CLAUDE.md, notes/content-brief.md, notes/page-brief.md, tests/e2e/subjects.spec.js, tests/e2e/pedagogy.spec.js (add lint: no /slide|lecture|class material/i visible text on subject pages; no pitfalls part; theory renders <ul>)",
-      "notes": "Docs D12 + DESIGN/CLAUDE/briefs updated (count 94). Tests: slide-lint, no pitfalls part, no empty beat-text, beat word count on li. Baseline: 12 pass/15 fail (u1 slide refs pending R-11; stepperFigure missing import in u1/figures/rows.js:253 sent to u1 agent)."
-    },
-    {
-      "id": "R-13",
-      "title": "Inline maths in Check questions",
-      "status": "done",
-      "depends_on": [
-        "R-7"
-      ],
-      "changes": "js/ui/check.js renders $...$ segments via KaTeX (text otherwise via textContent); convert raw notation (W_hh, d_k, C_{t-1}, x^y) in js/units/*/text/check-*.js and js/units/*/checks.js to $...$",
-      "notes": "Found 2026-12-13: check.js sets textContent so TeX never renders; ~40+ raw-notation strings across u1-u9. Start after u4 fix agent (edits check-4-2.js) and u2 verify finish. u5/u7 already rewritten as words (fine to keep or convert). | Dispatched; also focus questions-attention.js:391 'sample exam' scrub + check-2-5 'undefined'. | Scope widened: shared mathText helper for check.js + subject.js bullets/pitfalls (+ pane caption); u6/u8 checks.js label->prose stem. u3/u6/u8 agents converting their raw notation to $\u2026$. TODO after helper lands: site-wide pass for raw notation in u1,u2,u4,u5,u7,u9 points/pitfalls. | Helper landed: js/ui/mathtext.js (mathText, mathify, spokenText); check.js mathify + chk-stem split for all checkers; subject.js bullets/pitfalls; pane caption. All 32 check pages clean. Sweep dispatched for u1/u4/u5/u7 + .chk-stem CSS; u2/u9 after their UX review; u3/u6/u8 in their fix agents. | u1/u4/u5/u7 sweep done (52 strings; q_proj/v_proj are identifiers). .chk-stem CSS added. Remaining raw notation in non-mathText sinks (exam cards, step labels, figure captions, inWords) -> final scan + decide (Unicode or route through mathText). | Content pass done: watchMath on subject parts + focus, ~250 literals -> $\u2026$/Unicode, ~30 single-backslash TeX strings fixed, u3-3-1 56w, u9 clamp role=status. Remaining hits false positives. Tests: tests/ui/{stackqquad,mathtext}.test.js 15/15; unit 1793/1793."
     },
     {
       "id": "P1",
@@ -131,30 +40,6 @@
       "blast_radius": "per-subject figure files, registry",
       "release_when": "pilot passes review and user confirms",
       "note": "u4-2-1 and u4-2-2 Blend strips done and committed (96d02ef); u2-3-3 3D and Flow motion upgrade deferred"
-    },
-    {
-      "id": "WQ-1",
-      "title": "Work it out: schema + block + formula line (foundation)",
-      "task": "Add workItOut.question (<=70 words, digit rule, optional until WQ-9) and step formula/inWords fields; validator + schema tests; WorkItOut.jsx question block outside the ol and per-step formula/In words lines; css with tokens; fixture; subject.test.jsx cases; relax W5; DESIGN.md decision row + 6.5/7.1; feature doc",
-      "owner": "ui-builder sonnet high",
-      "status": "done",
-      "depends_on": [],
-      "blast_radius": "validate.js, schema.test.js, WorkItOut.jsx, subject.css, fixtures, subject.test.jsx, DESIGN.md",
-      "release_when": "plan .claude/plans/work-it-out-question.plan.md approved 2026-12-17",
-      "note": "foundation + symbol check + glue + step ask built; reviewed; browser checked (D80-D82, R117-R119)"
-    },
-    {
-      "id": "WQ-2",
-      "title": "Pilot unit u4 content (13 subjects)",
-      "task": "Author question + formula/inWords per step; steps adjusted; bind additions; per-subject tests",
-      "owner": "sonnet high",
-      "status": "done",
-      "depends_on": [
-        "WQ-1"
-      ],
-      "blast_radius": "js/units/u4/text, app/src/subjects/u4-*",
-      "release_when": "review + tests green",
-      "note": "13 u4 subjects authored, 2 reviews clean, gate green except unrelated viz.test.jsx flow-wrap test (other session); D8 bare zeros skipped"
     },
     {
       "id": "WQ-3",

@@ -532,4 +532,12 @@ describe("figures.css concept map list summary", () => {
     expect(chevron).toMatch(/content:\s*""/);
     expect(CSS).not.toMatch(/\.net-list\s*>\s*summary::before\s*\{[^}]*content:\s*"[^"]/);
   });
+
+  it("the chevron has a fixed box and turns about its ink centre: both states carry the same translate and no size", () => {
+    const open = /\.net-list\[open\]\s*>\s*summary::before\s*\{([^}]*)\}/.exec(CSS)[1];
+    expect(chevron).toMatch(/box-sizing:\s*border-box/);
+    expect(chevron).toMatch(/rotate\(-45deg\)\s*translate\(-25%,\s*-25%\)/);
+    expect(open).toMatch(/rotate\(45deg\)\s*translate\(-25%,\s*-25%\)/);
+    expect(open).not.toMatch(/width|height|margin|border/);
+  });
 });

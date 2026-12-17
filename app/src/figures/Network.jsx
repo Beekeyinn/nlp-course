@@ -4,7 +4,7 @@ import "@xyflow/react/dist/style.css";
 import { useOverflow } from "./useOverflow.js";
 import { useScrollEnd } from "./useScrollEnd.js";
 import { fits, fitScale, useWidth } from "./useFit.js";
-import { edgeShape, hopPath, hopsOf, MAP_PITCH, spreadArrivals, wrapBands } from "./flowGeometry.js";
+import { edgeShape, hopPath, hopsOf, MAP_PITCH, mapGeometry, mapLandOffsets, wrapBands } from "./flowGeometry.js";
 import { fixRole, interaction } from "./Flow.jsx";
 import "./figures.css";
 
@@ -33,31 +33,7 @@ function LinkBox({ data }) {
 
 const nodeTypes = { link: LinkBox };
 
-/** Edge in canvas px. Next column: right-middle to left-middle. Same column: bottom-centre to top-centre. off: arrowhead steps along its side. */
-function geometry(e, byId, off = 0) {
-  const s = byId.get(e.source);
-  const t = byId.get(e.target);
-  if (t.x < s.x + s.w) {
-    const down = t.y >= s.y;
-    return { x1: s.x + s.w / 2, y1: down ? s.y + s.h : s.y, x2: t.x + t.w / 2 + off, y2: down ? t.y : t.y + t.h };
-  }
-  return { x1: s.x + s.w, y1: s.y + s.h / 2, x2: t.x, y2: t.y + t.h / 2 + off };
-}
-
 const straightPts = (g) => [{ x: g.x1, y: g.y1 }, { x: g.x2, y: g.y2 }];
-
-// Arrowheads that share one side of one box are spread (wrap edges hold their own spot): one offset per edge.
-function landOffsets(edges, byId) {
-  return spreadArrivals(
-    edges.map((e) => {
-      const [s, t] = [byId.get(e.source), byId.get(e.target)];
-      const wrap = e.route === "wrap";
-      const side = wrap ? { t: "top", b: "bottom", l: "left" }[e.land] : t.x < s.x + s.w ? (t.y >= s.y ? "top" : "bottom") : "left";
-      const across = side === "top" || side === "bottom";
-      return { key: `${e.target}|${side}`, order: across ? s.x + s.w / 2 : s.y + s.h / 2, fixed: wrap ? (e.land === "l" ? e.dy : e.dx) ?? 0 : undefined };
-    }),
-  );
-}
 
 /** Nodes grouped by column (same x), left to right: one stage per column. Order inside a column is kept, so DOM order = tab order. */
 function stagesOf(nodes) {
@@ -142,8 +118,8 @@ export function Network({ nodes = NO_NODES, edges = NO_EDGES, currentId, label }
   if (nodes.length === 0) return <p>This map has no subjects yet.</p>;
 
   const labelOf = (id) => nodes.find((n) => n.id === id).label;
-  const off = landOffsets(fit.edges, box.byId);
-  const shapes = fit.edges.map((e, i) => ({ e, g: e.route === "wrap" ? box.paths.get(e.id) : geometry(e, box.byId, off[i]) }));
+  const off = mapLandOffsets(fit.edges, box.byId);
+  const shapes = fit.edges.map((e, i) => ({ e, g: e.route === "wrap" ? box.paths.get(e.id) : mapGeometry(e, box.byId, off[i]) }));
   // A horizontal run hops over the line it crosses, so a crossing never reads as a junction.
   const hops = hopsOf(shapes.map(({ e, g }) => (e.route === "wrap" ? g.pts : straightPts(g))));
 
