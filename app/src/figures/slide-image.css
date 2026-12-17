@@ -1,0 +1,51 @@
+/* Slide image: neutral light panel so any raster reads in dark theme. Tokens only (DESIGN 2, 6.4). */
+.slide-images { display: grid; gap: var(--gap-block); margin-top: var(--sp-3); }
+
+.slide-image { margin: 0; max-width: 100%; }
+
+.slide-image-panel {
+  display: grid;
+  place-items: center;
+  min-height: 6rem; /* floor for the status/note line only; the picture reserves its own box via width/height attrs */
+  padding: var(--sp-2); /* small even frame, 0.5rem max: art stays large in dark theme */
+  background: white; /* fixed in both themes: raster art is drawn for a light page; no hex token (tokens.js drift test) */
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+
+/* Cap tall art to the viewport. width:auto + max-height keeps the aspect ratio; attrs give the pre-decode box. */
+.slide-image img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(70vh, 36rem);
+  object-fit: contain;
+}
+
+/* Panel stays light in dark theme: its own text uses a fixed dark ink. */
+.slide-image-wait,
+.slide-image-note { margin: 0; font-size: var(--fs-s); color: black; }
+
+.slide-image figcaption {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-s);
+  line-height: var(--lh-body);
+  color: var(--ink-muted);
+}
+
+/* Phones: art text is small, so offer the browser's native zoom. Hidden above 40rem. */
+.slide-image-open {
+  display: none;
+  font-size: var(--fs-s);
+}
+
+@media (max-width: 40rem) {
+  .slide-image-open {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap); /* 44px target */
+    min-width: var(--tap);
+  }
+}

@@ -14,7 +14,7 @@ export async function loadSubject(entry) {
 /** Every string the app fills or renders, with path and key. "figure" (author notes) and "data" (raw inputs) skipped. */
 export function texts(v, key = "", path = "s", out = []) {
   if (typeof v === "string") {
-    if (key !== "figure") out.push({ path, key, s: v });
+    if (key !== "figure" && key !== "source") out.push({ path, key, s: v }); // images[].source is author metadata, never rendered
   } else if (Array.isArray(v)) v.forEach((x, i) => texts(x, key, `${path}.${i}`, out));
   else if (v && typeof v === "object") {
     for (const [k, x] of Object.entries(v)) if (k !== "data") texts(x, k, `${path}.${k}`, out);

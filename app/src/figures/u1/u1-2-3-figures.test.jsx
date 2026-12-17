@@ -226,7 +226,9 @@ describe("See figure: one box per Porter rule, and the lookup lane", () => {
   const sub = (label) => box(label).querySelector(".flow-sub").textContent;
   const strip = () => document.querySelector('[aria-label="Data at this step"]').textContent;
   const packets = () => [...document.querySelectorAll(".flow-packet")].map((el) => el.textContent);
-  const litEdges = () => [...document.querySelectorAll(".flow-edge")].flatMap((el, i) => (el.hasAttribute("data-active") ? [i] : []));
+  // Edge indices into EDGE_IDS (the figure's edge order). Lit edges paint last, so they are read by data-edge.
+  const EDGE_IDS = ["e0", "e1", "e2", "e3", "l0", "l1"];
+  const litEdges = () => [...document.querySelectorAll(".flow-edge[data-active]")].map((el) => EDGE_IDS.indexOf(el.dataset.edge));
 
   it("renders with no console errors or warnings at every step", () => {
     for (let s = 0; s < 5; s += 1) {

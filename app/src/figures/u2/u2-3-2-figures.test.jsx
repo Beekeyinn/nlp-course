@@ -221,6 +221,8 @@ describe("See figure: two-lane Flow and the matrix below it", () => {
   const PACKETS = ["word lists: 3", "counts: 3 × 6", "counts: 3 × 6", "DF: 1 × 6", "TF: 3 × 6", "IDF: 1 × 6"];
   // Box and arrows lit at each step (step 0 lights only the first box, no arrow).
   // Edge indices in EDGES order (e0 = 0 ... e5 = 5): the arrow into the current box lights.
+  // Edge indices into EDGE_IDS (the figure's edge order; PACKETS follows the same order).
+  const EDGE_IDS = ["e0", "e1", "e2", "e3", "e4", "e5"];
   const LIT_EDGES = [[], [0], [1], [2], [3], [4, 5]];
   const CAPTIONS = [
     "Documents",
@@ -262,7 +264,7 @@ describe("See figure: two-lane Flow and the matrix below it", () => {
     for (let s = 0; s < STAGES.length; s += 1) {
       const { unmount } = render(<See232 step={s} values={values} animate={false} />);
       expect(current(), `step ${s}`).toEqual([STAGES[s]]);
-      const lit = [...document.querySelectorAll(".flow-edge")].flatMap((el, i) => (el.hasAttribute("data-active") ? [i] : []));
+      const lit = [...document.querySelectorAll(".flow-edge[data-active]")].map((el) => EDGE_IDS.indexOf(el.dataset.edge));
       expect(lit, `step ${s} arrows`).toEqual(LIT_EDGES[s]);
       const litPackets = packets().filter((el) => el.hasAttribute("data-active")).map((el) => el.textContent);
       expect(litPackets, `step ${s} packets`).toEqual(LIT_EDGES[s].map((i) => PACKETS[i]));

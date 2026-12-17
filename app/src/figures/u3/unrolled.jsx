@@ -18,14 +18,15 @@ export function livePackets(edges, step) {
   return edges.map(({ idle, live, at, ...rest }) => ({ ...rest, packet: step >= at ? live : idle }));
 }
 
-// stages need `at` (first step reaching them). lit[k] = ids lit at step k. strip[k](values) -> StepData props.
-export function Unrolled({ stages, edges, lit, strip, step = 0, values, animate = true, label, groups, gap = 130, rowGap = 40 }) {
+// stages need `at` (first step reaching them). lit[k] = ids lit at step k. strip[k](values) -> StepData props. wrap undefined = Flow default; false = never band-cut (D42).
+export function Unrolled({ stages, edges, lit, strip, step = 0, values, animate = true, label, groups, gap = 130, rowGap = 40, wrap }) {
   const at = Math.min(Math.max(step, 0), lit.length - 1);
-  const flowEdges = useMemo(() => livePackets(edges, at), [edges, at]);
+  // slot = both texts: the chip shows either, so layout reserves the wider and never flips between steps.
+  const flowEdges = useMemo(() => livePackets(edges, at).map((e, i) => ({ ...e, slot: [edges[i].idle, edges[i].live].filter((t) => typeof t === "string") })), [edges, at]);
   const data = strip?.[at]?.(values);
   return (
     <div className="unrolled">
-      <StageFlow stages={stages} edges={flowEdges} active={lit} groups={groups} step={at} values={values} gap={gap} rowGap={rowGap} animate={animate} label={label} />
+      <StageFlow stages={stages} edges={flowEdges} active={lit} groups={groups} step={at} values={values} gap={gap} rowGap={rowGap} animate={animate} label={label} wrap={wrap} />
       {data ? <StepData {...data} /> : null}
     </div>
   );

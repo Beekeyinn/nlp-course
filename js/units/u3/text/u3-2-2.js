@@ -32,7 +32,12 @@ export const subject = {
         "The second is the effect at time 2 through h₃.",
         "The third is the effect at time 1 through h₂ and h₃.",
       ],
-      formula: T`\grad{\dfrac{\partial L}{\partial W}}=\dfrac{\partial L}{\partial h_3}\dfrac{\partial h_3}{\partial W}+\dfrac{\partial L}{\partial h_3}\dfrac{\partial h_3}{\partial h_2}\dfrac{\partial h_2}{\partial W}+\dfrac{\partial L}{\partial h_3}\dfrac{\partial h_3}{\partial h_2}\dfrac{\partial h_2}{\partial h_1}\dfrac{\partial h_1}{\partial W}`,
+      formula: T`\grad{\dfrac{\partial L}{\partial W}}=
+\quad\dfrac{\partial L}{\partial h_3}\dfrac{\partial h_3}{\partial W}
+\;+\;\dfrac{\partial L}{\partial h_3}\dfrac{\partial h_3}{\partial h_2}
+\dfrac{\partial h_2}{\partial W}
+\;+\;\dfrac{\partial L}{\partial h_3}\dfrac{\partial h_3}{\partial h_2}
+\dfrac{\partial h_2}{\partial h_1}\dfrac{\partial h_1}{\partial W}`,
       inWords: "add up the effect of W at time 3, plus its effect at time 2, plus its effect at time 1; each older term has one more factor.",
       symbols: [
         { sym: "$\\dfrac{\\partial L}{\\partial W}$", means: "gradient: how the loss changes as W changes" },

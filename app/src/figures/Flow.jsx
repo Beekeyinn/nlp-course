@@ -2,9 +2,11 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useOverflow } from "./useOverflow.js";
+import { useScrollEnd } from "./useScrollEnd.js";
+import { fitScale, useWidth } from "./useFit.js";
 import { MathPanel } from "./MathPanel.jsx";
 import { useReduced } from "./useReduced.js";
-import { gridStrings, gridText, layout } from "./flowGeometry.js";
+import { gridStrings, gridText, layout, wrapBands } from "./flowGeometry.js";
 import "./figures.css";
 
 export { BOX_H, BOX_W, boxSize } from "./flowGeometry.js";
@@ -12,6 +14,7 @@ export { BOX_H, BOX_W, boxSize } from "./flowGeometry.js";
 const MARGIN = 16; // air kept around a revealed box
 const NO_EDGES = []; // edges are drawn below, not by xyflow (no handle measuring)
 const NO_GROUPS = [];
+const NO_IDS = [];
 const NO_NODES = [];
 const PRO = { hideAttribution: true }; // licence notice lives in THIRD-PARTY-LICENSES.md
 
@@ -105,6 +108,9 @@ function FlowBox({ data }) {
 
 const nodeTypes = { box: FlowBox };
 
+// SeeIt names its Play button "Pause steps" while it plays: a step then arrives by itself, not by hand.
+const playing = (fig) => [...(fig?.querySelectorAll(".seeit-controls button") ?? [])].some((b) => b.textContent === "Pause steps");
+
 // xyflow hard-codes role="application" on its root, which swallows screen-reader browse keys.
 export const fixRole = (el) => el?.setAttribute("role", "presentation");
 
@@ -137,8 +143,9 @@ export function revealX(el, left, right, behavior) {
 
 // Pipeline figure. nodes in reading order (= tab order); activeIds = lit node + edge ids; pan/zoom off; x >= 0.
 // node: + lines[], grid[][] (+hi,digits,gridLabel), reachedAt (state idle|active|done), op/out, bodyOnReach.
-// edge: + route straight|loop|skip, fromSide/toSide top|right|bottom|left, lift. groups: [{id,label,nodeIds}].
-export function Flow({ nodes = NO_NODES, edges = NO_EDGES, groups = NO_GROUPS, activeIds = [], step = 0, animate = true, label, onOpen }) {
+// edge: + route straight|loop|skip|elbow (one bend, not dashed; wrap = wrapBands only), fromSide/toSide top|right|bottom|left, lift, slot (widest label over all steps). groups: [{id,label,nodeIds}].
+// wrap={false}: never cut into bands; the one canonical shape scales to FIT_MIN, else scrolls (DESIGN 6.6, D42).
+export function Flow({ nodes = NO_NODES, edges = NO_EDGES, groups = NO_GROUPS, activeIds = NO_IDS, step = 0, animate = true, wrap = true, label, onOpen }) {
   const uid = useId().replace(/:/g, "");
   const scroller = useRef(null);
   const returnTo = useRef(null);
@@ -154,8 +161,15 @@ export function Flow({ nodes = NO_NODES, edges = NO_EDGES, groups = NO_GROUPS, a
 
   const active = useMemo(() => new Set(activeIds), [activeIds]);
 
+  // Column width, measured. null (no layout yet, jsdom) = natural size, nothing wraps or scales.
+  const avail = useWidth(scroller);
+
+  // Too wide for the column: scale (FIT_MIN or more) first, else short bands between columns; else it stays natural and scrolls.
+  const fit = useMemo(() => (wrap ? wrapBands(nodes, edges, groups, avail) : null) ?? { nodes, edges }, [nodes, edges, groups, avail, wrap]);
+  const wrapped = fit.nodes !== nodes; // stacked bands
   // Throws on an unknown node: authoring error surfaces in the enclosing boundary.
-  const box = useMemo(() => layout(nodes, edges, groups), [nodes, edges, groups]);
+  const box = useMemo(() => layout(fit.nodes, fit.edges, groups), [fit, groups]);
+  const scale = fitScale(box.width, avail);
 
   const openNode = openId === null ? undefined : nodes.find((n) => n.id === openId);
   const isOpen = openNode !== undefined;
@@ -220,7 +234,8 @@ export function Flow({ nodes = NO_NODES, edges = NO_EDGES, groups = NO_GROUPS, a
     [nodes, box, active, step, openFor],
   );
 
-  const over = useOverflow(scroller, `${box.width}x${box.height}`);
+  const over = useOverflow(scroller, `${box.width}x${box.height}x${scale}`);
+  const atEnd = useScrollEnd(scroller, over);
   const cueId = `${uid}-cue`;
   const reduced = useReduced();
   const reducedNow = useRef(reduced);
@@ -232,13 +247,14 @@ export function Flow({ nodes = NO_NODES, edges = NO_EDGES, groups = NO_GROUPS, a
     const b = box.byId.get(id);
     if (b) xs.push(b.x, b.x + b.w);
   }
-  edges.forEach((e, i) => {
+  fit.edges.forEach((e, i) => {
     if (!active.has(e.id)) return;
     const g = box.shapes[i];
     xs.push(g.sx, g.tx);
   });
-  const litLo = xs.length ? Math.min(...xs) : null;
-  const litHi = xs.length ? Math.max(...xs) : null;
+  // Canvas px times scale = scroller px.
+  const litLo = xs.length ? Math.min(...xs) * scale : null;
+  const litHi = xs.length ? Math.max(...xs) * scale : null;
 
   // Step change: bring the lit part into view inside the scroller. Smooth unless reduced motion.
   // Numbers as deps: a re-render alone never undoes the learner's own scrolling.
@@ -248,114 +264,162 @@ export function Flow({ nodes = NO_NODES, edges = NO_EDGES, groups = NO_GROUPS, a
     revealX(el, litLo, litHi, reducedNow.current ? "auto" : "smooth");
   }, [over, step, litLo, litHi]);
 
+  // Bands stack tall: revealX is sideways only, so the lit part can sit off screen.
+  // Only on a hand-made step change (never under Play), only while the figure shows, and never
+  // when it would push the Back/Next bar out of view. Span = lit boxes plus both ends of lit edges.
+  const litIds = new Set();
+  for (const id of active) if (box.byId.has(id)) litIds.add(id);
+  for (const e of fit.edges) if (active.has(e.id)) litIds.add(e.source).add(e.target);
+  const litKey = JSON.stringify([...litIds]); // a string: stable effect dep
+  const seenStep = useRef(step);
+  useLayoutEffect(() => {
+    const moved = seenStep.current !== step;
+    seenStep.current = step;
+    const el = scroller.current;
+    if (!moved || !wrapped || !el || typeof Element.prototype.scrollIntoView !== "function") return;
+    const fig = el.closest(".seeit");
+    if (playing(fig)) return;
+    // Sticky bar (figures.css): the page ends at its top edge, and it never leaves view.
+    const barEl = fig?.querySelector(".seeit-bar");
+    const pinned = barEl ? getComputedStyle(barEl).position === "sticky" : false;
+    const view = pinned ? Math.min(window.innerHeight, barEl.getBoundingClientRect().top) : window.innerHeight;
+    const region = el.getBoundingClientRect();
+    if (region.bottom <= 0 || region.top >= view) return;
+    const ids = new Set(JSON.parse(litKey));
+    const lit = [...el.querySelectorAll("[data-node]")].filter((b) => ids.has(b.dataset.node)).map((b) => ({ b, r: b.getBoundingClientRect() }));
+    if (!lit.length) return;
+    const clear = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; // sticky bars
+    const top = Math.min(...lit.map(({ r }) => r.top));
+    const bottom = Math.max(...lit.map(({ r }) => r.bottom));
+    if (bottom - top > view - clear) return; // span fills the screen: leave the page where the learner put it
+    if (top >= clear && bottom <= view) return;
+    const move = top < clear ? top - clear : bottom - view; // page scroll that shows the span
+    const bar = fig?.querySelector(".seeit-controls")?.getBoundingClientRect();
+    if (!pinned && bar && bar.top >= clear && bar.bottom <= view && (bar.top - move < clear || bar.bottom - move > view)) return;
+    const far = lit.reduce((m, x) => ((move < 0 ? x.r.top < m.r.top : x.r.bottom > m.r.bottom) ? x : m));
+    far.b.scrollIntoView({ block: "nearest", behavior: reducedNow.current ? "auto" : "smooth" });
+  }, [step, wrapped, litKey]);
+
   // A focused box (Tab) is revealed too, with the same rule.
   const onFocus = (e) => {
     const b = box.byId.get(e.target.closest?.("[data-node]")?.dataset.node);
-    if (b && scroller.current) revealX(scroller.current, b.x, b.x + b.w, reducedNow.current ? "auto" : "smooth");
+    if (b && scroller.current) revealX(scroller.current, b.x * scale, (b.x + b.w) * scale, reducedNow.current ? "auto" : "smooth");
   };
   const labelOf = (id) => nodes.find((n) => n.id === id).label;
   const anyMath = nodes.some((n) => n.math);
-  const shapes = edges.map((e, i) => ({ e, g: box.shapes[i] }));
+  const shapes = fit.edges.map((e, i) => ({ e, g: box.shapes[i] }));
+  // Lit edges paint last: a grey edge never covers a lit stub or arrowhead on a shared trunk.
+  const paint = [...shapes.filter(({ e }) => !active.has(e.id)), ...shapes.filter(({ e }) => active.has(e.id))];
 
   return (
     <div className="flow" role="group" aria-label={label}>
-      <div
-        ref={scroller}
-        className="flow-scroll"
-        onFocus={onFocus}
-        {...(over ? { tabIndex: 0, role: "group", "aria-label": "Diagram (scrolls sideways)", "aria-describedby": cueId } : {})}
-      >
-        <div className="flow-canvas" style={{ width: box.width, height: box.height }}>
-          {box.rects.length > 0 ? (
-            <div className="flow-groups" aria-hidden="true">
-              {box.rects.map((r, i) => (
-                <div key={r.id} className="flow-group" style={{ left: r.x, top: r.y, width: r.w, height: r.h }}>
-                  <span className="flow-group-badge">{groups[i].label}</span>
+      {/* Cue above the canvas, top right: seen before the scrollbar is. Edge fade (css) sits on this wrapper, outside the scroller. */}
+      <div className="flow-viewport" data-more={over && !atEnd ? "" : undefined}>
+        {over ? (
+          <p id={cueId} className="flow-hint flow-cue">
+            The diagram scrolls sideways.
+          </p>
+        ) : null}
+        <div
+          ref={scroller}
+          className="flow-scroll"
+          onFocus={onFocus}
+          {...(over ? { tabIndex: 0, role: "group", "aria-label": "Diagram (scrolls sideways)", "aria-describedby": cueId, "data-over": "" } : {})}
+        >
+          <div className="flow-fit" style={{ width: Math.ceil(box.width * scale), height: Math.ceil(box.height * scale) }}>
+            <div className="flow-canvas" style={{ width: box.width, height: box.height, ...(scale < 1 ? { transform: `scale(${scale})` } : null) }}>
+              {box.rects.length > 0 ? (
+                <div className="flow-groups" aria-hidden="true">
+                  {/* One frame per band a group touches; the badge rides the first. */}
+                  {box.rects.map((r) => (
+                    <div key={r.key} className="flow-group" style={{ left: r.x, top: r.y, width: r.w, height: r.h }}>
+                      {r.first ? <span className="flow-group-badge" data-corner={r.corner}>
+                          {r.label}
+                        </span> : null}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              ) : null}
+              <ReactFlow ref={fixRole} nodes={rfNodes} edges={NO_EDGES} nodeTypes={nodeTypes} proOptions={PRO} {...interaction} />
+              {/* Visual layer only; the sr-only list below carries the same facts. */}
+              <div className="flow-overlay" aria-hidden="true">
+                <svg width={box.width} height={box.height}>
+                  <defs>
+                    {["", "on"].map((k) => (
+                      <marker
+                        key={k}
+                        id={`${uid}-a${k}`}
+                        viewBox="0 0 10 10"
+                        refX="9"
+                        refY="5"
+                        markerUnits="userSpaceOnUse"
+                        markerWidth="10"
+                        markerHeight="10"
+                        orient="auto"
+                      >
+                        <path d="M0 0L10 5L0 10z" className={k ? "flow-arrow flow-arrow-on" : "flow-arrow"} />
+                      </marker>
+                    ))}
+                  </defs>
+                  {paint.map(({ e, g }) => {
+                    const on = active.has(e.id);
+                    const shared = {
+                      className: "flow-edge",
+                      "data-edge": e.id, // lit edges paint last, so DOM order is not edge order: read the id
+                      "data-active": on || undefined,
+                      // A skip cut by a band stays dashed (route is "wrap" then).
+                      "data-route": e.dashed ? "skip" : e.route && e.route !== "straight" ? e.route : undefined,
+                      markerEnd: `url(#${uid}-a${on ? "on" : ""})`,
+                    };
+                    return g.kind === "path" ? (
+                      <path key={e.id} d={g.d} {...shared} />
+                    ) : (
+                      <line key={e.id} x1={g.sx} y1={g.sy} x2={g.tx} y2={g.ty} {...shared} />
+                    );
+                  })}
+                </svg>
+                {shapes.map(({ e, g }) =>
+                  e.packet ? (
+                    <span
+                      key={`l-${e.id}`}
+                      className="flow-packet"
+                      data-active={active.has(e.id) || undefined}
+                      data-side={g.side}
+                      style={{ left: g.mx, top: g.my }}
+                    >
+                      {e.packet}
+                    </span>
+                  ) : null,
+                )}
+                {shapes
+                  .filter(({ e }) => active.has(e.id))
+                  .map(({ e, g }) => {
+                    const move = animate && forward;
+                    return g.kind === "path" ? (
+                      // Curved edge: CSS offset-path carries the dot along the path; without support it rests at the tip.
+                      <span
+                        key={`d-${e.id}-${step}`}
+                        className={move ? "flow-dot flow-dot-path flow-dot-move" : "flow-dot flow-dot-path"}
+                        style={{ "--lx": `${g.ex}px`, "--ly": `${g.ey}px`, "--op": `path("${g.d}")`, "--rest": `${g.rest}px` }}
+                      />
+                    ) : (
+                      <span
+                        key={`d-${e.id}-${step}`}
+                        className={move ? "flow-dot flow-dot-move" : "flow-dot"}
+                        style={{
+                          left: g.ex,
+                          top: g.ey,
+                          "--dx": `${g.sx - g.ex}px`,
+                          "--dy": `${g.sy - g.ey}px`,
+                        }}
+                      />
+                    );
+                  })}
+              </div>
             </div>
-          ) : null}
-          <ReactFlow ref={fixRole} nodes={rfNodes} edges={NO_EDGES} nodeTypes={nodeTypes} proOptions={PRO} {...interaction} />
-          {/* Visual layer only; the sr-only list below carries the same facts. */}
-          <div className="flow-overlay" aria-hidden="true">
-            <svg width={box.width} height={box.height}>
-              <defs>
-                {["", "on"].map((k) => (
-                  <marker
-                    key={k}
-                    id={`${uid}-a${k}`}
-                    viewBox="0 0 10 10"
-                    refX="9"
-                    refY="5"
-                    markerUnits="userSpaceOnUse"
-                    markerWidth="10"
-                    markerHeight="10"
-                    orient="auto"
-                  >
-                    <path d="M0 0L10 5L0 10z" className={k ? "flow-arrow flow-arrow-on" : "flow-arrow"} />
-                  </marker>
-                ))}
-              </defs>
-              {shapes.map(({ e, g }) => {
-                const on = active.has(e.id);
-                const shared = {
-                  className: "flow-edge",
-                  "data-active": on || undefined,
-                  "data-route": e.route && e.route !== "straight" ? e.route : undefined,
-                  markerEnd: `url(#${uid}-a${on ? "on" : ""})`,
-                };
-                return g.kind === "path" ? (
-                  <path key={e.id} d={g.d} {...shared} />
-                ) : (
-                  <line key={e.id} x1={g.sx} y1={g.sy} x2={g.tx} y2={g.ty} {...shared} />
-                );
-              })}
-            </svg>
-            {shapes.map(({ e, g }) =>
-              e.packet ? (
-                <span
-                  key={`l-${e.id}`}
-                  className="flow-packet"
-                  data-active={active.has(e.id) || undefined}
-                  data-side={g.side}
-                  style={{ left: g.mx, top: g.my }}
-                >
-                  {e.packet}
-                </span>
-              ) : null,
-            )}
-            {shapes
-              .filter(({ e }) => active.has(e.id))
-              .map(({ e, g }) => {
-                const move = animate && forward;
-                return g.kind === "path" ? (
-                  // Curved edge: CSS offset-path carries the dot along the path; without support it rests at the tip.
-                  <span
-                    key={`d-${e.id}-${step}`}
-                    className={move ? "flow-dot flow-dot-path flow-dot-move" : "flow-dot flow-dot-path"}
-                    style={{ "--lx": `${g.ex}px`, "--ly": `${g.ey}px`, "--op": `path("${g.d}")`, "--rest": `${g.rest}px` }}
-                  />
-                ) : (
-                  <span
-                    key={`d-${e.id}-${step}`}
-                    className={move ? "flow-dot flow-dot-move" : "flow-dot"}
-                    style={{
-                      left: g.ex,
-                      top: g.ey,
-                      "--dx": `${g.sx - g.ex}px`,
-                      "--dy": `${g.sy - g.ey}px`,
-                    }}
-                  />
-                );
-              })}
           </div>
         </div>
       </div>
-      {over ? (
-        <p id={cueId} className="flow-hint flow-cue">
-          The diagram scrolls sideways.
-        </p>
-      ) : null}
       {anyMath ? <p className="flow-hint">Select a box to see its maths.</p> : null}
       <ul className="sr-only" aria-label="Data flow">
         {edges.map((e) => (

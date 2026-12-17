@@ -5,6 +5,14 @@ const T = String.raw;
 export const subject = {
   id: "u3-3-2",
   title: "The LSTM cell and its gates",
+  images: [
+    {
+      src: "u3/lstm-cell-state.webp",
+      alt: "LSTM cell with a thick horizontal line across the top for the cell state and faded gate layers underneath it.",
+      caption: "The cell state runs straight through the cell like a conveyor belt, and the gates underneath decide what is removed from it or added to it.",
+      source: "LSTM.pptx, slide 24",
+    },
+  ],
   theory: [
     {
       label: "The belt and the valves",
@@ -150,7 +158,10 @@ export const subject = {
         "If the LSTM learns f near 1 the product stays near 1.",
         "With f = 0.9, ten steps leave 0.3487.",
       ],
-      formula: T`\grad{\dfrac{\partial \cell{C_t}}{\partial \cell{C_k}}}\approx\prod_{j=k+1}^{t}\gatehi{f_j}\qquad\text{against}\qquad \grad{\dfrac{\partial \hid{h_t}}{\partial \hid{h_k}}}=\prod_{j=k+1}^{t}\mathrm{diag}\!\left(1-h_j^{2}\right)W_{hh}`,
+      formula: T`\grad{\dfrac{\partial \cell{C_t}}{\partial \cell{C_k}}}\approx\prod_{j=k+1}^{t}\gatehi{f_j}
+\text{against}
+\grad{\dfrac{\partial \hid{h_t}}{\partial \hid{h_k}}}=\prod_{j=k+1}^{t}
+\mathrm{diag}\!\left(1-h_j^{2}\right)W_{hh}`,
       inWords: "if every forget gate stays near 1 the product stays near 1; if every RNN factor is below 1 the product dies out.",
       symbols: [
         { sym: "$\\dfrac{\\partial C_t}{\\partial C_k}$", means: "how much the cell state at step t changes when the earlier one at step k changes" },

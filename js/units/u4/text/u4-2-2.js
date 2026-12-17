@@ -13,7 +13,8 @@ export const subject = {
         "Scores are dot products of every query with every key, divided by $\\sqrt{d_k}$.",
         "A row-wise softmax turns each row of scores into shares, and the shares blend the values.",
       ],
-      formula: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V}`,
+      formula: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})
+=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V}`,
       inWords: "score every query against every key, shrink by $\\sqrt{d_k}$, block forbidden pairs with M, turn each row into shares that add up to 1, then blend the value rows with those shares.",
       symbols: [
         { sym: "$\\mathrm{Attention}$", means: "the whole attention operation, giving one output row per query" },
@@ -92,7 +93,10 @@ export const subject = {
         "For $d_k$ = 64 the scores have a standard deviation of 8, so one score often towers over the others.",
         "Dividing by $\\sqrt{d_k}$ brings the variance back to 1.",
       ],
-      formula: T`\operatorname{Var}(\q{q}\cdot\k{k})=\sum_{i=1}^{d_k}\operatorname{Var}(q_ik_i)=d_k\;\Rightarrow\;\operatorname{Var}\!\left(\dfrac{\q{q}\cdot\k{k}}{\sqrt{d_k}}\right)=1`,
+      formula: T`\operatorname{Var}(\q{q}\cdot\k{k})
+=\sum_{i=1}^{d_k}\operatorname{Var}(q_ik_i)
+=d_k
+\Rightarrow\operatorname{Var}\!\left(\dfrac{\q{q}\cdot\k{k}}{\sqrt{d_k}}\right)=1`,
       inWords: "adding $d_k$ independent unit-variance terms gives variance $d_k$; dividing by $\\sqrt{d_k}$ gives variance 1 again.",
       symbols: [
         { sym: "$\\operatorname{Var}$", means: "variance: how spread out a quantity is" },
@@ -462,7 +466,8 @@ exact: [{{f.out.0}}, {{f.out.1}}]`,
       {
         name: "Formula",
         marks: 2,
-        tex: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}\right)\v{V}`,
+        tex: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})
+=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}\right)\v{V}`,
         inWords: "score, scale by $\\sqrt{d_k}$, softmax each row, blend the values.",
         answer: "Attention(Q,K,V) = softmax(QKᵀ/$\\sqrt{d_k}$) V.",
         earn: "1 mark for softmax of the scaled scores. 1 mark for multiplying by V and naming $d_k$.",

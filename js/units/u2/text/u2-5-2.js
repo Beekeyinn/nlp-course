@@ -4,6 +4,14 @@ const T = String.raw;
 export const subject = {
   id: "u2-5-2",
   title: "Semantic similarity",
+  images: [
+    {
+      src: "u2/word-clusters.webp",
+      alt: "Scatter plot of word vectors projected to two dimensions, with coloured clusters labelled city, food, travel, feeling, body part and relative.",
+      caption: "Words with related meanings land close together, so distance in the space stands in for similarity of meaning.",
+      source: "2.1_word_embedding.pptx, slide 2",
+    },
+  ],
   theory: [
     {
       label: "Meaning, not spelling",

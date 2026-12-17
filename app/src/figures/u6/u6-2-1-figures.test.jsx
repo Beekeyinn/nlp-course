@@ -143,7 +143,9 @@ describe("See figure: six-stage Flow", () => {
   const boxes = () => [...document.querySelectorAll(".flow-box")];
   const current = () => [...document.querySelectorAll('.flow-box[aria-current="step"] .flow-label')].map((el) => el.textContent);
   const subs = () => boxes().map((b) => b.querySelector(".flow-sub").textContent);
-  const activeEdges = () => [...document.querySelectorAll(".flow-edge")].flatMap((el, i) => (el.hasAttribute("data-active") ? [i] : []));
+  // Edge i feeds box i + 1. Read by data-edge: lit edges paint last, so DOM position is not edge order.
+  const EDGE_IDS = ["e0", "e1", "e2", "e3", "e4"];
+  const activeEdges = () => [...document.querySelectorAll(".flow-edge[data-active]")].map((el) => EDGE_IDS.indexOf(el.dataset.edge));
   const activePackets = () => packets().flatMap((el, i) => (el.hasAttribute("data-active") ? [i] : []));
   const FLOW = () => screen.getByRole("group", { name: /Semantic search on the worked example, six stages/ });
 

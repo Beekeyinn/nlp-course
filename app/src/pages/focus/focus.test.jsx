@@ -102,7 +102,8 @@ describe("group and papers pages", () => {
   it("#/focus-papers lists the papers", async () => {
     await openAt("/focus-papers");
     expect(await screen.findByRole("heading", { level: 1, name: "Sample papers" })).toBeInTheDocument();
-    expect(main().getAllByRole("link").filter((a) => /^\/focus-paper-\d$/.test(a.getAttribute("href")))).toHaveLength(3);
+    // Page nav links to paper 1 too; count the list links only.
+    expect(main().getAllByRole("link").filter((a) => /^\/focus-paper-\d$/.test(a.getAttribute("href")) && !a.closest("nav[aria-label=\"Previous and next page\"]"))).toHaveLength(3);
   });
 
   it("#/focus-start and #/focus show the same page", async () => {

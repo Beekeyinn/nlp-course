@@ -57,7 +57,10 @@ function useBoxWidth(ref) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(([entry]) => setW(Math.max(W_MIN, Math.floor(entry.contentRect.width))));
+    // Zero width = hidden tab panel: keep the last width.
+    const ro = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setW(Math.max(W_MIN, Math.floor(entry.contentRect.width)));
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);

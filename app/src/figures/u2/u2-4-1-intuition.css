@@ -24,7 +24,7 @@
 .u241-axis { stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .u241-link { stroke: var(--ink-muted); stroke-width: 1.5px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 .u241-tick, .u241-axis-name, .u241-point { fill: var(--ink); font-family: var(--font-sans); font-size: 12px; }
-.u241-tick { fill: var(--ink-muted); font-size: 11px; }
+.u241-tick { fill: var(--ink-muted); font-size: var(--fs-xs); }
 .u241-axis-name { font-weight: var(--fw-strong); }
 /* Halo keeps a label readable over the dashed link. */
 .u241-point { font-weight: var(--fw-strong); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; }

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { computeAccessibleName } from "dom-accessibility-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { speakTex } from "../../../js/shared/mathtext-core.js";
+import { speakTex, stackFormula } from "../../../js/shared/mathtext-core.js";
 import { Formula } from "./Formula.jsx";
 import { MathText, renderTex } from "./MathText.jsx";
 
@@ -195,6 +195,35 @@ describe("Formula", () => {
     const { container } = render(<Formula tex="x" inWords="<b>x</b>" />);
     expect(container.querySelector("b")).toBeNull();
     expect(container.querySelector(".in-words").textContent).toContain("<b>x</b>");
+  });
+});
+
+describe("Formula with \\qquad (stacked)", () => {
+  it("renders a \\qquad formula as an aligned block with one row per equation", () => {
+    const { container } = render(<Formula tex={"a=1\\qquad b=2"} inWords="w" />);
+    // KaTeX 0.19 lays aligned rows out as one .mtable (not .mtr); the plain one-line render has none.
+    expect(container.querySelector(".katex-display .mtable")).not.toBeNull();
+    const plain = render(<Formula tex="a=1 b=2" inWords="w" />);
+    expect(plain.container.querySelector(".katex-display .mtable")).toBeNull();
+    expect(container.querySelector("code.math-error")).toBeNull();
+  });
+
+  it("names the stacked formula with a non-empty spoken label", () => {
+    const { container } = render(<Formula tex={"y=a+b\n=c+d\n=e"} />);
+    const math = container.querySelector(".formula [role='math']");
+    const label = math.getAttribute("aria-label");
+    expect(label).toBeTruthy();
+    expect(label).toBe(speakTex(stackFormula("y=a+b\n=c+d\n=e")));
+    expect(label).toContain("c+d");
+  });
+
+  it.each([
+    ["a=1\\qquad b=2"],
+    ["y=a+b\n=c+d\n=e"],
+    ["f(x)=\\begin{cases}1&x>0\\\\0&\\text{else}\\end{cases}"],
+  ])("KaTeX renders every stacked sample without error: %s", (src) => {
+    const stacked = stackFormula(src);
+    expect(renderTex(stacked, true)).not.toBeNull();
   });
 });
 

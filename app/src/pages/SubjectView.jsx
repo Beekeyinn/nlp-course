@@ -76,7 +76,7 @@ export function SubjectView({ id, entry }) {
     const h1 = document.querySelector("main h1") ?? document.querySelector("h1");
     if (h1) {
       h1.tabIndex = -1;
-      h1.focus();
+      h1.focus({ preventScroll: true });
     }
   });
 

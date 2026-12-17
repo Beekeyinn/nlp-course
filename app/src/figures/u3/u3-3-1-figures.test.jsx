@@ -1,5 +1,5 @@
 // 3.3.1 figures through their real components: Intuition (factor and steps-back fields, log chart, live summary) and See (three four-link chains in SeeIt).
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pointerAnnounceSuite } from "../../test/pointerAnnounce.js";
@@ -320,12 +320,12 @@ describe("See figure: three four-link chains, six steps", () => {
   it("each lane is framed and named, and the sr-only list names the lanes and the arrows", () => {
     const { container } = render6(5);
     expect([...container.querySelectorAll(".flow-group-badge")].map((n) => n.textContent)).toEqual([
-      "Plain RNN, worked example",
-      "Belt of forget gates, same four steps",
-      "Plain RNN, same four steps",
+      "Plain RNN (worked numbers)",
+      "Gated belt (forget gates)",
+      "Gradient path (to step 1)",
     ]);
     const list = edgeList();
-    expect(list).toContain("Plain RNN, worked example: Link 1, Link 2, Link 3, Link 4");
+    expect(list).toContain("Plain RNN (worked numbers): Link 1, Link 2, Link 3, Link 4");
     expect(list).toContain("Link 1 to Link 2: so far 0.6000");
     expect(list).toContain("Belt link 3 to Belt link 4: so far 0.6480");
     expect(list).toContain("Path link 3 to Path link 4: so far 0.4147");
@@ -396,9 +396,13 @@ describe("See figure: three four-link chains, six steps", () => {
     expect(later.container.querySelector('[data-node="a0"]')).toHaveAttribute("data-state", "done");
   });
 
-  it("an arrow shows only its name before its step, the value from its step on", () => {
-    const { container } = render6(2);
-    expect([...container.querySelectorAll(".flow-packet")].map((n) => n.textContent)).toEqual(Array(9).fill("so far"));
+  it("an arrow shows no chip before its step (early: null), and its value chip from its step on", () => {
+    const before = render6(2);
+    expect(before.container.querySelectorAll(".flow-packet")).toHaveLength(0);
+    expect(before.container.querySelectorAll(".flow-edge")).toHaveLength(9); // the arrows still draw
+    cleanup();
+    const { container } = render6(3);
+    expect([...container.querySelectorAll(".flow-packet")].map((n) => n.textContent)).toEqual(["so far 0.6000", "so far 0.4032", "so far 0.2935"]);
   });
 
   it("the In -> Out strip carries the step's numbers", () => {
@@ -501,3 +505,39 @@ function getComputedStyleDash(el) {
 
 pointerAnnounceSuite(() => render(<Intuition331 values={values} />));
 emptyDraftSuite(() => render(<Intuition331 values={values} />));
+
+describe("Intuition chart width (useBoxWidth)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("follows the box width, floors at 200, and ignores zero-width entries from a hidden tab panel", () => {
+    const observers = [];
+    class FakeResizeObserver {
+      constructor(cb) {
+        this.cb = cb;
+      }
+      observe(el) {
+        this.el = el;
+        observers.push(this);
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+    const { container } = render(<Intuition331 values={values} />);
+    const chart = observers.find((o) => o.el?.classList.contains("u331-chart"));
+    expect(chart).toBeDefined();
+    const viewBoxWidth = () => Number(container.querySelector(".u331-svg").getAttribute("viewBox").split(" ")[2]);
+    const fire = (width) => act(() => chart.cb([{ contentRect: { width } }]));
+
+    expect(viewBoxWidth()).toBe(320); // fallback before any measure
+    fire(0);
+    expect(viewBoxWidth()).toBe(320);
+    fire(420.7);
+    expect(viewBoxWidth()).toBe(420);
+    fire(0);
+    expect(viewBoxWidth()).toBe(420);
+    fire(150);
+    expect(viewBoxWidth()).toBe(200);
+  });
+});

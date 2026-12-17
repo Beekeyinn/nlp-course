@@ -199,6 +199,8 @@ describe("See figure through SeeIt: five steps, two lanes into one joint box", (
   });
 
   it("draws two lanes of three word boxes, A on top and B below, and one joint box to their right", () => {
+    // Flat layout needs a column wider than the diagram: at 300 px it wraps into bands (flowWrap tests).
+    sizes.clientWidth = 1200;
     seeRender();
     expect(labels()).toEqual(["A: they", "A: can", "A: fish", "B: they", "B: can", "B: fish", "Joint probability"]);
     const pos = Object.fromEntries([...document.querySelectorAll(".react-flow__node")].map((n) => [n.querySelector(".flow-label").textContent, /translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(n.style.transform).slice(1).map(Number)]));
@@ -335,6 +337,8 @@ describe("See figure through SeeIt: five steps, two lanes into one joint box", (
   });
 
   it("a forward step draws the moving dot; animate=false and reduced motion do not", () => {
+    // Straight edges: a flat layout needs a column wider than the diagram (at 300 px the wrapped edges are curves).
+    sizes.clientWidth = 1200;
     const dots = () => document.querySelectorAll(".flow-dot");
     const { rerender } = render(<See131 step={1} values={values} animate />);
     rerender(<See131 step={2} values={values} animate />);

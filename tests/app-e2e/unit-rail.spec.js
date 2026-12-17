@@ -295,3 +295,147 @@ test.describe("unit rail on a short screen", () => {
     await expect.poll(inside, { message: "current link inside rail after toggle" }).toBe(true);
   });
 });
+
+// Icon-only Contents and Expand buttons: 44px targets, glyph follows state, the top bar never grows (61px wide, 117px at 320).
+const BAR_WIDE = 61;
+const BAR_320 = 117;
+const boxOf = (loc) => loc.boundingBox();
+const barHeight = (page) => page.evaluate(() => document.querySelector(".topbar").offsetHeight);
+const glyph = (btn) => btn.locator("svg").getAttribute("data-state");
+
+test.describe("sidebar icon buttons, wide", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("Contents is a 44px icon, bar stays within 61px, glyph and Expand follow the state", async ({ page }) => {
+    await openSubject(page, SUBJECT);
+    const btn = contentsButton(page);
+    await expect(btn).toHaveText("");
+    await expect(btn.locator("svg")).toHaveAttribute("aria-hidden", "true");
+    const box = await boxOf(btn);
+    expect(box.width).toBeGreaterThanOrEqual(MIN_TAP - TOL);
+    expect(box.height).toBeGreaterThanOrEqual(MIN_TAP - TOL);
+    expect(await barHeight(page)).toBeLessThanOrEqual(BAR_WIDE);
+    expect(await glyph(btn)).toBe("open");
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-expanded", "false");
+    expect(await glyph(btn)).toBe("closed");
+    const exp = expandButton(page);
+    await expect(exp).toHaveText("");
+    const eb = await boxOf(exp);
+    expect(eb.width).toBeGreaterThanOrEqual(MIN_TAP - TOL);
+    expect(eb.height).toBeGreaterThanOrEqual(MIN_TAP - TOL);
+    expect(await glyph(exp)).toBe("closed");
+    expect(await barHeight(page)).toBeLessThanOrEqual(BAR_WIDE);
+  });
+});
+
+test.describe("sidebar icon buttons, 320px", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("Contents is 44px, the bar stays within 117px, glyph follows the drawer", async ({ page }) => {
+    await openSubject(page, SUBJECT);
+    const btn = contentsButton(page);
+    const box = await boxOf(btn);
+    expect(box.width).toBeGreaterThanOrEqual(MIN_TAP - TOL);
+    expect(box.height).toBeGreaterThanOrEqual(MIN_TAP - TOL);
+    expect(await barHeight(page)).toBeLessThanOrEqual(BAR_320);
+    expect(await glyph(btn)).toBe("closed");
+    await btn.click();
+    await expect(page.getByRole("dialog", { name: "Contents" })).toBeVisible();
+    expect(await glyph(btn)).toBe("open");
+  });
+});
+
+// Top bar height and site-name wrapping across phone and tablet widths. Prints every measurement; no sideways scroll at any width.
+const BAR_WIDTHS = [320, 360, 375, 412, 430, 480, 520, 1280];
+const MID_WIDTHS = [360, 375, 412, 430, 480, 520];
+const siteName = (page) =>
+  page.evaluate(() => {
+    const el = document.querySelector(".site-name");
+    const box = el.getBoundingClientRect();
+    const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const tops = new Set([...range.getClientRects()].filter((r) => r.height > 0).map((r) => Math.round(r.top)));
+    return { boxHeight: box.height, lineHeight, boxOverLine: box.height / lineHeight, textLines: tops.size };
+  });
+
+for (const width of BAR_WIDTHS) {
+  test(`top bar at ${width}px: height, site-name lines, no sideways scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openSubject(page, SUBJECT);
+    const bar = await barHeight(page);
+    const name = await siteName(page);
+    console.log(`[bar] width ${width}: bar ${bar}px, site-name box ${name.boxHeight.toFixed(1)}px / line-height ${name.lineHeight.toFixed(1)}px = ${name.boxOverLine.toFixed(2)}, text lines ${name.textLines}`);
+    expect(await noSideways(page), "no horizontal scroll").toBe(true);
+    if (width === 320) expect(bar, "bar at 320").toBeLessThanOrEqual(BAR_320);
+    if (width === 1280) expect(bar, "bar at 1280").toBeLessThanOrEqual(BAR_WIDE);
+    if (MID_WIDTHS.includes(width)) expect(name.textLines, `site-name lines at ${width}`).toBeLessThanOrEqual(2);
+  });
+}
+
+// Keyboard focus in a scrolled rail on a short screen: Expand's ring stays inside the rail, and the next link clears Expand.
+async function tabTo(page, name, limit = 60) {
+  for (let i = 0; i < limit; i++) {
+    await page.keyboard.press("Tab");
+    if ((await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? null)) === name) return true;
+  }
+  return false;
+}
+
+test.describe("unit rail focus in a scrolled rail, 1280x400", () => {
+  test.use({ viewport: { width: 1280, height: 400 } });
+  test.beforeEach(async ({ context }) => {
+    await seedStorage(context, { "nlp.rail": "rail" });
+  });
+
+  test("Expand focus ring top inside the rail box; Tab to a unit link clears Expand's bottom", async ({ page }) => {
+    await page.goto("/#/u9");
+    await expect(page.locator("main h1")).toHaveCount(1, { timeout: 30_000 });
+    const nav = railNav(page, false);
+    await expect(nav).toBeVisible();
+    expect(await nav.evaluate((el) => el.scrollHeight > el.clientHeight), "premise: rail overflows").toBe(true);
+
+    // Keyboard reaches Expand first; then the rail is scrolled with the wheel while Expand keeps focus.
+    expect(await tabTo(page, "Expand contents"), "Tab reaches Expand").toBe(true);
+    const expand = expandButton(page);
+    await expect(expand).toBeFocused();
+    const railCentre = await nav.boundingBox();
+    await page.mouse.move(railCentre.x + railCentre.width / 2, railCentre.y + railCentre.height / 2);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(() => nav.evaluate((el) => el.scrollTop), { message: "rail scrolled by wheel" }).toBeGreaterThan(0);
+    await expect(expand).toBeFocused();
+    const navBox = await nav.boundingBox();
+    const ring = await expand.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const w = parseFloat(cs.outlineWidth);
+      const off = parseFloat(cs.outlineOffset);
+      return { style: cs.outlineStyle, width: w, offset: off, ringTop: r.top - (w + off), boxTop: r.top, boxBottom: r.bottom };
+    });
+    const scrollAtExpand = await nav.evaluate((el) => el.scrollTop);
+    console.log(`[rail] Expand focused, rail scrolled: scrollTop ${scrollAtExpand}, ring ${ring.width}px offset ${ring.offset}px, ring top ${ring.ringTop.toFixed(2)}, rail top ${navBox.y.toFixed(2)}`);
+    expect(scrollAtExpand, "rail still scrolled when Expand has focus").toBeGreaterThan(0);
+    expect(ring.style, "focus outline drawn").not.toBe("none");
+    expect(ring.ringTop, `Expand ring top ${ring.ringTop} above rail top ${navBox.y}`).toBeGreaterThanOrEqual(navBox.y - TOL);
+
+    // Next Tab: the first unit link, which sat under or above Expand before the browser scrolled it into view.
+    const firstLink = nav.getByRole("link").first();
+    const beforeTop = (await firstLink.boundingBox()).y;
+    const expBottom = (await expand.boundingBox()).y + (await expand.boundingBox()).height;
+    console.log(`[rail] first link top before Tab ${beforeTop.toFixed(2)}, Expand bottom ${expBottom.toFixed(2)}`);
+    expect(beforeTop, "premise: first link not already below Expand").toBeLessThan(expBottom - TOL);
+    await page.keyboard.press("Tab");
+    const focusedInRail = await page.evaluate(() => !!document.activeElement?.closest(".unit-rail") && document.activeElement.tagName === "A");
+    expect(focusedInRail, "Tab after Expand lands on a unit link").toBe(true);
+    const linkBox = await page.evaluate(() => {
+      const r = document.activeElement.getBoundingClientRect();
+      return { y: r.y, bottom: r.bottom };
+    });
+    const expAfter = await expand.boundingBox();
+    const navAfter = await nav.boundingBox();
+    console.log(`[rail] focused link top ${linkBox.y.toFixed(2)}, Expand bottom ${(expAfter.y + expAfter.height).toFixed(2)}, rail bottom ${(navAfter.y + navAfter.height).toFixed(2)}`);
+    expect(linkBox.y, `link top ${linkBox.y} under Expand bottom ${expAfter.y + expAfter.height}`).toBeGreaterThanOrEqual(expAfter.y + expAfter.height - TOL);
+    expect(linkBox.bottom, "link bottom inside rail").toBeLessThanOrEqual(navAfter.y + navAfter.height + TOL);
+  });
+});

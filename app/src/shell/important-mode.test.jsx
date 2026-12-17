@@ -273,18 +273,17 @@ describe("sidebar in important mode", () => {
     expect(close).toHaveFocus();
     expect(dialog.contains(toggle())).toBe(true);
 
+    // DOM order is Close, tree (one stop), switch: the switch is last, so Tab from Close goes to the tree.
     await user.tab();
-    expect(toggle()).toHaveFocus();
-    await user.tab(); // tree's single stop
     expect(document.activeElement).toHaveAttribute("data-nav-key");
-    await user.tab(); // wraps to Close
-    expect(close).toHaveFocus();
     await user.tab();
     expect(toggle()).toHaveFocus();
-
-    await user.keyboard("{Shift>}{Tab}{/Shift}"); // back to Close
+    await user.tab(); // last stop wraps to Close
     expect(close).toHaveFocus();
-    await user.keyboard("{Shift>}{Tab}{/Shift}"); // wraps to the last stop: the tree
+
+    await user.keyboard("{Shift>}{Tab}{/Shift}"); // first stop wraps back to the last: the switch
+    expect(toggle()).toHaveFocus();
+    await user.keyboard("{Shift>}{Tab}{/Shift}"); // back to the tree's stop
     expect(document.activeElement).toHaveAttribute("data-nav-key");
   });
 
@@ -293,7 +292,8 @@ describe("sidebar in important mode", () => {
     const user = userEvent.setup();
     renderAt("/u1-2-1");
     await user.click(await screen.findByRole("button", { name: "Contents" }));
-    await user.tab();
+    await user.tab(); // tree stop
+    await user.tab(); // switch
     expect(toggle()).toHaveFocus();
     await user.keyboard("{Enter}");
     expect(toggle()).toHaveAttribute("aria-pressed", "true");

@@ -92,6 +92,17 @@ describe("MaskGrid: semantics", () => {
   });
 });
 
+describe("MaskGrid: row header alignment", () => {
+  it("row header cells are vertically centred on their row (vertical-align: middle in mask-grid.css)", () => {
+    expect(css.replace(/\n/g, " ")).toMatch(/\.mgrid tbody th\s*\{[^}]*vertical-align:\s*middle/);
+  });
+
+  it("rendered row header cells are th scope=row in the body (the rule above targets them)", () => {
+    const { container } = render(<MaskGrid n={3} kind="causal" />);
+    for (const th of container.querySelectorAll("tbody tr > th")) expect(th.tagName).toBe("TH");
+  });
+});
+
 describe("MaskGrid: tokens and captions", () => {
   it("default tokens are Token 1..n on both axes; default captions per kind", () => {
     const full = render(<MaskGrid n={4} kind="full" />);

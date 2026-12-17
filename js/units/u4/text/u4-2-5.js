@@ -432,7 +432,10 @@ column {{tokens.0}} over all rows: {{f.mapColSums.0}}`,
       {
         name: "How the colour is chosen",
         marks: 2,
-        tex: T`t_{ij}=\dfrac{v_{ij}-v_{\min}}{v_{\max}-v_{\min}},\qquad \text{colour}_{ij}=(1-t_{ij})\,c_{\text{low}}+t_{ij}\,c_{\text{high}}`,
+        tex: T`\begin{aligned}
+t_{ij}&=\dfrac{v_{ij}-v_{\min}}{v_{\max}-v_{\min}},\\
+\text{colour}_{ij}&=(1-t_{ij})\,c_{\text{low}}+t_{ij}\,c_{\text{high}}
+\end{aligned}`,
         inWords: "rescale each value to between 0 and 1, then blend the low and high colours by that amount.",
         answer: "Each value is rescaled to t between 0 and 1 and mapped to a blend of a low colour and a high colour. A one-hue scale fits amounts; a two-hue diverging scale fits values around a middle such as 0.",
         earn: "1 mark for rescaling to 0 to 1. 1 mark for mapping to colours and naming a scale type.",

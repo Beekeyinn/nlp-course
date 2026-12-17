@@ -25,7 +25,8 @@ test.describe("important mode in the drawer", () => {
     await expect(dialog).toBeVisible();
     await expect(page.getByRole("button", { name: "Close contents" })).toBeFocused();
 
-    await page.keyboard.press("Tab"); // second stop: the switch
+    await page.keyboard.press("Tab"); // second stop: the tree (DOM order Close, tree, switch)
+    await page.keyboard.press("Tab"); // third and last stop: the switch
     const toggle = dialog.getByRole("button", { name: "Important only" });
     await expect(toggle).toBeFocused();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");

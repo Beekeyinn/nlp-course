@@ -68,13 +68,13 @@ const STAGES = [...LINKS.map(rnnLink), ...LINKS.map(beltLink), ...LINKS.map(path
 
 // One arrow per join of a lane, carrying the running product handed to the next link. running[0] = 1 (nothing multiplied yet).
 const chain = (prefix, running, on) =>
-  [0, 1, 2].map((k) => ({ id: `${prefix}e${k}`, source: `${prefix}${k}`, target: `${prefix}${k + 1}`, on: [on], packet: `so far {{f.${running}.${k + 1}}}` }));
+  [0, 1, 2].map((k) => ({ id: `${prefix}e${k}`, source: `${prefix}${k}`, target: `${prefix}${k + 1}`, on: [on], packet: `so far {{f.${running}.${k + 1}}}`, early: null }));
 const EDGES = [...chain("a", "running", 3), ...chain("b", "beltRunning", 4), ...chain("c", "rnnRunning", 5)];
 
 const GROUPS = [
-  { id: "rnn", label: "Plain RNN, worked example", nodeIds: LINKS.map((k) => `a${k}`) },
-  { id: "belt", label: "Belt of forget gates, same four steps", nodeIds: LINKS.map((k) => `b${k}`) },
-  { id: "path", label: "Plain RNN, same four steps", nodeIds: LINKS.map((k) => `c${k}`) },
+  { id: "rnn", label: "Plain RNN (worked numbers)", nodeIds: LINKS.map((k) => `a${k}`) },
+  { id: "belt", label: "Gated belt (forget gates)", nodeIds: LINKS.map((k) => `b${k}`) },
+  { id: "path", label: "Gradient path (to step 1)", nodeIds: LINKS.map((k) => `c${k}`) },
 ];
 
 const item = (name, value) => ({ name, value });

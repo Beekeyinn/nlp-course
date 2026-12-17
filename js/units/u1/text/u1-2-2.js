@@ -261,7 +261,9 @@ after {{s.merge.4}}: {{s.replay.5}}
       {
         name: "Formula",
         marks: 2,
-        tex: T`(a^{*},b^{*})=\arg\max_{(a,b)}\sum_{w}n_w\,\#(a,b\text{ in }w),\qquad a^{*}\,b^{*}\to a^{*}b^{*}`,
+        tex: T`(a^{*},b^{*})=\arg\max_{(a,b)}
+\sum_{w}n_w\,\#(a,b\text{ in }w),
+a^{*}\,b^{*}\to a^{*}b^{*}`,
         inWords: "count each neighbouring pair, weighted by how often its word occurs; the most frequent pair becomes one symbol. The vocabulary grows by one symbol per merge.",
         answer: "Choose the pair with the highest weighted count and replace it by one new symbol, then count again.",
         earn: "1 mark for the frequency-weighted pair count. 1 mark for the merge step.",

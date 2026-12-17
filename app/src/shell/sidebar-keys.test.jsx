@@ -219,16 +219,16 @@ describe("in the drawer", () => {
     const dialog = screen.getByRole("dialog", { name: "Contents" });
     expect(within(dialog).getByRole("button", { name: "Close contents" })).toHaveFocus();
 
-    await user.tab(); // Important only switch sits between Close and the tree
-    expect(within(dialog).getByRole("button", { name: "Important only" })).toHaveFocus();
-
-    await user.tab();
+    await user.tab(); // the tree is the next stop: Close, tree, then the Settings switch
     expect(subjectLink("u4-2-3")).toHaveFocus();
     await user.keyboard("{ArrowLeft}");
     expect(topicBtn("u4-2")).toHaveFocus();
     expect(dialog.contains(document.activeElement)).toBe(true);
 
-    await user.tab(); // only three stops: Close, switch, tree; the next Tab wraps to Close
+    await user.tab(); // the switch, last in the drawer
+    expect(within(dialog).getByRole("button", { name: "Important only" })).toHaveFocus();
+
+    await user.tab(); // three stops: the next Tab wraps to Close
     expect(within(dialog).getByRole("button", { name: "Close contents" })).toHaveFocus();
     await user.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
@@ -239,8 +239,7 @@ describe("in the drawer", () => {
     const user = userEvent.setup();
     const router = renderAt("/u4-2-3");
     await user.click(await screen.findByRole("button", { name: "Contents" }));
-    await user.tab(); // Important only switch
-    await user.tab(); // tree stop
+    await user.tab(); // tree stop (Close, tree, switch)
     await user.keyboard("{ArrowDown}{Enter}");
     await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-4"));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

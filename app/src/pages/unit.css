@@ -3,7 +3,8 @@
 .unit-intro,
 .unit-note { max-width: var(--w-prose); color: var(--ink-muted); }
 .unit section > * + * { margin-top: var(--sp-3); }
-.unit-topics { display: grid; gap: var(--sp-5); }
+/* Topics flow into as many columns as fit (26rem min), one column on a phone: fewer screens to scroll on a laptop. */
+.unit-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--gap-block) var(--gap-section); align-items: start; }
 .unit-topic { padding-top: var(--sp-3); border-top: 1px solid var(--line); }
 .unit-topic h3 { font-size: var(--fs-m); }
 /* Stub topic title: h3 for outline, keeps old h2 size. */

@@ -21,7 +21,8 @@ export const subject = {
         "The usual comparison is the angle between two vectors, measured by the cosine.",
         "Here the two vectors share one of two active words, and their cosine is 0.5.",
       ],
-      formula: T`\cos(d_a,d_b)=\dfrac{d_a\cdot d_b}{\lVert d_a\rVert\,\lVert d_b\rVert}=\dfrac{1}{\sqrt2\cdot\sqrt2}=0.5`,
+      formula: T`\cos(d_a,d_b)=\dfrac{d_a\cdot d_b}{\lVert d_a\rVert\,\lVert d_b\rVert}
+=\dfrac{1}{\sqrt2\cdot\sqrt2}=0.5`,
       inWords: "dot product of the two vectors divided by both lengths: 1 when the directions agree and 0 when they share no weighted word.",
       symbols: [
         { sym: "$\\cos(d_a,d_b)$", means: "cosine similarity between document vectors d_a and d_b" },

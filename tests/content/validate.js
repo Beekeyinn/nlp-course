@@ -1,6 +1,10 @@
 // Content-schema rules as pure functions. Plain module (not a test file): schema.test.js drives it.
 // Inline $...$ maths does not count: the old pedagogy gate strips .katex nodes before counting.
+import { readFileSync, statSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { computeLabelErrors } from "../../js/shared/compute-labels.js";
+import { splitTop } from "../../js/shared/mathtext-core.js";
 
 const words = (s) => String(s).replace(/\$[^$]*\$/g, " ").trim().split(/\s+/).filter(Boolean).length;
 const isStr = (x) => typeof x === "string" && x.trim() !== "";
@@ -59,7 +63,51 @@ export function validateSubject(s) {
     const k = c.filter((q) => q.compute === true).length;
     if (k !== 1) err(`check needs exactly 1 compute question (got ${k})`);
   }
+  e.push(...validateImages(s));
   return e;
+}
+
+const SLIDE_SRC = /^[a-z0-9-]+\/[a-z0-9._-]+\.(webp|png|jpg)$/; // lowercase only, as the slide manifest writes them
+// Paths, not URL objects: statSync rejects the URL class that the jsdom test environment installs.
+const SLIDES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../app/src/assets/slides");
+
+/** Optional images: [{ src, alt, caption, source }]. Returns error messages; empty = valid or absent. */
+export function validateImages(s) {
+  const e = [];
+  const id = s?.id ?? "?";
+  if (s.images === undefined) return e;
+  if (!Array.isArray(s.images)) return [`${id}: images must be an array`];
+  const seen = new Set();
+  s.images.forEach((im, n) => {
+    const at = `${id}: images[${n}]`;
+    if (isStr(im?.src)) {
+      if (seen.has(im.src)) e.push(`${at} src ${im.src} repeats an earlier image of this subject`);
+      seen.add(im.src);
+    }
+    if (!isStr(im?.alt)) e.push(`${at} needs a non-empty alt`);
+    if (!isStr(im?.caption)) e.push(`${at} needs a non-empty caption`);
+    if (!isStr(im?.source)) e.push(`${at} needs a non-empty source (author metadata)`);
+    if (!isStr(im?.src) || !SLIDE_SRC.test(im.src)) e.push(`${at} src must look like "u4/name.webp"`);
+    else if (!fileExists(resolve(SLIDES_DIR, im.src))) e.push(`${at} src ${im.src} not found under app/src/assets/slides/`);
+    else if (!slideSizes()[im.src]) e.push(`${at} src ${im.src} has no entry in app/src/assets/slides/sizes.json (rerun scripts/extract_slide_images.py)`);
+    for (const k of ["alt", "caption"]) {
+      if (!isStr(im?.[k])) continue;
+      if (SOURCE_WORDING.test(im[k])) e.push(`${at} ${k} has class-material wording`);
+      const bad = strayNumbers(im[k]);
+      if (bad.length) e.push(`${at} ${k} has number(s) longer than one digit: ${bad.join(", ")}`);
+    }
+  });
+  return e;
+}
+
+/** sizes.json written by the extract script: "u2/cbow.webp" -> [w,h]. Missing or broken file = no entries. */
+function slideSizes() {
+  try { return JSON.parse(readFileSync(resolve(SLIDES_DIR, "sizes.json"), "utf8")); } catch { return {}; }
+}
+
+/** Node-only existence check; any fs failure counts as missing. */
+function fileExists(path) {
+  try { return statSync(path).isFile(); } catch { return false; }
 }
 
 /**
@@ -107,10 +155,28 @@ function tableErrors(id, t) {
   return e;
 }
 
+// Max TeX source chars per formula line. Goal: 60, tighten when KNOWN_LONG is empty.
+const LINE_MAX = 100;
+// Subject ids with a formula line over LINE_MAX. Hand-split pass empties it; remove id when fixed.
+const KNOWN_LONG = [
+  // Unit 6 (another session owns it): hand-split pass pending.
+  "u6-1-2", "u6-1-4", "u6-2-1", "u6-2-2", "u6-3-1",
+];
+// aligned-like wrappers dropped so their \\ rows split like top-level lines.
+const WRAP_RE = /\\(?:begin|end)\{(?:aligned|gathered|cases|array)\}(?:\{[^{}]*\})?/g;
+
+/** Formula source lines (split on newline, \\, \qquad, \quad at depth 0) longer than LINE_MAX. */
+function longLines(formula) {
+  return splitTop(formula.replace(WRAP_RE, ""), ["\n", "\\\\", "\\qquad", "\\quad"]).map((x) => x.trim()).filter((x) => x.length > LINE_MAX);
+}
+
 /** Rules kept from the old site, for every subject of every unit. */
 export function validateLegacy(s) {
   const e = [];
   for (const t of s.theory ?? []) {
+    if (typeof t.formula === "string" && !KNOWN_LONG.includes(s.id)) {
+      for (const l of longLines(t.formula)) e.push(`${s.id} "${t.label}": formula line is ${l.length} chars (max ${LINE_MAX}): ${l.slice(0, 40)}...`);
+    }
     const n = (t.points ?? []).reduce((a, p) => a + words(p), 0);
     if (n > 60) e.push(`${s.id} "${t.label}": points are ${n} words (max 60)`);
     if (t.formula && !t.inWords) e.push(`${s.id} "${t.label}": formula without inWords`);

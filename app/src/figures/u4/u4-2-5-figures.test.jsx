@@ -140,7 +140,9 @@ const boxes = () => [...document.querySelectorAll(".flow-box")];
 const labels = () => boxes().map((b) => b.querySelector(".flow-label").textContent);
 const subs = () => boxes().map((b) => b.querySelector(".flow-sub")?.textContent ?? "");
 const current = () => boxes().filter((b) => b.getAttribute("aria-current") === "step").map((b) => b.querySelector(".flow-label").textContent);
-const edgesOn = () => [...document.querySelectorAll(".flow-edge")].map((l, i) => (l.hasAttribute("data-active") ? i : -1)).filter((i) => i >= 0);
+// Edge i feeds box i + 1. Read by data-edge: lit edges paint last, so DOM position is not edge order.
+const EDGE_IDS = ["e0", "e1", "e2", "e3"];
+const edgesOn = () => [...document.querySelectorAll(".flow-edge[data-active]")].map((l) => EDGE_IDS.indexOf(l.dataset.edge));
 const packetsOn = () => [...document.querySelectorAll(".flow-packet")].map((p, i) => (p.hasAttribute("data-active") ? i : -1)).filter((i) => i >= 0);
 const strip = () => document.querySelector(".u425-strip table");
 const stripHeaders = () => within(strip()).getAllByRole("columnheader").map((h) => h.textContent);

@@ -1,0 +1,51 @@
+/* Canvas and WebGL figure twin (Frame, Scene, Konva2D). Tokens only (DESIGN 2, 7.3). */
+.gfx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--pad-fig);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+.gfx-cap { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+.gfx-hint { display: block; }
+.gfx-stage { min-width: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-s); }
+/* Sideways drag turns it, vertical touch still scrolls the page, pinch zooms the page (touch-action). The Tilt buttons tilt. */
+.gfx-view { aspect-ratio: 4 / 3; width: 100%; max-height: min(70vh, 36rem); cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; }
+.gfx-view:active { cursor: grabbing; }
+.gfx-view canvas { display: block; }
+/* Konva box: height cap as a width cap (--ar = width / height), so the drawing is never clipped. */
+.gfx-box { max-width: calc(min(70vh, 36rem) * var(--ar)); margin-inline: auto; }
+.gfx-loading { display: grid; place-items: center; margin: 0; color: var(--ink-muted); }
+.gfx-stage > .gfx-loading { aspect-ratio: 4 / 3; max-height: min(70vh, 36rem); }
+/* Gate not open yet (useNear): the plain twin sits in the same 4:3 box the canvas will fill, so nothing shifts when it opens. */
+.gfx-stage > .gfx-pending { display: grid; align-content: center; min-width: 0; aspect-ratio: 4 / 3; max-height: min(70vh, 36rem); }
+/* Wide plain twin scrolls here (focusable while it does, Frame.jsx Fallback), so the page never scrolls sideways at 320px. */
+.gfx-fallback { min-width: 0; overflow-x: auto; padding: var(--pad-fig); }
+.gfx-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.gfx-count { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+/* A spent Previous or Next: aria-disabled keeps focus, so the look must say it is off (ink-muted text, line border). */
+.gfx .ctl[aria-disabled="true"] { color: var(--ink-muted); border-color: var(--line); }
+.gfx .ctl[aria-disabled="true"]:hover { background: var(--surface); }
+.gfx-body { display: grid; gap: var(--sp-2); min-width: 0; overflow-x: auto; }
+.gfx-body > * { margin: 0; }
+.gfx-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+/* Ring inside the box: the note sits in or beside a clipping box, so an outside ring would be cut (same as .subject-tab). */
+.gfx-note:focus-visible { outline-offset: calc(var(--ring-w) * -1); }
+.gfx-state { color: var(--ink-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.gfx-legend { display: grid; gap: var(--sp-1); padding: 0; list-style: none; font-size: var(--fs-s); }
+.gfx-legend li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+.gfx-legend b { font-weight: var(--fw-strong); }
+.gfx-legend code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+/* Swatch is a shape beside the printed name: bar for a vector, dot for a point. */
+.gfx-swatch { flex: none; width: var(--sp-4); height: var(--sp-2); background: var(--swatch); border-radius: var(--r-s); }
+.gfx-swatch[data-shape="dot"] { width: var(--sp-3); height: var(--sp-3); border-radius: 50%; }
+
+/* Forced colours: concept colours are dropped, so swatches fall back to the text colour and keep their shape. */
+@media (forced-colors: active) {
+  .gfx, .gfx-stage { border-color: CanvasText; }
+  .gfx-swatch { background: CanvasText; border: 1px solid CanvasText; }
+  .gfx .ctl[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+}

@@ -19,6 +19,8 @@ async function pressPoint(slider) {
 for (const id of FIGURES) {
   test(`${id}: live text is silent from mousedown to mouseup, then speaks once`, async ({ page }) => {
     await page.goto(`/#/${id}`);
+    // The slider figure is the Intuition figure, in the Understand tab: a bare route opens Learn, so select it first.
+    await page.getByRole("tab", { name: "Understand" }).click();
     const figure = figureOf(page);
     await expect(figure).toBeVisible({ timeout: 30_000 });
     const live = liveOf(figure);

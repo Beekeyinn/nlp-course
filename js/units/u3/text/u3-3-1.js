@@ -21,7 +21,8 @@ export const subject = {
         "Going back one step multiplies the gradient by the tanh slope and by $W_{hh}$.",
         "Going back t − k steps multiplies t − k such factors, one per step between the loss and the early state.",
       ],
-      formula: T`\grad{\dfrac{\partial h_t}{\partial h_k}}=\prod_{j=k+1}^{t}\mathrm{diag}\!\left(1-h_j^{2}\right)W_{hh}`,
+      formula: T`\grad{\dfrac{\partial h_t}{\partial h_k}}=\prod_{j=k+1}^{t}
+\mathrm{diag}\!\left(1-h_j^{2}\right)W_{hh}`,
       inWords: "one factor per step: the tanh slope times the recurrent weight; the gradient across a gap is all those factors multiplied together.",
       symbols: [
         { sym: "$\\dfrac{\\partial h_t}{\\partial h_k}$", means: "how much the state at step t changes when the earlier state at step k changes" },
@@ -464,7 +465,9 @@ about {{gonePercent}} percent of the gradient is gone after {{gap}} steps`,
       {
         name: "Formula",
         marks: 2,
-        tex: T`\dfrac{\partial h_t}{\partial h_k}=\prod_{j=k+1}^{t}\mathrm{diag}\!\left(1-h_j^{2}\right)W_{hh},\qquad \dfrac{\partial C_t}{\partial C_k}\approx\prod_{j=k+1}^{t} f_j`,
+        tex: T`\dfrac{\partial h_t}{\partial h_k}=\prod_{j=k+1}^{t}
+\mathrm{diag}\!\left(1-h_j^{2}\right)W_{hh},
+\dfrac{\partial C_t}{\partial C_k}\approx\prod_{j=k+1}^{t} f_j`,
         inWords: "the RNN gradient across a gap multiplies one tanh slope and one weight per step; along the LSTM cell path it multiplies one forget gate per step.",
         answer:
           "The RNN gradient across a gap is ∂hₜ/∂hₖ = ∏ from j = k+1 to t of diag(1 − hⱼ²) Wₕₕ, one factor per step. In the LSTM the cell-state gradient along the belt is ∂Cₜ/∂Cₖ ≈ ∏ fⱼ, a product of forget gates.",

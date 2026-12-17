@@ -1,54 +1,55 @@
-/* Subject page. Tokens only (DESIGN 4.1, 6.1-6.5, 7.2). */
-.subject-page { max-width: var(--w-page); margin-inline: auto; padding: 0 0 var(--sp-6); } /* main already pads the sides */
-.subject-head { padding-block: var(--sp-4) var(--sp-3); }
-.crumbs { font-size: var(--fs-s); color: var(--ink-muted); margin-bottom: var(--sp-2); }
+/* Subject page. Tokens only (DESIGN 4.1, 6.1-6.5, 7.2). Rhythm = --gap-block / --gap-section / --pad-card (DESIGN 2.5, R96). */
+.subject-page { padding: 0 0 var(--sp-5); } /* main already pads the sides */
+.subject-head { padding-block: var(--sp-2) var(--sp-3); }
+.crumbs { font-size: var(--fs-s); color: var(--ink-muted); margin-bottom: var(--sp-1); }
 .crumbs a { color: var(--ink-muted); }
 
-.jump-bar {
+/* Tabs: WAI-ARIA tablist pinned under the top bar. Current = --ink + 2px --accent underline (DESIGN 6.2); others --ink-muted. No motion. */
+.subject-tabs {
   position: sticky;
   top: var(--topbar-h);
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
   background: var(--bg);
   border-bottom: 1px solid var(--line);
-  padding-block: var(--sp-2);
 }
-.jump-bar nav { flex: 1; min-width: 0; }
-.jump-scroll { overflow-x: auto; }
-.jump-tabs {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--sp-2);
-  width: max-content;
-  min-width: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  padding: var(--sp-1);
-  list-style: none;
+/* Short viewport (landscape phone, big text): a pinned bar would eat the page, so it scrolls away. SubjectTabs then publishes --tabs-h 0. */
+@media (max-height: 30rem) {
+  .subject-tabs { position: static; }
 }
-.jump-tab {
-  display: inline-flex;
-  align-items: center;
+.subject-tablist { display: flex; gap: var(--sp-1); }
+.subject-tab {
+  flex: 0 1 auto;
+  min-width: 0; /* flex items default to min-content: three tabs at large text must shrink, not overflow */
   min-height: var(--tap);
-  padding-inline: var(--sp-4);
-  white-space: nowrap;
+  padding: 0 var(--sp-4);
+  font: inherit;
   font-size: var(--fs-s);
-  color: var(--ink);
-  text-decoration: none;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
+  font-weight: var(--fw-strong);
+  overflow-wrap: anywhere; /* last resort: "Understand" breaks mid-word before it forces sideways scroll */
+  color: var(--ink-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--r-s) var(--r-s) 0 0;
+  cursor: pointer;
 }
-.jump-tab:hover { background: var(--surface-2); }
-.jump-tab[aria-current="true"] { background: var(--surface-2); border-bottom: 2px solid var(--accent); }
-.jump-count { font-size: var(--fs-s); color: var(--ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (max-width: 30rem) { .jump-count { display: none; } }
+.subject-tab:hover { background: var(--surface-2); }
+.subject-tab:focus-visible { outline-offset: -2px; } /* inside the box: the ring is not clipped under the top bar */
+.subject-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+@media (max-width: 30rem) {
+  .subject-tab { flex: 1 1 0; padding-inline: var(--sp-1); }
+}
+.subject-tab-hint { margin: var(--sp-3) 0 0; font-size: var(--fs-s); color: var(--ink-muted); }
+/* Forced colours drop fills: keep the underline as a Canvas/Highlight border so the current tab still shows. */
+@media (forced-colors: active) {
+  .subject-tab { border-bottom-color: Canvas; }
+  .subject-tab[aria-selected="true"] { border-bottom-color: Highlight; }
+}
 
-.subject-section { padding-block: var(--sp-6) 0; margin-top: var(--sp-6); border-top: 1px solid var(--line); }
-.subject-section:first-of-type { margin-top: var(--sp-4); }
-.subject-section > h2 { font-size: var(--fs-l); margin-bottom: var(--sp-4); }
+/* Section rhythm: gap, hairline, then the heading. Was 2 x --sp-6 around the rule; now --gap-section above and --gap-block below. */
+.subject-section { padding-top: var(--gap-block); margin-top: var(--gap-section); border-top: 1px solid var(--line); }
+.subject-section:first-of-type { margin-top: 0; border-top: 0; } /* the tab bar's rule (or the header) sits right above */
+.subject-section > h2 { font-size: var(--fs-l); margin-bottom: var(--sp-3); }
 .subject-section > h2:focus { outline: none; }
 .subject-section > h2:focus-visible { outline: var(--ring-w) solid var(--focus); outline-offset: var(--ring-gap); }
 .sec-no {
@@ -62,16 +63,21 @@
   vertical-align: middle;
 }
 
-.theory-item { max-width: var(--w-prose); margin-bottom: var(--sp-5); }
+/* Theory stays flat (a formula panel sits inside, so no card here: cards inside cards are rejected, DESIGN 9). Hairline between items. */
+/* Item = full column (table, formula). Prose cap only on text children. */
+.theory-item { display: grid; grid-template-columns: minmax(0, 1fr); }
+.theory-item > h3, .theory-item > .beat-points, .theory-item > .callout { max-width: var(--w-prose); }
+.theory-item + .theory-item { margin-top: var(--gap-block); padding-top: var(--gap-block); border-top: 1px solid var(--line); }
 .sub-no { margin-right: var(--sp-2); color: var(--ink-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
 .theory-item h3 { font-size: var(--fs-m); margin-bottom: var(--sp-2); }
-.beat-points { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
+.beat-points { margin: 0 0 var(--sp-2); padding-left: var(--sp-5); }
 .beat-points li { margin-bottom: var(--sp-2); }
+.beat-points li:last-child { margin-bottom: 0; }
 
 .callout {
   --tone: var(--c-pitfall);
   margin-block: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--pad-card);
   color: var(--ink);
   border: 1px solid color-mix(in srgb, var(--tone) 60%, var(--line));
   border-radius: var(--r-m);
@@ -83,12 +89,16 @@
 .callout-tag { font-size: var(--fs-xs); font-weight: var(--fw-strong); text-transform: uppercase; letter-spacing: 0.04em; color: var(--tone); }
 .callout-lead { font-weight: var(--fw-strong); }
 
-.intuition-panel { max-width: var(--w-prose); padding: var(--sp-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
-.intuition-text { margin: 0; }
-.intuition-figure { margin-top: var(--sp-4); max-width: none; }
+/* Card look (--surface, 1px --line, --r-m, --pad-card) shared by Intuition, Work it out, Home, unit cards. Check/Exam items own paddings; Practise no card. No shadow, no side stripe (DESIGN 9). */
+/* Panel = full column so figure fits. Prose cap on text only. */
+.intuition-panel { min-width: 0; padding: var(--pad-card); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
+.intuition-text { margin: 0; max-width: var(--w-prose); }
+.intuition-figure { margin-top: var(--sp-3); min-width: 0; }
 
-.work-steps { list-style: none; margin: 0; padding: 0; max-width: var(--w-prose); display: grid; gap: var(--sp-4); }
-.work-step { display: flex; gap: var(--sp-3); align-items: flex-start; }
+/* Work it out: ONE panel, hairlines between steps. Each calc strip is the only inset (DESIGN 6.5). */
+.work-steps { list-style: none; margin: 0; padding: 0; max-width: var(--w-prose); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
+.work-step { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--pad-card); }
+.work-step + .work-step { border-top: 1px solid var(--line); }
 .work-no {
   flex: none;
   display: inline-flex;
@@ -103,11 +113,11 @@
   border-radius: 50%;
 }
 .work-body { min-width: 0; flex: 1; }
-.work-label { margin: 0 0 var(--sp-2); font-weight: var(--fw-strong); }
+.work-label { margin: 0 0 var(--sp-1); font-weight: var(--fw-strong); }
 .work-calc { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-s); white-space: pre-wrap; overflow-wrap: anywhere; }
 .work-calc-mono { font-family: var(--font-mono); }
-.work-why { margin: var(--sp-2) 0 0; color: var(--ink-muted); }
+.work-why { margin: var(--sp-1) 0 0; color: var(--ink-muted); }
 
-.section-error { padding: var(--sp-3) var(--sp-4); border: 1px solid var(--ink-muted); border-radius: var(--r-m); background: var(--surface); }
+.section-error { padding: var(--pad-card); border: 1px solid var(--ink-muted); border-radius: var(--r-m); background: var(--surface); }
 .section-error code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .subject-empty { color: var(--ink-muted); }

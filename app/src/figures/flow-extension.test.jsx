@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Flow } from "./Flow.jsx";
 import { StageFlow, stageFlowProps } from "./StageFlow.jsx";
 import { StepData } from "./StepData.jsx";
@@ -181,6 +181,26 @@ describe("Flow: edge routing", () => {
     );
     expect(list()).toEqual(["Embed to Attend", "Embed skips to Feed forward: x", "from Attend back to Attend", "from Feed forward back to Embed"]);
   });
+
+  it("elbow: perpendicular sides give one bend; same-axis opposite sides give none", () => {
+    const stack = [{ id: "t", label: "Top", ...at(0, 0) }, { id: "u", label: "Under", ...at(300, 120) }];
+    const bent = shape({ id: "e", source: "t", target: "u", route: "elbow", fromSide: "right", toSide: "top" }, stack).s;
+    expect(bent.kind).toBe("path");
+    expect(bent.d.match(/Q/g)).toHaveLength(1);
+    const direct = shape({ id: "d", source: "t", target: "u", route: "elbow", fromSide: "right", toSide: "left" }, stack).s;
+    expect(direct.d).not.toMatch(/Q/);
+  });
+
+  it("elbow: the hidden list reads 'A to B' (not 'from A back to B'), and the edge is not dashed", () => {
+    const { container } = render(<Flow nodes={row} edges={[{ id: "el", source: "a", target: "c", route: "elbow", fromSide: "right", toSide: "top" }]} label="Elbow" />);
+    expect(list()).toEqual(["Embed to Feed forward"]);
+    const path = container.querySelector('.flow-edge[data-edge="el"]');
+    expect(path.tagName.toLowerCase()).toBe("path");
+    expect(path).toHaveAttribute("data-route", "elbow");
+    expect(path).not.toHaveAttribute("data-route", "skip");
+    expect(path).not.toHaveAttribute("stroke-dasharray");
+    expect(css).not.toMatch(/data-route="elbow"[^}]*dasharray/);
+  });
 });
 
 describe("Flow: box body (lines and grid)", () => {
@@ -334,6 +354,124 @@ describe("Flow: groups", () => {
   });
 });
 
+// Wrapped Flow: five boxes in one row cut into bands by a narrow column (stubbed clientWidth on the scroller).
+describe("Flow: wrapped bands", () => {
+  const row5 = [0, 1, 2, 3, 4].map((i) => ({ id: `n${i}`, label: `Stage ${i}`, position: { x: i * 220, y: 0 } }));
+  const chainEdges = [0, 1, 2, 3].map((i) => ({ id: `c${i}`, source: `n${i}`, target: `n${i + 1}` }));
+  let restoreWidth;
+  let restoreRect;
+  let scrollIntoView;
+  let scrolled;
+  let styleEl;
+
+  // Real scroller width as useWidth reads it on mount. Only .flow-scroll reports it.
+  function stubColumn(width) {
+    const orig = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");
+    Object.defineProperty(Element.prototype, "clientWidth", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("flow-scroll") ? width : 0;
+      },
+    });
+    restoreWidth = () => (orig ? Object.defineProperty(Element.prototype, "clientWidth", orig) : delete Element.prototype.clientWidth);
+  }
+
+  // Viewport geometry: the scroller is on screen; the lit box sits at litTop in the viewport.
+  function stubRects(litId, litTop) {
+    const orig = HTMLElement.prototype.getBoundingClientRect;
+    const at = (top, h) => ({ top, bottom: top + h, left: 0, right: 0, width: 0, height: h, x: 0, y: top, toJSON() {} });
+    HTMLElement.prototype.getBoundingClientRect = function rect() {
+      if (this.classList?.contains("flow-scroll")) return at(0, 600);
+      if (this.dataset?.node === litId) return at(litTop, 64);
+      return at(0, 0);
+    };
+    return () => {
+      HTMLElement.prototype.getBoundingClientRect = orig;
+    };
+  }
+
+  // Vitest skips CSS imports: inject figures.css so the dash rule is computed.
+  beforeAll(() => {
+    styleEl = document.createElement("style");
+    styleEl.textContent = css;
+    document.head.appendChild(styleEl);
+  });
+  afterAll(() => styleEl.remove());
+  beforeEach(() => {
+    scrolled = [];
+    scrollIntoView = vi.fn(function scrollIntoViewSpy() {
+      scrolled.push(this);
+    });
+    Element.prototype.scrollIntoView = scrollIntoView;
+  });
+  afterEach(() => {
+    restoreWidth?.();
+    restoreRect?.();
+    restoreWidth = undefined;
+    restoreRect = undefined;
+    delete Element.prototype.scrollIntoView;
+    vi.restoreAllMocks();
+  });
+
+  it("draws one frame per band a group touches; the badge rides the first frame only", () => {
+    stubColumn(700);
+    // n1..n3 span three columns: no 700 px cut keeps them whole, so the group splits across the band edge
+    const groups = [{ id: "g", label: "Pair", nodeIds: ["n1", "n2", "n3"] }];
+    const { container } = render(<Flow nodes={row5} edges={chainEdges} groups={groups} label="Cut" />);
+    const frames = [...container.querySelectorAll(".flow-group")];
+    expect(frames).toHaveLength(2);
+    expect(frames[0].style.top).not.toBe(frames[1].style.top);
+    expect(frames[0].querySelector(".flow-group-badge")).toHaveTextContent("Pair");
+    expect(frames[1].querySelector(".flow-group-badge")).toBeNull();
+  });
+
+  it("a skip edge cut by the band stays dashed: its path carries data-route skip", () => {
+    stubColumn(700);
+    const edges = [...chainEdges, { id: "sk", source: "n1", target: "n3", route: "skip" }];
+    const { container } = render(<Flow nodes={row5} edges={edges} label="Skip" />);
+    const path = container.querySelector('.flow-edge[data-route="skip"]');
+    expect(path).not.toBeNull();
+    expect(path.tagName.toLowerCase()).toBe("path");
+    expect(getComputedStyle(path).strokeDasharray).toBe("6 4");
+  });
+
+  it("a step that lights a box below the fold scrolls that box into view, block nearest, and never the page", () => {
+    stubColumn(300);
+    const { container, rerender } = render(<Flow nodes={row5} edges={chainEdges} activeIds={[]} step={0} label="Wrapped" />);
+    expect(container.querySelectorAll(".flow-group").length).toBe(0);
+    restoreRect = stubRects("n4", 900);
+    rerender(<Flow nodes={row5} edges={chainEdges} activeIds={["n4"]} step={1} label="Wrapped" />);
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "nearest" }));
+    expect(scrolled[0]).toBe(container.querySelector('[data-node="n4"]'));
+  });
+
+  it("does not scroll a lit box that is already inside the viewport", () => {
+    stubColumn(300);
+    const { rerender } = render(<Flow nodes={row5} edges={chainEdges} activeIds={[]} step={0} label="Wrapped" />);
+    restoreRect = stubRects("n4", 120);
+    rerender(<Flow nodes={row5} edges={chainEdges} activeIds={["n4"]} step={1} label="Wrapped" />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("does not scroll on mount, and not again on a re-render at the same step", () => {
+    stubColumn(300);
+    restoreRect = stubRects("n4", 900);
+    const { rerender } = render(<Flow nodes={row5} edges={chainEdges} activeIds={["n4"]} step={1} label="Wrapped" />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    rerender(<Flow nodes={row5} edges={chainEdges} activeIds={["n4"]} step={1} label="Wrapped" />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("does not scroll the page when the diagram is not wrapped, even for a box below the fold", () => {
+    stubColumn(2000);
+    restoreRect = stubRects("n4", 900);
+    const { rerender } = render(<Flow nodes={row5} edges={chainEdges} activeIds={[]} step={0} label="Flat" />);
+    rerender(<Flow nodes={row5} edges={chainEdges} activeIds={["n4"]} step={1} label="Flat" />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+});
+
 describe("Flow: attribution and licences", () => {
   it("hideAttribution: no xyflow link anywhere in a rendered Flow or Network", async () => {
     const { Network } = await import("./Network.jsx");
@@ -480,6 +618,16 @@ describe("StepData", () => {
     expect(/\.stepdata\s*\{([^}]*)\}/.exec(css)[1]).toMatch(/flex-wrap: wrap/);
     expect(/\.stepdata-side dd\s*\{([^}]*)\}/.exec(css)[1]).toMatch(/overflow-wrap: anywhere/);
   });
+
+  it("the arrow rides with Out: arrow and Out sit in one .stepdata-to, so a wrap never strands the arrow at a line end", () => {
+    const { container } = render(<StepData input={[{ name: "x", value: 1 }]} output={[{ name: "y", value: 2 }]} />);
+    const to = container.querySelector(".stepdata-to");
+    expect(to).not.toBeNull();
+    expect(to.querySelector(".stepdata-arrow")).not.toBeNull();
+    expect(to.querySelector(".stepdata-side")).toHaveTextContent("Out");
+    expect(container.querySelector(".stepdata-side")).toHaveTextContent("In");
+    expect(container.querySelector(".stepdata-side").closest(".stepdata-to")).toBeNull();
+  });
 });
 
 describe("reflow at 320 px", () => {
@@ -499,5 +647,48 @@ describe("edgeShape numbers", () => {
     const s = L.shapes[0];
     expect(s).toMatchObject({ sx: 168, sy: 40, tx: 298, ty: 40, ex: 282, ey: 40, mx: 233, my: 40, side: "above" });
     expect(edgeShape({ id: "e", source: "a", target: "b" }, L.byId).kind).toBe("line");
+  });
+});
+
+describe("Flow: edge identity and paint order", () => {
+  const edges = [
+    { id: "x", source: "a", target: "b" },
+    { id: "y", source: "b", target: "c" },
+  ];
+
+  it("every edge element carries data-edge, and the lit edge is painted after every unlit one", () => {
+    const { container } = render(<Flow nodes={row} edges={edges} activeIds={["x"]} step={0} animate={false} label="Paint" />);
+    const els = [...container.querySelectorAll(".flow-edge")];
+    expect(els.map((el) => el.getAttribute("data-edge"))).toEqual(["y", "x"]);
+    expect(els.map((el) => el.hasAttribute("data-active"))).toEqual([false, true]);
+  });
+
+  it("a lit edge is found by its data-edge id, whatever its place in the edge list", () => {
+    const { container } = render(<Flow nodes={row} edges={edges} activeIds={["y"]} step={0} animate={false} label="Find" />);
+    expect(container.querySelector('.flow-edge[data-edge="y"]')).toHaveAttribute("data-active");
+    expect(container.querySelector('.flow-edge[data-edge="x"]')).not.toHaveAttribute("data-active");
+  });
+});
+
+describe("StageFlow: the gap grows to the widest straight-edge packet label", () => {
+  const stages = [
+    { id: "a", label: "A" },
+    { id: "b", label: "B" },
+  ];
+  const x1 = (props) => props.nodes[1].position.x;
+
+  it("a long packet label widens the gap to label width + 24 (7.3 px a char + 8 chip, then 2 arrowheads of 10 + 4 air)", () => {
+    const long = "[0.1234, 0.5678, 0.9012]"; // 24 chars
+    const f = stageFlowProps({ stages, packets: [long], step: 0 });
+    expect(x1(f)).toBeCloseTo(BOX_W + 24 * 7.3 + 8 + 24, 5);
+  });
+
+  it("a short label keeps the 130 px floor", () => {
+    expect(x1(stageFlowProps({ stages, packets: ["[1]"], step: 0 }))).toBe(BOX_W + 130);
+  });
+
+  it("a loop edge's label does not widen the gap (only straight edges take part)", () => {
+    const edges = [{ id: "l", source: "a", target: "b", route: "loop", packet: "[0.1234, 0.5678, 0.9012]" }];
+    expect(x1(stageFlowProps({ stages, edges, step: 0 }))).toBe(BOX_W + 130);
   });
 });

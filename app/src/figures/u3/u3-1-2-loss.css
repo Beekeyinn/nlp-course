@@ -1,0 +1,5 @@
+/* 3.1.2 loss plot below the network: spacing and the plain twin's table. Tokens only (DESIGN 2). */
+.u312-loss { max-width: 24rem; margin: var(--sp-3) auto 0; min-width: 0; } /* a plot, not a wall: capped so its height stays modest and the same on every step */
+.u312-loss table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.u312-loss caption { padding-bottom: var(--sp-1); color: var(--ink-muted); font-size: var(--fs-s); text-align: left; }
+.u312-loss th, .u312-loss td { padding: var(--sp-1) var(--sp-3) var(--sp-1) 0; border-bottom: 1px solid var(--line); text-align: left; }

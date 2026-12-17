@@ -29,7 +29,7 @@
 .u233-tip-a { fill: var(--ink); }
 .u233-line-b { stroke: var(--accent); stroke-width: 2px; stroke-dasharray: 6 3; }
 .u233-tip-b { fill: var(--accent); }
-.u233-tag { fill: var(--ink); font-size: 11px; font-weight: var(--fw-strong); }
+.u233-tag { fill: var(--ink); font-size: var(--fs-xs); font-weight: var(--fw-strong); }
 
 .u233-out { display: grid; gap: var(--sp-2); min-width: 0; }
 .u233-read { display: grid; gap: var(--sp-1); margin: 0; }

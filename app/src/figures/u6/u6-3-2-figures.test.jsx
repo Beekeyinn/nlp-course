@@ -101,6 +101,7 @@ describe("Intuition figure: real bind() props", () => {
     expect(document.querySelectorAll(".u632-scroll")[1]).not.toHaveAttribute("tabindex");
     unmount();
     const spy = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
+    const view = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300); // a real box: zero reads are ignored
     try {
       render(<Intuition632 values={values} />);
       const el = document.querySelectorAll(".u632-scroll")[1];
@@ -108,6 +109,7 @@ describe("Intuition figure: real bind() props", () => {
       expect(el).toHaveAccessibleName("Verdict table (scrolls sideways)");
     } finally {
       spy.mockRestore();
+      view.mockRestore();
     }
   });
 

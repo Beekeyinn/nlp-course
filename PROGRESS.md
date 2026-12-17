@@ -128,3 +128,21 @@ Open items, also listed in `DESIGN.md` 11.1:
 - The three failing `shell.test.jsx` tests, for the shell session.
 - The superscript helper, duplicated in `u9-2-2.js` and `u9-3-2.js` after a denied shared edit (D56).
 - The `use no memo` build warning.
+
+## Visualisation stack (2026-12-17)
+
+The subject figures now use three libraries besides xyflow, under the plan `.claude/plans/subject-visualisation-stack.plan.md` (option B delivered as C first). Packages: `motion` 15 (lazy, `LazyMotion` in `app/src/figures/motion.js`), `konva` and `react-konva` (tree-shaken, `app/src/figures/canvas/`), `three` pinned at `^0.182.0` and `@react-three/fiber` 9.8.2 (`app/src/figures/three/`). Pilot figures: u2-5-1 Intuition 3D view, u3-1-2 See it loss plot and its 13-step See it, u4-2-5 weight bars and u4-2-1 Blend strip (motion). 3D is drag-or-keyboard only; the 3D view for u4-2-1 is rejected (D68).
+
+Docs: `DECISIONS.md` D67 to D77; `DESIGN.md` R110 to R114 (R110 reverses R35), the 7.3 rows for Rotate3D, Konva2D and the bar strips, the Section 5 Tooling note, and the 11.1 items; new `docs/features/three-figures.md`; `figures-and-flow.md`, `testing-and-guards.md`, `shell-and-navigation.md` and `subject-page-sections.md` updated; `CLAUDE.md`, `README.md` and `docs/PROJECT_FLOW.md` updated.
+
+Open items, also listed in `DESIGN.md` 11.1: a screen-reader, touch, real-GPU, Windows High Contrast and 400% zoom pass; the `three` revert to `^0.187` once fiber uses `Timer`; the Flow chunk pulled in by `net/layers.jsx` (pre-existing); the Flow motion upgrade; the untracked visualisation files, to commit together.
+
+Follow-up, same day (2026-12-17):
+- Blend strips on u4-2-1 and u4-2-2 (`u4-2-2-mix.jsx`, D79, R116). u4-2-2 is a copy of the 4.2.1 strip with a second foot row: the paper sum (weights rounded to 4 dp) and the exact sum. The two are never made equal.
+- Pixel checks in `tests/app-e2e/viz-foundation.spec.js` (24 tests): 3D ink in dark and light, and recolour after a theme flip; the Konva accent dot drawn at Step 10 and moved at Step 11. Closes the "No pixel check" row in `DESIGN.md` 11.1.
+- Shell test fix: the three unmigrated-fallback tests in `app/src/shell/shell.test.jsx` delete `registry["u9-1-1"]` and `unitMaps.u9` in `beforeEach` and restore them in `afterEach`.
+- Licence: the fiber line is closed. `THIRD-PARTY-LICENSES.md` reads "Copyright (c) 2019-2025 Poimandres" (MIT), taken from the upstream LICENSE at v9.8.2.
+- Motion dev notice, checked in `node_modules/motion-dom/dist/es/render/VisualElement.mjs`: `warnOnce` runs when `process.env.NODE_ENV !== "production"`, and it fires whenever `shouldReduceMotion` is true, which includes `reducedMotion: "always"`. Dev only; production is silent.
+- Clock: `@react-three/fiber` 9.8.2 dist builds call `new THREE.Clock()` and never `Timer`. The deprecation ("Clock has been deprecated. Please use Timer instead") is in the three r183 migration guide, as cited for this entry; the guide was not re-fetched. No fiber release is confirmed to use `Timer`. A v10 beta is reported and not checked.
+- Full `yarn test:app-e2e` passed twice, 672 each, with `viz-foundation.spec.js` at 24 tests. Isolated flakes seen by another session during concurrent builds were not reproduced.
+- Open: the u4-2-2 strip at 320px (bars stack under the table) and the contrast of its bars on `--surface-2` in both themes, both unmeasured in a browser.

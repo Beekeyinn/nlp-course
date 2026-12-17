@@ -1,0 +1,9 @@
+[
+  {"file": "2.1_word_embedding.pptx", "slide": 3, "pictureIndex": 1, "crop": [0, 0.085, 1, 1], "subject": "u2-4-1", "name": "embedding-families.webp"},
+  {"file": "Word Embeddings in NLP.pdf", "page": 9, "crop": [0.3097, 0.1897, 0.6621, 0.452], "blank": [[0.587, 0.908, 1, 1]], "dpi": 300, "subject": "u2-4-2", "name": "cbow.webp"},
+  {"file": "Word Embeddings in NLP.pdf", "page": 11, "crop": [0.319, 0.3386, 0.6722, 0.604], "blank": [[0, 0.887, 0.298, 0.99]], "dpi": 300, "subject": "u2-4-2", "name": "skip-gram.webp"},
+  {"file": "2.1_word_embedding.pptx", "slide": 2, "pictureIndex": 2, "subject": "u2-5-2", "name": "word-clusters.webp"},
+  {"file": "LSTM.pptx", "slide": 24, "pictureIndex": 1, "subject": "u3-3-2", "name": "lstm-cell-state.webp"},
+  {"file": "Embeddings_Fundamentals of NLP.pdf", "page": 63, "crop": [0.008, 0.185, 0.64, 0.805], "dpi": 200, "subject": "u3-3-3", "name": "gru-cell.webp"},
+  {"file": "transformer.pdf", "page": 6, "crop": [0.2014, 0.4426, 0.5165, 0.6896], "dpi": 300, "subject": "u4-4-1", "name": "transformer-block.webp"}
+]

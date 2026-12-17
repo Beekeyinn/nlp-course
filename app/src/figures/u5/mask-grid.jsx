@@ -33,7 +33,8 @@ export default function MaskGrid({ n, kind, target, tokens, caption, targetLabel
         className="mgrid-scroll"
         {...(over ? { ...scrollRegion(over, name), "aria-describedby": cueId } : {})}
       >
-        <table className="mgrid">
+        {/* ponytail: min-width = row-name column 5.5rem + n columns of 3.6rem (a "blocked" chip is 56px); css has the same 5.5rem. Narrower: .mgrid-scroll scrolls. */}
+        <table className="mgrid" style={{ minWidth: `calc(5.5rem + ${n} * 3.6rem)` }}>
           <caption>{name}</caption>
           <thead>
             <tr>

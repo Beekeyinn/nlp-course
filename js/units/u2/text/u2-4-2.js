@@ -4,6 +4,20 @@ const T = String.raw;
 export const subject = {
   id: "u2-4-2",
   title: "Word2Vec: CBOW and skip-gram",
+  images: [
+    {
+      src: "u2/cbow.webp",
+      alt: "CBOW diagram: four context words feed a summing projection that predicts the centre word.",
+      caption: "In CBOW the surrounding words are combined to predict the single word in the middle.",
+      source: "Word Embeddings in NLP.pdf, p. 9",
+    },
+    {
+      src: "u2/skip-gram.webp",
+      alt: "Skip-gram diagram: the centre word feeds a projection that predicts each of the four surrounding words.",
+      caption: "In skip-gram the direction flips, so one centre word is used to predict every word around it.",
+      source: "Word Embeddings in NLP.pdf, p. 11",
+    },
+  ],
   theory: [
     {
       label: "Learn vectors by predicting neighbours",

@@ -1,7 +1,7 @@
 // 2.5.1 figures through their real components: Intuition (angle and stretch sliders, number boxes, live table and meter) and See (five-stage Flow in SeeIt).
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { pointerAnnounceSuite } from "../../test/pointerAnnounce.js";
 import { emptyDraftSuite } from "../../test/emptyDraft.js";
 import { SeeIt } from "../../sections/SeeIt.jsx";
@@ -10,8 +10,29 @@ import { subject } from "../../../../js/units/u2/text/u2-5-1.js";
 import Intuition251 from "./u2-5-1-intuition.jsx";
 import See251 from "./u2-5-1-see.jsx";
 
+// The 3D pilot: three and fiber stay out (SceneCanvas is mocked, as in three/rotate3d.test.jsx), so jsdom never loads WebGL code.
+// three records each render's props, so the 3D pilot's scene (vectors, axes, colours) can be checked.
+const three = vi.hoisted(() => ({ calls: [] }));
+vi.mock("../three/SceneCanvas.jsx", async () => {
+  const { createElement } = await import("react");
+  return {
+    default: function SceneCanvasMock(props) {
+      three.calls.push(props);
+      return createElement("span", { "data-testid": "scene-canvas" });
+    },
+  };
+});
+
 const { values } = bind(subject);
 const D = subject.data;
+
+// Token sheet for the 3D pilot: Rotate3D reads --accent, --ink, --ink-muted and --font-sans from the computed style.
+const tokens = document.createElement("style");
+beforeAll(() => {
+  tokens.textContent = ":root { --accent: #3b7bd9; --ink: #1a1a1a; --ink-muted: #555555; --font-sans: sans-serif; }";
+  document.head.append(tokens);
+});
+afterAll(() => tokens.remove());
 
 // Independent reference (plain Math): the figure's A is [3, 0], B starts as [4, 4] (length 5.6569) and turns by the angle.
 const A = [3, 0];
@@ -33,14 +54,19 @@ const rows = (c) =>
     .slice(1)
     .map((tr) => [...tr.querySelectorAll("th,td")].map((cell) => cell.textContent));
 const cellOf = (c, label) => rows(c).find((r) => r[0] === label)[1];
+const threeDRows = (c) => [...c.querySelectorAll(".u251-3d-table tbody tr")].map((tr) => [...tr.querySelectorAll("th,td")].map((cell) => cell.textContent));
 
 let consoleError;
+let getContext;
 beforeEach(() => {
+  three.calls.length = 0;
   consoleError = vi.spyOn(console, "error");
+  getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ getExtension: () => null }); // WebGL2 "available"
 });
 afterEach(() => {
   expect(consoleError, "console.error").not.toHaveBeenCalled();
   consoleError.mockRestore();
+  getContext.mockRestore();
 });
 
 describe("Intuition figure: angle and stretch controls", () => {
@@ -510,6 +536,132 @@ describe("See figure in SeeIt: the five captions and Back/Next", () => {
     expect(document.querySelector('.flow-box[aria-current="step"] .flow-label').textContent).toBe("Lengths");
     await user.keyboard("{ArrowLeft}");
     expect(document.querySelector('.flow-box[aria-current="step"] .flow-label').textContent).toBe("Dot product");
+  });
+});
+
+describe("Intuition figure: 3D pilot after the 2D figure", () => {
+  const { cat, dog, car } = D.pets;
+  // Plain Math, no core: the cosine and the angle in degrees (rounded to 2 dp, as the table prints it).
+  const dotPM = (a, b) => a.reduce((t, x, i) => t + x * b[i], 0);
+  const cosPM = (a, b) => dotPM(a, b) / (Math.sqrt(dotPM(a, a)) * Math.sqrt(dotPM(b, b)));
+  const degPM = (a, b) => Math.round(((Math.acos(Math.max(-1, Math.min(1, cosPM(a, b)))) * 180) / Math.PI) * 100) / 100;
+
+  // The flat table only mounts when there is no WebGL, and webglOk caches its probe per module: a fresh import probes again.
+  async function renderWithoutWebGL() {
+    getContext.mockReturnValue(null);
+    vi.resetModules();
+    const { default: Fresh } = await import("./u2-5-1-intuition.jsx");
+    return render(<Fresh values={values} />);
+  }
+
+  it("the 3D group sits after .u251, outside it, and holds the named stage that takes focus", () => {
+    const { container } = render(<Intuition251 values={values} />);
+    const wrap = container.querySelector(".u251-3d");
+    expect(wrap).not.toBeNull();
+    expect(container.querySelector(".u251 + .u251-3d")).toBe(wrap);
+    expect(wrap.closest(".u251")).toBeNull();
+    const root = screen.getByRole("group", { name: "Cat, dog and car in 3-number space" });
+    expect(wrap.contains(root)).toBe(true);
+    expect(root.querySelector(".gfx-cap").tagName).toBe("P");
+    expect(screen.getByRole("group", { name: "Cat, dog and car in 3-number space, 3D view" })).toHaveAttribute("tabindex", "0");
+    expect(screen.getByText("Turn the space to see which arrows point the same way.")).toBeInTheDocument();
+  });
+
+  it("the 3D words print the cosines and angles of cat with dog and car, from plain Math", () => {
+    render(<Intuition251 values={values} />);
+    const expected = `The cosine of cat and dog is ${cosPM(cat, dog).toFixed(4)}, an angle of ${degPM(cat, dog)} degrees. The cosine of cat and car is ${cosPM(cat, car).toFixed(4)}, an angle of ${degPM(cat, car)} degrees.`;
+    expect(document.querySelector(".gfx-describe").textContent).toBe(expected);
+    expect(values.f.cd.cos).toBe(cosPM(cat, dog).toFixed(4));
+    expect(values.cd.angle2).toBe(degPM(cat, dog));
+    expect(values.f.cc.cos).toBe(cosPM(cat, car).toFixed(4));
+    expect(values.cc.angle2).toBe(degPM(cat, car));
+  });
+
+  it("the flat table numbers equal the values and plain Math, row by row", async () => {
+    const { container } = await renderWithoutWebGL();
+    expect(threeDRows(container)).toEqual([
+      ["cat", "[0.4, 0.2, 0.8]", cosPM(cat, cat).toFixed(4), `${degPM(cat, cat)} degrees`],
+      ["dog", "[0.5, 0.1, 0.7]", cosPM(cat, dog).toFixed(4), `${degPM(cat, dog)} degrees`],
+      ["car", "[-0.7, 0.8, -0.2]", cosPM(cat, car).toFixed(4), `${degPM(cat, car)} degrees`],
+    ]);
+  });
+
+  it("jsdom without WebGL renders the table: a note says so, the flat table is in place, and no scene or controls mount", async () => {
+    const { container } = await renderWithoutWebGL();
+    expect(screen.getByRole("note")).toHaveTextContent("The 3D view is not available here. A flat picture of the same values is shown.");
+    expect(screen.getByRole("table", { name: "Cat, dog and car as 3-number vectors" })).toBeInTheDocument();
+    expect(container.querySelector('[data-testid="scene-canvas"]')).toBeNull();
+    expect(screen.queryByRole("button", { name: "Turn left" })).toBeNull();
+  });
+
+  it("the first polite region is still the 2D one (the only one with aria-atomic); the 3D status region comes after it", () => {
+    const { container } = render(<Intuition251 values={values} />);
+    const polite = [...document.querySelectorAll('[aria-live="polite"]')];
+    expect(polite).toHaveLength(2);
+    expect(polite[0].closest(".u251")).toBe(container.querySelector(".u251"));
+    expect(polite[1].closest(".u251-3d")).not.toBeNull();
+    expect(document.querySelectorAll('[aria-live="polite"][aria-atomic="true"]')).toHaveLength(1);
+    expect(liveText()).toMatch(/^Angle 45 degrees, stretch 1 times\. B is \[4\.0000, 4\.0000\]\./);
+  });
+
+  it(".u251 keeps its group name and its readings caption, and the 3D view is not inside it", () => {
+    const { container } = render(<Intuition251 values={values} />);
+    const group = screen.getByRole("group", { name: "Angle and cosine of two vectors" });
+    expect(group).toBe(container.querySelector(".u251"));
+    expect(group.querySelector(".u251-table caption").textContent).toBe("Live readings for A and B");
+    expect(group.contains(container.querySelector(".u251-3d"))).toBe(false);
+  });
+});
+
+describe("Intuition figure: the 3D pilot's legend, axes and what the scene is given", () => {
+  const { cat, dog, car } = D.pets;
+  const sceneProps = async () => {
+    await waitFor(() => expect(three.calls.length).toBeGreaterThan(0));
+    return three.calls.at(-1);
+  };
+
+  it("the legend prints each vector's numbers, and the axes name entries 1, 2 and 3", () => {
+    render(<Intuition251 values={values} />);
+    const list = screen.getByRole("list", { name: "Cat, dog and car in 3-number space, values" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveTextContent("cat[0.4, 0.2, 0.8]");
+    expect(items[1]).toHaveTextContent("dog[0.5, 0.1, 0.7]");
+    expect(items[2]).toHaveTextContent("car[-0.7, 0.8, -0.2]");
+    expect(items[3]).toHaveTextContent("Axesx axis entry 1, y axis entry 2, z axis entry 3");
+  });
+
+  it("the scene gets the three vectors in order, with their labels and colour tokens; dog and car keep their own colours", async () => {
+    render(<Intuition251 values={values} />);
+    const props = await sceneProps();
+    expect(props.scene.vectors).toEqual([
+      { to: cat, colour: "--accent", label: "cat" },
+      { to: dog, colour: "--ink", label: "dog" },
+      { to: car, colour: "--ink-muted", label: "car" },
+    ]);
+    expect(props.colours["--accent"]).toBe("#3b7bd9");
+    expect(props.colours["--ink"]).toBe("#1a1a1a");
+    expect(props.colours["--ink-muted"]).toBe("#555555");
+  });
+
+  it("the scene gets axes named entry 1, 2 and 3, the extent that fits the largest entry, no points, and the default view", async () => {
+    render(<Intuition251 values={values} />);
+    const props = await sceneProps();
+    expect(props.scene.axes).toEqual({ x: "entry 1", y: "entry 2", z: "entry 3" });
+    expect(props.scene.extent).toBe(Math.ceil(Math.max(...[cat, dog, car].flat().map(Math.abs))));
+    expect(props.scene.extent).toBe(1);
+    expect(props.scene.points).toEqual([]);
+    expect(props.view).toEqual({ yaw: 30, pitch: 20 });
+    expect(props.camera).toBe("persp");
+  });
+
+  it("the flat picture's cat row is angle 0 and cosine 1.0000, the cat with itself", async () => {
+    getContext.mockReturnValue(null);
+    vi.resetModules();
+    const { default: Fresh } = await import("./u2-5-1-intuition.jsx");
+    render(<Fresh values={values} />);
+    const catRow = threeDRows(document).find((r) => r[0] === "cat");
+    expect(catRow).toEqual(["cat", "[0.4, 0.2, 0.8]", "1.0000", "0 degrees"]);
   });
 });
 

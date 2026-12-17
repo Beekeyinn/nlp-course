@@ -2,8 +2,9 @@ import { useMemo } from "react";
 import { fill } from "../../../js/shared/fill.js";
 import { MathText } from "../math/MathText.jsx";
 import { BOX_W, Flow, boxSize } from "./Flow.jsx";
+import { crossesGap, labelGap, labelText } from "./flowGeometry.js";
 
-const GAP = 130; // fits the widest packet label centred on the arrow
+const GAP = 130; // floor: fits the usual packet label centred on the arrow
 const ROW_GAP = 32; // air between lanes
 
 const fillAll = (arr, values) => arr.map((t) => fill(t, values));
@@ -35,6 +36,16 @@ export function stageFlowProps({ stages, packets = [], edges, step = 0, values =
       height: s.height,
     };
   });
+  const rawEdges = edges ?? packets.map((p, i) => ({ source: stages[i].id, target: stages[i + 1].id, packet: p }));
+  const index = new Map(stages.map((s, i) => [s.id, i]));
+  // An edge lights with the stage it feeds; a loop edge (data goes back) lights with the stage it leaves.
+  const litAt = (e) => e.at ?? index.get(e.route === "loop" ? e.source : e.target);
+  const flowEdges = rawEdges.map((e, i) => {
+    const { at: _at, ...rest } = e;
+    return { ...rest, id: e.id ?? `e${i}`, packet: e.packet === undefined ? undefined : fill(e.packet, values), slot: e.slot === undefined ? undefined : [].concat(e.slot).map((t) => fill(t, values)) };
+  });
+  // A label on an edge that runs right to left sits centred in the gap between two columns: the gap grows to hold the widest (slot: over all steps), never narrower than `gap`. A vertical drop labels beside itself.
+  const gapNow = Math.max(gap, ...flowEdges.filter((e) => labelText(e) && crossesGap(e)).map((e) => labelGap(labelText(e))));
   const sizes = draft.map(boxSize);
   const cols = new Map();
   const rows = new Map();
@@ -53,7 +64,7 @@ export function stageFlowProps({ stages, packets = [], edges, step = 0, values =
     }
     return out;
   };
-  const colX = offsets(cols, gap);
+  const colX = offsets(cols, gapNow);
   const rowY = offsets(rows, rowGap);
   const nodes = draft.map((n, i) => {
     const s = stages[i];
@@ -76,14 +87,6 @@ export function stageFlowProps({ stages, packets = [], edges, step = 0, values =
           }
         : undefined,
     };
-  });
-  const rawEdges = edges ?? packets.map((p, i) => ({ source: stages[i].id, target: stages[i + 1].id, packet: p }));
-  const index = new Map(stages.map((s, i) => [s.id, i]));
-  // An edge lights with the stage it feeds; a loop edge (data goes back) lights with the stage it leaves.
-  const litAt = (e) => e.at ?? index.get(e.route === "loop" ? e.source : e.target);
-  const flowEdges = rawEdges.map((e, i) => {
-    const { at: _at, ...rest } = e;
-    return { ...rest, id: e.id ?? `e${i}`, packet: e.packet === undefined ? undefined : fill(e.packet, values) };
   });
   const activeIds =
     active?.[now] ?? [...rawEdges.flatMap((e, i) => (litAt(e) === at ? [flowEdges[i].id] : [])), stages[at]?.id].filter(Boolean);

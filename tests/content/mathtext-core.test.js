@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { readdirSync } from "node:fs";
-import { splitMath, speakTex, unknownCommands, COLOUR_MACROS } from "../../js/shared/mathtext-core.js";
+import { splitMath, speakTex, unknownCommands, COLOUR_MACROS, splitTop, stackFormula } from "../../js/shared/mathtext-core.js";
 import { MACROS } from "../../js/shared/katex-config.js";
 
 test("imports without a DOM", () => {
@@ -158,7 +158,7 @@ test("unwrapped text never fuses with a preceding command", () => {
 });
 
 // Fall-through command names that read fine as plain words. Anything else (a fused "inR", "cdote") fails the guard.
-const READABLE = new Set("Delta Rightarrow delta alpha arg bar beta cap cos cup dots e epsilon eta exp gamma hat in lambda langle lceil leftarrow ln log longrightarrow max min mu ne nabla omega partial phi pi propto rangle rceil setminus sigma sin subseteq succ sum tanh theta tilde varepsilon varnothing psi".split(" "));
+const READABLE = new Set("Delta Rightarrow delta alpha arg bar beta cap cos cup dots e epsilon eta exp gamma hat in lambda langle lceil leftarrow ln log longrightarrow max min mu ne nabla omega partial phantom phi pi propto rangle rceil setminus sigma sin subseteq succ sum tanh theta tilde varepsilon varnothing psi".split(" "));
 
 test("authored content has no fused or unknown command names", async () => {
   const strings = [];
@@ -179,4 +179,66 @@ test("authored content has no fused or unknown command names", async () => {
     if (names.length) bad.push(`${names.join(",")}  <-  ${src}`);
   }
   assert.deepEqual(bad.slice(0, 20), [], `${bad.length} with unknown commands:\n${bad.slice(0, 20).join("\n")}`);
+});
+
+// stackFormula: long display formulas -> one aligned row per equation.
+const STACKED_SAMPLES = [
+  "a=1\\qquad b=2",
+  "y=a+b\n=c+d\n=e",
+  "f(x)=\\begin{cases}1&x>0\\\\0&\\text{else}\\end{cases}",
+];
+
+test("stackFormula: \\qquad separators become aligned rows", () => {
+  assert.equal(stackFormula("a=1\\qquad b=2"), "\\begin{aligned}&a=1\\\\&b=2\\end{aligned}");
+});
+
+test("stackFormula: a real newline stacks the same as \\qquad", () => {
+  assert.equal(stackFormula("a=1\nb=2"), "\\begin{aligned}&a=1\\\\&b=2\\end{aligned}");
+});
+
+test("stackFormula: a leading = continuation aligns on the first relation sign", () => {
+  assert.equal(stackFormula("y=a+b\n=c+d\n=e"), "\\begin{aligned}y&=a+b\\\\{}&=c+d\\\\{}&=e\\end{aligned}");
+});
+
+test("stackFormula: an already-aligned string is unchanged", () => {
+  const src = "\\begin{aligned}&a=1\\\\&b=2\\end{aligned}";
+  assert.equal(stackFormula(src), src);
+});
+
+test("stackFormula: a cases environment is unchanged", () => {
+  const src = "f(x)=\\begin{cases}1&x>0\\\\0&\\text{else}\\end{cases}";
+  assert.equal(stackFormula(src), src);
+});
+
+test("stackFormula: \\qquad inside \\text is not a separator", () => {
+  assert.equal(stackFormula("\\text{x\\qquad y}"), "\\text{x\\qquad y}");
+});
+
+test("stackFormula: a single equation is unchanged", () => {
+  assert.equal(stackFormula("x=1"), "x=1");
+});
+
+test("stackFormula: empty string, null, undefined and numbers are returned as is", () => {
+  for (const v of ["", null, undefined, 42]) assert.equal(stackFormula(v), v);
+});
+
+test("stackFormula: a trailing comma before \\qquad is dropped", () => {
+  assert.equal(stackFormula("a=1,\\qquad b=2"), "\\begin{aligned}&a=1\\\\&b=2\\end{aligned}");
+});
+
+test("stackFormula: \\qquadx is not a separator", () => {
+  assert.equal(stackFormula("\\qquadx"), "\\qquadx");
+  assert.equal(stackFormula("a=1\\qquadx"), "a=1\\qquadx");
+});
+
+test("splitTop splits at a depth-0 separator and drops it", () => {
+  assert.deepEqual(splitTop("a\\qquad b", ["\\qquad"]), ["a", " b"]);
+});
+
+test("speakTex of a stacked result speaks every row", () => {
+  const one = speakTex(stackFormula("a=1\\qquad b=2"));
+  assert.ok(one.includes("a=1") && one.includes("b=2"), one);
+  const three = speakTex(stackFormula("y=a+b\n=c+d\n=e"));
+  assert.ok(three.includes("a+b") && three.includes("c+d") && three.includes("e"), three);
+  assert.ok(!/begin|end|aligned|\\\\/.test(three), three);
 });

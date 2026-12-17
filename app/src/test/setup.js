@@ -1,15 +1,12 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { installIO } from "./intersection.js";
 
 afterEach(cleanup);
 
-class NoopObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-globalThis.IntersectionObserver ??= NoopObserver;
+// Figure gate (useNear): observed elements report intersecting at once, so gates open. Pending tests: see test/intersection.js.
+installIO({ open: true });
 
 // Reports a fixed non-zero size on observe(), so xyflow and useOverflow see a real box.
 // Tests fire every live observer with `ResizeObserver.instances` to simulate a resize.

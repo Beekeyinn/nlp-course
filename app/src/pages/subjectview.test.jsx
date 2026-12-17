@@ -11,7 +11,6 @@ import { SubjectRoute } from "./SubjectRoute.jsx";
 import { SubjectView } from "./SubjectView.jsx";
 
 const TITLE = "Scaled dot-product attention";
-const ORDER = ["Theory", "Intuition", "Work it out", "See it", "Check", "Exam", "Practise"];
 const flush = () => act(async () => {});
 
 // SubjectPage reads router hooks, so every fake render sits inside a MemoryRouter.
@@ -47,8 +46,9 @@ function renderRoute(path) {
   return router;
 }
 
-// Section headings (h2) in DOM order, without the decorative section number.
+// Section headings (h2) in DOM order, without the decorative section number. Only the active tab's panel is in the accessible tree.
 const sectionHeadings = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent.replace(/^\d+/, "").trim());
+const clickTab = async (user, name) => user.click(await screen.findByRole("tab", { name }));
 
 describe("registry shape", () => {
   it("holds exactly the migrated subjects, the same list as js/units/migrated.js", () => {
@@ -101,7 +101,8 @@ describe("curriculum title (R58)", () => {
 });
 
 describe("SubjectRoute at /u4-2-2", () => {
-  it("shows Loading… under exactly one h1 first, then the page with one h1 and every section as an h2", async () => {
+  it("shows Loading… under exactly one h1 first, then the page with one h1; each tab shows its own sections", async () => {
+    const user = userEvent.setup();
     renderRoute("/u4-2-2");
     expect(screen.getByRole("status")).toHaveTextContent("Loading…");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
@@ -111,12 +112,19 @@ describe("SubjectRoute at /u4-2-2", () => {
     expect(screen.queryByText("Loading…")).toBeNull();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(TITLE);
-    expect(sectionHeadings()).toEqual(ORDER);
-    for (const name of ORDER) expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Learn", "Understand", "Exam"]);
+    expect(sectionHeadings()).toEqual(["Theory", "Work it out"]);
+
+    await clickTab(user, "Understand");
+    expect(sectionHeadings()).toEqual(["Intuition", "See it", "Check"]);
+    await clickTab(user, "Exam");
+    expect(sectionHeadings()).toEqual(["Exam", "Practise"]);
   });
 
   it("the Intuition figure is drawn after its lazy chunk loads", async () => {
+    const user = userEvent.setup();
     renderRoute("/u4-2-2");
+    await clickTab(user, "Understand");
     expect(await screen.findByRole("group", { name: "Softmax weights against key size" })).toBeInTheDocument();
   });
 });
@@ -137,6 +145,25 @@ describe("SubjectView load failures", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
     expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("Try again hands focus to the new heading with preventScroll, so the page does not jump", async () => {
+    const user = userEvent.setup();
+    const load = vi.fn().mockRejectedValueOnce(new Error("chunk failed")).mockResolvedValue(minimal());
+    view({ id: "fake-min", entry: entryOf(load) });
+    const alert = await screen.findByRole("alert");
+    const focusSpy = vi.spyOn(HTMLElement.prototype, "focus");
+    try {
+      await user.click(within(alert).getByRole("button", { name: "Try again" }));
+      await screen.findByRole("heading", { level: 2, name: "Theory" });
+      const h1 = screen.getByRole("heading", { level: 1 });
+      expect(h1).toHaveFocus();
+      const onH1 = focusSpy.mock.calls.filter((_, i) => focusSpy.mock.contexts[i] === h1);
+      expect(onH1.length).toBeGreaterThan(0);
+      for (const args of onH1) expect(args[0]).toEqual({ preventScroll: true });
+    } finally {
+      focusSpy.mockRestore();
+    }
   });
 
   it("a rejection with no reason still shows a readable message", async () => {
@@ -208,19 +235,23 @@ describe("SubjectView stale loads", () => {
 });
 
 describe("SubjectView sections", () => {
-  it("a subject with only theory shows only the Theory section", async () => {
+  it("a subject with only theory shows only the Theory section, and no tabs", async () => {
     view({ id: "fake-min", entry: entryOf(async () => minimal()) });
     await screen.findByRole("heading", { level: 2, name: "Theory" });
     expect(sectionHeadings()).toEqual(["Theory"]);
+    expect(screen.queryByRole("tablist")).toBeNull();
   });
 
   it("no See section when the entry has no See figure, even if the text has seeIt steps", async () => {
+    const user = userEvent.setup();
     const load = async () => ({
       subject: { id: "fake-c", title: "Checked", theory: [{ label: "L", points: ["P."] }], seeIt: { steps: [{ caption: "a" }, { caption: "b" }] }, check: checkQuestions },
     });
     view({ id: "fake-c", entry: entryOf(load, {}, () => ({ values: checkValues, compute: checkCompute })) });
+    await clickTab(user, "Understand");
     await screen.findByRole("heading", { level: 2, name: "Check" });
-    expect(sectionHeadings()).toEqual(["Theory", "Check"]);
+    expect(sectionHeadings()).toEqual(["Check"]);
+    expect(screen.queryByRole("heading", { level: 2, name: "See it" })).toBeNull();
   });
 
   it("an empty exam list and a missing trainer add no Exam or Practise section", async () => {

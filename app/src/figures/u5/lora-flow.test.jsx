@@ -38,10 +38,10 @@ const ALL_BOX_IDS = ["x", "w0", "a", "b", "s", "add", "mrg"];
 const box = (c, id) => c.querySelector(`[data-node="${id}"]`);
 const litBoxes = (c) => [...c.querySelectorAll('[data-node][aria-current="step"]')].map((el) => el.dataset.node);
 // Edge DOM order matches spec.edges order (Flow maps shapes in edge order).
+// Read by data-edge: lit edges paint last, so DOM position is not edge order.
 const litEdges = (c, data) => {
   const ids = loraSpec(data).edges.map((e) => e.id);
-  const svg = [...c.querySelectorAll(".flow-edge")];
-  return ids.filter((_, i) => svg[i].hasAttribute("data-active"));
+  return ids.filter((id) => c.querySelector(`.flow-edge[data-edge="${id}"][data-active]`));
 };
 const cellsOf = (c, id) => [...box(c, id).querySelectorAll(".flow-cell")].map((el) => el.textContent);
 const linesOf = (c, id) => [...box(c, id).querySelectorAll(".flow-line")].map((el) => el.textContent);

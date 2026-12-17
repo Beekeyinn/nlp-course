@@ -62,7 +62,8 @@ export const subject = {
         "A weight f limits the effect of very rare and very frequent pairs.",
         "It rises from 0 to 1 at a cutoff such as 100.",
       ],
-      formula: T`J=\sum_{i,j}f(X_{ij})\bigl(\mathbf w_i\!\cdot\!\tilde{\mathbf w}_j+b_i+\tilde b_j-\ln X_{ij}\bigr)^2,\quad f(x)=\min\!\bigl((x/100)^{0.75},1\bigr)`,
+      formula: T`J=\sum_{i,j}f(X_{ij})\bigl(\mathbf w_i\!\cdot\!\tilde{\mathbf w}_j+b_i+\tilde b_j-\ln X_{ij}\bigr)^2
+f(x)=\min\!\bigl((x/100)^{0.75},1\bigr)`,
       inWords: "make the vector dot product equal the log of the count, weighting each pair by how reliable its count is.",
       symbols: [
         { sym: "$J$", means: "the training loss to minimise" },

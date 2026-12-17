@@ -1,0 +1,45 @@
+/* Previous/Next (DESIGN 4.1). Tokens only; 1px hairlines and the 30rem breakpoint are allowed constants (DESIGN 2.5). */
+.page-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  max-width: var(--w-content);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+/* Control look = .ctl: ink-muted border (3:1), tap-size height. Link colour is set, so :visited cannot change it. */
+.page-nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.page-nav-link:hover { background: var(--surface-2); }
+
+/* Next keeps the right column even when Previous is absent (first page). */
+.page-nav-next { grid-column: 2; text-align: end; }
+
+.page-nav-dir { color: var(--ink-muted); font-size: var(--fs-s); line-height: var(--lh-tight); }
+/* Long focus titles wrap; nothing widens the page. */
+.page-nav-title { font-weight: var(--fw-strong); overflow-wrap: anywhere; }
+
+/* Narrow: one column, Previous above Next. Same stack order as reading order. */
+@media (max-width: 30rem) {
+  .page-nav { grid-template-columns: minmax(0, 1fr); }
+  .page-nav-next { grid-column: 1; text-align: start; }
+}
+
+/* Forced colours: fills drop, border stays as a link-coloured edge. Base focus ring applies. */
+@media (forced-colors: active) {
+  .page-nav-link { border-color: LinkText; }
+}

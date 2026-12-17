@@ -12,29 +12,9 @@ export const join = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and 
 
 const para = (el, t) => el.append(h("p", {}, t));
 
-/** TeX with top-level \qquad separators -> one aligned line per equation, so a narrow beat column wraps by equation, not by scrolling. Braces, \left..\right and \begin..\end nest; \qquad inside them stays. One part: unchanged. */
-export function stackQquad(src) {
-  if (typeof src !== "string" || !src.includes("\\qquad") || src.includes("\\\\") || src.includes("&")) return src; // already multi-line or aligned: leave
-  const parts = [];
-  let depth = 0;
-  let from = 0;
-  for (let i = 0; i < src.length; i++) {
-    const c = src[i];
-    if (c === "\\") {
-      const m = /^\\(?:qquad(?![a-zA-Z])|(begin|left)(?![a-zA-Z])|(end|right)(?![a-zA-Z]))/.exec(src.slice(i, i + 8));
-      if (m && depth === 0 && m[0] === "\\qquad") {
-        parts.push(src.slice(from, i));
-        from = i + 6;
-      } else if (m?.[1]) depth++;
-      else if (m?.[2]) depth--;
-      i += m ? m[0].length - 1 : 1; // skip escaped char too: \{ \} \\ are not braces
-    } else if (c === "{") depth++;
-    else if (c === "}") depth--;
-  }
-  parts.push(src.slice(from));
-  const lines = parts.map((x) => x.trim().replace(/,$/, "")).filter(Boolean);
-  return lines.length > 1 ? `\\begin{aligned}${lines.map((l) => `&${l}`).join("\\\\")}\\end{aligned}` : src;
-}
+import { stackQquad } from "../../shared/mathtext-core.js";
+// Re-export: old imports and tests/ui/stackqquad.test.js keep working; code lives in the shared core.
+export { stackQquad };
 
 const pick = (v, fallback) => (typeof v === "function" ? v() : (v ?? fallback));
 

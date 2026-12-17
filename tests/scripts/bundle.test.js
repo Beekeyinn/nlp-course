@@ -71,7 +71,8 @@ const chunkOf = (byFile, mod) => Object.entries(byFile).find(([, c]) => c.module
 // Src check: see file uses Flow if it imports Flow, or a sibling ("./x") that does (<= 2 hops). Rollup inlines
 // single-use wrappers (lora-flow, rlhf-flow) into see chunk, so chunk refs Flow chunk legit. Shared wrapper
 // (transformer-block) gets own chunk: see chunk then may skip Flow chunk, so sibling-only path is "may".
-const FLOW_IMPORT = /^\s*import\s[^;]*from\s+["'][^"']*\/Flow(\.jsx)?["']/m;
+// Flow.jsx and Network.jsx are the two xyflow wrappers. A see figure that imports either renders xyflow itself.
+const FLOW_IMPORT = /^\s*import\s[^;]*from\s+["'][^"']*\/(Flow|Network)(\.jsx)?["']/m;
 const SIBLING_IMPORT = /^\s*import\s[^;]*?["'](\.\/[^"']+)["']/gm;
 function sourceUsesFlow(file, hops = 2, seen = new Set()) {
   if (seen.has(file) || !existsSync(file)) return false;
@@ -174,14 +175,23 @@ test("xyflow code is only in non-entry chunks, in one shared chunk the see figur
     assert.ok(!c.body.includes(flow.name), `${c.name} imports the shared Flow chunk ${flow.name}`);
   }
   // Source decides: a see figure importing ../Flow.jsx must import the shared chunk; the others must hold no xyflow code.
+  // Two reasons a see chunk may import the shared chunk. (1) It renders xyflow: its source imports Flow.jsx or Network.jsx (direct),
+  // or a single-use wrapper that does is inlined into it (sourceUsesFlow). (2) It takes a shared helper that Rollup placed in that
+  // chunk: Konva2D takes useWidth from useFit.js, and useFit.js sits in the Flow chunk beside Flow.jsx. Case (2) does not render xyflow,
+  // so the test accepts the import only when the source reaches a module the shared chunk holds. Xyflow code itself is checked
+  // above (no marker in any see chunk), so a helper import cannot smuggle xyflow into a see chunk.
+  const flowSource = new Set(
+    (report()[path.relative(DIST, flow.file)]?.modules ?? []).filter((m) => m.startsWith("app/")).map((m) => path.join(ROOT, m)),
+  );
   const seeChunks = OTHERS.filter(isSee);
   assert.ok(seeChunks.length > 0, "no see chunks found");
   let withFlow = 0;
   for (const c of seeChunks) {
     const id = /^(u\d+-\d+-\d+)-see-/.exec(c.name)?.[1];
     assert.ok(id, `cannot read the figure id from ${c.name}`);
+    const file = seeFile(id);
     const imports = seeUsesFlow(id);
-    const direct = FLOW_IMPORT.test(readFileSync(seeFile(id), "utf8"));
+    const direct = FLOW_IMPORT.test(readFileSync(file, "utf8"));
     const hasMarker = FLOW_MARKERS.some((m) => c.body.includes(m));
     assert.ok(!hasMarker, `${c.name} duplicates xyflow code instead of importing ${flow.name}`);
     if (direct) {
@@ -189,12 +199,26 @@ test("xyflow code is only in non-entry chunks, in one shared chunk the see figur
       assert.ok(c.body.includes(flow.name), `${c.name} imports Flow in source but not the shared chunk ${flow.name}`);
     } else if (imports) {
       if (c.body.includes(flow.name)) withFlow += 1; // wrapper inlined or shared: either shape legit
-    } else {
-      assert.ok(!c.body.includes(flow.name), `${c.name} has no Flow import in source but imports ${flow.name}`);
+    } else if (c.body.includes(flow.name)) {
+      const reached = reachedModules(file);
+      assert.ok([...reached].some((f) => flowSource.has(f)), `${c.name} imports the shared chunk ${flow.name} but its source reaches no module that chunk holds`);
+      withFlow += 1; // shared helper (see comment above)
     }
   }
   assert.ok(withFlow > 0, "no see figure imports the shared Flow chunk");
 });
+
+// Every app module a source file reaches through relative imports, at any depth. Only .js/.jsx files are walked (css is a leaf).
+const ANY_RELATIVE_IMPORT = /(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g;
+function reachedModules(file, out = new Set()) {
+  if (out.has(file) || !/\.jsx?$/.test(file) || !existsSync(file)) return out;
+  out.add(file);
+  for (const m of readFileSync(file, "utf8").matchAll(ANY_RELATIVE_IMPORT)) {
+    const next = resolveRel(file, m[1]);
+    if (next) reachedModules(next, out);
+  }
+  return out;
+}
 
 // Helper unit check: real wrapper pairs true; fixtures prove false w/o Flow path, false past 2 hops, true direct.
 test("sourceUsesFlow follows sibling wrappers to Flow, and only those", () => {
@@ -267,4 +291,120 @@ test("dist/ is not older than the sources the app imports (a stale dist/ describ
     "app", "js/core", "js/shared", "js/units", "js/curriculum.js", "js/unitMaterials.js", "js/topicMaterials.js", "js/ui/format.js", "js/ui/progress.js", "vite.config.js",
   ]);
   assert.ok(statSync(INDEX).mtimeMs >= newest, "dist/ is older than the app sources: run yarn build (yarn test:bundle builds first)");
+});
+
+// Figure libraries (three, Konva, react-konva, motion) load only through lazy inner modules of the figures that draw with them.
+// Matched by source path from the build report, not by code markers (the word "Konva" appears in our own text).
+// The pilot figures reach all three (Rotate3D in 2.5.1, Konva2D in 3.1.2, motion in 4.2.5), so the guards below check real modules;
+// the reach check at the end fails if the app reaches a library the build does not hold.
+const FIGURE_LIBS = {
+  three: ["node_modules/three/", "node_modules/@react-three/"], // fiber is part of the three stack: it was not matched before
+  konva: ["node_modules/konva/", "node_modules/react-konva/"],
+  motion: ["node_modules/motion/", "node_modules/motion-dom/", "node_modules/motion-utils/", "node_modules/framer-motion/"],
+};
+const libOf = (mod) => Object.keys(FIGURE_LIBS).find((lib) => FIGURE_LIBS[lib].some((p) => mod.startsWith(p)));
+
+test("entry chunk: no three, konva, react-konva or motion module (figure libraries stay lazy)", { skip: SKIP }, () => {
+  const mods = report()[path.relative(DIST, ENTRY.file)].modules;
+  const bad = mods.filter((m) => libOf(m));
+  assert.deepEqual(bad, [], `entry holds figure-library modules: ${bad.join(", ")}`);
+});
+
+test("figure libraries, where the build includes them, live only in dynamic chunks", { skip: SKIP }, (t) => {
+  const byFile = report();
+  for (const [file, c] of Object.entries(byFile)) {
+    const libs = [...new Set(c.modules.map(libOf).filter(Boolean))];
+    if (libs.length === 0) continue;
+    t.diagnostic(`${file} holds ${libs.join(", ")}`);
+    assert.ok(!c.isEntry, `the entry chunk ${file} holds figure libraries: ${libs.join(", ")}`);
+  }
+});
+
+// Konva is imported tree-shaken: the core build plus the four shapes KonvaStage draws with, never the full package (its other shapes and filters are the bulk).
+const KONVA_SHAPES = new Set(["Circle", "Line", "Rect", "Text"]);
+test("KonvaStage imports konva and react-konva by their tree-shaken paths only (source, runs without dist)", () => {
+  const src = readFileSync(path.join(ROOT, "app/src/figures/canvas/KonvaStage.jsx"), "utf8");
+  const specs = [...src.matchAll(/(?:from|import)\s+["']([^"']+)["']/g)].map((m) => m[1]).filter((s) => /konva/.test(s));
+  assert.ok(specs.length > 0, "KonvaStage imports no konva module");
+  for (const spec of specs) {
+    const shape = /^konva\/lib\/shapes\/(\w+)\.js$/.exec(spec)?.[1];
+    const allowed = spec === "konva/lib/Core.js" || spec === "react-konva/lib/ReactKonvaCore" || (shape !== undefined && KONVA_SHAPES.has(shape));
+    assert.ok(allowed, `KonvaStage imports "${spec}": only konva/lib/Core.js, the four shapes and react-konva/lib/ReactKonvaCore are allowed`);
+  }
+});
+test("konva in the build: the core and the four shapes only, no full package, filters or other shapes", { skip: SKIP }, () => {
+  const bad = [];
+  for (const c of Object.values(report())) {
+    for (const m of c.modules) {
+      const shape = /^node_modules\/konva\/lib\/shapes\/(\w+)\.js$/.exec(m)?.[1];
+      if (m.startsWith("node_modules/konva/lib/shapes/") && !KONVA_SHAPES.has(shape)) bad.push(m);
+      if (/^node_modules\/konva\/lib\/(filters\/|index)/.test(m)) bad.push(m);
+      if (/^node_modules\/react-konva\/lib\/(ReactKonva\.js|index)/.test(m)) bad.push(m);
+    }
+  }
+  assert.deepEqual(bad, [], `full konva or react-konva code in the build: ${bad.join(", ")}`);
+});
+
+// Source check, no dist needed: every JSX tag the Konva Shape component draws must have its tree-shaken shape module imported.
+// Deleting an import (say Text) while Shape still draws <Text> fails here, not at runtime.
+const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+test("KonvaStage's Shape draws only tags whose konva shape module it imports", () => {
+  const src = readFileSync(path.join(ROOT, "app/src/figures/canvas/KonvaStage.jsx"), "utf8");
+  const start = src.indexOf("function Shape(");
+  assert.ok(start >= 0, "KonvaStage.jsx has no function Shape");
+  const body = src.slice(start, src.indexOf("\n}\n", start));
+  const tags = [...new Set([...body.matchAll(/<([A-Z]\w*)\b/g)].map((m) => m[1]))];
+  assert.ok(tags.length > 0, "Shape draws no react-konva tags");
+  for (const tag of tags) {
+    const spec = `konva/lib/shapes/${tag}.js`;
+    assert.ok(new RegExp(`import\\s+["']${escapeRe(spec)}["']`).test(src), `Shape draws <${tag}> but KonvaStage.jsx never imports "${spec}"`);
+  }
+});
+
+// Reach check: which figure libraries the app's own import graph reaches (from app/src/main.jsx, dynamic imports included).
+// A library counts only when a reached module imports it. Until one does, the guards above see no library and pass vacuously.
+const APP_ENTRY = path.join(ROOT, "app/src/main.jsx");
+const LIB_SPEC = { konva: /^(konva|react-konva)(\/|$)/, three: /^(three|@react-three\/)/, motion: /^motion(\/|$)/ };
+const IMPORT_RE = /(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+|[^."'/][^"']*)["']/g;
+function resolveRel(from, spec) {
+  const base = path.resolve(path.dirname(from), spec);
+  return [base, `${base}.jsx`, `${base}.js`, path.join(base, "index.jsx"), path.join(base, "index.js")].find((f) => existsSync(f) && statSync(f).isFile());
+}
+function reachedLibs() {
+  const libs = new Set();
+  const seen = new Set(); // every app module the walk visits (for the sanity check)
+  const queue = [APP_ENTRY];
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file) || !/\.(jsx?)$/.test(file) || /\.test\.jsx?$/.test(file)) continue;
+    seen.add(file);
+    const src = readFileSync(file, "utf8");
+    for (const m of src.matchAll(IMPORT_RE)) {
+      const spec = m[1];
+      if (spec.startsWith(".")) {
+        const next = resolveRel(file, spec);
+        if (next) queue.push(next);
+      } else {
+        for (const [lib, re] of Object.entries(LIB_SPEC)) if (re.test(spec)) libs.add(lib);
+      }
+    }
+  }
+  return { libs, seen };
+}
+const { libs: REACHED, seen: WALKED } = existsSync(APP_ENTRY) ? reachedLibs() : { libs: new Set(), seen: new Set() };
+const NO_LIB_REACHED = `no module the app reaches imports ${Object.keys(LIB_SPEC).join(", ")}: the figure-library guards above would check nothing`;
+test("the figure libraries the app reaches are present in the build (minimum presence, not vacuous)", { skip: REACHED.size === 0 ? NO_LIB_REACHED : SKIP }, (t) => {
+  const byFile = report();
+  for (const lib of REACHED) {
+    t.diagnostic(`app reaches ${lib}`);
+    const present = Object.values(byFile).some((c) => c.modules.some((mod) => libOf(mod) === lib));
+    assert.ok(present, `the app reaches ${lib} but the build report holds no ${lib} module: the guards would pass on nothing`);
+  }
+});
+// Sanity for the walk above: if it followed no imports, the library check would skip forever and look like a pass.
+test("the reach walk follows the app's own imports from main.jsx into the routes", () => {
+  const routes = path.join(ROOT, "app/src/routes.jsx");
+  assert.ok(WALKED.has(APP_ENTRY), "the walk did not start at app/src/main.jsx");
+  assert.ok(WALKED.has(routes), "the walk did not reach app/src/routes.jsx");
+  assert.ok(WALKED.size > 20, `the walk reached only ${WALKED.size} modules`);
 });

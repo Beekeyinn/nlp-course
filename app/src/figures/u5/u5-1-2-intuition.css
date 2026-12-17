@@ -31,7 +31,7 @@
 .u512-map { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .u512-map caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
 .u512-map th,
-.u512-map td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.u512-map td { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--line); text-align: left; vertical-align: top; }
 .u512-map thead th,
 .u512-map tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
 .u512-map td { background: var(--surface); color: var(--ink); }

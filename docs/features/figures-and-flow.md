@@ -10,7 +10,10 @@ Figures show how a process runs, step by step, with the example's live numbers. 
 - `app/src/figures/FigureBoundary.jsx`: the error boundary for one figure.
 - `app/src/figures/Flow.jsx`: the pipeline diagram (`@xyflow/react`, non-interactive pan and zoom).
 - `app/src/figures/flowGeometry.js`: box sizes, edge routes, the label-aware gap widening (`widenGaps`), the lane heights (`equalLanes`), the arrowhead spread (`spreadArrivals`, `spreadLandings`), the fit maths (`fitScale`, `fits`, `FIT_MIN`) and the band cut (`wrapBands`). It is pure and has no DOM.
-- `app/src/figures/useFit.js`: `useWidth`, the measured column width. It keeps its last non-zero reading (see "Fitting a wide diagram"), and it re-exports the fit maths.
+- `app/src/figures/useWidth.js`: `useWidth`, the measured column width. It keeps its last non-zero reading (see "Fitting a wide diagram"). It imports only React, so canvas figures can use it without the Flow code.
+- `app/src/figures/useFit.js`: a barrel. It re-exports the fit maths from `flowGeometry.js` and `useWidth` from `useWidth.js`, so older imports keep working.
+- `app/src/figures/canvas/`: the canvas figures (`Konva2D`, the only figure that draws with Konva) with their DOM twin. `app/src/figures/three/`: the 3D figure `Rotate3D`. Both are in `docs/features/three-figures.md`.
+- `app/src/figures/motion.js`: the lazy `motion` wrapper (`LazyMotion`, `m`, `still`, `Motion`), used by the two bar strips (R110).
 - `app/src/figures/StageFlow.jsx`: builds Flow props from a list of stages (`stageFlowProps` is pure).
 - `app/src/figures/StepData.jsx`: the In and Out strip under a Flow.
 - `app/src/figures/MathPanel.jsx`: the modal dialog that shows one box's maths.
@@ -43,9 +46,10 @@ Figures show how a process runs, step by step, with the example's live numbers. 
 - Each box is a `<button>` with `aria-haspopup="dialog"`. Activating it (click, Enter or Space) opens `MathPanel` with the box's maths. Clicks work on every box (ledger D1: the xyflow node wrapper sets `pointer-events: none` for nodes that are not selectable, so the box gets `pointer-events: auto`).
 - `aria-current="step"` marks the active boxes. A finished box has a check mark and a solid border; an idle box has a dashed border. Colour is never the only carrier.
 - A box can show short `lines` and a `grid` of live numbers. The grid is drawn `aria-hidden`, and the same numbers are given as `sr-only` text, so a grid is not announced as a table.
-- Edges are straight, `loop` (a rounded back edge) or `skip` (a dashed edge that arcs over the boxes between). The packet dot rides the edge path, and its label is text.
+- Edges are straight, `loop` (a rounded back edge), `skip` (a dashed edge that arcs over the boxes between) or `elbow` (one solid bend between two perpendicular sides; two sides on one axis draw as a straight line). Only `skip` is drawn dashed (`figures.css`, `data-route="skip"`). Any route other than straight goes through `routedPoints` in `flowGeometry.js`. The packet dot rides the edge path, and its label is text.
 - A wide Flow is fitted to its column in a fixed order: natural size, then a scale of at least 0.85, then bands cut between columns, and only then a focusable, named region ("Diagram (scrolls sideways)") with the cue text "The diagram scrolls sideways.", which sits above the canvas at the top right (R109). A Network says "The map scrolls sideways." The order is described in "Fitting a wide diagram" below. When the step changes or a box takes focus, the lit part is scrolled into view sideways inside a scrolling region. A wrapped diagram also moves the page vertically on a hand-made step change, and never during Play.
 - The hidden edge list is in `sr-only` text ("from A back to A", "A skips to C"). The In and Out strip is `StepData`.
+- **Unit 3.2.2 layout (R115).** `app/src/figures/u3/u3-2-2-see.jsx` is a fixed two-row grid: the forward steps on the top row, the backward steps below with Loss at the right end, and the shared weight box centred under b2. Every edge is straight or one `elbow`. The layout is the same at every step, and it scales to 0.854 at 902px without wrapping. Below 902px it scrolls in its named region. The weight box stays under b2 only while no forward chip is wider than the column gap; the limit is in a code comment in that file (D78).
 - Pan and zoom are off. `hideAttribution` is set, and the licence notice is in `THIRD-PARTY-LICENSES.md` (ledger D2, the decision of 2026-12-15).
 - xyflow puts `role="application"` on its root, which hides browse keys from screen readers. The comment in `Flow.jsx` records the override.
 
@@ -106,6 +110,18 @@ The width the fit works on is the width the figure really has. The measured elem
 - **Timeline**: an `<ol role="list">`, with a `<time>` per event. The axis is decorative. A wide timeline scrolls inside a named region. An empty events array throws, and the boundary shows it (ledger R66).
 - **Matrix**: a real `<table>` with a `<caption>`, `<th scope>` headers and printed values. The marked cell has a thicker border and the word "Marked". Heat-mapped cells mix `--c-w` into `--surface-2`, capped at 50% (`heat.js`).
 
+### Bar strips with motion (R110)
+
+Two strips use `motion` (`app/src/figures/motion.js`), and only they do. Each bar is `aria-hidden` decoration, and the table above holds every number.
+
+- **WeightBars** (`app/src/figures/u4/u4-2-5-bars.jsx`): the weights of one row under the 4.2.5 table. Hidden until the step (`visibility`, so the height holds).
+- **Mix** (`app/src/figures/u4/u4-2-1-mix.jsx`): the Blend step of 4.2.1. Each weight and each scaled value row is a bar.
+- **Mix** (`app/src/figures/u4/u4-2-2-mix.jsx`, R116): the Blend step of 4.2.2 (exam Q1), a copy of the 4.2.1 strip, not shared (D79). It has two foot rows, the paper sum (weights rounded to 4 dp) and the exact sum. Key bars draw the exact weights and products. The paper-sum bar draws the paper numbers, and the exact-sum bar draws the exact sum.
+
+On the step each bar grows once from its left edge with `scaleX`, from 0 to its value (`m.rect`, `still`, `--dur-step`). Under reduced motion it jumps to its width. Nothing loops, and nothing plays by itself. The Blend strips use weights rounded to 4 dp (D69, and D79 for 4.2.2).
+
+The canvas and 3D figures (u3-1-2 loss plot, u2-5-1 Intuition) are in `docs/features/three-figures.md`.
+
 ### Shared Unit 5 components
 
 Four components in `app/src/figures/u5/` serve Unit 5. `DESIGN.md` 7.3 holds the accessibility contract for each.
@@ -146,6 +162,7 @@ Each Unit 9 figure with more than one control gives every control its own live r
 - A diagram wider than its column is fitted in the order of "Fitting a wide diagram": scaled no further than 0.85, then cut into bands, and only then given a named region that scrolls sideways, with its cue above the canvas. A Network that cannot scale or wrap lists its stages instead of scrolling. A figure that must stay whole opts out of cutting with `wrap={false}`. The page itself never scrolls sideways.
 - Do not add a coloured side stripe to a figure card or to a wrapped figure. A state is shown by a border or a stroke, never by a stripe (D44).
 - A figure's error text and retry come from `FigureBoundary`.
+- A canvas or 3D figure is a picture only. Its twin (`fallback`) carries the values and the meaning. It loads its chunk near the view only, and it never gets a motion loop (R110 to R112, `three-figures.md`).
 
 ## Tests that guard it
 
@@ -154,7 +171,11 @@ Each Unit 9 figure with more than one control gives every control its own live r
 - `app/src/figures/flowGeometry.test.js`: the pure geometry of R109. `widenGaps` (the label gap, idempotence, cuts), `equalLanes` (EQUAL_SLACK, the far-taller box, parts of a band cut), `spreadArrivals` and `spreadLandings` (arrowheads on one side), the label slot (the layout is the same at every step) and `boxSize`.
 - `app/src/figures/flowWrapOption.test.jsx`: `wrap={false}` (a row is never cut; it scales at 0.85 or more, or scrolls with the cue) and the lane badge corner (`data-corner`).
 - `app/src/figures/flowWrap.property.test.js`: the routing invariants of `wrapBands` over real figures (transformer block, LoRA, RAG, family) and seeded synthetic figures, at every column width from 560 to 1560px in 8px steps. A null result asserts only that the call is deterministic and leaves its input unchanged.
-- `app/src/figures/useFit.test.js`: `fitScale`, `fits`, and `useWidth` (null in jsdom, re-measured when its element mounts late, and the sticky zero read).
+- `app/src/figures/useFit.test.js`: `fitScale`, `fits`, and `useWidth` (null in jsdom, re-measured when its element mounts late, and the sticky zero read). It imports `useWidth` through the `useFit.js` barrel.
+- `app/src/figures/motion.test.jsx`: the `Motion` wrapper, `still`, and the duration tokens under reduced motion. `app/src/figures/canvas/*.test.*` and `app/src/figures/three/*.test.jsx`: the canvas and 3D figures, their twins, gate, boundary and tokens (`three-figures.md`).
+- `tests/app-e2e/viz-foundation.spec.js`: the 3D view, the loss plot and the bar strips in Chromium, with reduced motion and forced colours, and the pixel checks (3D ink and recolour, the loss-plot dot) (`three-figures.md`).
+- `app/src/figures/u4/u4-2-1-mix.test.jsx` and `u4-2-2-mix.test.jsx`: the Blend strips' tables, bars and motion. The 4.2.2 test pins the paper sum `[2.3396, 2.6604]` and the exact sum `[2.3395, 2.6605]` as different (R116, D79).
+- `app/src/figures/gate.test.jsx`: the near gate (`useNear`, R112) and saved data. `app/src/figures/chunk-boundary.test.jsx`: a failed add-on chunk shows its own message. Both use `app/src/test/intersection.js` (see `testing-and-guards.md`).
 - `app/src/figures/flow.test.jsx`: also the scroll cue. It sits above the canvas, the region is named "Diagram (scrolls sideways)" and described by the cue, and both go away when the diagram stops overflowing.
 - `app/src/figures/useScrollEnd.test.js` (nine cases) covers `useScrollEnd.js`: `data-more` is set while more lies right, cleared at the right end (1px of rounding allowed), updated on scroll and resize, and cleaned up on unmount. The fade's colour and look are checked only in a browser (DESIGN 11.1).
 - `app/src/figures/viz.test.jsx`: the Network's stage list (`ol.net-stages`), its disclosure labels and open state, and the overflow probe for the scrollers.

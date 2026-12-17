@@ -283,10 +283,12 @@ describe("content rules", () => {
     expect(fill(steps[1].calc, values)).toContain("= 0\nrow 2");
   });
 
-  it("workItOut has 11 steps (7 forward and loss, 4 backward) and seeIt has 9 captions (6 forward, 3 backward)", () => {
+  it("workItOut has 11 steps (7 forward and loss, 4 backward) and seeIt has 13 captions (9 for one update, then 4 repeats)", () => {
     expect(subject.workItOut.kind).toBe("calc");
     expect(subject.workItOut.steps).toHaveLength(11);
-    expect(subject.seeIt.steps).toHaveLength(9);
+    expect(subject.seeIt.steps).toHaveLength(13);
+    expect(subject.data.train.steps).toBe(4);
+    expect(subject.seeIt.steps).toHaveLength(9 + subject.data.train.steps); // 6 forward, 3 backward, then one caption per repeat
   });
 
   it("the Intuition text fills with the bound numbers", () => {
@@ -296,6 +298,52 @@ describe("content rules", () => {
     expect(out).toContain("gives 0.5250");
     expect(out).toContain("both give -0.7000");
     expect(out.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(80);
+  });
+});
+
+describe("train: the loss after each update, re-derived in plain Math", () => {
+  // Plain Math: forward, then the backward pass by hand for label 1 (dL/dz = y - 1), then one step of size eta.
+  const eta = subject.data.ffn.eta;
+  const forward = (P) => {
+    const h = P.W1.map((row, j) => tanh(dot(row, xIn) + P.b1[j]));
+    return { h, y: sig(dot(P.W2[0], h) + P.b2[0]) };
+  };
+  const stepOnce = (P) => {
+    const { h, y } = forward(P);
+    const d2 = y - 1;
+    const d1 = P.W2[0].map((w, j) => d2 * w * (1 - h[j] * h[j]));
+    return {
+      W1: P.W1.map((row, j) => row.map((w, i) => w - eta * d1[j] * xIn[i])),
+      b1: P.b1.map((b, j) => b - eta * d1[j]),
+      W2: [P.W2[0].map((w, j) => w - eta * d2 * h[j])],
+      b2: [P.b2[0] - eta * d2],
+    };
+  };
+  // states[k] = the net after k updates (0 = the start).
+  const states = [{ W1, b1, W2, b2 }];
+  for (let k = 0; k < subject.data.train.steps + 1; k += 1) states.push(stepOnce(states[k]));
+  const refLoss = states.map((P) => -Math.log(forward(P).y));
+
+  it("losses[k] is the loss after k updates, matching the plain-Math loop at every update", () => {
+    const { losses, ys, W1: W1s, W2: W2s } = values.train;
+    expect(losses).toHaveLength(subject.data.train.steps + 2);
+    losses.forEach((l, k) => expect(l, `update ${k}`).toBeCloseTo(refLoss[k], 12));
+    ys.forEach((y, k) => expect(y, `y after ${k}`).toBeCloseTo(forward(states[k]).y, 12));
+    W1s.forEach((M, k) => M.forEach((row, j) => row.forEach((w, i) => expect(w, `W1 ${k} ${j} ${i}`).toBeCloseTo(states[k].W1[j][i], 12))));
+    W2s.forEach((row, k) => row.forEach((w, j) => expect(w, `W2 ${k} ${j}`).toBeCloseTo(states[k].W2[0][j], 12)));
+  });
+
+  it("losses[0] is the start loss, and losses[1] is the loss the one-step backward calc reports (back.lossAfter)", () => {
+    expect(values.train.losses[0]).toBeCloseTo(values.loss, 12);
+    expect(values.train.losses[1]).toBeCloseTo(values.back.lossAfter, 12);
+    expect(values.train.losses[1]).toBeCloseTo(refLoss[1], 12);
+  });
+
+  it("the losses strictly decrease, and each drop is smaller than the one before (the last caption says so)", () => {
+    const { losses } = values.train;
+    const drops = losses.slice(0, -1).map((l, k) => l - losses[k + 1]);
+    drops.forEach((d) => expect(d).toBeGreaterThan(0));
+    for (let k = 0; k + 1 < drops.length; k += 1) expect(drops[k + 1], `drop ${k + 1}`).toBeLessThan(drops[k]);
   });
 });
 

@@ -76,7 +76,7 @@ const QuizLoading = ({ topicId }) => (
 export function SubjectRoute() {
   const { pageId: id, section } = useParams();
 
-  // Old part id in URL -> replace with new section. Unknown section: no redirect (T7 scrolls to theory).
+  // Old part id in URL -> replace with new section. Unknown section: no redirect, page keeps Learn.
   if (section) {
     const mapped = mapLegacySection(section);
     if (mapped && mapped !== section) {

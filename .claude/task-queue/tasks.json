@@ -1,12 +1,13 @@
 {
   "session": "tasks",
-  "updated": "2026-12-15",
+  "updated": "2026-12-17",
   "notes": [
     "Restructure to Unit > Topic > Subject per DESIGN.md Section 1 (approved 2026-12-12) and DECISIONS.md D10.",
     "User 2026-12-12: stay plain JS (React offered, not needed); motion only inside concept visuals, no scroll/page animation; more colour; build ALL units, not only Unit 1; add an Exam focus section at the end with exam-style sample questions on the user's focus topic list (see notes/content-brief.md).",
     "Hidden, code kept: lab sections, Python bridge, Research depth.",
     "User 2026-12-13: (1) no class-material/slide references anywhere on site; remove Source line; (2) visualizations show only how it is done, no theory; (3) pitfalls attached per section, no final pitfalls part; (4) theory as bullet lists. Old js/modules/* visible text also scrubbed (shared exam/trainer content shows on unit pages; old pages still reachable until units built).",
-    "2026-12-13: React redesign approved. Spec docs/superpowers/specs/2026-12-13-react-redesign-design.md; plan 1 docs/superpowers/plans/2026-12-13-react-foundation-and-unit4-pilot.md (14 tasks). Git commands blocked in session: user must create branch + commits."
+    "2026-12-13: React redesign approved. Spec docs/superpowers/specs/2026-12-13-react-redesign-design.md; plan 1 docs/superpowers/plans/2026-12-13-react-foundation-and-unit4-pilot.md (14 tasks). Git commands blocked in session: user must create branch + commits.",
+    "2026-12-16: plan .claude/plans/subject-visualisation-stack.plan.md approved. Decisions: pilot first then targeted; motion allowed (reverses R35, LazyMotion in lazy chunks); 3D drag/keyboard only, no autoplay/idle render; no extra 3D subjects; add react-konva; wait for migration session (units 8-9, ~8-12h) before touching registry.js, migrated.js, DESIGN.md, docs. Foundation adds new files only."
   ],
   "tasks": [
     {
@@ -117,6 +118,19 @@
       "status": "pending",
       "depends_on": [],
       "notes": "Awaiting user plan review + execution method. Task 3 has a DESIGN.md Section 1 approval gate."
+    },
+    {
+      "id": "VZ-6",
+      "title": "Viz rollout (5 more 3D subjects + motion upgrades)",
+      "task": "u2-3-3, u2-4-1, u2-4-2, u4-2-1, u4-2-4 as 3D; one task per subject.",
+      "owner": "ui-builder sonnet high",
+      "status": "in_progress",
+      "depends_on": [
+        "VZ-5"
+      ],
+      "blast_radius": "per-subject figure files, registry",
+      "release_when": "pilot passes review and user confirms",
+      "note": "u4-2-1 Blend strip done; u4-2-2 strip in progress; u2-3-3 3D and Flow motion upgrade deferred"
     }
   ]
 }

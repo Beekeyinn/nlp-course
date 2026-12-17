@@ -8,7 +8,7 @@ export function ThemeToggle({ theme, onChange }) {
   );
 }
 
-// Lives in sidebar/drawer top, always mounted (focus never lost). Same switch pattern: constant name "Important only", state in aria-pressed, visible on/off aria-hidden.
+// Lives in sidebar/drawer Settings footer, always mounted (focus never lost). Name "Important only" constant, state in aria-pressed, visible on/off aria-hidden.
 export function ImportantToggle({ on, onChange }) {
   return (
     <button type="button" className="ctl" aria-pressed={on} onClick={() => onChange(on ? "full" : "important")}>

@@ -797,3 +797,53 @@ describe("figures.css error styling", () => {
     expect(css).not.toMatch(/--c-bad/);
   });
 });
+
+describe("See it bar (pinned controls, caption, progress)", () => {
+  const css = readFileSync(join(__dirname, "../figures/figures.css"), "utf8");
+
+  it("wraps the controls, caption and progress in one .seeit-bar inside the figure", () => {
+    const { container } = render(<SeeIt steps={steps} Figure={makeFigure()} values={values} />);
+    const figure = screen.getByRole("figure", { name: "Step-by-step figure" });
+    const bar = container.querySelector(".seeit-bar");
+    expect(bar).not.toBeNull();
+    expect(figure).toContainElement(bar);
+    expect(bar.querySelector(".seeit-controls")).toContainElement(back());
+    expect(bar.querySelector(".seeit-controls")).toContainElement(next());
+    expect(bar).toContainElement(count("A 2"));
+    expect(bar.querySelector(".seeit-caption")).toBe(count("A 2"));
+    expect(bar.querySelector(".seeit-progress")).not.toBeNull();
+    expect(container.querySelector(".seeit-stage")).not.toContainElement(bar);
+  });
+
+  it("the reduced-motion note sits in the bar too", () => {
+    setMedia(OS_QUERY, true);
+    const { container } = render(<SeeIt steps={steps} Figure={makeFigure()} values={values} />);
+    const note = container.querySelector(".seeit-note");
+    expect(note).toHaveTextContent("Play is off while reduced motion is on.");
+    expect(container.querySelector(".seeit-bar")).toContainElement(note);
+  });
+
+  it("no bar when there are no steps", () => {
+    const { container } = render(<SeeIt steps={[]} Figure={makeFigure()} values={values} />);
+    expect(container.querySelector(".seeit-bar")).toBeNull();
+  });
+
+  it("publishes its height as --seeit-bar-h on the figure, and republishes when the bar resizes", () => {
+    const { container } = render(<SeeIt steps={steps} Figure={makeFigure()} values={values} />);
+    const figure = screen.getByRole("figure", { name: "Step-by-step figure" });
+    const bar = container.querySelector(".seeit-bar");
+    expect(figure.style.getPropertyValue("--seeit-bar-h")).toBe("0px"); // jsdom: no layout
+    Object.defineProperty(bar, "offsetHeight", { configurable: true, get: () => 72 });
+    act(() => {
+      for (const ro of ResizeObserver.instances) ro.trigger();
+    });
+    expect(figure.style.getPropertyValue("--seeit-bar-h")).toBe("72px");
+  });
+
+  it("the bar is opaque and sticks to the bottom only on tall screens; the stage is isolated under it", () => {
+    const sticky = /@media \(min-height:\s*40rem\)\s*\{[^}]*\.seeit-bar\s*\{[^}]*position:\s*sticky;\s*bottom:\s*0/.test(css.replace(/\n/g, " "));
+    expect(sticky).toBe(true);
+    expect(css).toMatch(/\.seeit-bar\s*\{[^}]*background:\s*var\(--surface\)/);
+    expect(css).toMatch(/\.seeit-stage\s*\{[^}]*isolation:\s*isolate/);
+  });
+});

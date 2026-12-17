@@ -1,0 +1,30 @@
+{
+  "u2/cbow.webp": [
+    900,
+    866
+  ],
+  "u2/embedding-families.webp": [
+    929,
+    455
+  ],
+  "u2/skip-gram.webp": [
+    902,
+    877
+  ],
+  "u2/word-clusters.webp": [
+    993,
+    813
+  ],
+  "u3/gru-cell.webp": [
+    1200,
+    663
+  ],
+  "u3/lstm-cell-state.webp": [
+    747,
+    501
+  ],
+  "u4/transformer-block.webp": [
+    805,
+    816
+  ]
+}

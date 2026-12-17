@@ -34,7 +34,7 @@ const flat = (v) => [v].flat(Infinity);
 // Every string the app fills or renders, with its path. figure and data are author notes or raw inputs: never rendered.
 function texts(v, key = "", path = "s", out = []) {
   if (typeof v === "string") {
-    if (key !== "figure" && key !== "reuse") out.push({ path, key, s: v });
+    if (key !== "figure" && key !== "reuse" && key !== "source") out.push({ path, key, s: v });
   } else if (Array.isArray(v)) v.forEach((x, i) => texts(x, key, `${path}.${i}`, out));
   else if (v && typeof v === "object") {
     for (const [k, x] of Object.entries(v)) if (k !== "data") texts(x, k, `${path}.${k}`, out);

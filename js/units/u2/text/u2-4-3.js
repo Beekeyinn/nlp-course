@@ -48,7 +48,9 @@ export const subject = {
         "A sigmoid turns it into a probability that the pair is real.",
         "The loss is small when positives score high and negatives score low.",
       ],
-      formula: T`J=-\ln\sigma(\mathbf u_c\!\cdot\!\mathbf e)-\sum_{j=1}^{k}\ln\sigma(-\mathbf u_{n_j}\!\cdot\!\mathbf e),\qquad \sigma(x)=\dfrac{1}{1+e^{-x}}`,
+      formula: T`J=-\ln\sigma(\mathbf u_c\!\cdot\!\mathbf e)
+\;-\;\sum_{j=1}^{k}\ln\sigma(-\mathbf u_{n_j}\!\cdot\!\mathbf e)
+\sigma(x)=\dfrac{1}{1+e^{-x}}`,
       inWords: "reward a high score on the true context word and a low score on each random word.",
       symbols: [
         { sym: "$J$", means: "the training loss for one example" },

@@ -112,7 +112,11 @@ export const subject = {
         "Shifting by k positions rotates each (sin, cos) pair by a fixed angle, so attention can learn relative offsets.",
         "Rotating PE(2) by k = 1 gives PE(3) = [0.1411, -0.9900, 0.0300, 0.9996].",
       ],
-      formula: T`\begin{bmatrix}\sin\omega(p{+}k)\\\cos\omega(p{+}k)\end{bmatrix}=\begin{bmatrix}\cos\omega k&\sin\omega k\\-\sin\omega k&\cos\omega k\end{bmatrix}\begin{bmatrix}\sin\omega p\\\cos\omega p\end{bmatrix}`,
+      formula: T`\begin{aligned}
+\begin{bmatrix}\sin\omega(p{+}k)\\\cos\omega(p{+}k)\end{bmatrix}\\
+&=\begin{bmatrix}\cos\omega k&\sin\omega k\\-\sin\omega k&\cos\omega k\end{bmatrix}\\
+&\phantom{=}\begin{bmatrix}\sin\omega p\\\cos\omega p\end{bmatrix}
+\end{aligned}`,
       inWords: "the angle-addition formulas say that moving k positions turns each pair by the angle ωk, whatever p is.",
       symbols: [
         { sym: "$\\sin, \\cos$", means: "sine and cosine, with the angle in radians" },
@@ -467,7 +471,10 @@ order: sine, cosine, sine, cosine`,
       {
         name: "Formula",
         marks: 2,
-        tex: T`\pos{PE}_{(pos,2i)}=\sin\!\left(\dfrac{pos}{10000^{2i/d}}\right),\quad \pos{PE}_{(pos,2i+1)}=\cos\!\left(\dfrac{pos}{10000^{2i/d}}\right)`,
+        tex: T`\begin{aligned}
+\pos{PE}_{(pos,2i)}&=\sin\!\left(\dfrac{pos}{10000^{2i/d}}\right),\\
+\pos{PE}_{(pos,2i+1)}&=\cos\!\left(\dfrac{pos}{10000^{2i/d}}\right)
+\end{aligned}`,
         inWords: "even dimensions take the sine, odd ones the cosine, of an angle that shrinks as i grows.",
         answer: "PE(pos,2i) = sin(pos / $10000^{2i/d}$); PE(pos,2i+1) = cos(pos / $10000^{2i/d}$).",
         earn: "1 mark for sine on even and cosine on odd dimensions. 1 mark for the $10000^{2i/d}$ term.",

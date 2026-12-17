@@ -11,7 +11,7 @@ An offline study website for Kathmandu University AIAC 536 Natural Language Proc
 - The site is a React 19 + Vite app in `app/`, built to `dist/`. Node and yarn only.
 - Units 1 to 9 are migrated: 94 subjects with a registry entry (`app/src/subjects/registry.js`), the same 94 ids as `js/units/migrated.js`.
 - The app has the subject page (Theory, Intuition, Work it out or Walk through, See it, Check, Exam, Practise), topic Check pages, unit pages with a concept map, and the shell.
-- Built since: the Exam focus pages, the mock exam (`#/focus-mock`, R88) and the Home overview. `DESIGN.md` 11.1 lists what is still open.
+- Built since: the Exam focus pages, the mock exam (`#/focus-mock`, R88) and the Home overview. The visualisation stack (2026-12-17): canvas figures (Konva, `app/src/figures/canvas/`), one 3D figure (`Rotate3D`, `app/src/figures/three/`) and the lazy `motion` wrapper, on the pilot figures of u2-5-1, u3-1-2, u4-2-1 and u4-2-5 (R110 to R114). `DESIGN.md` 11.1 lists what is still open.
 - After a context reset, re-read this file and `docs/PROJECT_FLOW.md`, then check `DESIGN.md` 11.1 for open items.
 
 ## Commands
@@ -27,7 +27,7 @@ yarn test                    # build, then test:unit, test:vitest, test:e2e and 
 yarn test:unit               # node --test "tests/**/*.test.js": core maths, golden values, content
 yarn test:vitest             # vitest run for app/src (jsdom)
 yarn test:e2e                # Playwright against the legacy site (port 8765)
-yarn test:app-e2e            # Playwright against the Vite dev server (port 5188)
+yarn test:app-e2e            # Playwright against the Vite dev server (port 5188), including tests/app-e2e/viz-foundation.spec.js (3D and canvas pilots)
 yarn test:bundle             # build, then the bundle-size and chunk guard
 ```
 
@@ -37,7 +37,7 @@ For a single test file, use the runner directly, for example `yarn vitest run ap
 
 ## Architecture
 
-- `app/`: the React app. `app/src/routes.jsx` (hash router), `shell/` (top bar, sidebar, theme and motion), `pages/` (Home, SubjectRoute, SubjectView, TopicQuiz, UnitOverview, errors), `subject/` (the subject page and its tabs), `sections/` (Theory, Intuition, Work it out, See it, Check, Exam, Practise, Callout), `figures/` (Flow, StageFlow, MathPanel, Matrix, Network, Timeline, NumberSlider and the unit figures), `math/` (KaTeX), `subjects/` (the registry and one binding module per subject), `styles/` (tokens), `test/` (shared contract suites).
+- `app/`: the React app. `app/src/routes.jsx` (hash router), `shell/` (top bar, sidebar, theme and motion), `pages/` (Home, SubjectRoute, SubjectView, TopicQuiz, UnitOverview, errors), `subject/` (the subject page and its tabs), `sections/` (Theory, Intuition, Work it out, See it, Check, Exam, Practise, Callout), `figures/` (Flow, StageFlow, MathPanel, Matrix, Network, Timeline, NumberSlider and the unit figures; `canvas/` for Konva 2D figures, the only importer of konva; `three/` for the 3D figure `Rotate3D`, the only importer of three and fiber; `motion.js`, the lazy `motion` wrapper), `math/` (KaTeX), `subjects/` (the registry and one binding module per subject), `styles/` (tokens), `test/` (shared contract suites).
 - `js/core/`: pure maths with no DOM. It is the only source of displayed numbers: every value on a page is computed live from `bind` and `js/core`, and nothing is typed in.
 - `js/units/<unit>/text/<id>.js`: one text module per subject, exporting `subject`. `js/units/focus/` holds the focus topic and paper text (not yet rendered).
 - `js/curriculum.js`: the one manifest of units, topics, subjects and page ids. Ids are positional: `u4-2-2` is unit 4, topic 2, subject 2; a topic Check page is `u1-2-check`.

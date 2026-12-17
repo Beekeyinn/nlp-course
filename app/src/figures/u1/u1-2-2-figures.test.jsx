@@ -195,12 +195,14 @@ describe("Intuition figure: merge slider and number box", () => {
 describe("See figure: count, pick and merge repeat round a loop", () => {
   const STAGES = ["Corpus", "Split", "Count pairs", "Pick best", "Merge", "Encode"];
   const LOOP_BOXES = ["Count pairs", "Pick best", "Merge"];
-  // Box and arrow lit at each of the ten steps. Edges by index: 0..4 forward, 5 = the loop edge.
+  // Box and arrow lit at each of the ten steps. Edge indices into EDGE_IDS: 0..4 forward, 5 = the loop edge.
+  const EDGE_IDS = ["e0", "e1", "e2", "e3", "e4", "again"];
   const LIT_BOXES = [["Corpus"], ["Split"], ["Count pairs"], ["Pick best"], ["Merge"], LOOP_BOXES, LOOP_BOXES, LOOP_BOXES, LOOP_BOXES, ["Encode"]];
   const LIT_EDGES = [[], [0], [1], [2], [3], [2, 3, 5], [2, 3, 5], [2, 3, 5], [2, 3, 5], [4]];
   const labels = () => [...document.querySelectorAll(".flow-label")].map((el) => el.textContent);
   const current = () => [...document.querySelectorAll('.flow-box[aria-current="step"] .flow-label')].map((el) => el.textContent);
-  const litEdges = () => [...document.querySelectorAll(".flow-edge")].flatMap((el, i) => (el.hasAttribute("data-active") ? [i] : []));
+  // Lit edges are read by data-edge: lit edges paint last, so DOM position is not edge order.
+  const litEdges = () => [...document.querySelectorAll(".flow-edge[data-active]")].map((el) => EDGE_IDS.indexOf(el.dataset.edge));
   const packets = () => [...document.querySelectorAll(".flow-packet")].map((el) => el.textContent);
   const dots = () => document.querySelectorAll(".flow-dot");
   const box = (label) => [...document.querySelectorAll(".flow-box")].find((el) => el.querySelector(".flow-label").textContent === label);

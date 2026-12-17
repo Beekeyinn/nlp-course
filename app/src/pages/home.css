@@ -12,7 +12,7 @@
 .home-key-done { background: var(--accent); }
 .home-key-imp { background: var(--c-imp); border-radius: 50%; }
 /* Important strip (R91): faint gold tint, 1px gold border; the heading and the rows say it in words. */
-.home-imp { padding: var(--sp-4); border: 1px solid var(--c-imp); border-radius: var(--r-m); background: var(--imp-tint); }
+.home-imp { padding: var(--pad-card); border: 1px solid var(--c-imp); border-radius: var(--r-m); background: var(--imp-tint); }
 .home-imp > * + * { margin-top: var(--sp-2); }
 .home-imp h2 { margin-bottom: 0; }
 .home-imp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--sp-2) var(--sp-4); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
@@ -21,7 +21,7 @@
 .home-tick { margin-inline-end: var(--sp-1); color: var(--accent); font-family: var(--font-mono); font-weight: var(--fw-strong); }
 .home h2 { margin-bottom: var(--sp-2); font-size: var(--fs-l); }
 .home-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
-.home-card { padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); }
+.home-card { padding: var(--pad-card); border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); }
 .home-card h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-2); font-size: var(--fs-m); line-height: var(--lh-tight); }
 .home-card p { margin: 0; }
 .home-meta { color: var(--ink-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }

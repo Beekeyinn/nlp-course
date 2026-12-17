@@ -1,5 +1,5 @@
 // 4.2.1 binding (takes the loaded text subject, so the text stays out of the entry chunk): raw numbers at top level, 4-dp strings under values.f, whole-matrix text under values.m. Every number comes from js/core.
-import { attention, matmul, scoresToWeights, softmaxParts, rowSums, transpose } from "../../../js/core/attention.js";
+import { attention, matmul, roundTo, scoresToWeights, softmaxParts, rowSums, transpose } from "../../../js/core/attention.js";
 import { fmt } from "../../../js/ui/format.js";
 import { c421 } from "../../../js/units/u4/calc.js";
 import { fmtTree } from "./fmt-tree.js";
@@ -52,6 +52,19 @@ export function bind(subject) {
   const optionKeys = Object.keys(keyed);
   const options = Object.values(keyed);
 
+  // Blend for token 2 by hand: weight rounded to 4 dp, each value row scaled by it, rows added. Same 4 dp as the exact output row.
+  const ask = Math.min(1, c.Q.length - 1);
+  const hw = c.weights[ask].map((x) => roundTo(x, 4));
+  const pieces = hw.map((w, j) => c.V[j].map((v) => roundTo(w * v, 4)));
+  const mix = {
+    token: ask + 1,
+    weight: hw,
+    part: pieces,
+    sum: pieces[0].map((_, d) => roundTo(pieces.reduce((a, r) => a + r[d], 0), 4)),
+    weightSum: roundTo(hw.reduce((a, x) => a + x, 0), 4),
+    max: Math.max(...c.V.flat()),
+  };
+
   const raw = {
     X: qkv.X,
     Wq: qkv.Wq,
@@ -70,6 +83,7 @@ export function bind(subject) {
     exps: parts.map((p) => p.exps),
     expSums: parts.map((p) => p.sum),
     weightSums: rowSums(c.weights),
+    mix,
     // Exam checker keys: one flat answer per part, in the order the part asks.
     qkvAll: [c.Q, c.K, c.V],
     weightsRow2: c.weights[1],
@@ -92,6 +106,8 @@ export function bind(subject) {
   const m = Object.fromEntries(
     ["X", "Wq", "Wk", "Wv", "Q", "K", "V", "scores", "scaled", "weights", "output"].map((k) => [k, text(raw[k])]),
   );
+
+  m.mix = { value: c.V.map(text), part: pieces.map(text), sum: text(mix.sum) };
 
   m.ex3 = Object.fromEntries(Object.entries(e3).filter(([k]) => !["dk", "sqrtDk"].includes(k)).map(([k, v]) => [k, text(v)]));
   m.ex4 = { ...Object.fromEntries(["X", "Wq", "Wk", "Wv", "V"].map((k) => [k, text(e4[k])])), scores1: text(e4.scores[0]), weights1: text(e4.weights[0]), out1: text(e4.output[0]) };

@@ -7,6 +7,8 @@
 html {
   scroll-padding-top: calc(var(--topbar-h) + var(--tabs-h));
   -webkit-text-size-adjust: 100%;
+  /* Reserve the page scrollbar: a figure that re-wraps and grows the page must not shrink the column and re-wrap again. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -25,8 +27,10 @@ h1, h2, h3, h4 {
   line-height: var(--lh-tight);
 }
 
+/* Hierarchy: h1 page title, h2 section (strong, tight), h3 item label at body size. Size and weight, never colour. */
 h1 { font-size: var(--fs-xl); }
 h2 { font-size: var(--fs-l); }
+h3 { font-size: var(--fs-m); }
 
 p { margin: 0; }
 

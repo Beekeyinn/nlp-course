@@ -45,6 +45,26 @@ export function bind(subject) {
     lossAfter: -Math.log(label === 1 ? after.y : 1 - after.y),
   };
 
+  // Train: repeat the step. Every array is indexed by updates applied (0 = start): the See it plot and the network's later steps.
+  // ponytail: the last pass also steps once, unused; cheaper than a special case.
+  const train = { steps: D.train.steps, losses: [], ys: [], a1: [], h1: [], zOut: [], d2: [], d1: [], b1: [], b2: [], W1: [], W2: [] };
+  let Q = P;
+  for (let i = 0; i <= D.train.steps + 1; i += 1) {
+    const gi = ffnBackward(Q, x, label);
+    train.losses.push(gi.loss);
+    train.ys.push(gi.y);
+    train.a1.push(gi.a1);
+    train.h1.push(gi.h);
+    train.zOut.push(gi.z);
+    train.d2.push(gi.d2);
+    train.d1.push(gi.d1);
+    train.b1.push(Q.b1);
+    train.b2.push(Q.b2[0]);
+    train.W1.push(Q.W1);
+    train.W2.push(Q.W2[0]);
+    Q = ffnStep(Q, gi, D.ffn.eta);
+  }
+
   const C = D.collapse;
   const folded = matVec(C.W1, C.x);
   const combined = matmul(C.W2, C.W1);
@@ -77,6 +97,7 @@ export function bind(subject) {
     label,
     eta: D.ffn.eta,
     back,
+    train,
     // Exam checker keys, in the order each part asks.
     backOut: [g.d2, ...g.gW2[0], g.gb2[0]],
     backHidden: g.d1,

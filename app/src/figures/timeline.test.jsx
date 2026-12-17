@@ -19,6 +19,7 @@ afterAll(() => styleEl.remove());
 
 // Overflow probe: only .timeline-scroll reports a wider scrollWidth, and only while `overflowing`.
 let overflowing = false;
+let laidOut = false; // non-zero clientWidth while fitting
 const restore = [];
 function stubProp(key, getter) {
   const desc = Object.getOwnPropertyDescriptor(Element.prototype, key);
@@ -28,11 +29,12 @@ function stubProp(key, getter) {
 const isScroller = (el) => !!el.classList && el.classList.contains("timeline-scroll");
 beforeEach(() => {
   overflowing = false;
+  laidOut = false;
   stubProp("scrollWidth", function scrollWidth() {
     return isScroller(this) && overflowing ? 400 : 0;
   });
   stubProp("clientWidth", function clientWidth() {
-    return isScroller(this) && overflowing ? 200 : 0;
+    return isScroller(this) && (overflowing || laidOut) ? 200 : 0;
   });
 });
 afterEach(() => {
@@ -247,6 +249,7 @@ describe("Timeline overflow group", () => {
     overflowing = true;
     const { container } = renderTl();
     const scroller = container.querySelector(".timeline-scroll");
+    laidOut = true; // measured and fits
     overflowing = false;
     act(() => {
       for (const ro of ResizeObserver.instances) ro.trigger();

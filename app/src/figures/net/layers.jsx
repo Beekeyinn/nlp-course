@@ -3,6 +3,8 @@ import { fmt } from "../../../../js/ui/format.js";
 import { revealX } from "../Flow.jsx";
 import { MathPanel } from "../MathPanel.jsx";
 import { useOverflow } from "../useOverflow.js";
+import { useScrollEnd } from "../useScrollEnd.js";
+import { fitScale, useWidth } from "../useFit.js";
 import { useReduced } from "../useReduced.js";
 import "../figures.css";
 import "./layers.css";
@@ -155,7 +157,10 @@ export function LayerNet({ layers, links = NONE, activeIds = NONE, step = 0, ani
     }
   }, [isOpen]);
 
-  const over = useOverflow(scroller, `${geo.width}x${geo.height}`);
+  const avail = useWidth(scroller); // columns cannot wrap: scale to the card; under FIT_MIN keep natural size and scroll
+  const scale = fitScale(geo.width, avail);
+  const over = useOverflow(scroller, `${geo.width}x${geo.height}x${scale}`);
+  const atEnd = useScrollEnd(scroller, over);
   const cueId = `${uid}-cue`;
 
   // Lit part of the diagram stays in view inside the scroller.
@@ -167,8 +172,8 @@ export function LayerNet({ layers, links = NONE, activeIds = NONE, step = 0, ani
   links.forEach((e, i) => {
     if (active.has(e.id)) xs.push(geo.shapes[i].sx, geo.shapes[i].tx);
   });
-  const litLo = xs.length ? Math.min(...xs) : null;
-  const litHi = xs.length ? Math.max(...xs) : null;
+  const litLo = xs.length ? Math.min(...xs) * scale : null;
+  const litHi = xs.length ? Math.max(...xs) * scale : null;
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!over || !el || litLo === null) return;
@@ -176,7 +181,7 @@ export function LayerNet({ layers, links = NONE, activeIds = NONE, step = 0, ani
   }, [over, step, litLo, litHi]);
   const onFocus = (e) => {
     const b = geo.byId.get(e.target.closest?.("[data-node]")?.dataset.node);
-    if (b && scroller.current) revealX(scroller.current, b.x, b.x + b.w, reducedNow.current ? "auto" : "smooth");
+    if (b && scroller.current) revealX(scroller.current, b.x * scale, (b.x + b.w) * scale, reducedNow.current ? "auto" : "smooth");
   };
 
   const nameOf = (id) => neurons.find((n) => n.id === id).name;
@@ -185,80 +190,85 @@ export function LayerNet({ layers, links = NONE, activeIds = NONE, step = 0, ani
 
   return (
     <div className="flow layernet" role="group" aria-label={label}>
-      <div
-        ref={scroller}
-        className="flow-scroll"
-        onFocus={onFocus}
-        {...(over ? { tabIndex: 0, role: "group", "aria-label": "Diagram (scrolls sideways)", "aria-describedby": cueId } : {})}
-      >
-        <div className="flow-canvas" style={{ width: geo.width, height: geo.height }}>
-          {geo.heads.map((hd) => (
-            <span key={hd.id} className="layernet-head" style={{ left: hd.x, top: hd.y, width: hd.w }}>
-              {hd.title}
-            </span>
-          ))}
-          {layers.flatMap((l) =>
-            l.neurons.map((n) => {
-              const isActive = active.has(n.id);
-              let state = "idle";
-              if (isActive) state = "active";
-              else if (n.reachedAt !== undefined && step >= n.reachedAt) state = "done";
-              const lines = (n.lines ?? NONE).filter((x) => lineAt(x) <= step).map(lineText);
-              return <Neuron key={n.id} n={n} rect={geo.byId.get(n.id)} state={state} active={isActive} lines={lines} onOpen={(el) => openFor(n, el)} />;
-            }),
-          )}
-          {/* Visual layer only; the sr-only list below carries the same facts. */}
-          <div className="flow-overlay" aria-hidden="true">
-            <svg width={geo.width} height={geo.height}>
-              <defs>
-                {["", "on"].map((k) => (
-                  <marker key={k} id={`${uid}-a${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
-                    <path d="M0 0L10 5L0 10z" className={k ? "flow-arrow flow-arrow-on" : "flow-arrow"} />
-                  </marker>
-                ))}
-              </defs>
-              {links.map((e, i) => {
-                const g = geo.shapes[i];
-                const on = active.has(e.id);
-                return (
-                  <line
-                    key={e.id}
-                    className="flow-edge"
-                    data-active={on || undefined}
-                    x1={num(g.sx)}
-                    y1={num(g.sy)}
-                    x2={num(g.tx)}
-                    y2={num(g.ty)}
-                    markerEnd={`url(#${uid}-a${on ? "on" : ""})`}
-                  />
-                );
-              })}
-            </svg>
-            {links.map((e, i) =>
-              e.w === undefined ? null : (
-                <span key={`w-${e.id}`} className="layernet-w" data-active={active.has(e.id) || undefined} style={{ left: geo.shapes[i].mx, top: geo.shapes[i].my }}>
-                  {e.w}
+      {/* Edge fade (css) sits on this wrapper, outside the scroller. */}
+      <div className="flow-viewport" data-more={over && !atEnd ? "" : undefined}>
+        {over ? (
+          <p id={cueId} className="flow-hint flow-cue">
+            The diagram scrolls sideways.
+          </p>
+        ) : null}
+        <div
+          ref={scroller}
+          className="flow-scroll"
+          onFocus={onFocus}
+          {...(over ? { tabIndex: 0, role: "group", "aria-label": "Diagram (scrolls sideways)", "aria-describedby": cueId, "data-over": "" } : {})}
+        >
+          <div className="flow-fit" style={{ width: Math.ceil(geo.width * scale), height: Math.ceil(geo.height * scale) }}>
+            <div className="flow-canvas" style={{ width: geo.width, height: geo.height, ...(scale < 1 ? { transform: `scale(${scale})` } : null) }}>
+              {geo.heads.map((hd) => (
+                <span key={hd.id} className="layernet-head" style={{ left: hd.x, top: hd.y, width: hd.w }}>
+                  {hd.title}
                 </span>
-              ),
-            )}
-            {links
-              .map((e, i) => ({ e, g: geo.shapes[i] }))
-              .filter(({ e }) => active.has(e.id))
-              .map(({ e, g }) => (
-                <span
-                  key={`d-${e.id}-${step}`}
-                  className={move ? "flow-dot flow-dot-move" : "flow-dot"}
-                  style={{ left: g.ex, top: g.ey, "--dx": `${g.sx - g.ex}px`, "--dy": `${g.sy - g.ey}px` }}
-                />
               ))}
+              {layers.flatMap((l) =>
+                l.neurons.map((n) => {
+                  const isActive = active.has(n.id);
+                  let state = "idle";
+                  if (isActive) state = "active";
+                  else if (n.reachedAt !== undefined && step >= n.reachedAt) state = "done";
+                  const lines = (n.lines ?? NONE).filter((x) => lineAt(x) <= step).map(lineText);
+                  return <Neuron key={n.id} n={n} rect={geo.byId.get(n.id)} state={state} active={isActive} lines={lines} onOpen={(el) => openFor(n, el)} />;
+                }),
+              )}
+              {/* Visual layer only; the sr-only list below carries the same facts. */}
+              <div className="flow-overlay" aria-hidden="true">
+                <svg width={geo.width} height={geo.height}>
+                  <defs>
+                    {["", "on"].map((k) => (
+                      <marker key={k} id={`${uid}-a${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+                        <path d="M0 0L10 5L0 10z" className={k ? "flow-arrow flow-arrow-on" : "flow-arrow"} />
+                      </marker>
+                    ))}
+                  </defs>
+                  {links.map((e, i) => {
+                    const g = geo.shapes[i];
+                    const on = active.has(e.id);
+                    return (
+                      <line
+                        key={e.id}
+                        className="flow-edge"
+                        data-active={on || undefined}
+                        x1={num(g.sx)}
+                        y1={num(g.sy)}
+                        x2={num(g.tx)}
+                        y2={num(g.ty)}
+                        markerEnd={`url(#${uid}-a${on ? "on" : ""})`}
+                      />
+                    );
+                  })}
+                </svg>
+                {links.map((e, i) =>
+                  e.w === undefined ? null : (
+                    <span key={`w-${e.id}`} className="layernet-w" data-active={active.has(e.id) || undefined} style={{ left: geo.shapes[i].mx, top: geo.shapes[i].my }}>
+                      {e.w}
+                    </span>
+                  ),
+                )}
+                {links
+                  .map((e, i) => ({ e, g: geo.shapes[i] }))
+                  .filter(({ e }) => active.has(e.id))
+                  .map(({ e, g }) => (
+                    <span
+                      key={`d-${e.id}-${step}`}
+                      className={move ? "flow-dot flow-dot-move" : "flow-dot"}
+                      style={{ left: g.ex, top: g.ey, "--dx": `${g.sx - g.ex}px`, "--dy": `${g.sy - g.ey}px` }}
+                    />
+                  ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      {over ? (
-        <p id={cueId} className="flow-hint flow-cue">
-          The diagram scrolls sideways.
-        </p>
-      ) : null}
       {anyMath ? <p className="flow-hint">Select a neuron to see its maths.</p> : null}
       <ul className="sr-only" aria-label="Connections">
         {links.map((e) => (

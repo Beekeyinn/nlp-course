@@ -1,9 +1,30 @@
 /* MaskGrid: who reads whom. Tokens only (DESIGN 2.2, 4.3, 7.3). No motion, no transitions. */
+/* Wrapper may shrink below the table (grid and flex parents default to min-width:auto), so only .mgrid-scroll can scroll, never the page. */
+.mgrid-wrap { min-width: 0; max-width: 100%; }
 .mgrid-scroll { max-width: 100%; overflow-x: auto; }
-.mgrid { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+/* Fixed layout: the n token columns share the width equally, the row-name column is one fixed width, so two tables side by side line up.
+   min-width is set inline from n (mask-grid.jsx). */
+.mgrid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+}
 .mgrid caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+/* Tight cells (half side pad), corner and row header may wrap: min-content stays small so six columns fit half a 902px card. */
 .mgrid th,
-.mgrid td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.mgrid td { padding: var(--sp-1) calc(var(--sp-1) / 2); border: 1px solid var(--line); text-align: left; vertical-align: middle; }
+/* One row height for every body row in every table (a target mark may wrap a row name to two lines). */
+.mgrid tbody th,
+.mgrid td { height: var(--tap); }
+/* A name plus the held mark wraps to two lines: tight line height and no block padding, so two lines still fit --tap and no row grows. Name centred with the cells. */
+.mgrid tbody th { padding-block: 0; line-height: var(--lh-tight); vertical-align: middle; }
+.mgrid td { padding-inline: 0; text-align: center; }
+/* Token headers: 12px, centred, two lines high always, so a short name and a wrapped one read alike. */
+.mgrid thead th { height: calc(var(--fs-xs) * var(--lh-tight) * 2 + var(--sp-2)); }
+.mgrid thead th:first-child { width: 5.5rem; }
+.mgrid thead th:not(:first-child) { padding-inline: 0; text-align: center; font-size: var(--fs-xs); line-height: var(--lh-tight); }
 .mgrid thead th,
 .mgrid tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
 
@@ -15,7 +36,7 @@
   background: var(--surface-2);
   box-shadow: inset -1px 0 0 var(--line);
 }
-.mgrid-corner { font-size: var(--fs-xs); font-weight: var(--fw-body); color: var(--ink-muted); white-space: nowrap; }
+.mgrid-corner { font-size: var(--fs-xs); font-weight: var(--fw-body); color: var(--ink-muted); }
 .mgrid-cue { margin: var(--sp-2) 0 0; font-size: var(--fs-s); color: var(--ink-muted); }
 
 /* Reads: plain raised cell, the word is the signal. */
@@ -32,12 +53,13 @@
 /* Word on a plain chip so letters never sit on the stripes. */
 .mgrid-chip {
   display: inline-block;
-  padding: 0 var(--sp-1);
+  padding: 0 calc(var(--sp-1) / 2); /* ponytail: half pad, 12px text kept: six columns fit 928 */
   background: var(--surface);
   border: 1px solid var(--ink-muted);
   border-radius: var(--r-s);
   color: var(--ink);
   font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 
 /* Target row: thick accent frame on the whole row. The "target" word also marks it.
@@ -69,8 +91,7 @@
 .mgrid-mark[data-held] { visibility: hidden; }
 .mgrid-mark {
   display: inline-block;
-  margin-left: var(--sp-2);
-  padding: 0 var(--sp-1);
+  padding: 0 calc(var(--sp-1) / 2);
   background: var(--surface);
   border: 1px solid var(--ink-muted);
   border-radius: var(--r-s);

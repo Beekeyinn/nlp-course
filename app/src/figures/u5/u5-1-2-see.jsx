@@ -206,7 +206,8 @@ export default function See512({ step = 0, values, animate = true }) {
       {/* Controls sit below, so nothing above them may change height with the step:
           flow boxes are sized once from every state (op/out, all body lines);
           grids mount at step 0 with the target row held (mark word in layout, hidden, frame is shadow only);
-          every step's data strip shares one cell, only the current one is seen or read. */}
+          every step's data strip shares one cell, only the current one is seen or read.
+          Mark words stay short (one line in the 5.5rem name column): every table row keeps one height. */}
       <div className="u512-grids">
         <MaskGrid n={n} kind="full" tokens={s.names} target={t} held={!reading} targetLabel="hidden word" caption={`Full mask: ${full} pairs read each other`} />
         <MaskGrid
@@ -215,7 +216,7 @@ export default function See512({ step = 0, values, animate = true }) {
           tokens={s.names}
           target={t > 0 ? t - 1 : undefined}
           held={!reading}
-          targetLabel={`predicts word ${t + 1}`}
+          targetLabel={`predicts ${t + 1}`}
           caption={`Causal mask: ${causal} pairs read each other`}
         />
       </div>

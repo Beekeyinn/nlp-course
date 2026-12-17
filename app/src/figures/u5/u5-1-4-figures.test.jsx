@@ -317,10 +317,8 @@ describe("See figure: LoRA forward pass through SeeIt", () => {
   ];
   const LABEL = /LoRA on a three by three example/;
   const litBoxes = (c) => [...c.querySelectorAll('[data-node][aria-current="step"]')].map((el) => el.dataset.node);
-  const litEdges = (c) => {
-    const svg = [...c.querySelectorAll(".flow-edge")];
-    return EDGES.filter((_, i) => svg[i].hasAttribute("data-active"));
-  };
+  // Read by data-edge: lit edges paint last, so DOM position is not edge order.
+  const litEdges = (c) => EDGES.filter((id) => c.querySelector(`.flow-edge[data-edge="${id}"][data-active]`));
   const box = (c, id) => c.querySelector(`[data-node="${id}"]`);
   const cellsOf = (c, id) => [...box(c, id).querySelectorAll(".flow-cell")].map((el) => el.textContent);
   const linesOf = (c, id) => [...box(c, id).querySelectorAll(".flow-line")].map((el) => el.textContent);

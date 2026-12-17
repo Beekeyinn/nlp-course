@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pageById, subjectsOf, topicById, unitById } from "../../../js/curriculum.js";
+import { unitMaps } from "../pages/unitMaps.js";
+import { registry } from "../subjects/registry.js";
 import { routes } from "../routes.jsx";
 
 function renderAt(path) {
@@ -103,14 +105,28 @@ describe("sidebar", () => {
 });
 
 describe("routes", () => {
+  // All units are migrated and mapped now: drop u9-1-1 from the registry and u9 from unitMaps so the fallbacks run.
+  // Restored after each test (same pattern as unitoverview.test.jsx for u8).
+  const savedEntry = registry["u9-1-1"];
+  const savedMap = unitMaps.u9;
+  beforeEach(() => {
+    delete registry["u9-1-1"];
+    delete unitMaps.u9;
+  });
+  afterEach(() => {
+    registry["u9-1-1"] = savedEntry;
+    unitMaps.u9 = savedMap;
+  });
+
   it("shows the not-migrated link for a subject the registry does not hold", async () => {
     renderAt("/u9-1-1");
     const main = within(await screen.findByRole("main"));
-    const link = main.getByRole("link", { name: "Open this subject in the current site" });
+    // The subject entry is lazy: wait for the link only the loaded fallback has.
+    const link = await main.findByRole("link", { name: "Open this subject in the current site" });
     expect(link).toHaveAttribute("href", "legacy/index.html#/u9-1-1");
   });
 
-  // Units 1 to 5 have concept maps (unitoverview.test.jsx); the stub is the page of a unit without one.
+  // Stub = unit page with no concept map (UnitOverview fallback); u9 has none here.
   it("renders the unit stub with its topics and subjects as links", async () => {
     renderAt("/u9");
     const main = within(await screen.findByRole("main"));
@@ -145,7 +161,7 @@ describe("routes", () => {
     const router = renderAt("/u9-1-1/bogus");
     const main = within(await screen.findByRole("main"));
     expect(router.state.location.pathname).toBe("/u9-1-1/bogus");
-    expect(main.getByRole("link", { name: "Open this subject in the current site" })).toBeInTheDocument();
+    expect(await main.findByRole("link", { name: "Open this subject in the current site" })).toBeInTheDocument();
   });
 });
 
@@ -234,8 +250,11 @@ describe("narrow screens (drawer)", () => {
     renderAt("/u4-2-3");
     const { dialog } = await openDrawer(user);
     const items = focusablesIn(dialog);
-    // Close button, the Important only switch, and the tree's single roving stop (R82); it was one stop per link before.
+    // DOM order: Close button, the tree's single roving stop (R82), then the Settings switch (last in the drawer).
     expect(items.length).toBe(3);
+    expect(items[0]).toHaveTextContent("Close contents");
+    expect(items[1]).toHaveAttribute("data-nav-key");
+    expect(items[2]).toHaveAccessibleName("Important only");
 
     items.at(-1).focus();
     const probe = tabProbe();
@@ -381,6 +400,21 @@ describe("narrow screens (drawer)", () => {
     const router = await navigateFromDrawer(user, "/", [unitById.u4.title], "Unit overview");
     expect(router.state.location.pathname).toBe("/u4");
     await expectPageFocused(`Unit 4: ${unitById.u4.title}`);
+  });
+
+  it("the page h1 takes focus with preventScroll, so a section jump is not undone", async () => {
+    const user = userEvent.setup();
+    const focusSpy = vi.spyOn(HTMLElement.prototype, "focus");
+    try {
+      await navigateFromDrawer(user, "/", [unitById.u4.title], "Unit overview");
+      await expectPageFocused(`Unit 4: ${unitById.u4.title}`);
+      const h1 = screen.getByRole("main").querySelector("h1");
+      const onH1 = focusSpy.mock.calls.filter((_, i) => focusSpy.mock.contexts[i] === h1);
+      expect(onH1.length).toBeGreaterThan(0);
+      for (const args of onH1) expect(args[0]).toEqual({ preventScroll: true });
+    } finally {
+      focusSpy.mockRestore();
+    }
   });
 
   it("subject link closes the drawer and moves focus to the page h1", async () => {

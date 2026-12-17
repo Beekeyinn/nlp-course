@@ -1,11 +1,20 @@
 import { useMemo } from "react";
+import { BOX_W } from "../flowGeometry.js";
 import { Unrolled, sub } from "./unrolled.jsx";
 
-const W = 170; // box width: widest body line "∂L/∂h₃ = -1.0694"
-const T = [0, 1, 2]; // the three time steps of the worked run
-const LAST = 7; // update step
+// Grid: row 0 fwd, row 1 loss + bwd (right to left), row 2 weight under b2. Edge = straight or one elbow. Sizes fixed: same layout every step.
+const N = 3; // time steps. One count: ids, h₃, b3 text stay literal
+const T = Array.from({ length: N }, (_, t) => t);
+const BACK = [...T].reverse(); // bwd order = data flow = tab order
+const UPDATE = 2 * N + 1; // step: N fwd, loss, N bwd, then update
+const W = 152; // box: widest line "target y = 0.5000" 122px + pad + 3px lit border
+const WW = 190; // weight box: widest sub "one weight, every step" 158px + pad + border
+const H = 108; // all boxes: edge ends line up
+const G = 140; // gap 132 (P - BOX_W) holds widest bwd chip: ∂L/∂h₃ ~124px, wₕₕ·δ₃ ~119px. Bwd skip crossesGap: tests guard
+const P = W + G; // col pitch. StageFlow col floor BOX_W, so gap = P - BOX_W
+export const GAP = P - BOX_W;
+const ROW_GAP = 60; // air between rows: term elbows + chips clear boxes
 
-// Rows: 0 forward sweep, 1 backward sweep (loss sits at the right end of it), 2 the shared weight.
 // `at` = step that first reaches the box. Dialog lines hold the maths of the box.
 const forward = (t) => {
   const n = t + 1;
@@ -18,6 +27,7 @@ const forward = (t) => {
     row: 0,
     at: t,
     width: W,
+    height: H,
     body: { lines: [`x${sub(n)} = {{f.xs.${t}}}`, `h${sub(n)} = {{f.h.${t}}}`, `slope = {{f.slopes.${t}}}`] },
     title: `Forward, step ${n}`,
     lines: [
@@ -34,11 +44,12 @@ const backward = (t) => {
   return {
     id: `b${n}`,
     label: `Backward t = ${n}`,
-    sub: "slope, then weight",
+    sub: "slope, then wₕₕ",
     col: t,
     row: 1,
-    at: 6 - t,
+    at: 2 * N - t,
     width: W,
+    height: H,
     body: { lines: [`∂L/∂h${sub(n)} = {{f.dh.${n}}}`, `δ${sub(n)} = {{f.delta.${t}}}`, `δ${sub(n)}·h${sub(t)} = {{f.terms.${t}}}`] },
     title: `Backward, step ${n}`,
     lines: [
@@ -52,54 +63,60 @@ const backward = (t) => {
 const LOSS = {
   id: "loss",
   label: "Loss",
-  sub: "last state against the target",
-  col: 3,
+  sub: "h₃ against target",
+  col: N,
   row: 1,
-  at: 3,
+  at: N,
   width: W,
+  height: H,
   body: { lines: ["target y = {{f.y}}", "L = {{f.loss}}", "∂L/∂h₃ = {{f.dh.3}}"] },
   title: "Loss",
   lines: [String.raw`$L=\tfrac{1}{2}(h_3-y)^{2}$ = {{f.loss}}`, String.raw`$\partial L/\partial h_3=h_3-y$ = {{f.h.2}} − {{y}} = {{f.dh.3}}`],
 };
 
-// The weight's box changes with the step: a running sum while the terms arrive, then the update.
-function weight(step) {
-  const k = Math.min(Math.max(step - 3, 1), 3);
-  const updating = step >= LAST;
+// Weight box per step: running sum while terms arrive, then update.
+export function weight(step) {
+  const k = Math.min(Math.max(step - N, 1), N);
+  const updating = step >= UPDATE;
   return {
     id: "w",
     label: "Shared weight wₕₕ",
     sub: updating ? "after the update" : "one weight, every step",
-    col: 1,
+    col: N + 1, // own col: col 1 stays box width
+    // ponytail: x hand-set under b2, not col-relative. Holds while crossesGap chips (ff1, ff2) <= GAP - 24 = 108px, ~13 ch (today 11 ch, 88px): past it StageFlow widens cols, w drifts off b2.
+    x: P + (W - WW) / 2,
     row: 2,
-    at: 4,
-    width: 210,
-    body: { lines: updating ? ["gradient = {{f.gW}}", "rate η = {{f.eta}}", "new wₕₕ = {{f.next}}"] : ["wₕₕ = {{f.p.whh}}", `terms added: ${k} of 3`, `running sum = {{f.running.${k - 1}}}`] },
+    at: N + 1,
+    width: WW,
+    height: H,
+    body: { lines: updating ? ["gradient = {{f.gW}}", "rate η = {{f.eta}}", "new wₕₕ = {{f.next}}"] : ["wₕₕ = {{f.p.whh}}", `terms added: ${k} of ${N}`, `running sum = {{f.running.${k - 1}}}`] },
     title: "Shared weight",
     lines: updating
       ? [String.raw`$w_{hh}$ = {{p.whh}} − {{eta}}·({{f.gW}}) = {{f.next}}`, "Loss with the new weight: {{f.lossAfter}}, down from {{f.loss}}."]
-      : [String.raw`$\delta_3 h_2$ = {{f.terms.2}}`, String.raw`$\delta_2 h_1$ = {{f.terms.1}}`, String.raw`$\delta_1 h_0$ = {{f.terms.0}}`, `Running sum after ${k} of 3 terms: {{f.running.${k - 1}}}`],
+      : [String.raw`$\delta_3 h_2$ = {{f.terms.2}}`, String.raw`$\delta_2 h_1$ = {{f.terms.1}}`, String.raw`$\delta_1 h_0$ = {{f.terms.0}}`, `Running sum after ${k} of ${N} terms: {{f.running.${k - 1}}}`],
   };
 }
 
-const STAGES = [...T.map(forward), LOSS, ...T.map(backward)];
+export const STAGES = [...T.map(forward), LOSS, ...BACK.map(backward)];
 
 const e = (id, source, target, at, idle, live, extra) => ({ id, source, target, at, idle, live, ...extra });
-const EDGES = [
+// elbow = one bend, perpendicular sides. Terms: b3 down then left, b2 straight down, b1 down then right.
+const elbow = (fromSide, toSide) => ({ route: "elbow", fromSide, toSide });
+export const EDGES = [
   e("ff1", "f1", "f2", 1, "h₁", "h₁ = {{f.h.0}}"),
   e("ff2", "f2", "f3", 2, "h₂", "h₂ = {{f.h.1}}"),
-  e("ffl", "f3", "loss", 3, "h₃", "h₃ = {{f.h.2}}", { fromSide: "right", toSide: "top" }),
-  e("bl3", "loss", "b3", 4, "∂L/∂h₃", "∂L/∂h₃ = {{f.dh.3}}", { fromSide: "left", toSide: "right" }),
-  e("bb2", "b3", "b2", 5, "wₕₕ·δ₃", "wₕₕ·δ₃ = {{f.dh.2}}", { fromSide: "left", toSide: "right" }),
-  e("bb1", "b2", "b1", 6, "wₕₕ·δ₂", "wₕₕ·δ₂ = {{f.dh.1}}", { fromSide: "left", toSide: "right" }),
-  ...T.map((t) => e(`tw${t + 1}`, `b${t + 1}`, "w", 6 - t, "term", `term {{f.terms.${t}}}`, { fromSide: "bottom", toSide: "top" })),
+  e("ffl", "f3", "loss", N, "h₃", "h₃ = {{f.h.2}}", elbow("right", "top")),
+  e("bl3", "loss", "b3", N + 1, "∂L/∂h₃", "∂L/∂h₃ = {{f.dh.3}}", { fromSide: "left", toSide: "right" }),
+  e("bb2", "b3", "b2", N + 2, "wₕₕ·δ₃", "wₕₕ·δ₃ = {{f.dh.2}}", { fromSide: "left", toSide: "right" }),
+  e("bb1", "b2", "b1", N + 3, "wₕₕ·δ₂", "wₕₕ·δ₂ = {{f.dh.1}}", { fromSide: "left", toSide: "right" }),
+  ...BACK.map((t) => e(`tw${t + 1}`, `b${t + 1}`, "w", 2 * N - t, "term", `term {{f.terms.${t}}}`, t === 1 ? { fromSide: "bottom", toSide: "top" } : elbow("bottom", t === 0 ? "left" : "right"))),
 ];
 
 const LIT = [["f1"], ["ff1", "f2"], ["ff2", "f3"], ["ffl", "loss"], ["bl3", "b3", "tw3", "w"], ["bb2", "b2", "tw2", "w"], ["bb1", "b1", "tw1", "w"], ["w"]];
 
 const GROUPS = [
   { id: "fw", label: "Forward, left to right", nodeIds: ["f1", "f2", "f3"] },
-  { id: "bw", label: "Backward, right to left", nodeIds: ["b1", "b2", "b3"] },
+  { id: "bw", label: "Backward, right to left", nodeIds: ["b3", "b2", "b1"] },
 ];
 
 const item = (name, value) => ({ name, value });
@@ -123,7 +140,7 @@ const STRIP = [
   (v) => ({ input: [item("gradient", v.f.gW), item("wₕₕ", v.f.p.whh), item("η", v.f.eta)], output: [item("new wₕₕ", v.f.next), item("loss", v.f.lossAfter)] }),
 ];
 
-/** See-it figure for 3.2.2: three forward steps, the loss, three backward steps right to left, and the update of the shared weight. */
+/** See-it 3.2.2: forward sweep, loss, backward sweep right to left, shared-weight update. */
 export default function See322({ step = 0, values, animate = true }) {
   const stages = useMemo(() => [...STAGES, weight(step)], [step]);
   return (
@@ -136,8 +153,9 @@ export default function See322({ step = 0, values, animate = true }) {
       step={step}
       values={values}
       animate={animate}
-      gap={140}
-      rowGap={52}
+      gap={GAP}
+      rowGap={ROW_GAP}
+      wrap={false}
       label="Backpropagation through time: forward sweep, loss, backward sweep and the shared weight"
     />
   );

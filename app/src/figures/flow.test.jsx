@@ -39,6 +39,7 @@ const showModal = () => HTMLDialogElement.prototype.showModal;
 
 // Overflow probe: only .flow-scroll reports a wider scrollWidth, so only the wrapper overflows.
 let overflowing = false;
+let laidOut = false; // non-zero clientWidth while fitting
 const restore = [];
 function stubProp(key, getter) {
   const desc = Object.getOwnPropertyDescriptor(Element.prototype, key);
@@ -48,12 +49,13 @@ function stubProp(key, getter) {
 
 beforeEach(() => {
   overflowing = false;
+  laidOut = false;
   showModal().mockClear();
   stubProp("scrollWidth", function scrollWidth() {
     return this.classList?.contains("flow-scroll") && overflowing ? 400 : 0;
   });
   stubProp("clientWidth", function clientWidth() {
-    return this.classList?.contains("flow-scroll") && overflowing ? 200 : 0;
+    return this.classList?.contains("flow-scroll") && (overflowing || laidOut) ? 200 : 0;
   });
 });
 afterEach(() => {
@@ -295,14 +297,23 @@ describe("Flow packet label placement", () => {
     expect(container.querySelectorAll('.flow-packet[data-side="above"]')).toHaveLength(2);
   });
 
-  it("a mostly vertical edge's packet label has data-side=right, and the hidden list still reads it", () => {
+  it("a mostly vertical edge's packet label has data-side=right when the chip clears the target, and the hidden list still reads it", () => {
+    const tall = [
+      { id: "top", label: "Top", position: { x: 0, y: 0 } },
+      { id: "bottom", label: "Bottom", position: { x: 400, y: 300 } },
+    ];
+    renderFlow({ nodes: tall, edges: [{ id: "v", source: "top", target: "bottom", packet: "[1]" }] });
+    expect(screen.getByText("[1]")).toHaveAttribute("data-side", "right");
+    expect(within(screen.getByRole("list", { name: "Data flow" })).getByText("Top to Bottom: [1]")).toBeInTheDocument();
+  });
+
+  it("a steep edge whose side chip would run into the target box puts its label above instead", () => {
     const tall = [
       { id: "top", label: "Top", position: { x: 0, y: 0 } },
       { id: "bottom", label: "Bottom", position: { x: 200, y: 300 } },
     ];
     renderFlow({ nodes: tall, edges: [{ id: "v", source: "top", target: "bottom", packet: "[1]" }] });
-    expect(screen.getByText("[1]")).toHaveAttribute("data-side", "right");
-    expect(within(screen.getByRole("list", { name: "Data flow" })).getByText("Top to Bottom: [1]")).toBeInTheDocument();
+    expect(screen.getByText("[1]")).toHaveAttribute("data-side", "above");
   });
 
   it("packet labels sit inside the aria-hidden overlay, so the list is the only accessible form", () => {
@@ -348,6 +359,7 @@ describe("Flow overflow wrapper", () => {
     expect(scroller).toHaveAttribute("role", "group");
     expect(screen.getByRole("group", { name: "Diagram (scrolls sideways)" })).toBe(scroller);
 
+    laidOut = true; // measured, fits (zero read = hidden panel, ignored)
     overflowing = false;
     act(() => {
       for (const ro of ResizeObserver.instances) ro.trigger();
@@ -358,9 +370,9 @@ describe("Flow overflow wrapper", () => {
   });
 });
 
-// Auto-scroll of the lit box inside the diagram's own scroller. Boxes sit at x 8..168, 228..388, 448..608, 668..828.
+// Auto-scroll of the lit box inside the diagram's own scroller. Boxes sit at x 8..168, 243.8..403.8, 479.6..639.6, 699.6..859.6 (edge gaps widened for labels); canvas 867.6 wide.
 describe("Flow keeps the active box in view inside its scroller", () => {
-  const dims = { scrollWidth: 836, clientWidth: 300 };
+  const dims = { scrollWidth: 868, clientWidth: 300 };
   let sl;
   let scrollTo;
 
@@ -389,6 +401,12 @@ describe("Flow keeps the active box in view inside its scroller", () => {
     return [a, b];
   };
 
+  // 150 px column: under one box (160), so no wrap or scale; must cut.
+  beforeEach(() => {
+    stubProp("clientWidth", function clientWidth() {
+      return this.classList?.contains("flow-scroll") ? 150 : 0;
+    });
+  });
   afterEach(() => {
     vi.restoreAllMocks();
     setMedia("(prefers-reduced-motion: reduce)", false);
@@ -400,14 +418,15 @@ describe("Flow keeps the active box in view inside its scroller", () => {
     const { go } = mount();
     go({ activeIds: ["e2", "soft"], step: 2 });
     expect(scrollTo).toHaveBeenCalledTimes(1);
-    expect(scrollTo).toHaveBeenCalledWith({ left: 324, behavior: "smooth" });
+    expect(scrollTo).toHaveBeenCalledWith({ left: expect.closeTo(355.6, 5), behavior: "smooth" }); // Softmax right 639.6 + 16 - 300
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 
   it("stepping back to the first box scrolls the scroller home", () => {
     const { go } = mount();
     go({ activeIds: ["wv"], step: 3 });
-    expect(sl).toBe(836 - 300);
+    expect(sl).toBe(868 - 300); // the last box would reach 575.6; the canvas stops at 568
+
     go({ activeIds: ["qk"], step: 0 });
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: "smooth" });
     expect(sl).toBe(0);
@@ -422,34 +441,34 @@ describe("Flow keeps the active box in view inside its scroller", () => {
 
   it("scrolls only as far as needed: a box just past the right edge moves the view by the overshoot", () => {
     const { go } = mount();
-    go({ activeIds: ["scale"], step: 1 }); // 228..388 + 16 = 404 > 300
-    expect(scrollTo).toHaveBeenCalledWith({ left: 104, behavior: "smooth" });
+    go({ activeIds: ["scale"], step: 1 }); // 243.8..403.8 + 16 = 419.8 > 300
+    expect(scrollTo).toHaveBeenCalledWith({ left: expect.closeTo(119.8, 5), behavior: "smooth" });
   });
 
   it("uses behavior auto under the OS reduced-motion preference", () => {
     setMedia("(prefers-reduced-motion: reduce)", true);
     const { go } = mount();
     go({ activeIds: ["wv"], step: 3 });
-    expect(scrollTo).toHaveBeenCalledWith({ left: 536, behavior: "auto" });
+    expect(scrollTo).toHaveBeenCalledWith({ left: 568, behavior: "auto" });
   });
 
   it("uses behavior auto under the site Motion switch too", () => {
     document.documentElement.dataset.motion = "reduced";
     const { go } = mount();
     go({ activeIds: ["wv"], step: 3 });
-    expect(scrollTo).toHaveBeenCalledWith({ left: 536, behavior: "auto" });
+    expect(scrollTo).toHaveBeenCalledWith({ left: 568, behavior: "auto" });
   });
 
   it("when the lit part is wider than the view it keeps the latest (right) end visible", () => {
     const { go } = mount({}, { view: 100 });
-    go({ activeIds: ["e2", "soft"], step: 2 }); // 388..608 is 220 wide
-    expect(scrollTo).toHaveBeenCalledWith({ left: 624 - 100, behavior: "smooth" });
+    go({ activeIds: ["e2", "soft"], step: 2 }); // 387.8..655.6 is 267.8 wide
+    expect(scrollTo).toHaveBeenCalledWith({ left: expect.closeTo(655.6 - 100, 5), behavior: "smooth" });
   });
 
   it("falls back to scrollLeft where Element.scrollTo is missing", () => {
     const { go } = mount({}, { withScrollTo: false });
     go({ activeIds: ["wv"], step: 3 });
-    expect(sl).toBe(536);
+    expect(sl).toBe(568);
   });
 
   it("a plain re-render on the same step does not undo the learner's own scrolling", () => {
@@ -478,9 +497,9 @@ describe("Flow keeps the active box in view inside its scroller", () => {
     const spies = pageScroll();
     const { scroller } = mount();
     act(() => boxButton(/^Softmax/).focus());
-    expect(scrollTo).toHaveBeenCalledWith({ left: 324, behavior: "smooth" });
+    expect(scrollTo).toHaveBeenCalledWith({ left: expect.closeTo(355.6, 5), behavior: "smooth" });
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
-    expect(scroller.scrollLeft).toBe(324);
+    expect(scroller.scrollLeft).toBeCloseTo(355.6, 5);
   });
 
   it("focusing a box that is already visible does not scroll", () => {
@@ -498,20 +517,51 @@ describe("Flow keeps the active box in view inside its scroller", () => {
     expect(scroller).toHaveAccessibleName("Diagram (scrolls sideways)");
     expect(cue.closest(".flow")).not.toBeNull();
     expect(scroller.parentElement.contains(cue)).toBe(true);
-    expect(cue.previousElementSibling).toBe(scroller);
+    expect(cue.nextElementSibling).toBe(scroller); // cue sits above the canvas, before the scroller
   });
 
   it("drops the cue and the description when it stops overflowing", () => {
     const { scroller } = mount();
     expect(screen.getByText("The diagram scrolls sideways.")).toBeInTheDocument();
     overflowing = false;
-    Object.defineProperty(scroller, "scrollWidth", { configurable: true, get: () => 0 });
-    Object.defineProperty(scroller, "clientWidth", { configurable: true, get: () => 0 });
+    Object.defineProperty(scroller, "scrollWidth", { configurable: true, get: () => 200 });
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, get: () => 200 });
     act(() => {
       for (const ro of ResizeObserver.instances) ro.trigger();
     });
     expect(screen.queryByText("The diagram scrolls sideways.")).toBeNull();
     expect(scroller).not.toHaveAttribute("aria-describedby");
+  });
+});
+
+describe("Flow viewport wrapper", () => {
+  it("the cue and the scroller sit in one .flow-viewport, cue first, the scroller keeps its group role and description", () => {
+    overflowing = true;
+    const { container } = renderFlow();
+    const vp = container.querySelector(".flow-viewport");
+    const scroller = vp.querySelector(".flow-scroll");
+    const cue = screen.getByText("The diagram scrolls sideways.");
+    expect(cue.parentElement).toBe(vp);
+    expect(scroller.parentElement).toBe(vp);
+    expect(cue.compareDocumentPosition(scroller) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(scroller).toHaveAttribute("role", "group");
+    expect(scroller).toHaveAttribute("aria-describedby", cue.id);
+  });
+
+  it("data-more (edge fade) is set while more lies right and removed at the right end", () => {
+    overflowing = true;
+    const { container } = renderFlow();
+    const vp = container.querySelector(".flow-viewport");
+    const scroller = vp.querySelector(".flow-scroll");
+    expect(vp).toHaveAttribute("data-more");
+    Object.defineProperty(scroller, "scrollLeft", { configurable: true, get: () => 200 }); // 200 + 200 = scrollWidth 400
+    fireEvent.scroll(scroller);
+    expect(vp).not.toHaveAttribute("data-more");
+  });
+
+  it("no data-more when the diagram fits", () => {
+    const { container } = renderFlow();
+    expect(container.querySelector(".flow-viewport")).not.toHaveAttribute("data-more");
   });
 });
 

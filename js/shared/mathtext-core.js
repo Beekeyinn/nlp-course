@@ -108,3 +108,61 @@ function speak(src, unknown) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** Depth-0 TeX tokens as { i, tok }: \word, \char (so \{ \\ are not braces), or one char. Depth: { } \left \right \begin \end. */
+function* topTokens(src) {
+  let depth = 0;
+  for (let i = 0; i < src.length; ) {
+    let tok = src[i];
+    if (tok === "\\") tok = /^\\(?:[A-Za-z]+|[\s\S])/.exec(src.slice(i))?.[0] ?? tok; // lone trailing \ stays one char
+    if (depth === 0) yield { i, tok };
+    if (tok === "{" || tok === "\\left" || tok === "\\begin") depth++;
+    else if (tok === "}" || tok === "\\right" || tok === "\\end") depth--;
+    i += tok.length;
+  }
+}
+
+/** Split src at depth-0 tokens in seps (e.g. "\\qquad", "\n", "\\\\"). Untrimmed parts; separator dropped. */
+export function splitTop(src, seps) {
+  const parts = [];
+  let from = 0;
+  for (const { i, tok } of topTokens(src)) {
+    if (!seps.includes(tok)) continue;
+    parts.push(src.slice(from, i));
+    from = i + tok.length;
+  }
+  parts.push(src.slice(from));
+  return parts;
+}
+
+/** Already multi-line or aligned: stacking must not touch it. */
+const STACKED_RE = /\\\\|&|\b(?:aligned|array|cases)\b/;
+// Line that continues the line above: its relation sign opens it.
+const LEAD_REL_RE = /^(?:=|\\approx(?![A-Za-z])|\\to(?![A-Za-z])|\\Rightarrow(?![A-Za-z]))/;
+
+const aligned = (rows) => `\\begin{aligned}${rows.join("\\\\")}\\end{aligned}`;
+
+/** TeX with depth-0 \qquad separators -> one aligned line per equation (left-aligned, trailing comma dropped), so display maths wraps by equation, not by scrolling. One part, or already stacked: unchanged. */
+export function stackQquad(src) {
+  if (typeof src !== "string" || !src.includes("\\qquad") || STACKED_RE.test(src)) return src;
+  const lines = splitTop(src, ["\\qquad"]).map((x) => x.trim().replace(/,$/, "")).filter(Boolean);
+  return lines.length > 1 ? aligned(lines.map((l) => `&${l}`)) : src;
+}
+
+/**
+ * Display formula -> several short lines. Order:
+ * 1 not string, or has \\ & aligned array cases: unchanged.
+ * 2 depth-0 real newlines, 2+ non-empty lines: one row per line in aligned. A line opening with = \approx \to \Rightarrow
+ *   continues the line above: if line 1 has a depth-0 = or \approx, '&' goes before it and the openers become {}&=..., so signs align;
+ *   else every row is &line (left-aligned).
+ * 3 depth-0 \qquad: stackQquad. 4 else unchanged.
+ */
+export function stackFormula(src) {
+  if (typeof src !== "string" || STACKED_RE.test(src)) return src;
+  const lines = splitTop(src, ["\n"]).map((x) => x.trim()).filter(Boolean);
+  if (lines.length < 2) return stackQquad(src);
+  const lead = lines.slice(1).some((l) => LEAD_REL_RE.test(l));
+  const rel = lead ? [...topTokens(lines[0])].find((t) => t.tok === "=" || t.tok === "\\approx") : null;
+  if (!rel) return aligned(lines.map((l) => `&${l}`));
+  return aligned(lines.map((l, k) => (k === 0 ? `${l.slice(0, rel.i)}&${l.slice(rel.i)}` : LEAD_REL_RE.test(l) ? `{}&${l}` : `&${l}`)));
+}

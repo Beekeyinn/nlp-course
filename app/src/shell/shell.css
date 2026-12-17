@@ -28,6 +28,8 @@
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out);
 }
+/* Icon-only control: tap-size square, glyph centred. Narrower than the old word, so the bar can only shrink. */
+.ctl-icon { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); padding: 0; }
 .ctl:hover { background: var(--surface-2); }
 .ctl[aria-pressed="true"] { background: var(--surface-2); }
 .ctl[aria-disabled="true"] { cursor: default; }
@@ -40,12 +42,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-1) var(--sp-4);
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .site-name {
-  flex: 1;
+  /* Real basis: controls wrap to next row before name squeezes. */
+  flex: 1 1 9rem;
   min-height: var(--tap);
   display: inline-flex;
   align-items: center;
@@ -67,37 +70,85 @@
 /* Collapsed on a wide screen: slim unit rail replaces the full sidebar. Instant swap, no width transition. */
 .shell[data-rail] { grid-template-columns: var(--w-rail) minmax(0, 1fr); }
 
+/* Fixed-height column (D24): header on top, tree = only scroll region, Settings footer pinned last.
+   Height = viewport minus top bar, so the sidebar never grows the page. vh line first = fallback for no-dvh browsers. */
 .sidebar {
   position: sticky;
   top: var(--topbar-h);
   height: calc(100vh - var(--topbar-h));
+  height: calc(100dvh - var(--topbar-h));
   display: flex;
   flex-direction: column;
+  /* Safety net only: chrome + tree min-height fit at 320x256, so this never scrolls there.
+     Taller chrome (text spacing, 1.4.12) scrolls the whole column instead of clipping or overlapping the tree. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface);
   border-right: 1px solid var(--line);
 }
-/* Unit rail: sticky like the sidebar; scrolls inside itself on a short screen, never sideways. */
-.unit-rail {
+/* Rail column: sticky like the sidebar, fixed height, NO overflow so the Settings card can sit outside the rail edge.
+   z-index --z-pop: above main (jump tabs 10), under top bar (20) and drawer (30). Grid cell is --w-rail wide. */
+.rail-wrap {
   position: sticky;
   top: var(--topbar-h);
+  z-index: var(--z-pop);
   height: calc(100vh - var(--topbar-h));
+  height: calc(100dvh - var(--topbar-h));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Units = the one scroll region of the rail (flex 1, min-height 0): the Settings footer below it stays on screen. Never sideways. */
+.unit-rail {
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  /* Focus-scroll keeps links clear of sticky Expand (WCAG 2.4.11). */
-  scroll-padding-top: calc(var(--tap) + var(--sp-1));
+  /* Focus-scroll keeps links clear of sticky Expand: its top offset sp-1 + tap + ring gap sp-1 (WCAG 2.4.11). */
+  scroll-padding-top: calc(var(--tap) + var(--sp-2));
   scroll-padding-bottom: var(--sp-1);
   padding: var(--sp-1);
   background: var(--surface);
   border-right: 1px solid var(--line);
+}
+/* Settings footer: flex none, DOM-last. Own right rule continues the rail edge (nav keeps its own, so nav stays --w-rail wide).
+   Relative = anchor of the card. Hover region = footer + card. */
+.rail-settings {
+  position: relative;
+  flex: none;
+  padding: var(--sp-1);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.rail-settings-btn { display: flex; width: 100%; }
+/* Icon-only tool: tap-size square from .ctl-icon. On state is shape (slash, filled dot) plus an accent underline, never colour alone. */
+.rail-tool[aria-pressed="true"],
+.rail-settings-btn[aria-expanded="true"] { background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--accent); }
+/* OS forces reduced motion: dashed border says locked without colour. */
+.rail-tool[aria-disabled="true"] { border-style: dashed; }
+.rail-imp[data-on] .rail-imp-dot { fill: var(--c-imp); }
+/* Card sits beside the rail: starts at footer's right edge, bottom aligned with the button. Same border as controls (3:1), no shadow (DESIGN 9).
+   Nothing animates: it appears and goes instantly. */
+.rail-card {
+  position: absolute;
+  inset-inline-start: 100%;
+  bottom: var(--sp-1);
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
 }
 /* Show-all button: gold dot over "Show all", wraps to two lines inside 47px, min 44px tall, no clip. */
 .rail-mode { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: var(--tap); height: auto; margin: var(--sp-1) 0 0; padding: var(--sp-1) 0; font-size: var(--fs-xs); line-height: var(--lh-tight); text-align: center; overflow-wrap: anywhere; }
 .unit-rail ul { margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
 .unit-rail li + li { margin-top: var(--sp-1); }
 /* Sticky: Expand stays reachable when rail scrolls; opaque bg hides links beneath. */
-.rail-expand { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 0; font-size: var(--fs-m); background: var(--surface); }
+.rail-expand { position: sticky; top: var(--sp-1); z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 0; font-size: var(--fs-m); background: var(--surface); }
 .rail-unit {
   display: flex;
   flex-direction: column;
@@ -119,11 +170,27 @@
 @media (forced-colors: active) {
   .rail-unit { border: 2px solid Canvas; }
   .rail-unit[aria-current] { border-color: Highlight; box-shadow: none; }
+  /* Settings: card Canvas/CanvasText, tools ButtonText; on (pressed or expanded) = Highlight border, fill and underline are dropped.
+     Border width fixed at 2px for every tool, so nothing shifts. Filled dot: Highlight (shape also changes). */
+  .rail-card { background: Canvas; border-color: CanvasText; }
+  .rail-tool { border: 2px solid ButtonText; }
+  .rail-tool[aria-pressed="true"],
+  .rail-settings-btn[aria-expanded="true"] { border-color: Highlight; box-shadow: none; }
+  .rail-imp[data-on] .rail-imp-dot { fill: Highlight; }
 }
+/* Tree = the only scroll region. Native overflow + one tab stop inside, so no tabindex needed (axe scrollable-region-focusable).
+   scroll-padding = tree padding: a keyboard-focused row keeps its ring gap clear of the edges (WCAG 2.4.11); footer is a
+   sibling outside this box, so nothing can sit under it. min-height keeps two full rows (tap x 2 + top pad) at 320x256. */
 .nav-tree {
   position: relative; /* offsetParent for scroll-into-view math */
-  flex: 1;
+  flex: 1 1 auto;
+  /* 2 rows + BOTH paddings (top and bottom): content box stays >= 2 x tap. Short of room, .sidebar scrolls. */
+  min-height: calc(var(--tap) * 2 + var(--sp-2) * 2);
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: var(--sp-2);
+  scroll-padding-bottom: var(--sp-2);
   padding: var(--sp-2);
 }
 .nav-tree ul { margin: 0; padding: 0; list-style: none; }
@@ -167,11 +234,22 @@
 .nav-no { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-muted); }
 .nav-text { flex: 1; min-width: 0; }
 .nav-text .important-tag { margin-inline-start: var(--sp-2); }
-.nav-close { margin: var(--sp-2); }
-/* Mode line: text + button, so the state never relies on colour. */
-.nav-mode { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); }
-.nav-mode p { margin: 0; font-size: var(--fs-s); }
-.nav-progress { margin: 0; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); color: var(--ink-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.nav-close { flex: none; margin: var(--sp-2); }
+/* Settings footer (D24): last child of the fixed-height sidebar, flex:none so it is always visible and never overlaps the tree.
+   Label + switch share one row; the mode note wraps under them. Text + button, so the state never relies on colour. */
+.nav-settings { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-2) var(--sp-3); border-top: 1px solid var(--line); background: var(--surface); }
+.nav-settings-label { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); line-height: var(--lh-tight); }
+.nav-settings-note { flex-basis: 100%; margin: 0; font-size: var(--fs-s); line-height: var(--lh-tight); }
+.nav-progress { flex: none; margin: 0; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); color: var(--ink-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+/* Short screen (320x256 drawer, landscape phones): trim the header and footer padding so two tree rows still show.
+   30rem is an allowed breakpoint value (DESIGN 2.5), used here on height. Targets keep their 44px. */
+@media (max-height: 30rem) {
+  .nav-close { margin-block: var(--sp-1); }
+  .nav-progress { padding-block: var(--sp-1); }
+  .nav-settings { padding-block: var(--sp-1); }
+  /* Note stays in the DOM (SR still reads it); visually clipped so footer does not wrap to 2 lines. Switch text already says on/off. */
+  .nav-settings-note { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 /* Studied mark: a tick glyph; the word "studied" is in the link's name, so hue is not the signal. */
 .nav-done { flex: none; color: var(--accent); font-family: var(--font-mono); font-weight: var(--fw-strong); }
 
@@ -211,14 +289,16 @@
 main {
   min-width: 0;
   width: 100%;
-  max-width: var(--w-page);
+  /* Fills the grid cell beside sidebar/rail, capped at --w-content and centred so ultra-wide screens do not stretch.
+     Side gap --gap-x: --sp-6 laptop and wide, --sp-5 tablet, --sp-3 phone (tokens.css). Prose is capped by --w-prose per block. */
+  max-width: var(--w-content);
   margin-inline: auto;
-  padding: var(--sp-5) var(--sp-4);
+  padding: var(--sp-4) var(--gap-x) var(--sp-5);
 }
-.page > * + * { margin-top: var(--sp-4); }
+.page > * + * { margin-top: var(--gap-block); }
 
 .site-footer {
-  padding: var(--sp-4);
+  padding: var(--sp-3) var(--gap-x);
   border-top: 1px solid var(--line);
   color: var(--ink-muted);
   font-size: var(--fs-s);

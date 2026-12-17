@@ -24,7 +24,7 @@ The site uses one fixed colour for each concept across all pages. Q is blue, K i
 
 - Units 1 to 9 are on the new site: 94 subjects. The old static site is still in the repository until the cutover is done.
 - Built: the subject page and its sections, topic Check pages, unit pages with a concept map, the theme and reduced-motion switches, and the sidebar.
-- Built since: the Exam focus pages, the mock exam (`#/focus-mock`) and the Home overview. `DESIGN.md` section 11.1 lists what is still open.
+- Built since: the Exam focus pages, the mock exam (`#/focus-mock`) and the Home overview. Four pilot figures use the visualisation stack: a 3D view in unit 2.5.1, a canvas loss plot and a longer See it in unit 3.1.2, and two bar strips with motion (4.2.5 and 4.2.1); see `docs/features/three-figures.md`. `DESIGN.md` section 11.1 lists what is still open.
 
 ## Requirements
 

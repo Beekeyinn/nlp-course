@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { fill } from "../../../../js/shared/fill.js";
 import { MathText } from "../../math/MathText.jsx";
+import { FigureBoundary } from "../FigureBoundary.jsx";
 import { Flow } from "../Flow.jsx";
+import Mix from "./u4-2-2-mix.jsx";
 
 const BOX_W = 160;
 const GAP = 130; // fits the widest packet label centred on the arrow
@@ -76,7 +78,7 @@ const PACKETS = ["q = [{{q.0}}, {{q.1}}]", "S = [{{scores.0}}, {{scores.1}}]", "
 const ACTIVE = STAGES.map((s, i) => (i === 0 ? [s.id] : [`e${i - 1}`, s.id]));
 
 
-/** See-it figure for 4.2.2: the five-stage pipeline; a box shows its result once its step is reached. */
+/** See-it figure for 4.2.2: the five-stage pipeline; a box shows its result once its step is reached; the Blend strip joins at the last step. */
 export default function See422({ step = 0, values, animate = true }) {
   const nodes = useMemo(
     () =>
@@ -106,5 +108,13 @@ export default function See422({ step = 0, values, animate = true }) {
     [values],
   );
 
-  return <Flow nodes={nodes} edges={edges} activeIds={ACTIVE[step] ?? []} step={step} animate={animate} label="Scaled dot-product attention, five stages" />;
+  return (
+    <>
+      <Flow nodes={nodes} edges={edges} activeIds={ACTIVE[step] ?? []} step={step} animate={animate} label="Scaled dot-product attention, five stages" />
+      {/* Blend strip on the last step (Aggregate): own boundary, so a failure leaves the flow alone. */}
+      <FigureBoundary where="above" label="Weighted values">
+        <Mix values={values} on={step >= STAGES.length - 1} />
+      </FigureBoundary>
+    </>
+  );
 }

@@ -27,6 +27,8 @@ describe("SubjectRoute moves between migrated ids", () => {
     await screen.findByRole("heading", { level: 1, name: pageById["u1-1-1"].title });
 
     // The fallback h1 has the same text: the questions only exist once the page chunk and the subject have loaded.
+    // Check sits in the Understand tab, which mounts on first visit.
+    await user.click(await screen.findByRole("tab", { name: "Understand" }));
     const groupA = within(await screen.findByRole("group", { name: "Question 1 of 5" }));
     await user.click(groupA.getAllByRole("radio")[2]);
     await user.click(groupA.getByRole("button", { name: "Check answer" }));
@@ -34,6 +36,8 @@ describe("SubjectRoute moves between migrated ids", () => {
 
     await router.navigate("/u1-1-2");
     await screen.findByRole("heading", { level: 1, name: pageById["u1-1-2"].title });
+    // The new subject opens on Learn; Check is one tab away.
+    await user.click(await screen.findByRole("tab", { name: "Understand" }));
     await waitFor(() => expect(screen.getByRole("group", { name: "Question 1 of 5" })).toBeInTheDocument());
     expect(document.querySelector(".check-verdict")).toBeNull();
     expect(within(screen.getByRole("group", { name: "Question 1 of 5" })).getAllByRole("radio").some((r) => r.checked)).toBe(false);

@@ -5,7 +5,7 @@ import { MathText } from "../math/MathText.jsx";
 export function WorkItOut({ workItOut, values }) {
   const walk = workItOut.kind === "walk";
   return (
-    <ol className="work-steps">
+    <ol className="work-steps" role="list">
       {workItOut.steps.map((s, i) => (
         <li className="work-step" key={i}>
           <span className="work-no" aria-hidden="true">{i + 1}</span>

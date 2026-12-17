@@ -39,6 +39,7 @@ export function SeeIt({ steps = [], Figure, values, label }) {
   const reduced = useReduced();
   const noteId = useId();
   const figureRef = useRef(null);
+  const barRef = useRef(null);
   const n = steps.length;
   const [at, setAt] = useState(0);
   const [len, setLen] = useState(n);
@@ -100,6 +101,19 @@ export function SeeIt({ steps = [], Figure, values, label }) {
     };
   }, [playing]);
 
+  // Bar height -> --seeit-bar-h: focus scroll clears the pinned bar.
+  const hasBar = n > 0;
+  useEffect(() => {
+    const bar = barRef.current;
+    const fig = figureRef.current;
+    if (!bar || !fig || typeof ResizeObserver !== "function") return undefined;
+    const publish = () => fig.style.setProperty("--seeit-bar-h", `${bar.offsetHeight}px`);
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, [hasBar]);
+
   const onKeyDown = (e) => {
     if (!multi || (e.key !== "ArrowLeft" && e.key !== "ArrowRight") || leavesArrowsAlone(e)) return;
     e.preventDefault();
@@ -117,72 +131,77 @@ export function SeeIt({ steps = [], Figure, values, label }) {
           </FigureBoundary>
         </Suspense>
       </div>
-      {multi ? (
-        <div className="seeit-controls">
-          {/* aria-disabled, not disabled: focus must survive reaching either end. */}
-          <button
-            type="button"
-            className="ctl"
-            aria-disabled={i === 0 ? "true" : undefined}
-            onClick={() => (i > 0 ? manual(-1) : pause())}
-          >
-            Back
-          </button>
-          <span className="seeit-count">
-            Step {i + 1} of {n}
-          </span>
-          <button
-            type="button"
-            className="ctl"
-            aria-disabled={i === n - 1 ? "true" : undefined}
-            onClick={() => (i < n - 1 ? manual(1) : pause())}
-          >
-            Next
-          </button>
-          <button
-            type="button"
-            className="ctl"
-            aria-disabled={reduced ? "true" : undefined}
-            aria-describedby={reduced ? noteId : undefined}
-            onClick={onPlay}
-          >
-            {playing ? "Pause steps" : "Play steps"}
-          </button>
-          <label className="seeit-speed">
-            Speed
-            <select
-              className="ctl"
-              value={speed}
-              disabled={reduced}
-              aria-describedby={reduced ? noteId : undefined}
-              onChange={(e) => setSpeed(e.target.value)}
-            >
-              {SPEEDS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
+      {hasBar ? (
+        // Sticky bottom (figures.css): tall figure, controls stay in view.
+        <div ref={barRef} className="seeit-bar">
+          {multi ? (
+            <div className="seeit-controls">
+              {/* aria-disabled, not disabled: focus must survive reaching either end. */}
+              <button
+                type="button"
+                className="ctl"
+                aria-disabled={i === 0 ? "true" : undefined}
+                onClick={() => (i > 0 ? manual(-1) : pause())}
+              >
+                Back
+              </button>
+              <span className="seeit-count">
+                Step {i + 1} of {n}
+              </span>
+              <button
+                type="button"
+                className="ctl"
+                aria-disabled={i === n - 1 ? "true" : undefined}
+                onClick={() => (i < n - 1 ? manual(1) : pause())}
+              >
+                Next
+              </button>
+              <button
+                type="button"
+                className="ctl"
+                aria-disabled={reduced ? "true" : undefined}
+                aria-describedby={reduced ? noteId : undefined}
+                onClick={onPlay}
+              >
+                {playing ? "Pause steps" : "Play steps"}
+              </button>
+              <label className="seeit-speed">
+                Speed
+                <select
+                  className="ctl"
+                  value={speed}
+                  disabled={reduced}
+                  aria-describedby={reduced ? noteId : undefined}
+                  onChange={(e) => setSpeed(e.target.value)}
+                >
+                  {SPEEDS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : null}
+          {multi && reduced ? (
+            <p id={noteId} className="seeit-note">
+              Play is off while reduced motion is on. Use Back and Next.
+            </p>
+          ) : null}
+          {n > 0 ? (
+            <p className="seeit-caption" aria-live="polite">
+              <MathText text={fill(steps[i].caption, values)} />
+              {/* Same live region as the step: Finished is read once, after the last caption, not by a second region. */}
+              {finished ? <span className="sr-only"> Finished.</span> : null}
+            </p>
+          ) : null}
+          {multi ? (
+            <div className="seeit-progress" aria-hidden="true">
+              {steps.map((_, k) => (
+                <span key={k} data-on={k === i || undefined} />
               ))}
-            </select>
-          </label>
-        </div>
-      ) : null}
-      {multi && reduced ? (
-        <p id={noteId} className="seeit-note">
-          Play is off while reduced motion is on. Use Back and Next.
-        </p>
-      ) : null}
-      {n > 0 ? (
-        <p className="seeit-caption" aria-live="polite">
-          <MathText text={fill(steps[i].caption, values)} />
-          {/* Same live region as the step: Finished is read once, after the last caption, not by a second region. */}
-          {finished ? <span className="sr-only"> Finished.</span> : null}
-        </p>
-      ) : null}
-      {multi ? (
-        <div className="seeit-progress" aria-hidden="true">
-          {steps.map((_, k) => (
-            <span key={k} data-on={k === i || undefined} />
-          ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </figure>

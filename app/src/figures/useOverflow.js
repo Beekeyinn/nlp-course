@@ -14,7 +14,7 @@ export function useOverflow(ref, dep) {
     }
     let live = true;
     const measure = () => {
-      if (live) setOver(el.scrollWidth > el.clientWidth + 1);
+      if (live && el.clientWidth > 0) setOver(el.scrollWidth > el.clientWidth + 1); // zero = hidden panel: keep last value
     };
     measure();
     let ro = null;

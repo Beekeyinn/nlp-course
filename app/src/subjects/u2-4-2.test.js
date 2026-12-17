@@ -37,7 +37,7 @@ const at = (obj, path) => path.split(".").reduce((o, k) => o[k], obj);
 // Every string the app fills or renders, with its path. figure and data are author notes or raw inputs.
 function texts(v, key = "", path = "s", out = []) {
   if (typeof v === "string") {
-    if (key !== "figure" && key !== "computed") out.push({ path, key, s: v });
+    if (key !== "figure" && key !== "computed" && key !== "source") out.push({ path, key, s: v });
   } else if (Array.isArray(v)) v.forEach((x, i) => texts(x, key, `${path}.${i}`, out));
   else if (v && typeof v === "object") {
     for (const [k, x] of Object.entries(v)) if (k !== "data") texts(x, k, `${path}.${k}`, out);

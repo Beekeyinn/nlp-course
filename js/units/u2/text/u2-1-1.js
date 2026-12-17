@@ -20,7 +20,9 @@ export const subject = {
         "Words appear in predictable patterns, and the chance of a word can be learned from earlier observations.",
         "After seeing “I love AI”, “I love NLP” and “I love Python”, the model learns that love almost always follows I.",
       ],
-      formula: T`P(\text{love}\mid\text{I})=\dfrac{\text{count}(\text{I love})}{\text{count}(\text{I as first word of a pair})}=\dfrac{3}{3}=1`,
+      formula: T`P(\text{love}\mid\text{I})
+=\dfrac{\text{count}(\text{I love})}{\text{count}(\text{I as first word of a pair})}
+=\dfrac{3}{3}=1`,
       inWords: "of every pair that starts with I, the share that continues with love; here all three.",
       symbols: [
         { sym: "$P(\\text{love}\\mid\\text{I})$", means: "probability that love comes next, given the previous word is I" },

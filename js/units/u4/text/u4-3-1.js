@@ -12,7 +12,8 @@ export const subject = {
         "An entry 0 leaves a pair allowed; an entry of -infinity blocks it.",
         "The same attention formula then works for encoders, decoders and padded batches.",
       ],
-      formula: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V}`,
+      formula: T`\mathrm{Attention}(\q{Q},\k{K},\v{V})
+=\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V}`,
       inWords: "score, scale, then add M so blocked pairs become -infinity; softmax then gives them weight 0 and shares the rest among the allowed keys.",
       symbols: [
         { sym: "$\\mathrm{Attention}$", means: "the attention function that returns one blended vector per query" },
@@ -275,7 +276,8 @@ export const subject = {
       {
         name: "Formula",
         marks: 2,
-        tex: T`\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V},\qquad \mask{M}_{ij}\in\{0,-\infty\}`,
+        tex: T`\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V},
+\mask{M}_{ij}\in\{0,-\infty\}`,
         inWords: "add 0 to allowed scores and -infinity to blocked ones, before softmax.",
         answer: "Attention = softmax(QKᵀ/$\\sqrt{d_k}$ + M) V, with $M_{\\text{ij}}$ = 0 if allowed and -infinity if blocked.",
         earn: "1 mark for adding M before softmax. 1 mark for the 0 and -infinity values.",

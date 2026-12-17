@@ -430,7 +430,7 @@ These entries record the choices made while migrating Units 8 (Evaluation, Expla
 - **Cost if wrong:** A lane can still show two heights when its boxes differ by more than 24px. This is intended.
 
 ## D67. Motion allowed again, through LazyMotion in lazy figure chunks (reverses R35) (2026-12-17)
-- **What:** `motion` ^15.0.3 is a dependency again. Only `app/src/figures/motion.js` imports it: `LazyMotion` with `domAnimation`, `m` elements, `still` and the `Motion` wrapper. Used so far by the u4-2-5 weight bars and the u4-2-1 Blend strip. It animates `transform` and `opacity` only, for one step (`--dur-step`, `--ease-out`). Reduced motion sets duration 0 through `MotionConfig`.
+- **What:** `motion` ^15.0.3 is a dependency again. Only `app/src/figures/motion.js` imports it: `LazyMotion` with `domAnimation`, `m` elements, `still` and the `Motion` wrapper. Used so far by the u4-2-5 weight bars and the u4-2-1 and u4-2-2 Blend strips (D79). It animates `transform` and `opacity` only, for one step (`--dur-step`, `--ease-out`). Reduced motion sets duration 0 through `MotionConfig`.
 - **Why:** The R35 dev-console warning did not reproduce on motion 15 with React 19.3 (per the foundation session: the dev server logs a reduced-motion notice, production is silent). A bar growing to its weight is a single concept change, which DESIGN 5 allows. The owner approved it in `.claude/plans/subject-visualisation-stack.plan.md` (decision 2).
 - **Alternatives considered:** Keep CSS only (R35). Not chosen: the owner approved motion for these strips. Import motion into the entry chunk. Not chosen: every page would pay for it; the bundle guard keeps it out.
 - **Cost if wrong:** One more dependency in the figure chunks that use it. If the dev notice blocks work, drop the package and move the two strips back to CSS (R110).
@@ -440,12 +440,14 @@ These entries record the choices made while migrating Units 8 (Evaluation, Expla
 - **Why:** With d_k = 2 each vector has two numbers. A 3D view would need a third axis the example does not have, so it would show a space the calculation never uses. The Blend step is a sum of weighted rows, which a table and a strip show exactly.
 - **Alternatives considered:** `Rotate3D` over the Q, K and V vectors (plan candidate `u4-2-1`). Not chosen: no third dimension to turn into.
 - **Cost if wrong:** A larger d_k later could justify a 3D view; it would be a new figure, reviewed on its own.
+- **u4-2-2 (D79):** Same rule. The u4-2-2 Blend strip is 2D too, with d_k = 2 again.
 
 ## D69. The Blend strip uses hand-rounded weights (2026-12-17)
 - **What:** `app/src/subjects/u4-2-1.js` rounds each weight to 4 dp (`roundTo`) before it multiplies the value rows. Each product and the row sums are rounded to 4 dp. The strip and the printed table show these numbers.
 - **Why:** The exam hand calculation rounds the weights first. The printed numbers are the ones a student writes (CLAUDE.md, Q1 caveat: hand-rounded 2.3396 against exact 2.3395).
 - **Alternatives considered:** Exact weights. Not chosen: the strip would print 2.3395 where the exam scheme gives 2.3396.
 - **Cost if wrong:** The printed Blend row can differ from the exact attention output in the last digit. The caveat in CLAUDE.md applies.
+- **u4-2-2 (D79):** The u4-2-2 Blend strip uses the same hand-rounded weights for its paper sum (`c.q1OutputHand`). Its exact sum sits beside it and is never fixed to match (D79).
 
 ## D70. Canvas and 3D figures load only near the view (2026-12-17)
 - **What:** `useNear` (`app/src/figures/canvas/useNear.js`) keeps `KonvaStage` and `SceneCanvas` out until the figure is within 200px of the viewport (an IntersectionObserver `rootMargin`). Focus inside opens it at once. With no IntersectionObserver it opens at once. With `navigator.connection.saveData` it never opens, and the plain twin stays. Until then the plain twin fills the same box, so nothing shifts.
@@ -475,7 +477,7 @@ These entries record the choices made while migrating Units 8 (Evaluation, Expla
 - **What:** Each `m.*` element takes `{...still}` (`initial: false`) from `app/src/figures/motion.js`. The first paint is the end state, and nothing animates on arrival.
 - **Why:** DESIGN 5 forbids motion on arrival. motion animates from `initial` on mount unless it is set, and the wrapper cannot default it.
 - **Alternatives considered:** Rely on `MotionConfig`. Not chosen: it does not set `initial`.
-- **Cost if wrong:** A new `m.*` element without `still` animates on mount. The strip tests check the end state.
+- **Cost if wrong:** A new `m.*` element without `still` animates on mount. `app/src/figures/motion.test.jsx` (the `still` block) pins the value and the mounted end state.
 
 ## D75. Forced colours and no WebGL show the table; a lost context stays plain (2026-12-17)
 - **What:** Under forced colours (`useForcedColors`), a canvas or 3D figure shows its plain twin and a note, and draws nothing. With no WebGL2 (`webglOk`), a 3D figure shows its table. A WebGL context lost later swaps to the table for good: there is no restore path and no `preventDefault`. Focus moves to the note if it was inside the figure (`useNoteFocus`). Otherwise the note is spoken.
@@ -494,3 +496,16 @@ These entries record the choices made while migrating Units 8 (Evaluation, Expla
 - **Why:** A linear axis shows each drop at its true size, which is what caption 13 says. The printed value is the exact number the student writes.
 - **Alternatives considered:** A log axis. Not chosen: it changes how the shrinking drops look, and the caption is about their size.
 - **Cost if wrong:** The late, small drops are hard to see on a linear axis. The printed values carry them.
+
+## D78. Unit 3.2.2 See it uses a fixed two-row grid with elbow edges (2026-12-17)
+- **What:** `app/src/figures/u3/u3-2-2-see.jsx` lays the figure out on a fixed grid: boxes 152 by 108px, the weight box 190px wide, a 140px column gap and a 60px row gap. The forward steps f1 to f3 sit on the top row, the backward steps b1 to b3 sit on the row below with Loss at the right end, and the shared weight box is centred under b2. Every edge is straight or one `elbow` route, which `flowGeometry.js` draws as one bend between perpendicular sides. The layout is the same at all eight steps.
+- **Why:** The earlier layout wrapped in bands at 902 and 988px, with 32 crossings, 12px lanes and chips 15 to 30px from their lines. A fixed grid with no crossings shows the backward sweep the caption describes, and the figure scales to 0.854 at 902px instead of wrapping.
+- **Alternatives considered:** Keep the wrapped bands with the R109 spacing and lanes. Not chosen: the 32 crossings and the chips 15 to 30px from their lines remained.
+- **Cost if wrong:** The weight box is placed by hand (`x`). It stays centred under b2 only while no forward chip is wider than the column gap (a forward chip is about 88px). A wider chip would move the box off b2. The code comment in `u3-2-2-see.jsx` records this limit. Below 902px the figure scrolls sideways in its named region, as other figures do (6.6).
+
+## D79. u4-2-2 Blend strip is a copy of u4-2-1-mix, and it prints two sums (2026-12-17)
+- **What:** `app/src/figures/u4/u4-2-2-mix.jsx` and `u4-2-2-mix.css` draw the Blend step of 4.2.2 (exam Q1: Q=[2,1], K=I, V=[[3,2],[1,4]], d_k=2). `u4-2-2-see.jsx` mounts it at step index 4 (step 5, Aggregate) in its own `FigureBoundary`. `app/src/subjects/u4-2-2.js` adds `values.mix` and `values.m.mix`. The table has two foot rows, each labelled: the sum with weights rounded to 4 dp (`c.q1OutputHand`, [2.3396, 2.6604]) and the sum with exact weights (`c.q1OutputExact`, [2.3395, 2.6605]). Key bars draw the exact weights and products. The rounded-sum bar draws the paper numbers. The exact-sum bar draws the exact sum.
+- **Why a copy:** `u4-2-1-mix.test.jsx` pins the 4.2.1 markup (one foot row). A shared component would move that pinned DOM. The 4.2.2 table needs the second foot row, so the two shapes differ.
+- **Two sums rule:** Both sums are printed and never made equal. The paper sum is the exam's hand value (D69). The exact sum is the unrounded value (CLAUDE.md Q1 caveat). `u4-2-2-mix.test.jsx` pins that they differ at 4 dp (2.3396 against 2.3395) and that no entry differs by more than one unit in the fourth decimal. Do not change either number to match the other.
+- **Alternatives considered:** One shared `WeightedMix` with a prop for the foot rows. Not chosen: it moves the pinned 4.2.1 markup. Exact sum only. Not chosen: the exam scheme gives 2.3396, and a student's hand sum would not match. Paper sum only. Not chosen: it hides the exact value the caveat names.
+- **Cost if wrong:** Two copies of the strip markup and CSS to keep in step. A style fix to one needs the same fix in the other.

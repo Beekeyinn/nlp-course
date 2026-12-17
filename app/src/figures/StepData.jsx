@@ -23,12 +23,15 @@ export function StepData({ label = "Data at this step", input, output, inLabel =
   return (
     <div className="stepdata" role="group" aria-label={label}>
       <Side title={inLabel} items={input} digits={digits} />
-      {input?.length && output?.length ? (
-        <span className="stepdata-arrow" aria-hidden="true">
-          →
-        </span>
-      ) : null}
-      <Side title={outLabel} items={output} digits={digits} />
+      {/* Arrow rides with the Out side: a wrap moves both to the next line, so the arrow never ends one. */}
+      <div className="stepdata-to">
+        {input?.length && output?.length ? (
+          <span className="stepdata-arrow" aria-hidden="true">
+            →
+          </span>
+        ) : null}
+        <Side title={outLabel} items={output} digits={digits} />
+      </div>
     </div>
   );
 }

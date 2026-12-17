@@ -1,0 +1,32 @@
+/* 4.2.2 blend strip (See it, motion). Tokens only (DESIGN 2.2, 5, 7.3). Weight purple = --c-w, value green = --c-v; every number printed in the table, never hue alone. */
+.u422m { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--sp-3) var(--sp-4); align-items: start; min-width: 0; max-width: 100%; margin-top: var(--sp-3); font-size: var(--fs-s); }
+/* Before step: hidden but keeps height. */
+.u422m:not([data-on]) { visibility: hidden; }
+.u422m-scroll { min-width: 0; max-width: 100%; overflow-x: auto; }
+.u422m-table { min-width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.u422m-table caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u422m-table th,
+.u422m-table td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.u422m-table thead th,
+.u422m-table tbody th,
+.u422m-table tfoot th { background: var(--surface-2); font-weight: var(--fw-strong); }
+/* Narrow: table scrolls sideways, never splits a row. */
+.u422m-cell { font-family: var(--font-mono); white-space: nowrap; }
+/* Bars: label | weight | value per dim. 0 minimums: shrink, never push page. */
+.u422m-bars { display: grid; grid-template-columns: minmax(0, 20%) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--sp-1) var(--sp-2); min-width: 0; }
+.u422m-head { grid-column: span 1; color: var(--ink-muted); }
+.u422m-head:first-child { grid-column: 2; }
+.u422m-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-width: 0; }
+.u422m-row[data-sum] { padding-top: var(--sp-1); border-top: 1px solid var(--line); }
+.u422m-name { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.u422m-vecs { display: grid; gap: var(--sp-1); min-width: 0; }
+.u422m-svg { display: block; width: 100%; height: 0.75rem; background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); overflow: hidden; }
+.u422m-svg-v { height: 0.5rem; }
+.u422m-fill-w { fill: var(--c-w); }
+.u422m-fill-v { fill: var(--c-v); }
+/* Forced colours: system colour keeps bar. */
+@media (forced-colors: active) {
+  .u422m-fill { fill: CanvasText; }
+}
+/* Two sum rows: one divider above the pair, not between. */
+.u422m-row[data-sum] + .u422m-row[data-sum] { padding-top: 0; border-top: 0; }

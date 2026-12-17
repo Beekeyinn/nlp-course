@@ -369,7 +369,7 @@ describe("See figure: masked lane above, next-word lane below, Compare in the mi
     expect(causal.querySelectorAll("td.mgrid-read")).toHaveLength(21);
     expect(full.querySelector("tr[data-target]").textContent).toContain("hidden word");
     expect(full.querySelector("tr[data-target] th").textContent).toContain("2. bank");
-    expect(causal.querySelector("tr[data-target]").textContent).toContain("predicts word 2");
+    expect(causal.querySelector("tr[data-target]").textContent).toContain("predicts 2");
     expect(causal.querySelector("tr[data-target] th").textContent).toContain("1. the");
   });
 

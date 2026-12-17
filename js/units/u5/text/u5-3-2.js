@@ -63,7 +63,10 @@ export const subject = {
         "Constitutional AI replaces some human labels with AI feedback guided by a written list of principles.",
         "Both pursue the same alignment goal as RLHF: DPO with less machinery, Constitutional AI with fewer human labels.",
       ],
-      formula: T`\mathcal{L}_{\text{DPO}}=-\ln\sigma\Big(\beta\ln\dfrac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)}-\beta\ln\dfrac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\Big)`,
+      formula: T`\mathcal{L}_{\text{DPO}}=-\ln\sigma\Big(
+\beta\ln\dfrac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)}
+-\beta\ln\dfrac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}
+\Big)`,
       inWords: "with $y_w$ the chosen answer and $y_l$ the rejected one, the loss is small when the tuned model favours the chosen answer over the rejected one by a wider margin than the reference model does.",
       figure: "RLHF pipeline with three boxes next to a DPO pipeline with one box, same input pairs, same goal.",
     },

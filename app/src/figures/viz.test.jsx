@@ -1,12 +1,13 @@
 // Matrix and Network: table semantics, link names, tab order, the list fallback, and overflow handling.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FigureBoundary } from "./FigureBoundary.jsx";
 import { Matrix } from "./Matrix.jsx";
 import { Network } from "./Network.jsx";
+import { unitMaps } from "../pages/unitMaps.js";
 
 // Vitest does not process CSS imports: inject the real figures.css so getComputedStyle reads shipped rules.
 const CSS = readFileSync(join(__dirname, "figures.css"), "utf8");
@@ -20,6 +21,7 @@ afterAll(() => styleEl.remove());
 
 // Overflow probe: only the two scrollers report a wider scrollWidth, and only while `overflowing`.
 let overflowing = false;
+let laidOut = false; // non-zero clientWidth while fitting
 const restore = [];
 function stubProp(key, getter) {
   const desc = Object.getOwnPropertyDescriptor(Element.prototype, key);
@@ -29,11 +31,12 @@ function stubProp(key, getter) {
 const isScroller = (el) => !!el.classList && (el.classList.contains("matrix-scroll") || el.classList.contains("flow-scroll"));
 beforeEach(() => {
   overflowing = false;
+  laidOut = false;
   stubProp("scrollWidth", function scrollWidth() {
     return isScroller(this) && overflowing ? 400 : 0;
   });
   stubProp("clientWidth", function clientWidth() {
-    return isScroller(this) && overflowing ? 200 : 0;
+    return isScroller(this) && (overflowing || laidOut) ? 200 : 0;
   });
 });
 afterEach(() => {
@@ -146,6 +149,7 @@ describe("Matrix overflow wrapper", () => {
     expect(scroller).toHaveAttribute("role", "group");
     expect(screen.getByRole("group", { name: "C (scrolls sideways)" })).toBe(scroller);
 
+    laidOut = true; // measured and fits
     overflowing = false;
     act(() => {
       for (const ro of ResizeObserver.instances) ro.trigger();
@@ -327,12 +331,135 @@ describe("Network scrolling region", () => {
     expect(scroller).not.toHaveAttribute("aria-label");
   });
 
-  it("while the map overflows it is a focusable group named for sideways scrolling", () => {
+  it("a map too wide to cut or scale to the column lists its stages: no focusable scroller", () => {
     overflowing = true;
+    // 180 px column: under one box, so no wrap or scale; lists stages.
+    stubProp("clientWidth", function clientWidth() {
+      return this.classList?.contains("flow-scroll") ? 180 : 0;
+    });
     const { container } = renderNet();
     const scroller = container.querySelector(".flow-scroll");
-    expect(scroller).toHaveAttribute("tabindex", "0");
+    expect(container.querySelector("ol.net-stages")).not.toBeNull();
+    expect(scroller).not.toHaveAttribute("tabindex");
+    expect(scroller).not.toHaveAttribute("role");
+    expect(screen.queryByRole("group", { name: /scrolls/ })).toBeNull();
+  });
+});
+
+describe("Network scrolling state", () => {
+  // Unit 1 map fits the 928 column by cutting into bands, yet still overflows its scroller.
+  const scrollingMap = () => {
+    stubProp("clientWidth", function clientWidth() {
+      return this.classList?.contains("flow-scroll") ? 928 : 0;
+    });
+    stubProp("scrollWidth", function scrollWidth() {
+      return this.classList?.contains("flow-scroll") ? 1200 : 0;
+    });
+    const { nodes, edges } = unitMaps.u1;
+    return render(<Network nodes={nodes} edges={edges} label="Unit 1 map" />);
+  };
+
+  it("shows the cue above the scroller inside .flow-viewport, and describes the scroller by it", () => {
+    const { container } = scrollingMap();
+    const vp = container.querySelector(".flow-viewport");
+    const scroller = vp.querySelector(".flow-scroll");
+    const cue = screen.getByText("The map scrolls sideways.");
+    expect(cue.parentElement).toBe(vp);
+    expect(cue.compareDocumentPosition(scroller) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(cue.textContent).toBe("The map scrolls sideways.");
     expect(scroller).toHaveAttribute("role", "group");
-    expect(screen.getByRole("group", { name: "Concept map (scrolls sideways)" })).toBe(scroller);
+    expect(scroller).toHaveAttribute("tabindex", "0");
+    expect(scroller).toHaveAttribute("aria-describedby", cue.id);
+    expect(scroller).toHaveAccessibleName("Concept map (scrolls sideways)");
+    expect(scroller).toHaveAccessibleDescription("The map scrolls sideways.");
+  });
+
+  it("the edge fade shows while more lies right, and goes at the right end", () => {
+    const { container } = scrollingMap();
+    const vp = container.querySelector(".flow-viewport");
+    const scroller = vp.querySelector(".flow-scroll");
+    expect(vp).toHaveAttribute("data-more");
+    Object.defineProperty(scroller, "scrollLeft", { configurable: true, get: () => 300 }); // 300 + 928 >= 1200 - 1
+    fireEvent.scroll(scroller);
+    expect(vp).not.toHaveAttribute("data-more");
+  });
+});
+
+// Real unit maps at a fixed column width (the scroller's clientWidth, read by useWidth on mount).
+describe("Network fit at a column width", () => {
+  const atColumn = (px) =>
+    stubProp("clientWidth", function clientWidth() {
+      return this.classList?.contains("flow-scroll") ? px : 0;
+    });
+  const hrefs = (root) => [...root.querySelectorAll("a.net-node")].map((a) => a.getAttribute("href"));
+
+  it("at 928 the unit 1 map is drawn, with its return edges routed between bands", () => {
+    atColumn(928);
+    const { nodes, edges } = unitMaps.u1;
+    const { container } = render(<Network nodes={nodes} edges={edges} label="Unit 1 map" />);
+    expect(container.querySelector("ol.net-stages")).toBeNull();
+    expect(container.querySelector(".react-flow")).not.toBeNull();
+    expect(container.querySelectorAll("path.flow-edge").length).toBeGreaterThan(0);
+  });
+
+  it("at 928 the unit 6 map wraps into bands: drawn, not listed, the summary offers the list and the relations list is closed", () => {
+    atColumn(928);
+    const { nodes, edges } = unitMaps.u6;
+    const { container } = render(<Network nodes={nodes} edges={edges} label="Unit 6 map" />);
+    expect(container.querySelector("ol.net-stages")).toBeNull();
+    expect(container.querySelector(".react-flow")).not.toBeNull();
+    const details = container.querySelector("details.net-list");
+    expect(details).not.toHaveAttribute("open");
+    expect(details.querySelector("summary").textContent).toBe("Show as list");
+    expect(hrefs(container)).toEqual(nodes.map((n) => n.href));
+  });
+
+  it("a map that cannot fit or wrap lists its stages in map order, relations list open, summary 'Concepts and relations'", () => {
+    atColumn(928);
+    // Two 1000 px boxes side by side: no band cut fits the column and the scale would fall under FIT_MIN.
+    const nodes = [
+      { id: "a", label: "Alpha", href: "#/a", position: { x: 0, y: 0 }, width: 1000 },
+      { id: "b", label: "Beta", href: "#/b", position: { x: 1000, y: 0 }, width: 1000 },
+    ];
+    const edges = [{ id: "ab", source: "a", target: "b", relation: "feeds" }];
+    const { container } = render(<Network nodes={nodes} edges={edges} label="Wide map" />);
+    expect(container.querySelector("ol.net-stages")).not.toBeNull();
+    expect(container.querySelector(".react-flow")).toBeNull();
+    const details = container.querySelector("details.net-list");
+    expect(details).toHaveAttribute("open");
+    expect(details.querySelector("summary").textContent).toBe("Concepts and relations");
+    expect(hrefs(container)).toEqual(["#/a", "#/b"]);
+    for (const el of container.querySelectorAll("[aria-label]")) {
+      expect(el.getAttribute("aria-label")).not.toMatch(/scrolls/);
+    }
+  });
+
+  it("the learner's own open and close of the list sticks across a re-render; the layout does not undo it", async () => {
+    atColumn(928);
+    const user = userEvent.setup();
+    const { nodes, edges } = unitMaps.u1;
+    const ui = <Network nodes={nodes} edges={edges} label="Unit 1 map" />;
+    const { container, rerender } = render(ui);
+    const details = container.querySelector("details.net-list");
+    const summary = details.querySelector("summary");
+    expect(details).not.toHaveAttribute("open");
+    await user.click(summary);
+    await waitFor(() => expect(details).toHaveAttribute("open"));
+    rerender(ui); // same props: the layout would say closed, the learner said open
+    expect(container.querySelector("details.net-list")).toHaveAttribute("open");
+    await user.click(container.querySelector("details.net-list summary"));
+    await waitFor(() => expect(container.querySelector("details.net-list")).not.toHaveAttribute("open"));
+    rerender(ui);
+    expect(container.querySelector("details.net-list")).not.toHaveAttribute("open");
+  });
+
+  it("at 3000 the same unit 6 map is the plain diagram, links in the same order, relations list closed", () => {
+    atColumn(3000);
+    const { nodes, edges } = unitMaps.u6;
+    const { container } = render(<Network nodes={nodes} edges={edges} label="Unit 6 map" />);
+    expect(container.querySelector("ol.net-stages")).toBeNull();
+    expect(container.querySelector(".react-flow")).not.toBeNull();
+    expect(container.querySelector("details.net-list")).not.toHaveAttribute("open");
+    expect(hrefs(container)).toEqual(nodes.map((n) => n.href));
   });
 });

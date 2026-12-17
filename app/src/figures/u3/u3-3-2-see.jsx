@@ -123,5 +123,5 @@ export const SPEC = { stages: STAGES, edges: EDGES, groups: GROUPS, data: DATA }
 
 /** See-it figure for 3.3.2: the LSTM cell drawn as the real cell (belt, four layers, multiply and add nodes), seven steps. */
 export default function See332({ step = 0, values, animate = true }) {
-  return <GatedCell spec={SPEC} step={step} values={values} animate={animate} label="LSTM cell: cell-state belt, four layers, multiply and add nodes" />;
+  return <GatedCell spec={SPEC} step={step} values={values} animate={animate} wrap={false} label="LSTM cell: cell-state belt, four layers, multiply and add nodes" />;
 }

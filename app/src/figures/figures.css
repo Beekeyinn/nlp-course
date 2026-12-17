@@ -2,22 +2,36 @@
 
 /* See it */
 .seeit {
-  display: grid;
+  /* Flex, not grid: sticky child needs the whole card as containing block. */
+  display: flex;
+  flex-direction: column;
   gap: var(--sp-3);
   margin: 0;
-  padding: var(--sp-4);
+  /* Figure card: tight padding, so the diagram gets the width (DESIGN 2.5 --pad-fig). */
+  padding: var(--pad-fig);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-m);
 }
-.seeit-stage { min-width: 0; }
+/* isolate: figure z-indexes (xyflow up to 6) stay under the bar. */
+.seeit-stage { min-width: 0; isolation: isolate; }
+/* Bar = controls, note, caption, progress. Opaque, hairline on top. */
+.seeit-bar { display: grid; gap: var(--sp-3); min-width: 0; padding-block: var(--sp-2); background: var(--surface); border-top: 1px solid var(--line); }
+/* Pinned to viewport bottom while card shows: tall figure, Next stays in reach. z 1: under tabs (10), top bar (20).
+   Short screen: bar eats the view, so it scrolls with the page (as the tabs, subject.css). */
+@media (min-height: 40rem) {
+  .seeit-bar { position: sticky; bottom: 0; z-index: 1; }
+  /* Focus scroll clears the bar (WCAG 2.4.11); height from SeeIt.jsx. */
+  .seeit-stage :is(button, select, a, [tabindex], .flow-box) { scroll-margin-bottom: calc(var(--seeit-bar-h, 0px) + var(--sp-2)); }
+}
 .seeit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .seeit-count { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .seeit-speed { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .seeit-speed select { padding: 0 var(--sp-2); }
 .seeit-speed select:disabled { color: var(--ink-muted); cursor: default; }
 .seeit-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
-.seeit-caption { max-width: var(--w-prose); margin: 0; }
+/* Balanced lines: a one-sentence caption never strands a last word (u5-1-2, u3-2-2). */
+.seeit-caption { max-width: var(--w-prose); margin: 0; text-wrap: balance; }
 .seeit-progress { display: flex; gap: var(--sp-1); }
 .seeit-progress span { flex: 1; height: var(--sp-1); background: var(--line); border-radius: var(--r-s); }
 .seeit-progress span[data-on] { background: var(--accent); }
@@ -31,16 +45,49 @@
   display: grid;
   gap: var(--sp-2);
   justify-items: start;
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--pad-card);
   background: var(--surface);
   border: 1px solid var(--ink-muted);
   border-radius: var(--r-m);
 }
 
 /* Flow: xyflow variables mapped onto tokens so it follows the theme. Our rules are unlayered, xyflow's are in @layer. */
-.flow { display: grid; gap: var(--sp-2); min-width: 0; }
-.flow-scroll { max-width: 100%; overflow-x: auto; }
-.flow-canvas { position: relative; }
+/* Fit (R96): the track is pinned to the column, so .flow-scroll is as wide as the card and Flow.jsx can measure it (scale or wrap to it).
+   Order: natural, scale (FIT_MIN 0.85, flowGeometry.js), short bands, then scroll. .flow-scroll scrolls only as that last resort: a Flow or layer net that scales under FIT_MIN and has no short wrap stays at natural size and scrolls. A Network lists its stages instead. */
+.flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); min-width: 0; }
+/* isolate: xyflow z-indexes stay inside; edge fade (below) paints over. */
+.flow-scroll { max-width: 100%; overflow-x: auto; isolation: isolate; }
+/* Scroll region (diagram wider than the card at FIT_MIN): the bar is always drawn, never an overlay that hides at rest, and the cue text sits above the canvas, top right. */
+/* Viewport = cue row, scroller row. Right-edge fade = ::after in scroller's row, OUTSIDE the scroller: its focus ring stays unclipped.
+   Shown while more lies right (data-more, useScrollEnd), gone at the end. --fade-bg = surface under the figure (map sits on the page).
+   Stops 20px short of the bottom: clear of the scrollbar. grid-area: explicit, else auto-placement adds a column. */
+.flow-viewport { --fade-bg: var(--surface); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.network .flow-viewport { --fade-bg: var(--bg); }
+.flow-viewport > .flow-cue { grid-area: 1 / 1; margin-bottom: var(--sp-2); }
+.flow-viewport > .flow-scroll { grid-area: 2 / 1; }
+.flow-viewport[data-more]::after {
+  content: "";
+  grid-area: 2 / 1;
+  justify-self: end;
+  position: relative;
+  z-index: 1;
+  width: var(--sp-5);
+  margin-bottom: calc(var(--sp-4) + var(--sp-1));
+  background: linear-gradient(to right, transparent, var(--fade-bg));
+  pointer-events: none;
+}
+/* Cue: --fs-s, muted AA ink, arrow. Empty alt: the words say it. */
+.flow-cue { justify-self: end; }
+.flow-cue::after { content: " →"; content: " →" / ""; }
+.flow-scroll[data-over] { scrollbar-width: auto; scrollbar-color: var(--ink-muted) var(--surface-2); padding-bottom: var(--sp-1); }
+@supports selector(::-webkit-scrollbar) {
+  .flow-scroll[data-over] { scrollbar-width: auto; scrollbar-color: auto; }
+  .flow-scroll[data-over]::-webkit-scrollbar { height: var(--sp-3); background: var(--surface-2); }
+  .flow-scroll[data-over]::-webkit-scrollbar-thumb { background: var(--ink-muted); border: var(--ring-w) solid var(--surface-2); border-radius: var(--r-m); }
+}
+/* Box the size of the SCALED canvas: transform does not change layout, so this wrapper does. */
+.flow-fit { position: relative; }
+.flow-canvas { position: relative; transform-origin: 0 0; }
 .flow .react-flow {
   --xy-background-color: transparent;
   --xy-node-background-color: transparent;
@@ -108,6 +155,9 @@ button.flow-box:hover { background: var(--surface); }
   font-weight: var(--fw-strong);
 }
 
+/* Corner chosen in layout (badgeCorner): opposite any line that enters the frame at the right. */
+.flow-group-badge[data-corner="left"] { right: auto; left: var(--sp-2); }
+
 .flow-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .flow-overlay svg { display: block; max-width: none; }
 .flow-edge { fill: none; stroke: var(--ink-muted); stroke-width: 1px; }
@@ -153,13 +203,25 @@ button.flow-box:hover { background: var(--surface); }
   .flow-dot-path.flow-dot-move { animation: flow-dot-path var(--dur-step) var(--ease-out) both; }
 }
 @keyframes flow-dot-path { from { offset-distance: 0px; } }
+/* Forced colours replace stroke, fill and borders with system colours: lit vs unlit must still differ (here, and by width). */
+@media (forced-colors: active) {
+  .flow-edge { stroke: CanvasText; }
+  .flow-edge[data-active] { stroke: Highlight; }
+  .flow-arrow { fill: CanvasText; }
+  .flow-arrow-on { fill: Highlight; }
+  .flow-viewport[data-more]::after { display: none; }
+  .flow-dot { forced-color-adjust: none; background: Highlight; border-color: Canvas; }
+  .flow-box[aria-current="step"] { border-color: Highlight; }
+}
 /* StepData: In -> Out strip. Wraps on narrow screens; the arrow is decoration. */
 .stepdata { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-m); }
 .stepdata-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); min-width: 0; margin: 0; }
 .stepdata-side dt { color: var(--ink-muted); font-size: var(--fs-s); font-weight: var(--fw-strong); }
 .stepdata-side dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .stepdata-name { color: var(--ink-muted); }
-.stepdata-arrow { color: var(--ink-muted); }
+/* Arrow and Out side are one flex item: wrapped, they move together, so the arrow never ends a line. */
+.stepdata-to { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-4); min-width: 0; }
+.stepdata-arrow { color: var(--ink-muted); white-space: nowrap; }
 .flow-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
 
 /* MathPanel */
@@ -182,6 +244,11 @@ button.flow-box:hover { background: var(--surface); }
 .net-node:hover { background: var(--surface); }
 /* Current = thicker border AND accent, so it never rests on colour alone. */
 .net-node[aria-current="page"] { border: calc(var(--ring-w) * 1.5) solid var(--accent); }
+/* Stage list: a Network too wide for any fit. One row per column, links wrap inside the row; text stays at full size. */
+/* Padding keeps a link's focus ring inside the scroller's clip (as .timeline-scroll). */
+.net-stages { display: grid; gap: var(--sp-3); margin: 0; padding: var(--sp-1); list-style: none; }
+.net-stage { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.net-stage > .flow-box { flex: 1 1 11rem; width: auto; height: auto; max-width: min(16rem, 100%); min-height: var(--tap); padding-block: var(--sp-2); }
 /* Flex summary loses the native marker, so it draws its own (as .disc in exam.css). */
 .net-list > summary { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; list-style: none; font-weight: var(--fw-strong); }
 .net-list > summary::-webkit-details-marker { display: none; }
@@ -195,7 +262,7 @@ button.flow-box:hover { background: var(--surface); }
 .matrix { min-width: 100%; border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .matrix caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
 .matrix th,
-.matrix td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.matrix td { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--line); text-align: left; vertical-align: top; }
 .matrix thead th,
 .matrix tbody th { background: var(--surface-2); font-weight: var(--fw-strong); }
 .matrix tbody td { background: var(--surface); }
@@ -207,9 +274,10 @@ button.flow-box:hover { background: var(--surface); }
 .matrix-mark { padding: 0 var(--sp-1); background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); font-size: var(--fs-xs); font-weight: var(--fw-strong); }
 
 /* Timeline: a real ordered list. Rail and dots are decorative pseudo-elements. No motion. */
-/* Horizontal is the base; the vertical blocks below apply under 40rem (unless forced horizontal) or when forced vertical. */
+/* Horizontal is the base; the vertical blocks below apply under 40rem (unless forced horizontal) or when forced vertical.
+   Items wrap onto the next row when the column is too narrow (R96): every item draws its own rail piece, so a wrapped row still reads as a line. The scroller stays only as a safety net. */
 .timeline-scroll { max-width: 100%; padding: var(--sp-1); overflow-x: auto; }
-.timeline { display: flex; margin: 0; padding: 0; list-style: none; }
+.timeline { display: flex; flex-wrap: wrap; row-gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .timeline > li { position: relative; flex: 1 0 calc(var(--sp-6) * 5); min-width: 0; padding: var(--sp-5) var(--sp-4) 0 0; }
 .timeline > li::before { content: ""; position: absolute; top: var(--sp-2); left: 0; right: 0; border-top: var(--ring-w) solid var(--line); }
 .timeline > li::after {

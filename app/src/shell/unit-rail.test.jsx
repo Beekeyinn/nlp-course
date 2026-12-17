@@ -44,6 +44,7 @@ const expectedRailIds = (id, important) => {
   return units.filter((u) => !important || u.id === cur || u.topicIds.some(isImportantTopic)).map((u) => u.id);
 };
 const railIds = () => railLinks().map((a) => units.find((u) => a.getAttribute("aria-label").startsWith(`Unit ${u.no},`)).id);
+const settingsButton = () => document.querySelector(".rail-wrap .rail-settings-btn");
 const showAllButton = () => within(rail()).queryByRole("button", { name: "Show all units, turn off Important only" });
 // Layout's polite status region (the one outside main).
 const statusText = () => screen.getAllByRole("status").find((el) => !el.closest("main")).textContent;
@@ -441,7 +442,7 @@ describe("Expand and stored values", () => {
     renderAt(`/${SUBJECT_U4}`);
     await screen.findByRole("main");
     expect(contentsButton()).toHaveAttribute("aria-expanded", "false");
-    expect(contentsButton().textContent).toBe("Contents");
+    expect(contentsButton().textContent).toBe(""); // icon only: the name is the aria-label
   });
 
   it("reads the old stored value open as the full sidebar", async () => {
@@ -471,7 +472,7 @@ describe("Expand and stored values", () => {
 });
 
 describe("tab order", () => {
-  it("goes Expand first, then each unit link in order", async () => {
+  it("goes Expand first, then each unit link in order, then Settings last", async () => {
     const user = userEvent.setup();
     localStorage.setItem("nlp.rail", "rail");
     renderAt(`/${SUBJECT_U4}`);
@@ -484,6 +485,9 @@ describe("tab order", () => {
       await user.tab();
       expect(a).toBe(document.activeElement);
     }
+    // Settings footer is DOM-last in the rail: Tab reaches it after the final link. Focus does not open its card (Enter does).
+    await user.tab();
+    expect(settingsButton()).toBe(document.activeElement);
   });
 
   it("with Important only on, goes Expand, then Show all, then each unit link", async () => {
@@ -501,5 +505,8 @@ describe("tab order", () => {
       await user.tab();
       expect(a).toBe(document.activeElement);
     }
+    // Settings footer is DOM-last in the rail: Tab reaches it after the final link. Focus does not open its card (Enter does).
+    await user.tab();
+    expect(settingsButton()).toBe(document.activeElement);
   });
 });

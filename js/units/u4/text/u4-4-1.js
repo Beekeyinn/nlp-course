@@ -18,6 +18,14 @@ const toyFfn = {
 export const subject = {
   id: "u4-4-1",
   title: "The Transformer block",
+  images: [
+    {
+      src: "u4/transformer-block.webp",
+      alt: "Transformer block drawn from bottom to top, with its equations at the left. The input is layer-normalised, passed through multi-head self-attention, and added back to the input. That sum is layer-normalised again, passed through a feed-forward network, and added back to the un-normalised sum to give the block output. In the equations, the first sum is the input plus attention of the normalised input, and the output is that sum plus the feed-forward network applied to its normalised form.",
+      caption: "This drawing normalises before each sub-layer (pre-LN); the text follows the original order, with normalisation after the add. Either way, each sub-layer has a residual connection.",
+      source: "transformer.pdf, p. 6 (Figure 7)",
+    },
+  ],
   theory: [
     {
       label: "Two stacks",
@@ -136,7 +144,9 @@ export const subject = {
         "In cross-attention the queries come from the decoder and the keys and values from the encoder memory.",
         "Each sub-layer is wrapped in Add & Norm.",
       ],
-      formula: T`Y'=\mathrm{LN}(Y+\mathrm{MaskedMHA}(Y)),\;\;Y''=\mathrm{LN}(Y'+\mathrm{CrossMHA}(Y',H)),\;\;Y'''=\mathrm{LN}(Y''+\mathrm{FFN}(Y''))`,
+      formula: T`Y'=\mathrm{LN}(Y+\mathrm{MaskedMHA}(Y)),
+Y''=\mathrm{LN}(Y'+\mathrm{CrossMHA}(Y',H)),
+Y'''=\mathrm{LN}(Y''+\mathrm{FFN}(Y''))`,
       inWords: "look at what has been written, then look at the source, then transform each token; add and normalise after each step.",
       symbols: [
         { sym: "$Y$", means: "the decoder's states so far, one row per target token" },
@@ -210,7 +220,8 @@ export const subject = {
         "Small early steps keep training stable while the weights are still random.",
         "The peak comes at the warm-up step.",
       ],
-      formula: T`\mathrm{lrate}=d_{\mathrm{model}}^{-1/2}\times\min\!\big(\mathrm{step}^{-1/2},\ \mathrm{step}\times\mathrm{warmup}^{-3/2}\big)`,
+      formula: T`\mathrm{lrate}=d_{\mathrm{model}}^{-1/2}
+\times\min\!\big(\mathrm{step}^{-1/2},\ \mathrm{step}\times\mathrm{warmup}^{-3/2}\big)`,
       inWords: "the smaller of a falling curve and a rising line, scaled by one over the square root of the model width.",
       symbols: [
         { sym: "$\\mathrm{lrate}$", means: "the learning rate used at this training step" },

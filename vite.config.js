@@ -47,6 +47,25 @@ export default defineConfig(({ command }) => ({
   base: "./",
   plugins: [react(), legacyPlugin(), bundleModulesReport()],
   resolve: { alias: routerProduction(command) },
-  build: { outDir: "../dist", emptyOutDir: true },
+  build: {
+    outDir: "../dist",
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // flowGeometry (fit maths) and useWidth are shared by Flow (xyflow chunk), Network, net/layers and Konva2D.
+        // Own chunks keep them out of Flow, so canvas figures do not download xyflow. useWidth imports react, which the
+        // bundler drags into its chunk, so that chunk is named "react" (the entry imports it anyway).
+        // format.js (fmt) is imported by ~110 chunks. figure-hooks takes no dependencies along (else format rides in it
+        // and every figure pulls the fit maths): format gets its own group, figure-hooks keeps only flowGeometry.
+        codeSplitting: {
+          groups: [
+            { name: "format", test: /[\\/]js[\\/]ui[\\/]format\.js$/, priority: 3 },
+            { name: "figure-hooks", test: /[\\/]app[\\/]src[\\/]figures[\\/]flowGeometry\.js$/, priority: 2, includeDependenciesRecursively: false },
+            { name: "react", test: /[\\/]app[\\/]src[\\/]figures[\\/]useWidth\.js$/, priority: 1 },
+          ],
+        },
+      },
+    },
+  },
   server: { fs: { allow: [".."] } },
 }));

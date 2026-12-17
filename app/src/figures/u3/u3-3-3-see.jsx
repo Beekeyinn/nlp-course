@@ -103,5 +103,5 @@ export const SPEC = { stages: STAGES, edges: EDGES, groups: [], data: DATA };
 
 /** See-it figure for 3.3.3: one GRU step drawn as the real unit (two gates, reset multiply, candidate, blend, h(t−1) path), five steps. */
 export default function See333({ step = 0, values, animate = true }) {
-  return <GatedCell spec={SPEC} step={step} values={values} animate={animate} label="GRU step: update gate, reset gate, candidate and blend, with the h(t−1) path" />;
+  return <GatedCell spec={SPEC} step={step} values={values} animate={animate} wrap={false} label="GRU step: update gate, reset gate, candidate and blend, with the h(t−1) path" />;
 }

@@ -385,6 +385,52 @@ describe("See figure: unrolled forward sweep, backward sweep and the shared weig
     rerender(<See322 step={6} values={values} animate={false} />);
     expect(container.querySelectorAll(".flow-dot-move")).toHaveLength(0);
   });
+
+  it("Loss shares the backward row: its top edge is the same y as b1, b2 and b3", () => {
+    render(<See322 step={0} values={values} animate={false} />);
+    for (const id of ["b1", "b2", "b3"]) expect(y(at("loss")), id).toBe(y(at(id)));
+  });
+
+  it("the shared weight box is centred under b2 (centres within 1px)", () => {
+    render(<See322 step={0} values={values} animate={false} />);
+    const centre = (el) => x(el) + parseFloat(el.style.width) / 2;
+    expect(Math.abs(centre(at("w")) - centre(at("b2")))).toBeLessThanOrEqual(1);
+  });
+
+  it("node positions and sizes are identical at every one of the eight steps", () => {
+    const layout = () => Object.fromEntries([...document.querySelectorAll(".react-flow__node")].map((el) => [el.dataset.id, [x(el), y(el), el.style.width, el.style.height]]));
+    const { rerender } = render(<See322 step={0} values={values} animate={false} />);
+    const first = layout();
+    expect(Object.keys(first).sort()).toEqual(["b1", "b2", "b3", "f1", "f2", "f3", "loss", "w"]);
+    for (let s = 1; s < 8; s += 1) {
+      rerender(<See322 step={s} values={values} animate={false} />);
+      expect(layout(), `step ${s}`).toEqual(first);
+    }
+  });
+
+  it("the elbow edges (f3 to Loss, b1 to the weight, b3 to the weight) are elbow paths with exactly one bend", () => {
+    const { container } = render(<See322 step={0} values={values} animate={false} />);
+    for (const id of ["ffl", "tw1", "tw3"]) {
+      const path = container.querySelector(`.flow-edge[data-edge="${id}"]`);
+      expect(path.tagName.toLowerCase(), id).toBe("path");
+      expect(path.getAttribute("data-route"), id).toBe("elbow");
+      expect(path.getAttribute("d").match(/Q/g) ?? [], id).toHaveLength(1);
+    }
+  });
+
+  it("at 902 px the figure does not scroll sideways: the scroller has no data-over and no cue", () => {
+    const restore = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");
+    Object.defineProperty(Element.prototype, "clientWidth", { configurable: true, get() { return this.classList?.contains("flow-scroll") ? 902 : 0; } });
+    try {
+      const { container } = render(<See322 step={0} values={values} animate={false} />);
+      const scroller = container.querySelector(".flow-scroll");
+      expect(scroller).not.toBeNull();
+      expect(scroller).not.toHaveAttribute("data-over");
+      expect(container.querySelector(".flow-cue")).toBeNull();
+    } finally {
+      Object.defineProperty(Element.prototype, "clientWidth", restore);
+    }
+  });
 });
 
 describe("SeeIt around the See figure", () => {

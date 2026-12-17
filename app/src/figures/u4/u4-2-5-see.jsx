@@ -3,8 +3,10 @@ import { fill } from "../../../../js/shared/fill.js";
 import { fmt } from "../../../../js/ui/format.js";
 import { useOverflow } from "../../math/Formula.jsx";
 import { MathText } from "../../math/MathText.jsx";
+import { FigureBoundary } from "../FigureBoundary.jsx";
 import { Flow } from "../Flow.jsx";
 import { heatStyle } from "../heat.js";
+import WeightBars from "./u4-2-5-bars.jsx";
 import "./u4-2-5-intuition.css";
 
 const BOX_W = 160;
@@ -161,6 +163,9 @@ export default function See425({ step = 0, values, animate = true }) {
           </tbody>
         </table>
       </div>
+      <FigureBoundary where="above" label="Weight bars">
+        <WeightBars values={values} on={at >= 2} />
+      </FigureBoundary>
     </>
   );
 }

@@ -5,8 +5,10 @@ import { fmt } from "../../../../js/ui/format.js";
 import { useOverflow } from "../useOverflow.js";
 import { usePointerAnnounce } from "../usePointerAnnounce.js";
 import "./u2-5-1-intuition.css";
-import { clampTo } from "../figureHelpers.js";
+import { clampTo, showNum } from "../figureHelpers.js";
 import { scrollRegion } from "../scrollRegion.js";
+import { FigureBoundary } from "../FigureBoundary.jsx";
+import Rotate3D from "../three/Rotate3D.jsx";
 
 const ANGLE = { min: 0, max: 180, step: 1, big: 10 };
 const STRETCH = { min: 0.5, max: 2, step: 0.1, big: 0.5 };
@@ -89,8 +91,70 @@ function Control({ label, spec, value, valid, parse, error, onChange, suffix }) 
   );
 }
 
+const vec3 = (v) => `[${v.join(", ")}]`; // raw entries read as the worked example prints them: 0.4, not 0.4000
+
+// Flat twin of the 3D view: same words, numbers, cosines. Scrolls inside its own named box when narrow.
+function Flat3D({ rows }) {
+  const box = useRef(null);
+  const over = useOverflow(box, rows);
+  return (
+    <div ref={box} className="u251-3d-scroll" {...scrollRegion(over, "Cat, dog and car")}>
+      <table className="u251-3d-table">
+        <caption className="sr-only">Cat, dog and car as 3-number vectors</caption>
+        <thead>
+          <tr>
+            <th scope="col">Word</th>
+            <th scope="col">Numbers</th>
+            <th scope="col">Cosine with cat</th>
+            <th scope="col">Angle with cat</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.word}>
+              <th scope="row">{r.word}</th>
+              <td>{r.nums}</td>
+              <td>{r.cos}</td>
+              <td>{r.deg} degrees</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// 3D pilot: cat, dog, car from the origin. Concept colours are reserved, so identity rides on labels + legend, not hue.
+function Space3D({ values }) {
+  const { cat, dog, car } = values.pets;
+  const extent = Math.max(1, Math.ceil(Math.max(...[cat, dog, car].flat().map(Math.abs)))); // axes reach +-extent
+  const rows = [
+    { word: "cat", nums: vec3(cat), cos: fmt(cosine(cat, cat)), deg: showNum(angleDeg(cat, cat)) }, // the reference: same vector
+    { word: "dog", nums: vec3(dog), cos: values.f.cd.cos, deg: values.cd.angle2 },
+    { word: "car", nums: vec3(car), cos: values.f.cc.cos, deg: values.cc.angle2 },
+  ];
+  return (
+    <div className="u251-3d">
+      <Rotate3D
+        hosted
+        label="Cat, dog and car in 3-number space"
+        caption="Turn the space to see which arrows point the same way."
+        describe={`The cosine of cat and dog is ${showNum(values.cd.cos)}, an angle of ${values.cd.angle2} degrees. The cosine of cat and car is ${showNum(values.cc.cos)}, an angle of ${values.cc.angle2} degrees.`}
+        axes={{ x: "entry 1", y: "entry 2", z: "entry 3" }}
+        extent={extent}
+        vectors={[
+          { id: "cat", label: "cat", to: cat, value: rows[0].nums, colour: "--accent" },
+          { id: "dog", label: "dog", to: dog, value: rows[1].nums, colour: "--ink" },
+          { id: "car", label: "car", to: car, value: rows[2].nums, colour: "--ink-muted" },
+        ]}
+        fallback={<Flat3D rows={rows} />}
+      />
+    </div>
+  );
+}
+
 /** Intuition figure for 2.5.1: A stays put, B turns and stretches; the cosine follows the angle only. */
-export default function Intuition251({ values }) {
+function Plot2D({ values }) {
   const A = values.small.p;
   const q = values.small.q;
   const startAngle = clamp(Math.round(values.pq.angle), ANGLE);
@@ -248,5 +312,18 @@ export default function Intuition251({ values }) {
         {`Angle ${heard.angle} degrees, stretch ${heard.stretch} times. B is ${vec(said.B)}. Dot product ${fmt(said.dotAB)}, cosine ${fmt(said.cos)}.`}
       </p>
     </div>
+  );
+}
+
+// 2D plot first (its live region stays the first polite one), 3D pilot after it, outside .u251.
+// Own boundary: a failed 3D chunk leaves the working plot.
+export default function Intuition251({ values }) {
+  return (
+    <>
+      <Plot2D values={values} />
+      <FigureBoundary where="above" label="3D view">
+        <Space3D values={values} />
+      </FigureBoundary>
+    </>
   );
 }

@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { fill } from "../../../../js/shared/fill.js";
 import { MathText } from "../../math/MathText.jsx";
+import { FigureBoundary } from "../FigureBoundary.jsx";
 import { Flow } from "../Flow.jsx";
+import Mix from "./u4-2-1-mix.jsx";
 
 const BOX_W = 160;
 const BOX_H = 88; // room for a wrapped result under the label
@@ -91,5 +93,12 @@ export default function See421({ step = 0, values, animate = true }) {
     [values],
   );
 
-  return <Flow nodes={nodes} edges={edges} activeIds={ACTIVE[step] ?? []} step={step} animate={animate} label="Self-attention, five stages (boxes show the result for token 2)" />;
+  return (
+    <>
+      <Flow nodes={nodes} edges={edges} activeIds={ACTIVE[step] ?? []} step={step} animate={animate} label="Self-attention, five stages (boxes show the result for token 2)" />
+      <FigureBoundary where="above" label="Weighted values">
+        <Mix values={values} on={step >= STAGES.length - 1} />
+      </FigureBoundary>
+    </>
+  );
 }

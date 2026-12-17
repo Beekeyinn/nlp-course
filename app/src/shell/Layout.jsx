@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router";
+import { PageNav } from "./PageNav.jsx";
 import { Sidebar } from "./Sidebar.jsx";
 import { UnitRail } from "./UnitRail.jsx";
 import { SidebarIcon } from "./SidebarIcon.jsx";
@@ -59,6 +60,26 @@ export function Layout() {
     [setImportant],
   );
   const importantCtx = useMemo(() => ({ on: importantOn, set: setMode }), [importantOn, setMode]);
+  // One handler per switch, shared by top bar and rail Settings card: same state, same announcement.
+  const onMotion = useCallback(
+    (m) => {
+      if (osReduced) {
+        setStatus("Your device asks for reduced motion, so it stays on");
+        return;
+      }
+      setMotion(m);
+      setStatus(m === "reduced" ? "Motion reduced" : "Motion on");
+    },
+    [osReduced, setMotion],
+  );
+  const onTheme = useCallback(
+    (t) => {
+      setTheme(t);
+      setStatus(`${t === "light" ? "Light" : "Dark"} theme on`);
+    },
+    [setTheme],
+  );
+  const motionNote = reduced ? (osReduced ? "motion-note motion-why" : "motion-note") : undefined;
   const barRef = useRef(null);
   const menuRef = useRef(null);
   const { pathname } = useLocation();
@@ -93,7 +114,7 @@ export function Layout() {
     if (!h1) return;
     pendingFocus.current = false;
     h1.tabIndex = -1;
-    h1.focus();
+    h1.focus({ preventScroll: true }); // else focus scrolls back to top over a #/<subject>/<section> jump
     setStatus(h1.textContent);
   }, [pageKey, modal]);
 
@@ -131,8 +152,16 @@ export function Layout() {
         Skip to main content
       </a>
       <header className="topbar" ref={barRef} inert={modal}>
-        <button type="button" ref={menuRef} className="ctl" aria-expanded={showSidebar} onClick={onMenu}>
-          Contents
+        <button
+          type="button"
+          ref={menuRef}
+          className="ctl ctl-icon"
+          aria-label="Contents"
+          title="Contents"
+          aria-expanded={showSidebar}
+          onClick={onMenu}
+        >
+          <SidebarIcon open={showSidebar} />
         </button>
         <Link to="/" className="site-name">
           {SITE}
@@ -141,23 +170,10 @@ export function Layout() {
           <MotionToggle
             reduced={reduced}
             locked={osReduced}
-            describedBy={reduced ? (osReduced ? "motion-note motion-why" : "motion-note") : undefined}
-            onChange={(m) => {
-              if (osReduced) {
-                setStatus("Your device asks for reduced motion, so it stays on");
-                return;
-              }
-              setMotion(m);
-              setStatus(m === "reduced" ? "Motion reduced" : "Motion on");
-            }}
+            describedBy={motionNote}
+            onChange={onMotion}
           />
-          <ThemeToggle
-            theme={theme}
-            onChange={(t) => {
-              setTheme(t);
-              setStatus(`${t === "light" ? "Light" : "Dark"} theme on`);
-            }}
-          />
+          <ThemeToggle theme={theme} onChange={onTheme} />
         </div>
         {reduced && (
           <p className="topbar-note">
@@ -174,6 +190,7 @@ export function Layout() {
       <div className="shell" data-sidebar={showSidebar ? "open" : "closed"} data-rail={showRail || undefined}>
         {showRail && (
           <UnitRail
+            settings={{ theme, onTheme, reduced, locked: osReduced, describedBy: motionNote, onMotion }}
             onExpand={() => {
               menuRef.current?.focus(); // rail button unmounts: park focus on Contents first
               setRail("open");
@@ -184,6 +201,7 @@ export function Layout() {
         {modal && <div className="scrim" onClick={() => closeDrawer(true)} aria-hidden="true" />}
         <main id="main" tabIndex={-1} inert={modal}>
           <Outlet />
+          <PageNav />
         </main>
       </div>
       <footer className="site-footer" inert={modal}>{SITE}. Study notes, computed live from editable inputs.</footer>

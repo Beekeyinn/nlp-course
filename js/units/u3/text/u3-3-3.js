@@ -4,6 +4,14 @@ const T = String.raw;
 export const subject = {
   id: "u3-3-3",
   title: "Gated recurrent units",
+  images: [
+    {
+      src: "u3/gru-cell.webp",
+      alt: "GRU cell diagram: a reset gate scales the old hidden state before the candidate hidden state is computed. The update gate multiplies the old hidden state directly, one minus the update gate multiplies the candidate, and the two are added to give the new hidden state.",
+      caption: "This drawing uses the other common convention: its update gate keeps the old state, so its Z is one minus the z in the text.",
+      source: "Embeddings_Fundamentals of NLP.pdf, p. 63",
+    },
+  ],
   theory: [
     {
       label: "A lighter gated cell",

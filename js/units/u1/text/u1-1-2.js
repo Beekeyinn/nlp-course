@@ -12,7 +12,9 @@ export const subject = {
         "Picture sorting post: split the pile, trim each address, label each item.",
         "Every step makes some mistakes and the next step inherits them.",
       ],
-      formula: T`\text{text}\to\text{sentences}\to\text{tokens}\to\text{normalised tokens}\to\text{tags}\to\text{lemmas or stems}\to\text{task}`,
+      formula: T`\text{text}\to\text{sentences}\to\text{tokens}
+\to\text{normalised tokens}\to\text{tags}
+\to\text{lemmas or stems}\to\text{task}`,
       inWords: "the output of each step is the input of the next, so an early error reaches every later step.",
       symbols: [
         { sym: "$\\text{tags}$", means: "part-of-speech labels such as noun or verb" },

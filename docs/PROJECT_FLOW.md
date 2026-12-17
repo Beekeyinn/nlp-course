@@ -81,6 +81,8 @@ Take `u4-2-2` as the example.
 
 Unit 5 uses four shared figure components from `app/src/figures/u5/`, in addition to `Flow`, `StageFlow` and `StepData`. `MaskGrid` is a static attention table (5.1.2, 5.2.1 and 5.2.2). `LoraFlow` draws the LoRA forward pass (5.1.4 See it). `FamilyFlow` draws one toy forward pass per family kind: `bert` (5.2.1), `gpt` (5.2.2) and `llama` (5.2.3). `RlhfFlow` draws the RLHF loop (5.3.2 See it). Each subject's own files still hold its text, its `bind` module and its figures; the components take their `data` from the subject's `values`. `DESIGN.md` 7.3 lists their accessibility contract.
 
+Two figure kinds draw on a canvas instead of in the DOM. The u3-1-2 loss plot is a `Konva2D` (`app/src/figures/canvas/`, Konva), and the u2-5-1 Intuition view is a `Rotate3D` (`app/src/figures/three/`, three.js through React Three Fiber). Both are lazy: they load only when the figure is near the view (`useNear`, 200px), and each has a DOM twin that carries its values. `app/src/figures/motion.js` wraps the `motion` library for the two bar strips (u4-2-5 weights, u4-2-1 Blend). The chunk rules are in `docs/features/three-figures.md`, the figure rules in `DESIGN.md` R110 to R114.
+
 Unit 7 (NLP Applications and Multilingual NLP) is served by the React app, with 8 subjects (7.1.1 to 7.1.5 and 7.2.1 to 7.2.3). Its maths lives in `js/core/applications.js` (for example `bestSpan`, `tokenF1`, `rougeOf`, `bleuOf` and `transferGap`). `js/units/u7/compute.js` is now a re-export barrel: it re-exports those functions so the old Unit 7 pages keep their imports. Bind modules import from `js/core/applications.js`, never from the barrel. Unit 7 uses two shared components from `app/src/figures/u7/`: `TokenMatch` (the token overlap between two rows) and `ValueBars` (labelled bars on one shared scale). `DESIGN.md` 7.3 lists their contracts.
 
 Unit 8 (Evaluation, Explainability, and Responsible AI) and Unit 9 (Ethics, Safety, and Emerging Trends) are served by the React app, with 8 subjects each (8.1.1 to 8.3.2 and 9.1.1 to 9.3.3). Their maths lives in `js/core/interpretability.js` (Unit 8, for example `sigmoid`, `deletion`, `logit` and `dropStats`) and `js/core/safety.js` (Unit 9, for example `effectSize`, `kAnonymity`, `laplaceScale`, `pooledRate` and `successCurve`). `js/units/u8/calc.js` and `js/units/u9/compute.js` are re-export barrels, as Unit 7's is. Unit 8 uses `OutcomeTable` from `app/src/figures/u8/` for its confusion counts (8.1.1 and 8.3.2). Unit 9 uses `TallyList`, `CurvePlot` and `Rows` from `app/src/figures/u9/`. `DESIGN.md` 7.3 lists their contracts (R107 and R108).
@@ -111,7 +113,7 @@ Package manager: yarn. Scripts in `package.json`:
 | Script | What it does |
 |---|---|
 | `yarn dev` | Vite dev server for `app/` (root `app`). |
-| `yarn build` | `vite build` into `dist/`. The build aliases `react-router` to its production build. The legacy plugin copies `index.html`, `css`, `js` and `vendor` into `dist/legacy`. A report of which module is in which chunk is written to `test-results/bundle-modules.json`. |
+| `yarn build` | `vite build` into `dist/`. The build aliases `react-router` to its production build. The legacy plugin copies `index.html`, `css`, `js` and `vendor` into `dist/legacy`. A report of which module is in which chunk is written to `test-results/bundle-modules.json`. The `codeSplitting` groups in `vite.config.js` give `js/ui/format.js`, `flowGeometry.js` and `useWidth.js` their own chunks, so canvas and 3D figures do not load xyflow. |
 | `yarn preview` | Serves `dist/`. |
 | `yarn test` | `yarn build`, then `test:unit`, `test:vitest`, `test:e2e` and `test:app-e2e`. |
 | `yarn test:unit` | `node --test "tests/**/*.test.js"`: the core maths, the golden tests and the legacy checks. |
@@ -129,6 +131,7 @@ Bundle ceilings are in `tests/scripts/bundle.test.js`: the entry chunk may not e
 - `docs/features/shell-and-navigation.md`: the top bar, the sidebar, the collapsed unit rail and its Settings card, the Important only switch, the drawer and the skip link.
 - `docs/features/subject-page-sections.md`: the subject page and each section.
 - `docs/features/figures-and-flow.md`: the figures, Flow and the See-it controls.
+- `docs/features/three-figures.md`: the canvas and 3D figures (Konva 2D, Rotate3D), their props, the accessibility contract, the chunk rules and the test recipe.
 - `docs/features/check-exam-practise.md`: the three recall sections.
 - `docs/features/exam-focus.md`: the Exam focus pages (overview, topics, timed papers).
 - `docs/features/announcements-and-a11y.md`: announcements and the shared controls.

@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef } from "react";
-import { speakTex } from "../../../js/shared/mathtext-core.js";
+import { speakTex, stackFormula } from "../../../js/shared/mathtext-core.js";
 import { MathText, renderTex } from "./MathText.jsx";
 import { useOverflow } from "../figures/useOverflow.js";
 
@@ -12,7 +12,9 @@ export { useOverflow };
  */
 export function Formula({ tex, inWords, symbols }) {
   const labelId = useId();
-  const html = useMemo(() => renderTex(tex, true), [tex]);
+  // Long chains -> short aligned lines; label spoken from same stacked source.
+  const stacked = useMemo(() => stackFormula(tex), [tex]);
+  const html = useMemo(() => renderTex(stacked, true), [stacked]);
   const scroller = useRef(null);
   const over = useOverflow(scroller, html);
   return (
@@ -27,7 +29,7 @@ export function Formula({ tex, inWords, symbols }) {
             className="formula-scroll"
             {...(over ? { tabIndex: 0, role: "group", "aria-label": "Formula (scrolls sideways)" } : {})}
           >
-            <div role="math" aria-label={speakTex(tex)}>
+            <div role="math" aria-label={speakTex(stacked)}>
               <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />
             </div>
           </div>

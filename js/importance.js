@@ -1,6 +1,6 @@
 // Exam-priority tags, pure data. Source: student's priority list 2026-12-15 (tokenization, POS, TF-IDF,
 // Word2Vec, cosine, perplexity, LSTM, attention variants, prompting, vector DB, BLEU, ROUGE, bias, hallucination).
-import { topics } from "./curriculum.js";
+import { pageById, topics, unitById } from "./curriculum.js";
 
 export const importantSubjects = Object.freeze([
   "u1-2-1", "u1-2-3", "u1-3-1",
@@ -21,3 +21,13 @@ export const isImportantSubject = (id) => subjectSet.has(id);
 
 /** True for a topic id with at least one important subject. Check pages and units are not tagged. */
 export const isImportantTopic = (topicId) => topicSet.has(topicId);
+
+// Sidebar and Prev/Next share this. Unit: any important topic. Subject: listed. Check: topic important.
+// Unknown id false. Home/focus not curriculum pages: callers keep them. Current-page keep stays in sidebar.
+export function isInImportantView(pageId) {
+  const unit = unitById[pageId];
+  if (unit) return unit.topicIds.some(isImportantTopic);
+  const page = pageById[pageId];
+  if (!page) return false;
+  return page.kind === "check" ? isImportantTopic(page.topicId) : isImportantSubject(page.id);
+}

@@ -469,7 +469,10 @@ head 2: {{q3Heads.1.weight}}·{{q3Heads.1.v}} = {{q3Heads.1.output}}`,
       {
         name: "Formula",
         marks: 2,
-        tex: T`\mathrm{head}_i=\mathrm{Attention}(QW_Q^{(i)},KW_K^{(i)},VW_V^{(i)}),\quad \mathrm{MultiHead}=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)W_O`,
+        tex: T`\begin{aligned}
+\mathrm{head}_i&=\mathrm{Attention}(QW_Q^{(i)},KW_K^{(i)},VW_V^{(i)}),\\
+\mathrm{MultiHead}&=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)W_O
+\end{aligned}`,
         inWords: "each head attends in its own subspace, then the results are joined and mixed.",
         answer: "$\\mathrm{head}_i$ = $\\mathrm{Attention}(QW_Q^{(i)}, KW_K^{(i)}, VW_V^{(i)})$; MultiHead = Concat($\\mathrm{head}_1$, …, $\\mathrm{head}_h$) $W_O$.",
         earn: "1 mark for $\\mathrm{head}_i$. 1 mark for Concat and $W_O$.",

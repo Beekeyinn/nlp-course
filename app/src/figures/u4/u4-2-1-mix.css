@@ -1,0 +1,30 @@
+/* 4.2.1 blend strip (See it, motion). Tokens only (DESIGN 2.2, 5, 7.3). Weight purple = --c-w, value green = --c-v; every number is printed in the table, never hue alone. */
+.u421m { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--sp-3) var(--sp-4); align-items: start; min-width: 0; max-width: 100%; margin-top: var(--sp-3); font-size: var(--fs-s); }
+/* Not reached yet: invisible but in layout (reserved height; no shift when it appears). Not focusable, so nothing to skip. */
+.u421m:not([data-on]) { visibility: hidden; }
+.u421m-scroll { min-width: 0; max-width: 100%; overflow-x: auto; }
+.u421m-table { min-width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.u421m-table caption { padding-bottom: var(--sp-2); text-align: left; font-weight: var(--fw-strong); }
+.u421m-table th,
+.u421m-table td { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.u421m-table thead th,
+.u421m-table tbody th,
+.u421m-table tfoot th { background: var(--surface-2); font-weight: var(--fw-strong); }
+/* A list never splits mid-row: a narrow phone scrolls the table sideways (focusable scroller) instead. */
+.u421m-cell { font-family: var(--font-mono); white-space: nowrap; }
+/* Bars: label | weight track | one value track per dimension. 0 minimums let a narrow phone or 200% text shrink the columns, never push the page. */
+.u421m-bars { display: grid; grid-template-columns: minmax(0, 20%) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--sp-1) var(--sp-2); min-width: 0; }
+.u421m-head { grid-column: span 1; color: var(--ink-muted); }
+.u421m-head:first-child { grid-column: 2; }
+.u421m-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-width: 0; }
+.u421m-row[data-sum] { padding-top: var(--sp-1); border-top: 1px solid var(--line); }
+.u421m-name { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.u421m-vecs { display: grid; gap: var(--sp-1); min-width: 0; }
+.u421m-svg { display: block; width: 100%; height: 0.75rem; background: var(--surface-2); border: 1px solid var(--ink-muted); border-radius: var(--r-s); overflow: hidden; }
+.u421m-svg-v { height: 0.5rem; }
+.u421m-fill-w { fill: var(--c-w); }
+.u421m-fill-v { fill: var(--c-v); }
+/* Forced colours drop fills: a system colour keeps the bar. */
+@media (forced-colors: active) {
+  .u421m-fill { fill: CanvasText; }
+}

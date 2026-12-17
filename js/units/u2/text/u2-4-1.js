@@ -4,6 +4,14 @@ const T = String.raw;
 export const subject = {
   id: "u2-4-1",
   title: "From sparse to dense vectors",
+  images: [
+    {
+      src: "u2/embedding-families.webp",
+      alt: "Tree diagram splitting types of word embeddings into three families. Frequency based: bag of words, TF-IDF and co-occurrence matrices. Prediction based: Word2Vec (CBOW and skip-gram), GloVe and FastText. Contextualized: ELMo, BERT and GPT.",
+      caption: "Word representations fall into three families, and the sparse counting methods sit apart from the learned dense ones.",
+      source: "2.1_word_embedding.pptx, slide 3",
+    },
+  ],
   theory: [
     {
       label: "One-hot: every word is an island",
@@ -31,7 +39,9 @@ export const subject = {
         "cat is as far from dog as from airplane.",
         "For the text cat in the hat dog on the mat bird in the tree, 12 tokens and 9 distinct words, the cosine of the first two different words is 0.",
       ],
-      formula: T`\cos(\mathbf e_i,\mathbf e_j)=\dfrac{\mathbf e_i\cdot\mathbf e_j}{\lVert\mathbf e_i\rVert\lVert\mathbf e_j\rVert}=\dfrac{0}{1\cdot1}=0\quad(i\ne j)`,
+      formula: T`\cos(\mathbf e_i,\mathbf e_j)
+=\dfrac{\mathbf e_i\cdot\mathbf e_j}{\lVert\mathbf e_i\rVert\lVert\mathbf e_j\rVert}
+=\dfrac{0}{1\cdot1}=0\quad(i\ne j)`,
       inWords: "two different one-hot vectors never share a position, so their dot product is 0.",
       symbols: [
         { sym: "$\\cos(\\mathbf e_i,\\mathbf e_j)$", means: "cosine similarity between the vectors of words i and j" },

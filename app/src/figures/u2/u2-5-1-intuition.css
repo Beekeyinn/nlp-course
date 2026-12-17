@@ -43,3 +43,14 @@
 .u251-table td { font-family: var(--font-mono); text-align: right; }
 
 .u251-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+/* 3D pilot: sits after the 2D figure. Spacing and borders from tokens; the table copies the readings table. */
+.u251-3d { margin-block-start: var(--sp-3); min-width: 0; }
+.u251-3d-scroll { overflow-x: auto; min-width: 0; }
+.u251-3d-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.u251-3d-table th, .u251-3d-table td { padding: var(--sp-2) var(--sp-3); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.u251-3d-table thead th { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.u251-3d-table tbody th { font-weight: var(--fw-strong); }
+.u251-3d-table td { font-family: var(--font-mono); }
+.u251-3d-table td:nth-child(n+3) { text-align: right; }
+.u251-3d-table thead th:nth-child(n+3) { text-align: right; }

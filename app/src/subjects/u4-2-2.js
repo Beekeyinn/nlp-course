@@ -1,5 +1,5 @@
 // 4.2.2 binding: bind(subject) -> raw values, values.f 4-dp strings, compute data.
-import { attention, scoresToWeights, softmax, softmaxJacobian, softmaxParts } from "../../../js/core/attention.js";
+import { attention, roundTo, scoresToWeights, softmax, softmaxJacobian, softmaxParts } from "../../../js/core/attention.js";
 import { fmt } from "../../../js/ui/format.js";
 import { c422 } from "../../../js/units/u4/calc.js";
 import { fmtTree } from "./fmt-tree.js";
@@ -37,7 +37,24 @@ export function bind(subject) {
   const altRaw = scoresToWeights(altScores, ALT.dk, { scale: false });
   const altByDk = scoresToWeights(altScores, ALT.dk, { scale: false, temperature: ALT.dk });
 
+  // Blend for the one query: bars use exact weights; the table shows the paper way (weights rounded to 4 dp, each row scaled, rows added, 4 dp) and the exact output.
+  const addRows = (rows) => rows[0].map((_, d) => rows.reduce((a, r) => a + r[d], 0));
+  const hw = c.q1Weights.map((x) => roundTo(x, 4));
+  const hardParts = hw.map((w, j) => q1.V[j].map((v) => roundTo(w * v, 4)));
+  const mix = {
+    weight: hw,
+    part: hardParts,
+    sum: addRows(hardParts).map((x) => roundTo(x, 4)),
+    weightSum: roundTo(hw.reduce((a, x) => a + x, 0), 4),
+    exactWeight: c.q1Weights,
+    exactPart: c.q1Weights.map((w, j) => q1.V[j].map((v) => w * v)),
+    exactSum: c.q1OutputExact,
+    exactWeightSum: c.q1Weights.reduce((a, x) => a + x, 0),
+    max: Math.max(...q1.V.flat()),
+  };
+
   const raw = {
+    mix,
     q: q1.Q,
     K: q1.K,
     V: q1.V,
@@ -103,6 +120,7 @@ export function bind(subject) {
   const options = Object.values(keyed);
 
   const m = {
+    mix: { value: q1.V.map(text), part: hardParts.map(text), sum: text(mix.sum), exactSum: text(mix.exactSum) },
     var4: {
       Q: text(var4.Q),
       K: text(var4.K),

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { pageById, subjectsOf, topicById, unitById, units } from "../../../js/curriculum.js";
-import { isImportantSubject, isImportantTopic } from "../../../js/importance.js";
+import { isImportantSubject, isImportantTopic, isInImportantView } from "../../../js/importance.js";
 import { isFocusId } from "../pages/focus/ids.js";
 import { SUBJECT_IDS, useStudiedMap } from "../state/progress.js";
 import { familyStyle } from "../styles/families.js";
@@ -66,7 +66,7 @@ function importantTree(id) {
     }
     const kept = n.children.filter((c) => {
       if (c.kind !== "topic") return true; // "Unit overview" link
-      return isImportantTopic(c.topic.id) || c.topic.id === curTopic;
+      return isInImportantView(c.topic.checkId) || c.topic.id === curTopic;
     });
     if (!kept.some((c) => c.kind === "topic") && n.unit.id !== curUnit) continue;
     out.push({
@@ -74,7 +74,7 @@ function importantTree(id) {
       children: kept.map((c) =>
         c.kind !== "topic"
           ? c
-          : { ...c, children: c.children.filter((l) => !l.subject || isImportantSubject(l.subject.id) || l.subject.id === id) },
+          : { ...c, children: c.children.filter((l) => !l.subject || isInImportantView(l.subject.id) || l.subject.id === id) },
       ),
     });
   }
@@ -106,6 +106,7 @@ export function Sidebar({ overlay, open, onClose }) {
   const { on: important, set: setMode } = useImportantOnly();
   const boxRef = useRef(null);
   const asideRef = useRef(null);
+  const settingsLabelId = useId();
   const [expanded, setExpanded] = useState(() => new Set(ancestors(id)));
   const [stop, setStop] = useState(null); // roving tab stop: key of the one tabbable item (null = current page, else first)
   const [seenId, setSeenId] = useState(id);
@@ -192,16 +193,20 @@ export function Sidebar({ overlay, open, onClose }) {
     if (key) setStop(key);
   };
 
-  // Keep current item visible by moving the sidebar's own scroll only. scrollIntoView would scroll the page.
+  // Scroll tree box only; scrollIntoView would move page. Footer is a sibling, never covers a row.
+  // Pad = CSS scroll-padding keeps ring gap. jsdom has none: NaN, so 0.
   useEffect(() => {
     const box = boxRef.current;
     const el = box?.querySelector('[aria-current="page"]');
     if (!box || !el) return;
+    const css = getComputedStyle(box);
+    const padTop = parseFloat(css.scrollPaddingTop) || 0;
+    const padBottom = parseFloat(css.scrollPaddingBottom) || 0;
     const top = el.offsetTop;
     const bottom = top + el.offsetHeight;
-    if (top < box.scrollTop) box.scrollTop = top;
-    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
-  }, [id, open, important]); // open: while hidden (display:none) offsets are 0, so redo on reveal. important: tree reshapes
+    if (top - padTop < box.scrollTop) box.scrollTop = top - padTop;
+    else if (bottom + padBottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom + padBottom - box.clientHeight;
+  }, [id, open, important]); // open: display:none zeroes offsets, redo on reveal. important: tree reshapes
 
   // Drawer open: focus moves in.
   useEffect(() => {
@@ -331,16 +336,20 @@ export function Sidebar({ overlay, open, onClose }) {
           Close contents
         </button>
       )}
-      <div className="nav-mode">
-        <ImportantToggle on={important} onChange={setMode} />
-        {important && <p>Showing important topics only.</p>}
-      </div>
       <p className="nav-progress" aria-live="polite" aria-atomic="true">
         {studiedCount} of {SUBJECT_IDS.length} subjects studied
       </p>
       <nav aria-label="Contents" ref={boxRef} className="nav-tree" onKeyDown={onTreeKeyDown} onFocus={onTreeFocus}>
         <ul>{tree.map(renderNode)}</ul>
       </nav>
+      {/* Settings footer, DOM-last: tab order is Close, tree (one stop), switch. group + visible name, no landmark noise. */}
+      <div className="nav-settings" role="group" aria-labelledby={settingsLabelId}>
+        <p className="nav-settings-label" id={settingsLabelId}>
+          Settings
+        </p>
+        <ImportantToggle on={important} onChange={setMode} />
+        {important && <p className="nav-settings-note">Showing important topics only.</p>}
+      </div>
     </aside>
   );
 }

@@ -22,7 +22,8 @@ export const subject = {
         "Then divide by the two vector lengths.",
         "The result is the cosine of the angle between them.",
       ],
-      formula: T`\cos(A,B)=\dfrac{A\cdot B}{\lVert A\rVert\,\lVert B\rVert}=\dfrac{\sum_iA_iB_i}{\sqrt{\sum_iA_i^2}\ \sqrt{\sum_iB_i^2}}`,
+      formula: T`\cos(A,B)=\dfrac{A\cdot B}{\lVert A\rVert\,\lVert B\rVert}
+=\dfrac{\sum_iA_iB_i}{\sqrt{\sum_iA_i^2}\ \sqrt{\sum_iB_i^2}}`,
       inWords: "the dot product divided by both lengths: the cosine of the angle between the two vectors.",
       symbols: [
         { sym: "$\\cos(A,B)$", means: "cosine similarity: how closely vectors A and B point the same way" },

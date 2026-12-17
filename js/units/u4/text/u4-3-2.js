@@ -460,7 +460,10 @@ unrounded weights give [{{f.triOutput.1.0}}, {{f.triOutput.1.1}}]`,
       {
         name: "Formula",
         marks: 2,
-        tex: T`\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V},\qquad \mask{M}_{ij}=\begin{cases}0&j\le i\\-\infty&j>i\end{cases}`,
+        tex: T`\begin{aligned}
+&\mathrm{softmax}\!\left(\dfrac{\q{Q}\k{K}^{\top}}{\sqrt{d_k}}+\mask{M}\right)\v{V},\\
+&\mask{M}_{ij}=\begin{cases}0&j\le i\\-\infty&j>i\end{cases}
+\end{aligned}`,
         inWords: "add -infinity above the diagonal before softmax so future tokens get weight 0.",
         answer: "softmax(QKᵀ/$\\sqrt{d_k}$ + M) V, with $M_{\\text{ij}}$ = 0 for j ≤ i and -infinity for j > i.",
         earn: "1 mark for the mask added before softmax. 1 mark for the lower-triangular rule.",
