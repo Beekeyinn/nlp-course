@@ -6,6 +6,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pageById, topicById } from "../../../js/curriculum.js";
 import { progress } from "../../../js/ui/progress.js";
+import { registry } from "../subjects/registry.js";
 import { checkCompute, checkQuestions, checkValues } from "../test/fixtures/check.js";
 import { SubjectRoute } from "./SubjectRoute.jsx";
 import { TopicQuiz } from "./TopicQuiz.jsx";
@@ -396,16 +397,21 @@ describe("SubjectRoute check branch", () => {
     for (let n = 1; n <= 5; n += 1) expect(within(pilot).getByRole("group", { name: `Question ${n} of 5` })).toBeInTheDocument();
   });
 
-  it("a topic with unmigrated subjects gives each one the 'not on the new site yet' note (u9-1 is not migrated)", async () => {
-    const NOT_YET = "u9-1";
-    const subjects = topicById[NOT_YET].subjectIds;
-    renderRoute(`/${topicById[NOT_YET].checkId}`);
-    expect(await screen.findByRole("heading", { level: 1, name: `${topicById[NOT_YET].title} · Check` })).toBeInTheDocument();
-    const notes = await screen.findAllByText("Questions for this subject are not on the new site yet.");
-    expect(notes).toHaveLength(subjects.length);
-    for (const id of subjects) {
-      const r = await screen.findByRole("region", { name: titleOf(id) });
-      expect(within(r).queryByRole("group")).toBeNull();
+  it("a topic whose subjects have no registry entry gives each one the 'not on the new site yet' note", async () => {
+    // Every real subject is migrated now, so drop the u4-2 entries for this test and put them back after.
+    const saved = Object.fromEntries(SUBJECTS.map((id) => [id, registry[id]]));
+    for (const id of SUBJECTS) delete registry[id];
+    try {
+      renderRoute(`/${topicById[TOPIC].checkId}`);
+      expect(await screen.findByRole("heading", { level: 1, name: `${topicById[TOPIC].title} · Check` })).toBeInTheDocument();
+      const notes = await screen.findAllByText("Questions for this subject are not on the new site yet.");
+      expect(notes).toHaveLength(SUBJECTS.length);
+      for (const id of SUBJECTS) {
+        const r = await screen.findByRole("region", { name: titleOf(id) });
+        expect(within(r).queryByRole("group")).toBeNull();
+      }
+    } finally {
+      Object.assign(registry, saved);
     }
   });
 

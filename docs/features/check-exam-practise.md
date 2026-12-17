@@ -37,13 +37,14 @@ These three sections test recall. Check gives five multiple-choice questions per
 - Success reads "Correct: within ±0.001." Failure says which numbers are off without giving their values ("Not yet: #2 is off by more than 0.001.").
 - "Reveal next step" shows one working step at a time; "Reveal answer" shows the answer. The button says "All steps shown" at the end.
 - A subject with no problems says "This subject has no exam problems yet."
+- Units 8 and 9: 8.1.2, 8.1.3, 8.2.1, 8.3.2 and 9.1.2 each have two `reactOnly` problems, worth 10 marks, which the old site does not show (`DESIGN.md` R107, R108). 8.3.1 and 9.3.1 to 9.3.3 have no exam problems (`DECISIONS.md` D55).
 
 ## How Practise works
 
 - A labelled `textarea` for the student's answer, a timer (`role="timer"`, not live), and two buttons: the first reads "Start timer", "Pause timer" or "Resume timer" by state; the second resets. A time-up `role="alert"` exists only while it has its message. The page never holds an empty alert.
 - The model answer and the marking scheme are each in a closed `<details>`. The scheme is a table with `aria-labelledby`.
 - Starting or pausing the timer speaks a short status line ("Timer running. Model answer hidden." and similar).
-- A subject with no trainer says "This subject has no practice question yet."
+- A subject with no trainer says "This subject has no practice question yet." Unit 8 has trainers on every subject except 8.3.1. Unit 9 has trainers on 9.1.2 and 9.2.1 only.
 - All text goes through the maths renderer and never through an HTML sink.
 
 ## Rules to keep

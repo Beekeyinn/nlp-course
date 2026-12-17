@@ -1,0 +1,16 @@
+/* OutcomeTable: 2 x 2 counts over Matrix. Tokens only (DESIGN 2.2, 4.3, 7.3). Greyscale ink fill; no hue carries meaning.
+   Mark = Matrix border + "Marked" word. */
+.otable { min-width: 0; max-width: 100%; }
+/* Tighter cell padding: keeps the table inside 320px. */
+.otable .matrix th,
+.otable .matrix td { padding-inline: var(--sp-1); }
+/* Name over count below 30rem so the cell never forces sideways scroll; side by side from 30rem. */
+.otable-cell { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.otable-name { font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+.otable-count { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
+.otable-note { font-size: var(--fs-xs); overflow-wrap: anywhere; }
+@media (min-width: 30rem) {
+  .otable-cell { flex-direction: row; align-items: baseline; gap: var(--sp-2); }
+}
+/* Same box as .matrix-mark, never painted: keeps cell height constant with and without a mark. */
+.otable-pad { visibility: hidden; padding: 0 var(--sp-1); border: 1px solid transparent; border-radius: var(--r-s); font-size: var(--fs-xs); font-weight: var(--fw-strong); }

@@ -1,0 +1,18 @@
+/* 7.1.3 See-it figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). */
+.u713s { display: grid; gap: var(--sp-3); min-width: 0; }
+.u713s-pair { display: grid; gap: var(--sp-3); min-width: 0; }
+.u713s-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u713s-chip {
+  padding: var(--sp-1) var(--sp-2);
+  font-family: var(--font-mono);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+}
+
+.u713s-panels { display: grid; min-width: 0; }
+.u713s-panel { grid-area: 1 / 1; min-width: 0; }
+.u713s-panel:not([data-on]) { visibility: hidden; }
+.u713s-stack { display: grid; min-width: 0; }
+.u713s-stack > * { grid-area: 1 / 1; min-width: 0; }
+.u713s-sizer { visibility: hidden; }

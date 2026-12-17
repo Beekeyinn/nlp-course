@@ -2,12 +2,13 @@
 import { esc, h } from "../../ui/dom.js";
 import { examPart } from "../u1/kit.js";
 import { examItem } from "../u7/parts.js";
+import { oldExam } from "./parts.js";
 
-export { examPart, int, join, mountSubject, plain, stepPart, theoryPart } from "../u1/kit.js";
+export { join, mountSubject, stepPart, theoryPart } from "../u1/kit.js";
 
 /** Exam part from the text file. live[i][j] = () => ({ answer?, check? }) replaces part j of item i with a number built from js/core. */
 export const examFrom = (subject, live = {}) =>
-  examPart(...subject.exam.map((item, i) => (el, ctx) => examItem(ctx, el, { ...item, parts: item.parts.map((p, j) => ({ ...p, ...live[i]?.[j]?.() })) })));
+  examPart(...oldExam(subject).map((item, i) => (el, ctx) => examItem(ctx, el, { ...item, parts: item.parts.map((p, j) => ({ ...p, ...live[i]?.[j]?.() })) })));
 
 /** Trainer part from subject.trainer. live[k] = () => string replaces the answer text of part k. Strings go to an html sink: escaped. */
 export const trainerFrom = (subject, live = {}) => ({

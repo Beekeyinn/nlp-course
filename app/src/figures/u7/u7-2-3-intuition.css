@@ -1,0 +1,58 @@
+/* 7.2.3 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). Kind and chosen word are printed; border style and ring back them, never hue alone. */
+.u723-stack { display: grid; gap: var(--sp-4); min-width: 0; }
+.u723 { display: grid; gap: var(--sp-3); min-width: 0; }
+
+.u723-pick { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u723-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u723-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u723-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u723-opt input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+/* Chosen = inset ring AND the filled radio. */
+.u723-opt:has(input:checked) { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--accent); }
+.u723-opt:focus-within { outline: var(--ring-w) solid var(--focus); outline-offset: var(--ring-w); }
+
+/* One box per grapheme cluster; its code-point cards sit inside, in reading order. */
+.u723-clusters { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
+.u723-cluster {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: var(--sp-2);
+  background: var(--surface-2);
+  border: calc(var(--ring-w) * 2) solid var(--ink);
+  border-radius: var(--r-m);
+}
+.u723-cluster-name { font-size: var(--fs-xs); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.u723-cps { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.u723-cp {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  min-width: 4.5rem;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-s);
+}
+/* A sign (vowel sign or virama) attaches to the letter before it: dashed edge, and the word says which. */
+.u723-cp[data-kind="mark"], .u723-cp[data-kind="virama"] { border-style: dashed; }
+.u723-ch { font-size: var(--fs-xl); line-height: 1.3; }
+.u723-hex, .u723-bytes { font-family: var(--font-mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: center; }
+.u723-kind { font-size: var(--fs-xs); color: var(--ink-muted); }
+
+.u723-out { margin: 0; font-weight: var(--fw-strong); }
+.u723-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+
+@media (forced-colors: active) {
+  .u723-cluster { border-color: CanvasText; }
+}

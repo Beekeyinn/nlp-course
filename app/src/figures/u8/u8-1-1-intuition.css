@@ -1,0 +1,31 @@
+/* 8.1.1 figures (Intuition and See it). Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No concept colour: printed words, borders and greyscale carry meaning. */
+.u811 { display: grid; gap: var(--sp-3); min-width: 0; }
+.u811-note { margin: 0; }
+
+.u811-items { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.u811-items caption { padding-bottom: var(--sp-1); text-align: left; font-weight: var(--fw-strong); }
+.u811-items th,
+.u811-items td { padding: var(--sp-1) var(--sp-2); text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.u811-items th { font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+.u811-out { font-weight: var(--fw-strong); }
+
+/* See-it: every panel shares one grid cell, so the cell is as tall as the tallest and the step controls never move. */
+.u811s { display: grid; gap: var(--sp-4); min-width: 0; }
+.u811s-panels { display: grid; min-width: 0; }
+.u811s-panel { grid-area: 1 / 1; min-width: 0; }
+.u811s-panel:not([data-on]) { visibility: hidden; }
+.u811s-stack { display: grid; gap: var(--sp-3); min-width: 0; }
+.u811s-line { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.u811s-legend { margin: 0; font-size: var(--fs-s); }
+
+/* Class matrix: the class's true positives get a thick box; its row and column are tinted by the figure. */
+.u811s-grid .matrix th,
+.u811s-grid .matrix td { padding: var(--sp-1); text-align: center; border-width: var(--ring-w); }
+.u811s-grid .matrix tbody th { text-align: left; }
+.u811s-cell { display: block; min-width: 1.5ch; padding: var(--sp-1); font-variant-numeric: tabular-nums; }
+.u811s-cell[data-tp] { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--ink); font-weight: var(--fw-strong); }
+
+/* Forced colours drop box-shadow, so the boxed cell takes an outline. */
+@media (forced-colors: active) {
+  .u811s-cell[data-tp] { outline: 2px solid CanvasText; outline-offset: -2px; }
+}

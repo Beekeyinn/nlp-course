@@ -1,4 +1,4 @@
-// Concept maps of units 1 to 5: data rules, drawing rules and the unit page that renders each map.
+// Concept maps of units 1 to 9: data rules, drawing rules and the unit page that renders each map.
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { SLIDE_REF } from "../../../tests/lib/patterns.js";
 import { UnitOverview } from "./UnitOverview.jsx";
 import { unitMaps } from "./unitMaps.js";
 
-const UNITS = ["u1", "u2", "u3", "u4", "u5", "u6"];
+const UNITS = ["u1", "u2", "u3", "u4", "u5", "u6", "u7", "u8", "u9"];
 const BOX_W = 184; // Network.jsx box size
 const BOX_H = 76;
 
@@ -129,7 +129,7 @@ describe.each(UNITS)("map data of %s", (uid) => {
   });
 });
 
-describe.each(["u1", "u2", "u3", "u5", "u6"])("unit page of %s", (uid) => {
+describe.each(["u1", "u2", "u3", "u5", "u6", "u7", "u8", "u9"])("unit page of %s", (uid) => {
   const unit = unitById[uid];
   const { nodes, edges } = unitMaps[uid];
   const show = () =>
@@ -144,10 +144,17 @@ describe.each(["u1", "u2", "u3", "u5", "u6"])("unit page of %s", (uid) => {
     await screen.findByRole("heading", { level: 2, name: "Concept map" });
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(h1).toHaveTextContent(`Unit ${unit.no}: ${unit.title}`);
-    const ref = h1.nextElementSibling;
-    expect(ref).toHaveClass("unit-ref");
-    expect(ref.querySelector(".unit-ref-label")).toHaveTextContent("Reference file(s):");
-    for (const name of unitMaterials[uid]) expect(ref).toHaveTextContent(name);
+    let ref = h1.nextElementSibling;
+    if (unitMaterials[uid].length === 0) {
+      // A unit with no mapped class-material file (u7) has no Reference line; the intro follows the h1.
+      expect(document.querySelector(".unit-ref")).toBeNull();
+      expect(ref).toHaveClass("unit-intro");
+      ref = h1;
+    } else {
+      expect(ref).toHaveClass("unit-ref");
+      expect(ref.querySelector(".unit-ref-label")).toHaveTextContent("Reference file(s):");
+      for (const name of unitMaterials[uid]) expect(ref).toHaveTextContent(name);
+    }
     expect(ref.nextElementSibling).toHaveTextContent(`${unit.topicIds.length} topics, ${nodes.length} subjects, about ${unit.hours} hours.`);
   });
 

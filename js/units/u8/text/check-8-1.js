@@ -28,7 +28,7 @@ export const check = {
       q: "Candidate: the cat sat. Reference: the cat sat on the mat. What is BLEU-2 (no smoothing)?",
       options: ["1.0000", "0.5000", "0.3679", "0.6065"],
       answer: 2,
-      why: "P1 = 3/3 = 1 and P2 = 2/2 = 1, but c = 3 and r = 6, so BP = exp(1 - 6/3) = exp(-1) = 0.3679, and BLEU-2 = 0.3679.",
+      why: "P1 = 3/3 = 1 and P2 = 2/2 = 1, but |cand| = 3 and r = 6, so BP = exp(1 - 6/3) = exp(-1) = 0.3679, and BLEU-2 = 0.3679.",
     },
     {
       q: "Candidate: the the the the. Reference: the cat is on the mat. What is the clipped unigram precision?",

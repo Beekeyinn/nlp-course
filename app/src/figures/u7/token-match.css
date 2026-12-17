@@ -1,0 +1,47 @@
+/* TokenMatch: two token rows, matched vs unmatched. Tokens only (DESIGN 2.2, 4.3, 7.3). Static, no motion.
+   Concept colours unused (R-U7-6). State = border style + printed word, never hue alone.
+   Wraps at any width: no sideways scroll, so no scrollRegion. */
+.tmatch { display: grid; gap: var(--sp-4); min-width: 0; max-width: 100%; font-size: var(--fs-s); }
+.tmatch-row { min-width: 0; }
+
+.tmatch-role { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); margin: 0 0 var(--sp-2); }
+.tmatch-role-name { font-weight: var(--fw-strong); color: var(--ink); }
+.tmatch-role-total { font-size: var(--fs-xs); color: var(--ink-muted); }
+
+/* Empty row: dashed outline and the words, same cue family as an unmatched chip. */
+.tmatch-empty { margin: 0; padding: var(--sp-1) var(--sp-3); width: fit-content; max-width: 100%; color: var(--ink-muted); font-size: var(--fs-xs); border: calc(var(--ring-w) * 1.5) dashed var(--ink-muted); border-radius: var(--r-s); }
+
+.tmatch-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
+
+/* Chip: token on top, state word under it. Same border width in both states so a toggle never shifts layout. */
+.tmatch-tok {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--surface);
+  color: var(--ink);
+  border: calc(var(--ring-w) * 1.5) dashed var(--ink-muted);
+  border-radius: var(--r-s);
+}
+.tmatch-text { font-family: var(--font-mono); overflow-wrap: anywhere; }
+.tmatch-tag { font-size: var(--fs-xs); font-weight: var(--fw-strong); color: var(--ink-muted); }
+
+/* Matched: solid accent frame, surface-2 fill, ink tag. Fill + solid line + word: three cues beside hue. */
+.tmatch-tok[data-state="match"] { background: var(--surface-2); border-style: solid; border-color: var(--accent); }
+.tmatch-tok[data-state="match"] .tmatch-tag { color: var(--ink); }
+.tmatch-pair { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Counts strip: value beside its name, wraps on a narrow screen. */
+.tmatch-counts { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); min-width: 0; }
+.tmatch-counts > div { display: flex; align-items: baseline; gap: var(--sp-2); min-width: 0; }
+.tmatch-counts dt { color: var(--ink-muted); overflow-wrap: anywhere; }
+.tmatch-counts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); color: var(--ink); }
+
+/* Forced colours drop fills: keep solid vs dashed with system colours; the word still carries the state. */
+@media (forced-colors: active) {
+  .tmatch-tok { border-color: GrayText; }
+  .tmatch-tok[data-state="match"] { border-color: Highlight; }
+}

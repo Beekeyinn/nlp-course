@@ -48,7 +48,7 @@ The Exam focus pages tell the student which topics the exam is most likely to as
 
 ## Not built yet
 
-There are no jump tabs on these pages. Not carried over from the old mock exam: the forced attention and LSTM questions, the weak-topic retry paper, and the step-through of the draw (see R88).
+These pages have no subject tabs. Not carried over from the old mock exam: the forced attention and LSTM questions, the weak-topic retry paper, and the step-through of the draw (see R88).
 
 ## Tests that guard it
 

@@ -6,7 +6,7 @@ The registry is the list of migrated subjects and the one way the app loads a su
 
 ## Files
 
-- `app/src/subjects/registry.js`: one entry per migrated subject (61 entries, units 1 to 5; units 6 to 9 are not migrated yet).
+- `app/src/subjects/registry.js`: one entry per migrated subject (94 entries, units 1 to 9).
 - `app/src/subjects/<id>.js`: one binding module per subject, exporting `bind(subject)`.
 - `app/src/pages/SubjectRoute.jsx`: routes an id to the lazy subject page, `NotMigrated` or `NotFound`, and maps legacy section names. It decides "migrated" from `MIGRATED_SUBJECTS` (`js/units/migrated.js`), not from the registry.
 - `app/src/pages/SubjectEntry.jsx`: the lazy boundary. It imports the registry and `SubjectView`, so the registry, the sections and KaTeX load with the first subject (R89).
@@ -47,7 +47,7 @@ The registry is the list of migrated subjects and the one way the app loads a su
 
 `tests/scripts/bundle.test.js` enforces two ceilings on the entry chunk: 700,000 bytes raw and 215,000 bytes gzipped. It also checks that no `js/core` module is in the entry chunk, that the entry holds no KaTeX, registry, section code, `SubjectView`, `TopicQuiz`, Exam focus page or `js/focus` data (R89), that KaTeX appears once in `dist/` in a lazy chunk, and that each subject's text, bind and figures are in their own chunks. The test skips when `dist/` is missing, so run `yarn test:bundle`, which builds first.
 
-Measured sizes of the entry chunk: after R72, 679,116 raw / 205,796 gzip; before R89, 698,046 / 213,440; after R89, 358,268 / 112,978; with Unit 5 (ten more subjects, all lazy), 361,000 / 113,743. The R89 saving came from moving the registry, `SubjectView`, the sections, `js/core/answers.js` and KaTeX (about 340 kB) out of the entry. The build writes `test-results/bundle-modules.json` with a `sizes` map (rendered bytes per source module, before minifying) for each chunk; use it to see what a change moved. Large additions for new units (subjects, figures) are lazy, so they do not count against the ceilings.
+Measured sizes of the entry chunk: after R72, 679,116 raw / 205,796 gzip; before R89, 698,046 / 213,440; after R89, 358,268 / 112,978; with Unit 5 (ten more subjects, all lazy), 361,000 / 113,743. The R89 saving came from moving the registry, `SubjectView`, the sections, `js/core/answers.js` and KaTeX (about 340 kB) out of the entry. The build writes `test-results/bundle-modules.json` with a `sizes` map (rendered bytes per source module, before minifying) for each chunk; use it to see what a change moved. Large additions for new units (subjects, figures) are lazy, so they do not count against the ceilings. Units 8 and 9 added only lazy chunks, and `yarn test:bundle` passed in the 2026-12-17 gate.
 
 ## Rules to keep
 

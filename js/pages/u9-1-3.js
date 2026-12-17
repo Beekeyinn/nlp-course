@@ -2,6 +2,7 @@
 import { fmt } from "../ui/format.js";
 import { privacyFacts, privacyFigure } from "../units/u9/figures/ethics.js";
 import { examFrom, join, mountSubject, theoryPart } from "../units/u9/kit.js";
+import { oldTheory } from "../units/u9/parts.js";
 import { subject } from "../units/u9/text/u9-1-3.js";
 
 export const css = true;
@@ -29,7 +30,7 @@ export function mount(root, ctx) {
         answer: `k = min(${f.before.join(", ")}) = ${fmt(f.kBefore, 0)}. The single record is unique, so that person can be re-identified.`,
         check: { label: "k (1 number)", expected: f.kBefore, steps: ["k is the size of the smallest group."] },
       }),
-      1: () => ({ answer: `Widen the age band or postcode of the single record so that it joins the group of 2. The groups become ${join(f.after.map(String))}, so k = ${fmt(f.kAfter, 0)}.` }),
+      1: () => ({ answer: `Widen both columns (age band and postcode) of the single record and the pair, so all three share one value. The groups become ${join(f.after.map(String))}, so k = ${fmt(f.kAfter, 0)}.` }),
     },
     1: {
       2: () => ({
@@ -38,5 +39,5 @@ export function mount(root, ctx) {
       }),
     },
   };
-  mountSubject(root, ctx, subject, "Private data leaks through prompts, models and logs. Count the smallest group to test anonymity, add noise to protect a count, and keep confidential data out of public tools.", [theoryPart(subject, privacyFigure, { points }), examFrom(subject, live)]);
+  mountSubject(root, ctx, subject, "Private data leaks through prompts, models and logs. Count the smallest group to test anonymity, add noise to protect a count, and keep confidential data out of public tools.", [theoryPart(oldTheory(subject), privacyFigure, { points }), examFrom(subject, live)]);
 }

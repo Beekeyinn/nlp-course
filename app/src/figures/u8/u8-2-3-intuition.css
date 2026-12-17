@@ -1,0 +1,19 @@
+/* 8.2.3 figures. Tokens only. No concept colour: printed signs, words and bars carry meaning. */
+.u823 { display: grid; gap: var(--sp-3); min-width: 0; }
+.u823-note { margin: 0; overflow-wrap: anywhere; }
+
+/* See-it: panels share one grid cell = tallest height, so Next never moves */
+.u823-see { display: grid; gap: var(--sp-4); min-width: 0; }
+.u823-panels { display: grid; min-width: 0; }
+.u823-panel { grid-area: 1 / 1; display: grid; align-content: start; gap: var(--sp-3); min-width: 0; }
+.u823-panel:not([data-on]) { visibility: hidden; }
+/* not reached yet: space kept, content hidden */
+.u823-panel [data-off] { visibility: hidden; }
+
+.u823-scroll { max-width: 100%; overflow-x: auto; }
+.u823-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.u823-table caption { padding-bottom: var(--sp-1); text-align: left; font-weight: var(--fw-strong); }
+.u823-table th,
+.u823-table td { padding: var(--sp-1) var(--sp-2); text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+.u823-table th { font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+.u823-table tbody th { font-size: inherit; }

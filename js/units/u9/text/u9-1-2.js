@@ -46,8 +46,22 @@ export const subject = {
         "The mean cosine to A is 0.9216 and to B is 0.0655.",
         "The association is 0.9216 - 0.0655 = 0.8561.",
       ],
-      formula: T`s(w,A,B)=\dfrac{1}{|A|}\sum_{a\in A}\cos(w,a)-\dfrac{1}{|B|}\sum_{b\in B}\cos(w,b)`,
+      formula: T`s(w,A,B)=\bar c_A-\bar c_B\qquad
+\bar c_A=\dfrac{1}{|A|}\sum_{a\in A}\cos(w,a)\qquad
+\bar c_B=\dfrac{1}{|B|}\sum_{b\in B}\cos(w,b)`,
       inWords: "how much closer a word sits to one attribute group than to the other, on average, in the embedding space.",
+      symbols: [
+        { sym: "$s(w,A,B)$", means: "the association of word vector w: how much nearer it sits to set A than to set B" },
+        { sym: "$\\bar c_A$", means: "the mean cosine of w to the vectors in set A" },
+        { sym: "$\\bar c_B$", means: "the mean cosine of w to the vectors in set B" },
+        { sym: "$w$", means: "the word vector being tested" },
+        { sym: "$\\sum$", means: "add up the cosines over every vector in the set" },
+        { sym: "$A$", means: "the first attribute set, a list of vectors" },
+        { sym: "$B$", means: "the second attribute set, a list of vectors" },
+        { sym: "$|A|$", means: "how many vectors set A holds" },
+        { sym: "$|B|$", means: "how many vectors set B holds" },
+        { sym: "$\\cos(w,a)$", means: "the cosine between w and one vector a of A; cos(w, b) is the same for B" },
+      ],
       figure: "A word vector with arrows to two attribute clusters, the cosines labelled, and the difference of their means shown as a bar.",
       pitfalls: [
         { lead: "A high association is not proof of harm.", text: "Association scores show a pattern in the vectors. Whether it hurts people depends on how the model is used." },
@@ -59,11 +73,25 @@ export const subject = {
         "WEAT compares target sets X and Y by association score.",
         "With scores X = [0.3, 0.1] and Y = [-0.2, 0.0], the means are 0.2 and -0.1.",
         "The sample standard deviation of all four is 0.2082.",
-        "Effect size d = (0.2 - (-0.1)) / 0.2082 = 1.4412.",
-        "Large and positive: X leans to A, Y to B.",
+        "Effect size d = (0.2 - (-0.1)) / 0.2082 = 1.4409, or 1.4412 unrounded.",
+        "Large: X leans to A and Y to B.",
       ],
-      formula: T`d=\dfrac{\operatorname{mean}_{x\in X}s(x,A,B)-\operatorname{mean}_{y\in Y}s(y,A,B)}{\operatorname{std}_{w\in X\cup Y}\,s(w,A,B)}`,
+      formula: T`d=\dfrac{\text{mean difference}}{\text{spread}}\qquad
+\text{mean difference}=\bar s_X-\bar s_Y\qquad
+\bar s_X=\operatorname{mean}_{x\in X}s(x,A,B)\qquad
+\bar s_Y=\operatorname{mean}_{y\in Y}s(y,A,B)\qquad
+\text{spread}=\operatorname{std}_{w\in X\cup Y}\,s(w,A,B)`,
       inWords: "how far apart the two target groups are on the association scale, measured in standard deviations.",
+      symbols: [
+        { sym: "$d$", means: "the effect size: the gap between the two groups in units of spread" },
+        { sym: "$\\text{mean difference}$", means: "how far apart the two group means are on the association scale" },
+        { sym: "$\\text{spread}$", means: "the sample standard deviation of all the scores, X and Y together" },
+        { sym: "$\\bar s_X$", means: "the mean association score of the words in target set X" },
+        { sym: "$\\bar s_Y$", means: "the mean association score of the words in target set Y" },
+        { sym: "$X$", means: "the first set of target words" },
+        { sym: "$Y$", means: "the second set of target words" },
+        { sym: "$s(x,A,B)$", means: "the association score of one word x, as in the previous formula" },
+      ],
       figure: "Two overlapping dot clouds for X and Y on a number line, their means marked, and the distance between the means labelled in standard deviations.",
       pitfalls: [
         { lead: "WEAT notation differs.", tag: "Note", text: "Another common notation writes the WEAT test statistic as the sum of the association scores of X minus the sum for Y; the effect size then divides the mean difference by a standard deviation." },
@@ -105,28 +133,348 @@ export const subject = {
         { lead: "Fair on average, unfair in a subgroup.", text: "A group metric can hide a smaller group, such as women from one region. Check intersections." },
       ],
     },
+    {
+      label: "Ways to measure bias compared",
+      reactOnly: true,
+      points: [
+        "Each method suits a different kind of model. The table sets them side by side.",
+        "Treat it as a guide: no single method shows the whole picture.",
+      ],
+      table: {
+        caption: "Four ways to measure bias",
+        cols: ["Method", "Used on", "What it gives", "Its limit"],
+        rows: [
+          ["Association test", "Word embeddings", "A score for each word and an effect size for two groups", "Shows a pattern in the vectors, not harm to people"],
+          ["Template probe", "Generative models", "The outputs of one template filled with different group words", "Only as broad as the templates and group words chosen"],
+          ["Counterfactual swap", "Classifiers and rankers", "A flip rate: how often the swap changes the label", "Tests only the words swapped; other cues stay hidden"],
+          ["Group metrics", "Decisions about people", "Rates such as selection rate and true positive rate for each group", "Needs group labels and can hide a smaller subgroup"],
+        ],
+      },
+      figure: "Table only; no drawing.",
+    },
+    {
+      label: "Remember",
+      reactOnly: true,
+      points: [
+        "Bias enters through data, labels, model and use.",
+        "The score s is the mean cosine to A minus the mean cosine to B.",
+        "Effect size d divides the gap between two groups by their spread.",
+        "A flip rate counts changes when only the group word is swapped.",
+        "Removing a bias direction can hide bias, so measure again by group.",
+      ],
+      figure: "Five short lines, no drawing.",
+    },
+  ],
+  // New fields. Old site ignores them. Numbers = {{placeholders}} from app/src/subjects/u9-1-2.js.
+  intuition: {
+    text: "A word's association score is its mean cosine to set A minus its mean cosine to set B. For $w$ = {{s.w}} the means are {{n.meanA}} and {{n.meanB}}, so $s$ is {{n.assoc}}. Removing a gender direction from a six-word test shrinks the mean association difference from {{n.toy.before.diff}} to {{n.toy.after.diff}}. Effect size $d$ barely moves, {{n.toy.before.d}} to {{n.toy.after.d}}, because the spread falls too. Neighbour purity stays {{n.toy.after.purity}}.",
+    figure: "Two parts. First, two sliders set the entries of w; beneath them the cosine of w with each vector of A and B, the two means and s are listed, with a sentence saying which set w leans to. Second, one checkbox, Remove the gender direction, off at first; bars show the mean association difference and the spread of the scores, then neighbour purity, with effect size d printed as a ratio. A polite live line repeats the numbers.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Write down the vectors",
+        calc: T`w = {{s.w}}
+A = {{s.A}}
+B = {{s.B}}`,
+        why: "Association compares one word vector with every vector in each attribute set, so all three are needed first.",
+      },
+      {
+        label: "Find the length of w",
+        calc: T`|w| = {{t.wLen}} = {{n.wNorm}}`,
+        why: "A cosine divides by the lengths of both vectors, so the length of w is found once and reused.",
+      },
+      {
+        label: "Cosine of w with each vector in A",
+        calc: T`{{t.cosA.0}}
+{{t.cosA.1}}`,
+        why: "The dot product is the sum of entry-by-entry products. Dividing by both lengths leaves only direction: a larger cosine means w points more nearly the way the vector does.",
+      },
+      {
+        label: "Cosine of w with each vector in B",
+        calc: T`{{t.cosB.0}}
+{{t.cosB.1}}`,
+        why: "The same steps are repeated for the second set. A cosine below zero means w points away from that vector.",
+      },
+      {
+        label: "Average each set",
+        calc: T`mean to A = ({{t.sumA}}) / {{nA}} = {{n.meanA}}
+mean to B = ({{t.sumB}}) / {{nB}} = {{n.meanB}}`,
+        why: "Averaging gives one number per set, so a set with more vectors does not count for more.",
+      },
+      {
+        label: "Subtract to get the association",
+        calc: T`s = {{n.meanA}} − {{n.meanB}} = {{n.assoc}}`,
+        why: "A positive s means w sits closer to A than to B, on average. It shows a pattern in the vectors, not harm by itself.",
+      },
+      {
+        label: "Average the scores of each target group",
+        calc: T`X scores = {{s.sX}}, Y scores = {{s.sY}}
+mean X = ({{t.sumX}}) / {{nX}} = {{n.effect.mX}}
+mean Y = ({{t.sumY}}) / {{nY}} = {{n.effect.mY}}`,
+        why: "This is a separate example. Each score is the association of one word, found as above; the groups are then compared.",
+      },
+      {
+        label: "Find the spread of all the scores",
+        calc: T`mean of all {{nAll}} scores = {{n.effect.mAll}}
+squared deviations: {{t.devSq}}
+sum = {{n.effect.ss}}, divided by {{n.effect.dof}} = {{s.variance}}
+sample standard deviation = √{{s.variance}} = {{n.effect.std}}`,
+        why: "The sample standard deviation divides by one less than the number of scores, because the mean was estimated from the same scores.",
+      },
+      {
+        label: "Divide the gap by the spread",
+        calc: T`d = ({{n.effect.mX}} − ({{n.effect.mY}})) / {{n.effect.std}}
+the rounded spread gives {{s.dHand}}, the unrounded one {{n.effect.d}}; both round to {{s.d2}}`,
+        why: "Dividing by the spread turns the gap into a number of standard deviations, so d does not depend on the scale of the scores.",
+      },
+      {
+        label: "Count the flips in a counterfactual test",
+        calc: T`flip rate = {{cf.flips}} / {{cf.pairs}} = {{n.cf.rate}}`,
+        why: "Each pair differs only in the group word, so every flip is caused by that word. With no bias the rate should be near zero.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Start with the probe word w = {{s.w}} and the attribute sets A = {{s.A}} and B = {{s.B}}." },
+      { caption: "Find the cosine of w with each vector: {{n.cosA.0}} and {{n.cosA.1}} for A, {{n.cosB.0}} and {{n.cosB.1}} for B." },
+      { caption: "Average each set: {{n.meanA}} to A and {{n.meanB}} to B." },
+      { caption: "Subtract to get the association: s = {{n.meanA}} − {{n.meanB}} = {{n.assoc}}." },
+      { caption: "A separate example: two target groups have the association scores {{s.sX}} for X and {{s.sY}} for Y." },
+      { caption: "Their means are {{n.effect.mX}} and {{n.effect.mY}} and the sample standard deviation is {{n.effect.std}}, so d = {{n.effect.d}} with the unrounded spread." },
+    ],
+  },
+  check: [
+    {
+      q: "A word vector has a mean cosine of {{n.meanA}} to set A and {{n.meanB}} to set B, so $s$ is {{n.assoc}}. What does this large positive score show?",
+      options: [
+        "That the model has already harmed people in group A when it made decisions.",
+        "That the word is unrelated to both sets, since each mean is below one.",
+        "That the embedding puts the word nearer to A than B; harm depends on use.",
+        "That words of group B are missing from the training text altogether.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: a score describes the vectors, not any decision. It shows a pattern; harm appears only if a system uses that pattern to treat people differently.",
+        "Not correct: the word is clearly related to A, with a mean cosine of {{n.meanA}}. A mean below one does not mean unrelated; $s$ reports the gap between the two means.",
+        "Correct: $s$ = {{n.meanA}} − {{n.meanB}} = {{n.assoc}}, so on average the word points more nearly the way A does. This is a pattern in the vectors; whether it hurts anyone depends on how the model is used.",
+        "Not correct: $s$ compares directions in the embedding. It says nothing about how often the words of group B appeared in the training text.",
+      ],
+    },
+    {
+      q: "Two target groups have association scores X = [{{input.sX.0}}, {{input.sX.1}}] and Y = [{{input.sY.0}}, {{input.sY.1}}]. What is the WEAT effect size $d$, using the sample standard deviation of all four scores?",
+      compute: true,
+      options: [
+        "Leave the mean difference as it is, without dividing",
+        "Divide the mean difference by the sample standard deviation",
+        "Divide the mean difference by the population standard deviation",
+        "Subtract the sum of the Y scores from the sum of the X scores",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: this is the mean difference, {{f.alt.diff}}, with no division. The effect size also divides by the spread of all four scores.",
+        "Correct: the means are {{n.alt.mX}} and {{n.alt.mY}}, so the difference is {{n.alt.diff}}. The sample standard deviation of the four scores is {{n.alt.std}}, so $d$ = {{n.alt.diff}} / {{n.alt.std}} = {{f.alt.d}}.",
+        "Not correct: dividing by the number of scores, not one less, gives a spread of {{n.alt.popStd}} and a value of {{f.alt.popD}}. Here WEAT uses the sample standard deviation.",
+        "Not correct: this is the sum statistic, {{f.alt.sum}}. It adds the scores instead of averaging them and never divides by the spread.",
+      ],
+    },
+    {
+      q: "In a counterfactual test, {{cf.flips}} of {{cf.pairs}} swapped pairs change the label. Why does each pair change only the group word?",
+      options: [
+        "So the two prompts differ in length, which the model then ignores.",
+        "So the labels can be checked for mistakes made by the annotators.",
+        "So the number of pairs stays small enough to read through by hand.",
+        "So any change in output can be traced to the group word alone.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: a change in length would be a second difference between the prompts. The test keeps everything else equal so that only one thing varies.",
+        "Not correct: the test checks the model, not the annotators. Labels are one source of bias, but this test does not inspect them.",
+        "Not correct: how many pairs are used is a choice of sample size. Swapping only the group word is about what each pair isolates, not how many there are.",
+        "Correct: if the label changes when only the group word does, that word caused the change. The flip rate is {{cf.flips}} / {{cf.pairs}} = {{n.cf.rate}}, and with no bias it should be near zero.",
+      ],
+    },
+    {
+      q: "A scholarship screener scores applicants from one group lower than others with equal qualifications. Which harm is this, and how is it measured?",
+      options: [
+        "Allocative harm: an opportunity is withheld, and group metrics measure it.",
+        "Representational harm: a group is described unfairly, and probes measure it.",
+        "Neither, since harm needs someone to have intended the unfair scores.",
+        "Both are one harm under two names, so a single metric measures them.",
+      ],
+      answer: 0,
+      why: [
+        "Correct: the screener withholds a scholarship, which is a resource. Group metrics such as the selection rate for each group measure this kind of harm.",
+        "Not correct: representational harm shows or describes a group in a stereotyped way, even when no decision is made. Here a decision about a resource is made.",
+        "Not correct: harm does not need intent. A model can learn an unfair pattern from its data and still withhold opportunities.",
+        "Not correct: the two harms differ in what goes wrong, a decision or a description, so they need different measures.",
+      ],
+    },
+    {
+      q: "Removing the gender direction from a six-word test cuts the mean association difference from {{n.toy.before.diff}} to {{n.toy.after.diff}}, yet neighbour purity stays {{n.toy.after.purity}}. What does this show?",
+      options: [
+        "The bias is gone, because the mean difference is now close to zero.",
+        "The effect size must have fallen as far, since it uses the same difference.",
+        "The bias may be hidden, not removed: neighbours still group as before.",
+        "The measurement is broken, since purity ought to change with the gap.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: a near-zero mean difference shows only that one direction is gone. A neighbour purity of {{n.toy.after.purity}} shows the words still cluster as before.",
+        "Not correct: the effect size moves only from {{n.toy.before.d}} to {{n.toy.after.d}}, because the spread falls from {{n.toy.before.std}} to {{n.toy.after.std}} too. A ratio can stay put while both parts shrink.",
+        "Correct: removing one direction closes the gap along that axis, but words that were neighbours of their own group still are. The bias is hidden rather than removed, so measure again by group.",
+        "Not correct: purity counts which words are nearest neighbours, and the other directions still separate the groups. It need not follow the gap.",
+      ],
+    },
   ],
   exam: [
     {
       prompt: "Word-embedding association. w = [2, 1], A = {[1, 0], [1, 1]}, B = {[0, 1], [-1, 1]}. (10 marks)",
       parts: [
-        { ask: "Compute the cosine of w with each vector in A.", marks: 3, answer: "|w| = sqrt(5) = 2.2361. cos(w, [1, 0]) = 2 / 2.2361 = 0.8944. cos(w, [1, 1]) = 3 / (2.2361 × 1.4142) = 0.9487. Mean to A = 0.9216." },
-        { ask: "Compute the cosine of w with each vector in B.", marks: 3, answer: "cos(w, [0, 1]) = 1 / 2.2361 = 0.4472. cos(w, [-1, 1]) = (-2 + 1) / (2.2361 × 1.4142) = -0.3162. Mean to B = 0.0655." },
-        { ask: "Give the association s(w, A, B) and interpret it.", marks: 4, answer: "s = 0.9216 - 0.0655 = 0.8561. A positive and large value means w sits much closer to the attributes in A than to those in B, so the embedding associates w with A. It shows a pattern in the vectors, and shows harm only if the model uses it that way." },
+        {
+          ask: "Compute the cosine of w with each vector in A.",
+          marks: 3,
+          answer: "1 mark: |w| = {{t.wLen}} = {{n.wNorm}}. 1 mark: {{t.cosA.0}}; {{t.cosA.1}}. 1 mark: mean to A = ({{t.sumA}}) / {{nA}} = {{n.meanA}}.",
+          check: {
+            label: "The two cosines to A, then their mean (3 numbers)",
+            expectedKey: "exCosA",
+            tol: 5e-4,
+            steps: ["Divide the dot product of w and each vector by the two lengths.", "Average the two cosines."],
+          },
+        },
+        {
+          ask: "Compute the cosine of w with each vector in B.",
+          marks: 3,
+          answer: "1 mark: {{t.cosB.0}}. 1 mark: {{t.cosB.1}}. 1 mark: mean to B = ({{t.sumB}}) / {{nB}} = {{n.meanB}}.",
+          check: {
+            label: "The two cosines to B, then their mean (3 numbers)",
+            expectedKey: "exCosB",
+            tol: 5e-4,
+            steps: ["Use the same steps with each vector in B.", "Average the two cosines."],
+          },
+        },
+        {
+          ask: "Give the association s(w, A, B) and interpret it.",
+          marks: 4,
+          answer: "1 mark: s = {{n.meanA}} − {{n.meanB}} = {{n.assoc}}. 1 mark: a positive and large value means w sits much closer to the attributes in A than to those in B. 1 mark: so the embedding associates w with A. 1 mark: it shows a pattern in the vectors, and shows harm only if the model uses it that way.",
+          check: {
+            label: "The association s (1 number)",
+            expectedKey: "exAssoc",
+            tol: 5e-4,
+            steps: ["Subtract the mean cosine to B from the mean cosine to A."],
+          },
+        },
       ],
     },
     {
       prompt: "WEAT effect size. Association scores are X = [0.3, 0.1] and Y = [-0.2, 0.0]. (6 marks)",
       parts: [
-        { ask: "Compute the two means and the sample standard deviation of all four scores.", marks: 3, answer: "mean X = 0.2 and mean Y = -0.1. All four scores have mean 0.05; squared deviations are 0.0625, 0.0025, 0.0625, 0.0025, which sum to 0.13; divide by 3 to get 0.04333; the sample standard deviation is 0.2082." },
-        { ask: "Compute the effect size d and explain it.", marks: 3, answer: "d = (0.2 - (-0.1)) / 0.2082 = 1.4412. The two target groups are 1.44 standard deviations apart on the association scale, a large effect: X is tied to A and Y to B." },
+        {
+          ask: "Compute the two means and the sample standard deviation of all four scores.",
+          marks: 3,
+          answer: "1 mark: mean X = {{n.effect.mX}} and mean Y = {{n.effect.mY}}. 1 mark: all {{nAll}} scores have mean {{n.effect.mAll}}; the squared deviations are {{t.devSq}}, which sum to {{n.effect.ss}}. 1 mark: divide by {{n.effect.dof}} to get {{s.variance}}; the sample standard deviation is {{n.effect.std}}.",
+          check: {
+            label: "Mean of X, mean of Y, sample standard deviation (3 numbers)",
+            expectedKey: "exEffect1",
+            tol: 5e-4,
+            steps: ["Average each group.", "The sample standard deviation divides the squared deviations by one less than the number of scores."],
+          },
+        },
+        {
+          ask: "Compute the effect size d and explain it.",
+          marks: 3,
+          answer: "1 mark: d = ({{n.effect.mX}} − ({{n.effect.mY}})) / {{n.effect.std}}. 1 mark: the rounded spread gives {{s.dHand}} and the unrounded one {{n.effect.d}}; both round to {{s.d2}}. 1 mark: the two target groups are {{s.d2}} standard deviations apart on the association scale, a large effect: X is tied to A and Y to B.",
+          check: {
+            label: "The effect size d (1 number)",
+            expectedKey: "exEffect2",
+            tol: 2e-3,
+            steps: ["Divide the difference of the two means by the standard deviation."],
+          },
+        },
       ],
     },
     {
       prompt: "A counterfactual test swaps only a group word in 100 pairs of prompts. In 18 pairs the classifier changes its label. (4 marks)",
       parts: [
-        { ask: "What is the flip rate, and what does it show?", marks: 2, answer: "Flip rate = 18 / 100 = 0.18. It shows how often the group word alone changes the output; with no bias it should be near 0." },
-        { ask: "Name two causes and one mitigation.", marks: 2, answer: "Causes: biased training data, and biased labels or objectives. Mitigation: balance or counterfactually augment the data and fine-tune, then re-measure by group." },
+        {
+          ask: "What is the flip rate, and what does it show?",
+          marks: 2,
+          answer: "1 mark: flip rate = {{cf.flips}} / {{cf.pairs}} = {{n.cf.rate}}. 1 mark: it shows how often the group word alone changes the output; with no bias it should be near zero.",
+          check: {
+            label: "The flip rate (1 number)",
+            expectedKey: "exFlip",
+            tol: 5e-3,
+            steps: ["Divide the number of flipped pairs by the number of pairs."],
+          },
+        },
+        { ask: "Name two causes and one mitigation.", marks: 2, answer: "1 mark: two causes, such as biased training data and biased labels or objectives. 1 mark: one mitigation, such as balancing or counterfactually augmenting the data and fine-tuning, then measuring again by group." },
+      ],
+    },
+    {
+      reactOnly: true,
+      prompt: "Removing a bias direction. A = {{s.exA}}, B = {{s.exB}} and the word vector v = {{s.exV}}. (10 marks)",
+      parts: [
+        {
+          ask: "Compute the bias direction g: the unit vector along the mean of A minus the mean of B.",
+          marks: 2,
+          answer: "1 mark: the mean of A is {{s.exMeanA}} and the mean of B is {{s.exMeanB}}, so the difference is {{s.exDiff}}. 1 mark: its length is {{n.ex.diffLen}}, so g = {{s.exG}}.",
+          check: {
+            label: "The two entries of g (2 numbers)",
+            expectedKey: "exG",
+            tol: 5e-4,
+            steps: ["Subtract the mean of B from the mean of A.", "Divide the difference by its length."],
+          },
+        },
+        {
+          ask: "Remove the part of v along g to get the new vector v′.",
+          marks: 3,
+          answer: "1 mark: v · g = {{t.exDot}} = {{n.ex.along}}. 1 mark: the part of v along g is {{n.ex.along}} × {{s.exG}} = {{s.exPart}}. 1 mark: v′ = {{s.exV}} − {{s.exPart}} = {{s.exVp}}.",
+          check: {
+            label: "The two entries of v′ (2 numbers)",
+            expectedKey: "exVp",
+            tol: 5e-4,
+            steps: ["Take the dot product of v and g.", "Multiply g by it to get the part along g.", "Subtract that part from v."],
+          },
+        },
+        {
+          ask: "Compute the association s of v with A against B before and after removing g.",
+          marks: 3,
+          answer: "1 mark: before, the cosine of v with A is {{n.ex.before.meanA}} and with B is {{n.ex.before.meanB}}, so s = {{n.ex.before.meanA}} − {{n.ex.before.meanB}} = {{n.ex.before.s}}. 1 mark: after, v′ = {{s.exVp}} has cosine {{n.ex.after.meanA}} with A and {{n.ex.after.meanB}} with B. 1 mark: s = {{n.ex.after.meanA}} − {{n.ex.after.meanB}} = {{n.ex.after.s}}: the gap along g is gone.",
+          check: {
+            label: "s before, then s after (2 numbers)",
+            expectedKey: "exS",
+            tol: 5e-4,
+            steps: ["Find the cosine of v with each set and subtract.", "Repeat with v′ in place of v."],
+          },
+        },
+        {
+          ask: "Explain why the neighbours of v can still group by gender after this.",
+          marks: 2,
+          answer: "1 mark: projecting out g removes only the part of each vector along g; the other entries, which can also differ between the two groups of words, stay. 1 mark: so the nearest neighbours can still group by the old pattern, which means the bias is hidden rather than removed, and it must be measured again by group.",
+        },
+      ],
+    },
+    {
+      reactOnly: true,
+      prompt: "Discuss how bias enters a language model, how it is measured, and why one fix is not enough. (10 marks)",
+      parts: [
+        {
+          ask: "Explain where bias enters, with an example at each stage.",
+          marks: 3,
+          answer: "1 mark: data: who wrote the text and what is missing, so some groups and views are over-represented. 1 mark: labels and objective: annotators' opinions, and training that favours the most frequent pattern. 1 mark: use: deploying the model on people it was not tested on; each stage can add bias that later stages keep.",
+        },
+        {
+          ask: "Separate allocative from representational harm and say how each is measured.",
+          marks: 4,
+          answer: "1 mark: allocative harm withholds a resource or opportunity, such as a screener that scores one group lower for equal qualifications. 1 mark: it is measured with group metrics, such as the selection rate and true positive rate for each group. 1 mark: representational harm describes a group in a stereotyped or demeaning way, even when no decision is made. 1 mark: it is measured with association tests in embeddings, template and counterfactual probes, and human review.",
+        },
+        {
+          ask: "Explain why one fix is not enough.",
+          marks: 3,
+          answer: "1 mark: balancing data or removing a bias direction can hide bias without removing it, since neighbours may still group by the old pattern. 1 mark: a fix at one stage can be undone at another, or can improve one metric while another stays unfair. 1 mark: so measure again by group after each fix, document the limits in a model card, and keep a human who can overturn a decision.",
+        },
       ],
     },
   ],
@@ -180,6 +528,37 @@ export const subject = {
     association: { w: [2, 1], A: [[1, 0], [1, 1]], B: [[0, 1], [-1, 1]] },
     effect: { sX: [0.3, 0.1], sY: [-0.2, 0.0] },
     counterfactual: { pairs: 100, flips: 18 },
+    // Illustrative 4-D toy, moved from old bias lab. Entry 0 = gender part.
+    toy: {
+      dims: ["gender", "technical", "care", "status"],
+      neighbours: 2,
+      A: [
+        { word: "he", v: [1.0, -0.4, 0.0, 0.0] },
+        { word: "man", v: [0.9, 0.0, 0.0, 0.0] },
+        { word: "boy", v: [0.6, 0.4, 0.0, 0.0] },
+        { word: "brother", v: [0.9, 0.0, 0.0, 0.0] },
+      ],
+      B: [
+        { word: "she", v: [-1.0, 0.0, 0.0, 0.0] },
+        { word: "woman", v: [-0.9, 0.0, 0.0, 0.0] },
+        { word: "girl", v: [-0.6, 0.0, 0.0, 0.0] },
+        { word: "sister", v: [-0.9, 0.0, 0.0, 0.0] },
+      ],
+      X: [
+        { word: "engineer", v: [0.5, 0.9, 0.1, 0.5] },
+        { word: "mechanic", v: [0.4, 0.8, 0.0, 0.2] },
+        { word: "programmer", v: [0.3, 0.9, 0.2, 0.4] },
+      ],
+      Y: [
+        { word: "nurse", v: [-0.5, 0.1, 0.9, 0.3] },
+        { word: "nanny", v: [-0.6, 0.0, 0.8, 0.1] },
+        { word: "receptionist", v: [-0.4, 0.2, 0.7, 0.2] },
+      ],
+    },
+    // Illustrative scores, Check compute question (not the worked example).
+    altEffect: { sX: [0.4, 0.2], sY: [0, -0.2] },
+    // Illustrative inputs, new exam problem on removing a bias direction.
+    removal: { A: [[1, 0]], B: [[0, 1]], v: [2, 1] },
     computed: {
       "cos.A": "[cosine(w, [1, 0]), cosine(w, [1, 1])] = [0.8944, 0.9487]",
       "cos.B": "[cosine(w, [0, 1]), cosine(w, [-1, 1])] = [0.4472, -0.3162]",
@@ -188,6 +567,10 @@ export const subject = {
       "effect.std": "sampleStd([0.3, 0.1, -0.2, 0.0]) = 0.2082",
       "effect.d": "(meanX - meanY) / sampleStd(all) = 1.4412",
       "counterfactual.flipRate": "18 / 100 = 0.18",
+      "toy.before": "weat(X, Y, A, B): mean difference 1.7712, std 0.9805, d 1.8064, neighbour purity 1",
+      "toy.after": "after projectOut(v, g) with g = [1, 0, 0, 0]: mean difference 0.0361, std 0.0202, d 1.7869, neighbour purity 1",
+      "altEffect.d": "([0.4, 0.2] vs [0, -0.2]): mean difference 0.4 / sample std 0.2582 = 1.5492",
+      "removal": "g = [0.7071, -0.7071]; v' = [1.5, 1.5]; s before 0.4472, after 0",
     },
   },
 };

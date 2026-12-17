@@ -3,10 +3,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { StrictMode, useState } from "react";
+import { createMemoryRouter, RouterProvider, useParams } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { unitById } from "../../../js/curriculum.js";
 import { boundFixture, subjectFixture } from "../test/fixtures/subject.js";
+import { hintDomId, panelDomId, presentTabs, TAB_OF, tabDomId } from "./groups.js";
 import { SECTION_IDS, SECTION_TITLES } from "./sections.js";
 import { SubjectPage } from "./SubjectPage.jsx";
 
@@ -25,6 +27,23 @@ function setGeometry({ scrollY = 0, innerHeight = 800, scrollHeight = 5000 } = {
   stubProp(document.documentElement, "scrollHeight", scrollHeight);
 }
 
+/** jsdom has no layout. Give the pinned tab bar (key "bar") and named sections a top edge, everything else zero. */
+function stubRects(tops) {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function rect() {
+    const key = this.classList?.contains("subject-tabs") ? "bar" : this.id;
+    const top = tops[key] ?? 0;
+    return { top, bottom: top + 40, left: 0, right: 0, width: 0, height: 40, x: 0, y: top, toJSON() {} };
+  });
+}
+
+/** jsdom: no position cascade. Answer for pinned bar only; rest real. */
+function stubBarPosition(position) {
+  const real = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((elt, pseudo) =>
+    elt?.classList?.contains("subject-tabs") ? { position: typeof position === "function" ? position() : position } : real(elt, pseudo),
+  );
+}
+
 const el = (id) => document.getElementById(id);
 const Fig = ({ values }) => <p>FIG d={values.d}</p>;
 const SECTION_NODES = { see: <p>SEE</p>, check: <p>CHECK</p> };
@@ -36,6 +55,7 @@ function renderSubject({
   figures = {},
   sections = SECTION_NODES,
   path = "/u4-2-2",
+  strict = false,
 } = {}) {
   const router = createMemoryRouter(
     [
@@ -46,13 +66,21 @@ function renderSubject({
     ],
     { initialEntries: [path] },
   );
-  const utils = render(<RouterProvider router={router} />);
+  const app = <RouterProvider router={router} />;
+  const utils = render(strict ? <StrictMode>{app}</StrictMode> : app);
   return { router, ...utils };
 }
 
-const nav = () => screen.getByRole("navigation", { name: "Sections" });
-const tab = (name) => within(nav()).getByRole("link", { name });
-const currentTabs = () => within(nav()).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "true");
+// Tabs by accessible name. The tablist is absent when the subject has one tab.
+const tablist = () => screen.queryByRole("tablist", { name: "Subject sections" });
+const tab = (name) => screen.getByRole("tab", { name });
+const tabNames = () => screen.queryAllByRole("tab").map((t) => t.textContent);
+const selectedTabNames = () => screen.queryAllByRole("tab").filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent);
+
+/** Clicks each named tab in turn so its panel mounts (tabs mount on first visit). */
+async function visit(user, ...names) {
+  for (const name of names) await user.click(tab(name));
+}
 
 beforeEach(() => {
   setGeometry();
@@ -62,31 +90,29 @@ afterEach(() => {
   restoreFns.splice(0).reverse().forEach((restore) => restore());
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  document.documentElement.style.removeProperty("--tabs-h");
 });
 
 describe("subject page structure", () => {
-  it("1. orders all seven sections canonically, whatever order the caller passes them in", () => {
+  it("1. orders all sections canonically, whatever order the caller passes them in, and the tabs in Learn, Understand, Exam order", async () => {
+    const user = userEvent.setup();
     renderSubject({ sections: { practise: <p>P</p>, exam: <p>E</p>, check: <p>C</p>, see: <p>S</p> } });
     expect(SECTION_IDS).toEqual(["theory", "intuition", "work", "see", "check", "exam", "practise"]);
+    expect(tabNames()).toEqual(["Learn", "Understand", "Exam"]);
+    await visit(user, "Understand", "Exam");
+    // DOM order follows the tabs: each tab keeps its sections in canonical order.
     const sections = [...document.querySelectorAll("section.subject-section")].map((s) => s.id);
-    expect(sections).toEqual(SECTION_IDS);
-    expect(within(nav()).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Theory",
-      "Intuition",
-      "Work it out",
-      "See it",
-      "Check",
-      "Exam",
-      "Practise",
-    ]);
+    expect(sections).toEqual(["theory", "work", "intuition", "see", "check", "exam", "practise"]);
   });
 
-  it("2. leaves absent sections out of the page and the tabs; a theory-only subject shows one tab and 1 of 1", () => {
+  it("2. a subject with only theory has one section and no tablist, tab or tabpanel roles", () => {
     renderSubject({ subject: { ...subjectFixture, intuition: undefined, workItOut: undefined }, sections: {} });
+    expect(el("theory")).not.toBeNull();
     for (const id of ["intuition", "work", "see", "check"]) expect(el(id)).toBeNull();
-    expect(within(nav()).getAllByRole("link")).toHaveLength(1);
-    expect(tab("Theory")).toBeInTheDocument();
-    expect(screen.getByText("1 of 1")).toBeInTheDocument();
+    expect(tablist()).toBeNull();
+    expect(screen.queryAllByRole("tab")).toHaveLength(0);
+    expect(screen.queryAllByRole("tabpanel")).toHaveLength(0);
+    expect(screen.queryByText(/of 1$/)).toBeNull();
   });
 
   it("3. renders exactly one h1, the subject title", () => {
@@ -105,69 +131,313 @@ describe("subject page structure", () => {
   });
 });
 
-describe("tab click", () => {
-  it("5. scrolls instantly to the section start, moves focus to its h2, replaces the URL, and marks only that tab current", async () => {
+describe("tablist semantics", () => {
+  it("T1. the tablist is named; the active tab is selected, focusable and controls its panel; the others are not in tab order", () => {
+    renderSubject({ sections: ALL_SECTION_NODES });
+    const list = within(tablist());
+    expect(list.getAllByRole("tab")).toHaveLength(3);
+    expect(tab("Learn")).toHaveAttribute("aria-selected", "true");
+    expect(tab("Learn")).toHaveAttribute("tabindex", "0");
+    expect(tab("Understand")).toHaveAttribute("aria-selected", "false");
+    expect(tab("Understand")).toHaveAttribute("tabindex", "-1");
+    expect(tab("Learn")).toHaveAttribute("id", tabDomId("learn"));
+    expect(tab("Learn")).toHaveAttribute("aria-controls", panelDomId("learn"));
+  });
+
+  it("T2. only mounted tabs point aria-controls at a panel; a never-visited tab has no aria-controls and no panel", () => {
+    renderSubject({ sections: ALL_SECTION_NODES });
+    expect(tab("Understand")).not.toHaveAttribute("aria-controls");
+    expect(el(panelDomId("understand"))).toBeNull();
+    expect(screen.getByRole("tabpanel", { name: "Learn" })).toBe(el(panelDomId("learn")));
+  });
+
+  it("T3. ArrowRight and ArrowLeft move focus to the next or previous tab, wrapping at both ends, and do not select", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSubject({ sections: ALL_SECTION_NODES });
+    act(() => tab("Learn").focus());
+
+    await user.keyboard("{ArrowRight}");
+    expect(tab("Understand")).toHaveFocus();
+    expect(tab("Understand")).toHaveAttribute("aria-selected", "false");
+    expect(selectedTabNames()).toEqual(["Learn"]);
+    expect(screen.queryByRole("tabpanel", { name: "Understand" })).toBeNull(); // not mounted until selected
+    expect(router.state.location.pathname).toBe("/u4-2-2");
+
+    await user.keyboard("{ArrowRight}");
+    expect(tab("Exam")).toHaveFocus();
+    expect(selectedTabNames()).toEqual(["Learn"]);
+
+    await user.keyboard("{ArrowRight}");
+    expect(tab("Learn")).toHaveFocus();
+    expect(selectedTabNames()).toEqual(["Learn"]);
+
+    await user.keyboard("{ArrowLeft}");
+    expect(tab("Exam")).toHaveFocus();
+    expect(selectedTabNames()).toEqual(["Learn"]);
+    expect(router.state.location.pathname).toBe("/u4-2-2");
+  });
+
+  it("T3b. Enter and Space select the focused tab; the URL and the panel follow the selection", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSubject({ sections: ALL_SECTION_NODES });
+    act(() => tab("Learn").focus());
+
+    await user.keyboard("{ArrowRight}");
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-2/intuition"));
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    expect(tab("Understand")).toHaveFocus();
+
+    await user.keyboard("{ArrowRight}"); // focus only again
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    await user.keyboard(" ");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-2/exam"));
+    expect(selectedTabNames()).toEqual(["Exam"]);
+    expect(tab("Exam")).toHaveFocus();
+  });
+
+  it("T4. End and Home move focus to the last and first tab without selecting", async () => {
+    const user = userEvent.setup();
+    renderSubject({ sections: ALL_SECTION_NODES });
+    act(() => tab("Learn").focus());
+
+    await user.keyboard("{End}");
+    expect(tab("Exam")).toHaveFocus();
+    expect(selectedTabNames()).toEqual(["Learn"]);
+
+    await user.keyboard("{Home}");
+    expect(tab("Learn")).toHaveFocus();
+    expect(selectedTabNames()).toEqual(["Learn"]);
+  });
+
+  it("T7. tabindex 0 follows focus across the tablist and returns to the selected tab when focus leaves it", async () => {
+    const user = userEvent.setup();
+    renderSubject({ sections: ALL_SECTION_NODES });
+    act(() => tab("Learn").focus());
+    expect(tab("Learn")).toHaveAttribute("tabindex", "0");
+
+    await user.keyboard("{ArrowRight}");
+    expect(tab("Understand")).toHaveAttribute("tabindex", "0");
+    expect(tab("Learn")).toHaveAttribute("tabindex", "-1");
+    expect(tab("Exam")).toHaveAttribute("tabindex", "-1");
+
+    // Focus to panel (outside tablist): tab stop back to selected.
+    act(() => el(panelDomId("learn")).focus());
+    expect(tab("Learn")).toHaveAttribute("tabindex", "0");
+    expect(tab("Understand")).toHaveAttribute("tabindex", "-1");
+    expect(selectedTabNames()).toEqual(["Learn"]);
+  });
+
+  it("T5. an arrow key with a modifier does nothing", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSubject({ sections: ALL_SECTION_NODES });
+    act(() => tab("Learn").focus());
+    await user.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    expect(selectedTabNames()).toEqual(["Learn"]);
+    expect(router.state.location.pathname).toBe("/u4-2-2");
+  });
+
+  it("T6. every tabpanel is labelled by its tab; the inactive visited panel is hidden and its content kept", async () => {
+    const user = userEvent.setup();
+    renderSubject({ sections: ALL_SECTION_NODES });
+    await visit(user, "Understand");
+    const learnPanel = el(panelDomId("learn"));
+    const understandPanel = el(panelDomId("understand"));
+    expect(learnPanel).toHaveAttribute("role", "tabpanel");
+    expect(learnPanel).toHaveAttribute("aria-labelledby", tabDomId("learn"));
+    expect(learnPanel).toHaveAttribute("hidden");
+    expect(understandPanel).not.toHaveAttribute("hidden");
+    expect(learnPanel.querySelector("#theory")).not.toBeNull();
+    expect(screen.queryByRole("tabpanel", { name: "Learn" })).toBeNull();
+    expect(screen.getByRole("tabpanel", { name: "Understand" })).toBe(understandPanel);
+  });
+});
+
+describe("tab switching", () => {
+  it("5. a tab click replaces the URL with the tab's first section, marks only that tab selected, and keeps focus on the tab", async () => {
     const user = userEvent.setup();
     const spy = vi.spyOn(Element.prototype, "scrollIntoView");
     const { router } = renderSubject();
     spy.mockClear();
 
-    await user.click(tab("Work it out"));
+    await user.click(tab("Understand"));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-2/intuition"));
+    expect(router.state.historyAction).toBe("REPLACE");
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    expect(tab("Understand")).toHaveFocus();
+    expect(el("intuition-h")).not.toHaveFocus();
+  });
+
+  it("5b. a tab click scrolls instantly to the tab's first section only when that section is above the pinned bar", async () => {
+    const user = userEvent.setup();
+    stubRects({ bar: 60, intuition: -40 }); // bar bottom 100, section above it
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    renderSubject();
+    spy.mockClear();
+
+    await user.click(tab("Understand"));
 
     expect(spy).toHaveBeenCalledWith({ block: "start" });
     expect(spy).not.toHaveBeenCalledWith(expect.objectContaining({ behavior: "smooth" }));
-    expect(spy.mock.contexts).toContain(el("work"));
-    expect(document.activeElement).toBe(el("work-h"));
-    expect(el("work-h")).toHaveAttribute("tabindex", "-1");
-    await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-2/work"));
-    expect(router.state.historyAction).toBe("REPLACE");
-    expect(tab("Work it out")).toHaveAttribute("aria-current", "true");
-    expect(currentTabs()).toHaveLength(1);
+    expect(spy.mock.contexts).toContain(el("intuition"));
+  });
+
+  it("5c. a tab click does not scroll when the tab's first section is already below the pinned bar", async () => {
+    const user = userEvent.setup();
+    stubRects({ bar: 60, intuition: 300 });
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    renderSubject();
+    spy.mockClear();
+
+    await user.click(tab("Understand"));
+
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    expect(spy.mock.contexts).not.toContain(el("intuition"));
+  });
+
+  it("6. section numbers follow the tab order: Learn 1-2, Understand 3-5, Exam 6-7", async () => {
+    const user = userEvent.setup();
+    renderSubject({ sections: ALL_SECTION_NODES });
+    const num = (id) => el(id).querySelector(".sec-no").textContent;
+    expect([num("theory"), num("work")]).toEqual(["1", "2"]);
+    await visit(user, "Understand");
+    expect([num("intuition"), num("see"), num("check")]).toEqual(["3", "4", "5"]);
+    await visit(user, "Exam");
+    expect([num("exam"), num("practise")]).toEqual(["6", "7"]);
+  });
+
+  it("7. a visited tab stays mounted and its state survives a switch away and back", async () => {
+    const user = userEvent.setup();
+    function Counter() {
+      const [n, setN] = useState(0);
+      return (
+        <button type="button" onClick={() => setN(n + 1)}>
+          Count {n}
+        </button>
+      );
+    }
+    renderSubject({ sections: { see: <Counter />, check: <p>CHECK</p> } });
+    await visit(user, "Understand");
+    await user.click(screen.getByRole("button", { name: "Count 0" }));
+    await user.click(screen.getByRole("button", { name: "Count 1" }));
+    expect(screen.getByRole("button", { name: "Count 2" })).toBeInTheDocument();
+
+    await visit(user, "Learn");
+    expect(el(panelDomId("understand"))).toHaveAttribute("hidden");
+    await visit(user, "Understand");
+    expect(el(panelDomId("understand"))).not.toHaveAttribute("hidden");
+    expect(screen.getByRole("button", { name: "Count 2" })).toBeInTheDocument();
+  });
+
+  it("8. a never-visited tab is not mounted: no panel, no section, no text", async () => {
+    const user = userEvent.setup();
+    renderSubject({ sections: ALL_SECTION_NODES });
+    expect(el(panelDomId("exam"))).toBeNull();
+    expect(el("exam")).toBeNull();
+    expect(screen.queryByText("EXAM")).toBeNull();
+
+    await visit(user, "Exam");
+    expect(el(panelDomId("exam"))).not.toHaveAttribute("hidden");
+    expect(screen.getByText("EXAM")).toBeInTheDocument();
+    expect(el(panelDomId("learn"))).toHaveAttribute("hidden");
+  });
+});
+
+describe("route section param", () => {
+  it("9. /u4-2-2/check selects its tab, scrolls instantly to the section, leaves the URL and focus alone", () => {
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    const { router } = renderSubject({ path: "/u4-2-2/check" });
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    expect(spy).toHaveBeenCalledWith({ block: "start" });
+    expect(spy.mock.contexts).toContain(el("check"));
+    expect(router.state.location.pathname).toBe("/u4-2-2/check");
+    expect(document.activeElement).not.toBe(el("check-h"));
+    expect(tab("Understand")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("9b. a section route that changes while mounted selects the other tab and scrolls to the section", async () => {
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    const { router } = renderSubject({ sections: ALL_SECTION_NODES });
+    spy.mockClear();
+
+    await act(() => router.navigate("/u4-2-2/practise"));
+
+    expect(selectedTabNames()).toEqual(["Exam"]);
+    expect(spy.mock.contexts).toContain(el("practise"));
+    expect(router.state.location.pathname).toBe("/u4-2-2/practise");
+  });
+
+  it("9c. a bare route after a section route opens Learn again", async () => {
+    const { router } = renderSubject({ path: "/u4-2-2/check" });
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    await act(() => router.navigate("/u4-2-2"));
+    expect(selectedTabNames()).toEqual(["Learn"]);
+  });
+
+  it("9d. a bare route opens Learn", () => {
+    renderSubject({ path: "/u4-2-2" });
+    expect(selectedTabNames()).toEqual(["Learn"]);
+  });
+
+  it.each(["/u4-2-2/bogus", "/u4-2-2/exam"])(
+    "9e. %s (unknown, or a section this subject does not have): no scroll, Learn stays, page renders",
+    (path) => {
+      const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+      renderSubject({ path });
+      expect(spy).not.toHaveBeenCalled();
+      expect(selectedTabNames()).toEqual(["Learn"]);
+      expect(screen.getByRole("heading", { level: 1, name: subjectFixture.title })).toBeInTheDocument();
+    },
+  );
+});
+
+describe("tabs by content", () => {
+  it("10. a tab with no present sections is not shown", () => {
+    renderSubject({ sections: { see: <p>SEE</p>, check: <p>CHECK</p> } });
+    expect(tabNames()).toEqual(["Learn", "Understand"]);
+  });
+
+  it("10b. with Learn empty, the first present tab opens on a bare route", () => {
+    renderSubject({ subject: { ...subjectFixture, theory: [], workItOut: undefined }, sections: ALL_SECTION_NODES });
+    expect(tabNames()).toEqual(["Understand", "Exam"]);
+    expect(selectedTabNames()).toEqual(["Understand"]);
+  });
+
+  it("10c. one tab only: no tablist and no tab roles, and the section still renders", () => {
+    renderSubject({ subject: { ...subjectFixture, intuition: undefined, workItOut: undefined }, sections: {} });
+    expect(tablist()).toBeNull();
+    expect(screen.queryAllByRole("tab")).toHaveLength(0);
+    expect(el("theory")).not.toBeNull();
   });
 });
 
 describe("author-only strings", () => {
-  it("11. theory and intuition author notes never reach the DOM", () => {
-    renderSubject({ figures: { intuition: Fig } });
+  it("11. theory and intuition author notes never reach the DOM", async () => {
+    const user = userEvent.setup();
+    renderSubject({ figures: { intuition: Fig }, sections: ALL_SECTION_NODES });
+    await visit(user, "Understand", "Exam");
     expect(document.body.textContent).not.toContain("FIGDESC");
     expect(document.body.textContent).not.toContain("INTUITIONFIG");
   });
 });
 
 describe("intuition", () => {
-  it("12. fills the text and renders the live figure in a labelled figure region", () => {
+  it("12. fills the text and renders the live figure in a labelled figure region", async () => {
+    const user = userEvent.setup();
     renderSubject({ figures: { intuition: Fig } });
+    await visit(user, "Understand");
     const sec = within(el("intuition"));
     expect(sec.getByText("Look 2")).toBeInTheDocument();
     expect(sec.getByRole("figure", { name: "Intuition figure" })).toHaveTextContent("FIG d=2");
   });
 
-  it("12b. with no figure component there is no figure region", () => {
+  it("12b. with no figure component there is no figure region", async () => {
+    const user = userEvent.setup();
     renderSubject();
+    await visit(user, "Understand");
     expect(screen.queryByRole("figure")).toBeNull();
   });
-});
-
-describe("route section param", () => {
-  it("8. /u4-2-2/work scrolls on mount, leaves the URL alone and does not steal focus", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-    const { router } = renderSubject({ path: "/u4-2-2/work" });
-    expect(spy).toHaveBeenCalledWith({ block: "start" });
-    expect(spy.mock.contexts).toContain(el("work"));
-    expect(router.state.location.pathname).toBe("/u4-2-2/work");
-    expect(document.activeElement).not.toBe(el("work-h"));
-    expect(tab("Work it out")).toHaveAttribute("aria-current", "true");
-  });
-
-  it.each(["/u4-2-2", "/u4-2-2/bogus", "/u4-2-2/exam"])(
-    "8b. %s (no section, unknown, or absent section): no scroll, no throw, page renders",
-    (path) => {
-      const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-      renderSubject({ path });
-      expect(spy).not.toHaveBeenCalled();
-      expect(screen.getByRole("heading", { level: 1, name: subjectFixture.title })).toBeInTheDocument();
-    },
-  );
 });
 
 describe("work it out", () => {
@@ -185,12 +455,12 @@ describe("work it out", () => {
     expect(sec.queryAllByRole("button")).toHaveLength(0);
   });
 
-  it("9b. kind walk renames the section and tab to Walk through and shows the calc as body text", () => {
+  it("9b. kind walk renames the section to Walk through; the tab stays Learn", () => {
     const walk = { ...subjectFixture, workItOut: { ...subjectFixture.workItOut, kind: "walk" } };
     renderSubject({ subject: walk });
     expect(within(el("work")).getByRole("heading", { level: 2, name: "Walk through" })).toBeInTheDocument();
-    expect(tab("Walk through")).toBeInTheDocument();
-    expect(within(nav()).queryByRole("link", { name: "Work it out" })).toBeNull();
+    expect(tabNames()).toEqual(["Learn", "Understand"]);
+    expect(screen.queryByRole("tab", { name: "Walk through" })).toBeNull();
     expect(el("work").querySelectorAll(".work-calc-text")).toHaveLength(3);
   });
 });
@@ -217,6 +487,28 @@ describe("numbering (Units 1-4 and 6)", () => {
   it("N3. Unit 5 subjects render without sub-topic numbers", () => {
     renderSubject({ subject: { ...subjectFixture, id: "u5-1-1" }, path: "/u5-1-1" });
     expect(document.querySelector(".sub-no")).toBeNull();
+  });
+
+  it("N3b. Unit 7 subjects are numbered", async () => {
+    renderSubject({ subject: { ...subjectFixture, id: "u7-2-3" }, path: "/u7-2-3" });
+    expect(document.querySelector(".sub-no")).not.toBeNull();
+    const { subjectNumber } = await import("./numbering.js");
+    expect(subjectNumber("u7-2-3")).toBe("7.2.3");
+    expect(subjectNumber("u5-1-1")).toBeNull();
+  });
+
+  it("N3c. Unit 9 subjects are numbered", async () => {
+    renderSubject({ subject: { ...subjectFixture, id: "u9-3-3" }, path: "/u9-3-3" });
+    expect(document.querySelector(".sub-no")).not.toBeNull();
+    const { subjectNumber } = await import("./numbering.js");
+    expect(subjectNumber("u9-3-3")).toBe("9.3.3");
+  });
+
+  it("N3d. Unit 8 subjects are numbered", async () => {
+    renderSubject({ subject: { ...subjectFixture, id: "u8-3-2" }, path: "/u8-3-2" });
+    expect(document.querySelector(".sub-no")).not.toBeNull();
+    const { subjectNumber } = await import("./numbering.js");
+    expect(subjectNumber("u8-3-2")).toBe("8.3.2");
   });
 
   it("N4. subjectNumber derives from the id", async () => {
@@ -290,8 +582,10 @@ describe("maths in titles and leads", () => {
     expect(el("theory").querySelectorAll(".callout strong")).toHaveLength(1);
   });
 
-  it("M5. no literal dollar sign anywhere in the rendered subject", () => {
-    renderSubject({ figures: { intuition: Fig } });
+  it("M5. no literal dollar sign anywhere in the rendered subject, every tab included", async () => {
+    const user = userEvent.setup();
+    renderSubject({ figures: { intuition: Fig }, sections: ALL_SECTION_NODES });
+    await visit(user, "Understand", "Exam");
     expect(document.body.textContent).not.toContain("$");
   });
 });
@@ -365,87 +659,49 @@ describe("work it out calc", () => {
   });
 });
 
-describe("tab clicks with modifier keys or non-primary buttons", () => {
-  // Let any navigation the click starts (none should) settle before asserting absence.
-  const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
-
-  it.each([
-    ["ctrl", { ctrlKey: true }],
-    ["meta", { metaKey: true }],
-    ["shift", { shiftKey: true }],
-    ["alt", { altKey: true }],
-    ["middle-button", { button: 1 }],
-    ["right-button", { button: 2 }],
-  ])("T1. %s click: no in-page jump, no focus move, no router change, and the event is not prevented", async (_name, init) => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-    const { router } = renderSubject();
-    spy.mockClear();
-    const before = currentTabs().map((a) => a.textContent);
-
-    const notPrevented = fireEvent.click(tab("Work it out"), init);
-    await settle();
-
-    expect(notPrevented).toBe(true);
-    expect(spy).not.toHaveBeenCalled();
-    expect(document.activeElement).not.toBe(el("work-h"));
-    expect(router.state.location.pathname).toBe("/u4-2-2");
-    expect(currentTabs().map((a) => a.textContent)).toEqual(before);
-  });
-
-  it("T2. Enter on a focused tab link performs the jump: instant scroll, focus on the heading, URL replaced", async () => {
-    const user = userEvent.setup();
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-    const { router } = renderSubject();
-    spy.mockClear();
-
-    act(() => tab("Check").focus());
-    expect(document.activeElement).toBe(tab("Check"));
-    await user.keyboard("{Enter}");
-
-    await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-2/check"));
-    expect(spy).toHaveBeenCalledWith({ block: "start" });
-    expect(spy.mock.contexts).toContain(el("check"));
-    expect(document.activeElement).toBe(el("check-h"));
-  });
-});
-
 describe("section error boundary", () => {
-  it("13. a missing value shows an alert in the failing section, logs once, and leaves other sections and tabs", () => {
+  it("13. a missing value shows an alert in the failing section, logs once, and leaves other sections and tabs", async () => {
+    const user = userEvent.setup();
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const ghost = { ...subjectFixture, intuition: { text: "Look {{ghost}}" } };
-    renderSubject({ subject: ghost });
+    renderSubject({ subject: ghost, sections: ALL_SECTION_NODES });
+    // Learn is the active tab first: its sections are only in the accessible tree while it is shown.
+    expect(within(el("theory")).getByRole("heading", { level: 3, name: /^1\.1\s*Score/ })).toBeInTheDocument();
+    expect(within(el("work")).getAllByRole("listitem")).toHaveLength(3);
+    expect(tabNames()).toEqual(["Learn", "Understand", "Exam"]);
 
+    await visit(user, "Understand");
     const alert = within(el("intuition")).getByRole("alert");
     expect(alert).toHaveClass("section-error");
     expect(alert.textContent).toContain("This section could not be drawn. The rest of the page still works.");
     expect(alert.textContent).toContain("missing value for {{ghost}}");
-
-    expect(within(el("theory")).getByRole("heading", { level: 3, name: /^1\.1\s*Score/ })).toBeInTheDocument();
-    expect(within(el("work")).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("SEE")).toBeInTheDocument();
     expect(screen.getByText("CHECK")).toBeInTheDocument();
-    expect(within(nav()).getAllByRole("link")).toHaveLength(5);
 
     const ours = errorSpy.mock.calls.filter(([msg]) => typeof msg === "string" && msg.startsWith('Section "intuition" failed'));
     expect(ours).toHaveLength(1);
   });
 
-  it("13b. a whole-subject missing key fails only the sections that use it", () => {
+  it("13b. a whole-subject missing key fails only the sections that use it, in every tab", async () => {
+    const user = userEvent.setup();
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     renderSubject({ bound: { values: { s: 1.41 }, compute: null } });
-    for (const id of ["theory", "intuition", "work"]) {
+    for (const id of ["theory", "work"]) {
       expect(within(el(id)).getByRole("alert")).toHaveTextContent("This section could not be drawn. The rest of the page still works.");
     }
+    await visit(user, "Understand");
+    expect(within(el("intuition")).getByRole("alert")).toHaveTextContent("This section could not be drawn. The rest of the page still works.");
     expect(screen.getByText("SEE")).toBeInTheDocument();
     expect(screen.getByText("CHECK")).toBeInTheDocument();
-    expect(within(nav()).getAllByRole("link")).toHaveLength(5);
     expect(errorSpy).toHaveBeenCalled();
   });
 });
 
 describe("no broken output", () => {
-  it("14. the body never shows undefined, NaN or [object Object]", () => {
+  it("14. the body never shows undefined, NaN or [object Object]", async () => {
+    const user = userEvent.setup();
     renderSubject({ figures: { intuition: Fig } });
+    await visit(user, "Understand");
     const text = document.body.textContent;
     expect(text).not.toContain("undefined");
     expect(text).not.toContain("NaN");
@@ -457,83 +713,8 @@ describe("empty subject", () => {
   it("15. shows the empty message, no tabs, and still exactly one h1", () => {
     renderSubject({ subject: { id: "u4-2-2", title: subjectFixture.title }, sections: {} });
     expect(screen.getByText("Nothing to show for this subject yet.")).toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Sections" })).toBeNull();
+    expect(tablist()).toBeNull();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  });
-});
-
-describe("section jump bar overflow (375 px)", () => {
-  // Only the strip scrolls: stub its box so useOverflow sees a 700 px row in a 300 px strip.
-  let overflowing = false;
-  const probe = (key, wide, narrow) =>
-    vi.spyOn(HTMLElement.prototype, key, "get").mockImplementation(function get() {
-      return this.classList?.contains("jump-scroll") ? (overflowing ? wide : narrow) : 0;
-    });
-  beforeEach(() => {
-    overflowing = true;
-    probe("scrollWidth", 700, 300);
-    probe("clientWidth", 300, 300);
-  });
-  const strip = () => nav().querySelector(".jump-scroll");
-
-  it("J1. while it scrolls the strip is a focusable group named for sideways scrolling", () => {
-    renderSubject();
-    expect(strip()).toHaveAttribute("tabindex", "0");
-    expect(strip()).toHaveAttribute("role", "group");
-    expect(within(nav()).getByRole("group", { name: "Section links (scrolls sideways)" })).toBe(strip());
-  });
-
-  it("J2. the list and its links keep their semantics inside the group, and every link stays tabbable", () => {
-    renderSubject();
-    const list = within(nav()).getByRole("list");
-    expect(list.tagName).toBe("UL");
-    expect(strip().contains(list)).toBe(true);
-    expect(within(list).getAllByRole("listitem")).toHaveLength(within(nav()).getAllByRole("link").length);
-    for (const a of within(nav()).getAllByRole("link")) expect(a).not.toHaveAttribute("tabindex", "-1");
-  });
-
-  it("J3. the scroll region takes focus itself, and Tab from it lands on the first link", async () => {
-    const user = userEvent.setup();
-    renderSubject();
-    act(() => strip().focus());
-    expect(strip()).toHaveFocus();
-    await user.tab();
-    expect(within(nav()).getAllByRole("link")[0]).toHaveFocus();
-  });
-
-  it("J4. when it fits, the strip is not focusable and has no role or name", () => {
-    overflowing = false;
-    renderSubject();
-    expect(strip()).not.toHaveAttribute("tabindex");
-    expect(strip()).not.toHaveAttribute("role");
-    expect(strip()).not.toHaveAttribute("aria-label");
-    expect(within(nav()).queryByRole("group")).toBeNull();
-  });
-
-  it("J5. the group goes away again when a resize makes the row fit", () => {
-    renderSubject();
-    expect(strip()).toHaveAttribute("role", "group");
-    overflowing = false;
-    act(() => {
-      for (const ro of ResizeObserver.instances) ro.trigger();
-    });
-    expect(strip()).not.toHaveAttribute("role");
-    expect(strip()).not.toHaveAttribute("tabindex");
-  });
-
-  it("J6. the current tab is brought into view inside the strip, not the page", () => {
-    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function get() {
-      const i = [...document.querySelectorAll("a.jump-tab")].indexOf(this);
-      return i < 0 ? 0 : i * 100;
-    });
-    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(90);
-    const page = vi.spyOn(Element.prototype, "scrollIntoView");
-    renderSubject({ path: "/u4-2-2/check" });
-    const idx = [...strip().querySelectorAll("a.jump-tab")].findIndex((a) => a.getAttribute("aria-current") === "true");
-    expect(idx).toBeGreaterThan(0);
-    expect(strip().scrollLeft).toBe(idx * 100 + 90 - 300);
-    // The page jump may scroll a section; the bar itself must never call scrollIntoView.
-    expect(page.mock.contexts.some((node) => strip().contains(node))).toBe(false);
   });
 });
 
@@ -545,322 +726,215 @@ describe("published tab height", () => {
     expect(document.documentElement.style.getPropertyValue("--tabs-h")).toBe("0px");
   });
 
-  it("16b. publishes the measured bar height", () => {
+  it("16b. publishes the measured bar height while the bar is sticky", () => {
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    stubBarPosition("sticky");
     renderSubject();
     expect(document.documentElement.style.getPropertyValue("--tabs-h")).toBe("48px");
   });
+
+  it("16c. publishes 0 while the bar is static (short viewport: it scrolls away)", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    stubBarPosition("static");
+    renderSubject();
+    expect(document.documentElement.style.getPropertyValue("--tabs-h")).toBe("0px");
+  });
+
+  it("16d. a resize that turns the bar static publishes 0 again", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    let position = "sticky";
+    stubBarPosition(() => position);
+    renderSubject();
+    expect(document.documentElement.style.getPropertyValue("--tabs-h")).toBe("48px");
+    position = "static";
+    act(() => window.dispatchEvent(new Event("resize")));
+    expect(document.documentElement.style.getPropertyValue("--tabs-h")).toBe("0px");
+  });
 });
 
-// Scroll spy: reading line (useScrollSpy.js). Geometry: innerHeight 600, scrollHeight 2000, max 1400, bars 117px.
-// Section i top = 150 + 149*i - scrollY. oracle() restates the formula independently: the expected value.
-const INNER = 600;
-const SCROLL_HEIGHT = 2000;
-const MAX_SCROLL = SCROLL_HEIGHT - INNER;
-const BARS = { topbar: 61, tabs: 56 };
-const SECTION_H = 109;
-const STEP = SECTION_H + 40;
-const FIRST_TOP = 150;
-const ALL_IDS = SECTION_IDS;
-
-let layout;
-let rafQueue;
-let rafSeq;
-
-/** Section rects follow pageTop - scrollY; the last section can be made taller than the viewport. */
-function stubLayout() {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function rect() {
-    const i = this.classList?.contains("subject-section") ? ALL_IDS.indexOf(this.id) : -1;
-    if (i < 0) return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 };
-    const top = layout.firstTop + i * STEP - window.scrollY;
-    const height = i === ALL_IDS.length - 1 && layout.tallLast ? layout.tallLast : SECTION_H;
-    return { top, bottom: top + height, left: 0, right: 0, width: 0, height, x: 0, y: top };
-  });
-}
-
-/** Expected active id, from the spec formula, written out here (not read from the hook). */
-function oracle({ scrollY, innerHeight = INNER, scrollHeight = SCROLL_HEIGHT, firstTop = FIRST_TOP }) {
-  const max = scrollHeight - innerHeight;
-  const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-  const bars = BARS.topbar + BARS.tabs;
-  const top = bars + (innerHeight - bars) / 3;
-  const line = top + p * (innerHeight - top);
-  let active = ALL_IDS[0];
-  ALL_IDS.forEach((id, i) => {
-    if (firstTop + i * STEP - scrollY <= line) active = id;
-  });
-  return active;
-}
-const yFor = (p) => p * MAX_SCROLL;
-
-/** Runs the page's scroll listener once: sets scrollY, dispatches scroll, then runs the queued frame. */
-function scrollSpy(y) {
-  window.scrollY = y;
-  window.dispatchEvent(new Event("scroll"));
-  flushRaf();
-}
-
-function flushRaf() {
-  const cbs = [...rafQueue.values()];
-  rafQueue.clear();
-  act(() => {
-    for (const cb of cbs) cb(0);
-  });
-}
-
-function renderSpy(sections = ALL_SECTION_NODES) {
-  const utils = renderSubject({ sections });
-  // JumpTabs publishes --tabs-h from offsetHeight (0 in jsdom) on mount; set the pair after mount.
-  const root = document.documentElement.style;
-  root.setProperty("--topbar-h", `${BARS.topbar}px`);
-  root.setProperty("--tabs-h", `${BARS.tabs}px`);
-  return utils;
-}
-
-const releaseWith = (make) => act(() => window.dispatchEvent(make()));
-
-describe("scroll spy: reading line", () => {
-  beforeEach(() => {
-    layout = { firstTop: FIRST_TOP, tallLast: 0 };
-    rafQueue = new Map();
-    rafSeq = 0;
-    vi.stubGlobal("requestAnimationFrame", (cb) => {
-      rafSeq += 1;
-      rafQueue.set(rafSeq, cb);
-      return rafSeq;
+describe("tab groups (groups.js)", () => {
+  it("G1. sections map to tabs in the fixed order, and empty tabs are dropped", () => {
+    expect(TAB_OF).toEqual({
+      theory: "learn",
+      work: "learn",
+      intuition: "understand",
+      see: "understand",
+      check: "understand",
+      exam: "exam",
+      practise: "exam",
     });
-    vi.stubGlobal("cancelAnimationFrame", (id) => {
-      rafQueue.delete(id);
-    });
-    stubLayout();
-    setGeometry({ innerHeight: INNER, scrollHeight: SCROLL_HEIGHT });
+    const all = presentTabs(SECTION_IDS);
+    expect(all.map((t) => t.id)).toEqual(["learn", "understand", "exam"]);
+    expect(all[0].sections).toEqual(["theory", "work"]);
+    expect(presentTabs(["intuition", "practise"]).map((t) => [t.id, t.sections])).toEqual([
+      ["understand", ["intuition"]],
+      ["exam", ["practise"]],
+    ]);
+    expect(presentTabs([])).toEqual([]);
   });
 
-  afterEach(() => {
-    document.documentElement.style.removeProperty("--topbar-h");
-    document.documentElement.style.removeProperty("--tabs-h");
+  it("G2. DOM ids of a tab and of a section with the same name cannot clash", () => {
+    expect(tabDomId("exam")).toBe("tab-exam");
+    expect(panelDomId("exam")).toBe("panel-exam");
+    expect(SECTION_TITLES.exam).toBe("Exam");
+  });
+});
+
+describe("tab hint line", () => {
+  it("H1. a panel with two or more sections opens with an 'In this tab' line that names them", async () => {
+    const user = userEvent.setup();
+    renderSubject({ sections: ALL_SECTION_NODES });
+    const hint = el(hintDomId("learn"));
+    expect(hint.tagName).toBe("P");
+    expect(hint).toHaveClass("subject-tab-hint");
+    expect(hint).toHaveTextContent("In this tab: Theory, Work it out");
+    expect(el(panelDomId("learn")).contains(hint)).toBe(true);
+
+    await visit(user, "Understand");
+    expect(el(hintDomId("understand"))).toHaveTextContent("In this tab: Intuition, See it, Check");
   });
 
-  it("a0. the oracle itself gives the values worked out by hand for p = 0, 0.25, 0.5, 0.75, 1", () => {
-    const got = [0, 0.25, 0.5, 0.75, 1].map((p) => oracle({ scrollY: yFor(p) }));
-    expect(got).toEqual(["theory", "see", "practise", "practise", "practise"]);
+  it("H2. a tab with one section has no hint line and its tab has no aria-describedby", async () => {
+    const user = userEvent.setup();
+    renderSubject({ subject: { ...subjectFixture, theory: [] }, sections: ALL_SECTION_NODES });
+    expect(el(hintDomId("learn"))).toBeNull(); // Learn: Work it out only
+    expect(tab("Learn")).not.toHaveAttribute("aria-describedby");
+
+    await visit(user, "Exam");
+    expect(el(hintDomId("exam"))).toHaveTextContent("In this tab: Exam, Practise");
   });
 
-  it.each([
-    [0, "Theory"],
-    [0.25, "See it"],
-    [0.5, "Practise"],
-    [0.75, "Practise"],
-    [1, "Practise"],
-  ])("a. p=%s: the active tab is the one the reading-line formula picks (%s)", (p, label) => {
-    renderSpy();
-    scrollSpy(yFor(p));
-    const want = oracle({ scrollY: yFor(p) });
-    expect(SECTION_TITLES[want]).toBe(label);
-    expect(currentTabs().map((a) => a.textContent)).toEqual([label]);
+  it("H3. a single-section Exam tab has no hint line", async () => {
+    const user = userEvent.setup();
+    renderSubject({ sections: { exam: <p>EXAM</p> } });
+    await visit(user, "Exam");
+    expect(el(hintDomId("exam"))).toBeNull();
+    expect(tab("Exam")).not.toHaveAttribute("aria-describedby");
   });
 
-  it("a2. sweeping p 0 to 1 in 40 steps: every one of the seven tabs is active at least once, the index never decreases, and each step matches the formula", () => {
-    renderSpy();
-    const seen = new Set();
-    const links = () => within(nav()).getAllByRole("link");
-    let prev = -1;
-    for (let k = 0; k <= 40; k += 1) {
-      const y = yFor(k / 40);
-      scrollSpy(y);
-      const current = currentTabs();
-      expect(current, `step ${k}`).toHaveLength(1);
-      expect(current[0].textContent, `step ${k}`).toBe(SECTION_TITLES[oracle({ scrollY: y })]);
-      const index = links().indexOf(current[0]);
-      expect(index, `step ${k}`).toBeGreaterThanOrEqual(prev);
-      prev = index;
-      seen.add(current[0].textContent);
+  it("H4. aria-describedby points at the hint only once its panel is mounted", async () => {
+    const user = userEvent.setup();
+    renderSubject({ sections: ALL_SECTION_NODES });
+    expect(tab("Learn")).toHaveAttribute("aria-describedby", hintDomId("learn"));
+    expect(tab("Understand")).not.toHaveAttribute("aria-describedby"); // never visited
+    expect(tab("Exam")).not.toHaveAttribute("aria-describedby"); // two sections, but not mounted
+
+    await visit(user, "Understand");
+    const described = document.getElementById(tab("Understand").getAttribute("aria-describedby"));
+    expect(described).toBe(el(hintDomId("understand")));
+    expect(described).toHaveTextContent("In this tab:");
+  });
+
+  it("H5. no hint at all on a one-tab subject", () => {
+    renderSubject({ subject: { ...subjectFixture, intuition: undefined, workItOut: undefined }, sections: {} });
+    expect(document.querySelector(".subject-tab-hint")).toBeNull();
+  });
+});
+
+describe("route and state edge cases", () => {
+  it("H6. a route change into a visited tab that is hidden shows that tab, its hint, and scrolls to the section", async () => {
+    const user = userEvent.setup();
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    const { router } = renderSubject({ sections: ALL_SECTION_NODES });
+    await visit(user, "Understand", "Exam"); // Learn is now visited and hidden
+    expect(el(panelDomId("learn"))).toHaveAttribute("hidden");
+    spy.mockClear();
+
+    await act(() => router.navigate("/u4-2-2/see"));
+
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    expect(el(panelDomId("learn"))).toHaveAttribute("hidden");
+    expect(el(panelDomId("understand"))).not.toHaveAttribute("hidden");
+    expect(el(hintDomId("understand"))).toBeVisible();
+    expect(spy.mock.contexts).toContain(el("see"));
+  });
+
+  it("R1. a different subject starts on its first tab: no tab state carries over", async () => {
+    const user = userEvent.setup();
+    const other = { ...subjectFixture, id: "u4-2-3", title: "Other subject" };
+    const subjects = { "u4-2-2": subjectFixture, "u4-2-3": other };
+    function Host() {
+      const { pageId } = useParams();
+      const s = subjects[pageId];
+      // Mirrors SubjectView: keyed by subject id.
+      return <SubjectPage key={s.id} subject={s} bound={boundFixture} figures={{}} sections={ALL_SECTION_NODES} />;
     }
-    expect([...seen].sort()).toEqual(Object.values(SECTION_TITLES).sort());
+    const router = createMemoryRouter([{ path: "/:pageId/:section?", element: <Host /> }], { initialEntries: ["/u4-2-2/check"] });
+    render(<RouterProvider router={router} />);
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    await visit(user, "Exam");
+
+    await act(() => router.navigate("/u4-2-3"));
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Other subject");
+    expect(selectedTabNames()).toEqual(["Learn"]);
+    expect(el(panelDomId("understand"))).toBeNull(); // not visited in the new subject
+    expect(el(panelDomId("exam"))).toBeNull();
   });
 
-  it("6. at the bottom the last tab is current after a scroll event", () => {
-    renderSpy();
-    scrollSpy(MAX_SCROLL);
-    expect(tab("Practise")).toHaveAttribute("aria-current", "true");
-    expect(currentTabs()).toHaveLength(1);
+  it("R2. rapid clicks through the tabs end on the last tab, with the URL, the panel and focus agreeing", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSubject({ sections: ALL_SECTION_NODES });
+    await user.click(tab("Understand"));
+    await user.click(tab("Exam"));
+    await user.click(tab("Learn"));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-2/theory"));
+    expect(router.state.historyAction).toBe("REPLACE");
+    expect(selectedTabNames()).toEqual(["Learn"]);
+    expect(tab("Learn")).toHaveFocus();
+    expect(el(panelDomId("learn"))).not.toHaveAttribute("hidden");
+    expect(el(panelDomId("exam"))).toHaveAttribute("hidden");
+    expect(el("theory-h")).not.toBeNull();
   });
 
-  it("6b. at the bottom the last tab is current after a resize event", () => {
-    renderSpy();
-    window.scrollY = MAX_SCROLL;
-    window.dispatchEvent(new Event("resize"));
-    flushRaf();
-    expect(tab("Practise")).toHaveAttribute("aria-current", "true");
-  });
+  it("R3. selections fired back to back in one batch settle on the last tab and URL", async () => {
+    const { router } = renderSubject({ sections: ALL_SECTION_NODES });
+    act(() => {
+      fireEvent.click(tab("Understand"));
+      fireEvent.click(tab("Exam"));
+      fireEvent.click(tab("Understand"));
+    });
 
-  it("b1. p = 1 picks the last tab even when the last section is taller than the viewport", () => {
-    layout.tallLast = 1000;
-    renderSpy();
-    scrollSpy(MAX_SCROLL);
-    expect(tab("Practise")).toHaveAttribute("aria-current", "true");
-    expect(currentTabs()).toHaveLength(1);
-  });
-
-  it("b2. when no section top is above the line, the first tab is active", () => {
-    layout.firstTop = 400;
-    renderSpy();
-    scrollSpy(0);
-    expect(tab("Theory")).toHaveAttribute("aria-current", "true");
-    expect(oracle({ scrollY: 0, firstTop: 400 })).toBe("theory");
-  });
-
-  it("b3. scrollHeight <= innerHeight means p = 0: the first tab, not the last, even with a non-zero scrollY", () => {
-    setGeometry({ innerHeight: 600, scrollHeight: 600 });
-    layout.firstTop = 400;
-    renderSpy();
-    scrollSpy(100);
-    expect(tab("Theory")).toHaveAttribute("aria-current", "true");
-    expect(oracle({ scrollY: 100, innerHeight: 600, scrollHeight: 600, firstTop: 400 })).toBe("theory");
-  });
-
-  it("e. the hook no longer uses IntersectionObserver (source check)", () => {
-    const src = readFileSync(resolve(here, "useScrollSpy.js"), "utf8");
-    expect(src).not.toMatch(/IntersectionObserver/);
-  });
-
-  it("d1. unmount removes the scroll, resize, wheel, touchmove and keydown listeners", () => {
-    const remove = vi.spyOn(window, "removeEventListener");
-    const { unmount } = renderSpy();
-    unmount();
-    const types = remove.mock.calls.map(([type]) => type);
-    for (const type of ["scroll", "resize", "wheel", "touchmove", "keydown"]) {
-      expect(types).toContain(type);
-    }
-  });
-
-  it("d2. unmount cancels a pending frame and triggers no state update afterwards", () => {
-    const { unmount } = renderSpy();
-    const errors = vi.spyOn(console, "error");
-    const cancel = vi.spyOn(globalThis, "cancelAnimationFrame");
-    window.scrollY = 350;
-    window.dispatchEvent(new Event("scroll"));
-    expect(rafQueue.size).toBe(1);
-    const [pending] = rafQueue.keys();
-
-    unmount();
-
-    expect(cancel).toHaveBeenCalledWith(pending);
-    expect(rafQueue.size).toBe(0);
-    flushRaf();
-    expect(errors).not.toHaveBeenCalled();
-  });
-
-  it("d3. several scroll events within one frame cause ONE recompute", () => {
-    renderSpy();
-    const rect = Element.prototype.getBoundingClientRect;
-    rect.mockClear();
-    const before = rafSeq;
-    window.scrollY = 350;
-    for (let n = 0; n < 5; n += 1) window.dispatchEvent(new Event("scroll"));
-    expect(rafSeq - before).toBe(1);
-    flushRaf();
-    const sectionReads = rect.mock.contexts.filter((node) => node.classList?.contains("subject-section"));
-    expect(sectionReads).toHaveLength(ALL_IDS.length);
+    await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-2/intuition"));
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    expect(el(panelDomId("understand"))).not.toHaveAttribute("hidden");
   });
 });
 
-describe("scroll spy: click pins the tab", () => {
-  beforeEach(() => {
-    layout = { firstTop: FIRST_TOP, tallLast: 0 };
-    rafQueue = new Map();
-    rafSeq = 0;
-    vi.stubGlobal("requestAnimationFrame", (cb) => {
-      rafSeq += 1;
-      rafQueue.set(rafSeq, cb);
-      return rafSeq;
-    });
-    vi.stubGlobal("cancelAnimationFrame", (id) => {
-      rafQueue.delete(id);
-    });
-    stubLayout();
-    setGeometry({ innerHeight: INNER, scrollHeight: SCROLL_HEIGHT });
-  });
-
-  afterEach(() => {
-    document.documentElement.style.removeProperty("--topbar-h");
-    document.documentElement.style.removeProperty("--tabs-h");
-  });
-
-  it("c1. a click changes aria-current at once, and later scroll events leave it unchanged", async () => {
+describe("StrictMode", () => {
+  it("S1. renders once under StrictMode: one h1, one copy of each section, the hint shows, and tabs switch", async () => {
     const user = userEvent.setup();
-    renderSpy();
-    await user.click(tab("Check"));
-    expect(tab("Check")).toHaveAttribute("aria-current", "true");
+    const { router } = renderSubject({ sections: ALL_SECTION_NODES, strict: true });
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(document.querySelectorAll("#theory")).toHaveLength(1);
+    expect(selectedTabNames()).toEqual(["Learn"]);
+    expect(el(hintDomId("learn"))).toHaveTextContent("In this tab: Theory, Work it out");
 
-    // The programmatic scroll a click causes is an ordinary scroll event: it must not release the pin.
-    scrollSpy(0);
-    expect(tab("Check")).toHaveAttribute("aria-current", "true");
-    scrollSpy(350);
-    expect(tab("Check")).toHaveAttribute("aria-current", "true");
-    expect(currentTabs()).toHaveLength(1);
+    await visit(user, "Understand");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-2/intuition"));
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    expect(document.querySelectorAll("#intuition")).toHaveLength(1);
   });
 
-  it.each([
-    ["wheel", () => new Event("wheel")],
-    ["touchmove", () => new Event("touchmove")],
-    ["keydown", () => new KeyboardEvent("keydown", { key: "ArrowDown" })],
-  ])("c2. %s releases the pin; the next scroll recomputes from the reading line", async (_name, make) => {
-    const user = userEvent.setup();
-    renderSpy();
-    await user.click(tab("Check"));
-    scrollSpy(0);
-    expect(tab("Check")).toHaveAttribute("aria-current", "true");
-
-    releaseWith(make);
-    scrollSpy(0);
-    expect(tab("Theory")).toHaveAttribute("aria-current", "true");
-    expect(currentTabs()).toHaveLength(1);
+  it("S2. a section route under StrictMode selects its tab and scrolls once to the section", () => {
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    const { router } = renderSubject({ path: "/u4-2-2/check", strict: true });
+    expect(selectedTabNames()).toEqual(["Understand"]);
+    expect(spy.mock.contexts).toContain(el("check"));
+    expect(router.state.location.pathname).toBe("/u4-2-2/check");
   });
 });
 
-describe("pin release", () => {
-  it("17. a click pins the tab against scrolling until the next wheel, then scrolling takes over again", async () => {
-    const user = userEvent.setup();
-    layout = { firstTop: FIRST_TOP, tallLast: 0 };
-    rafQueue = new Map();
-    rafSeq = 0;
-    vi.stubGlobal("requestAnimationFrame", (cb) => {
-      rafSeq += 1;
-      rafQueue.set(rafSeq, cb);
-      return rafSeq;
-    });
-    vi.stubGlobal("cancelAnimationFrame", (id) => {
-      rafQueue.delete(id);
-    });
-    stubLayout();
-    setGeometry({ innerHeight: INNER, scrollHeight: SCROLL_HEIGHT });
-    renderSpy();
-    await user.click(tab("Check"));
-    expect(tab("Check")).toHaveAttribute("aria-current", "true");
-
-    scrollSpy(0);
-    expect(tab("Check")).toHaveAttribute("aria-current", "true");
-
-    releaseWith(() => new Event("wheel"));
-    scrollSpy(0);
-    expect(tab("Theory")).toHaveAttribute("aria-current", "true");
-    document.documentElement.style.removeProperty("--topbar-h");
-    document.documentElement.style.removeProperty("--tabs-h");
-  });
-});
-
-describe("--topbar-h source (check 18)", () => {
+describe("--topbar-h source", () => {
   // Grep of the source text. Scope: only shows whether the variable is written anywhere in the app.
   it("is written at runtime by Layout (the sticky offset is not stuck at 0)", () => {
     const layoutSrc = readFileSync(resolve(here, "../shell/Layout.jsx"), "utf8");
     expect(layoutSrc).toMatch(/setProperty\(\s*"--topbar-h"/);
   });
 
-  it("is consumed by the subject sticky bar and the scroll spy", () => {
+  it("is consumed by the subject's sticky tab bar", () => {
     const css = readFileSync(resolve(here, "subject.css"), "utf8");
-    const spy = readFileSync(resolve(here, "useScrollSpy.js"), "utf8");
     expect(css).toMatch(/top:\s*var\(--topbar-h\)/);
-    expect(spy).toMatch(/getPropertyValue\("--topbar-h"\)/);
   });
 });

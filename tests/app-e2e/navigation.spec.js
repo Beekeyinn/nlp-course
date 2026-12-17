@@ -1,18 +1,19 @@
 // Navigation and shell behaviour that only a real browser shows: deep links, history, 404,
-// skip link, the mobile drawer, scroll-spy, the unit reference line, reduced motion.
+// skip link, the mobile drawer, subject tabs, the unit reference line, reduced motion.
 import { expect, test } from "@playwright/test";
-import { openSubject } from "./helpers.js";
+import { openSubject, selectTab } from "./helpers.js";
 
 const ID = "u2-3-2";
-const activeTab = (page) => page.locator('.jump-tab[aria-current="true"]');
-const bars = (page) => page.evaluate(() => document.querySelector(".topbar").offsetHeight + (document.querySelector(".jump-bar")?.offsetHeight ?? 0));
+const activeTab = (page) => page.locator('main [role="tab"][aria-selected="true"]');
+const bars = (page) => page.evaluate(() => document.querySelector(".topbar").offsetHeight + (document.querySelector(".subject-tabs")?.offsetHeight ?? 0));
 
-// Section top sits just under the pinned bars: inside the upper part of the viewport.
+// Section top sits just under the pinned bars: not hidden behind them, and inside the upper part of the viewport.
 async function expectAtTop(page, id) {
   await expect
     .poll(async () => {
       const top = await page.evaluate((s) => document.getElementById(s)?.getBoundingClientRect().top ?? null, id); // null while loading
-      return top !== null && top >= 0 && top <= (await bars(page)) + 120;
+      const barHeight = await bars(page);
+      return top !== null && top >= barHeight - 1 && top <= barHeight + 120;
     })
     .toBe(true);
 }
@@ -20,10 +21,10 @@ async function expectAtTop(page, id) {
 test.describe("deep links and history", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("deep link to a section scrolls there and marks its tab", async ({ page }) => {
+  test("deep link to a section opens its tab, scrolls there and marks the tab", async ({ page }) => {
     await openSubject(page, ID, "check");
     await expectAtTop(page, "check");
-    await expect(activeTab(page)).toHaveText("Check");
+    await expect(activeTab(page)).toHaveText("Understand");
     await expect(page.locator("#check")).toBeVisible();
   });
 
@@ -33,15 +34,15 @@ test.describe("deep links and history", () => {
 
     await page.goto(`/#/${ID}/theory`);
     await expectAtTop(page, "theory");
-    await expect(activeTab(page)).toHaveText("Theory");
+    await expect(activeTab(page)).toHaveText("Learn");
 
     await page.goBack();
     await expectAtTop(page, "check");
-    await expect(activeTab(page)).toHaveText("Check");
+    await expect(activeTab(page)).toHaveText("Understand");
 
     await page.goForward();
     await expectAtTop(page, "theory");
-    await expect(activeTab(page)).toHaveText("Theory");
+    await expect(activeTab(page)).toHaveText("Learn");
 
     // Across subjects.
     await page.goto("/#/u1-1-1");
@@ -53,12 +54,14 @@ test.describe("deep links and history", () => {
     await expect(page.locator("main h1")).toHaveText(first ?? "");
   });
 
-  test("clicking a jump tab moves to the section and keeps it on reload", async ({ page }) => {
+  test("clicking a tab selects it, puts its first section in the URL, and the tab survives a reload", async ({ page }) => {
     await openSubject(page, ID);
-    await page.locator(".jump-tab", { hasText: "Exam" }).click();
-    await expectAtTop(page, "exam");
+    const exam = page.getByRole("tab", { name: "Exam" });
+    await exam.click();
     await expect(activeTab(page)).toHaveText("Exam");
-    expect(page.url()).toContain(`#/${ID}/exam`);
+    await expect(exam).toBeFocused(); // focus stays on the tab, it does not jump into the section
+    await expect(page.locator("#exam")).toBeVisible();
+    await expect.poll(() => page.url()).toContain(`#/${ID}/exam`);
     await page.reload();
     await expectAtTop(page, "exam");
     await expect(activeTab(page)).toHaveText("Exam");
@@ -78,14 +81,18 @@ test.describe("deep links and history", () => {
     await expect(page.locator(".subject-page #theory-h")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("alert")).toHaveCount(0);
-    await expect(page.locator(".jump-tab").first()).toBeVisible();
+    await expect(page.getByRole("tab").first()).toBeVisible();
     expect(await page.evaluate(() => window.scrollY)).toBeLessThan(50);
-    await expect(activeTab(page)).toHaveText("Theory");
+    await expect(activeTab(page)).toHaveText("Learn");
   });
 
   test("a valid page not yet on the new site shows a fallback with a way onward", async ({ page }) => {
-    // u9-1-1 exists in the curriculum but has no migrated bind.
-    await page.goto("/#/u9-1-1");
+    // Every subject is migrated now: serve the migrated list without u8-1-1 so the fallback path runs.
+    await page.route("**/js/units/migrated.js*", async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/"u8-1-1",\s*/, "") });
+    });
+    await page.goto("/#/u8-1-1");
     await expect(page.locator("main h1")).toHaveCount(1);
     await expect(page.locator("main a[href*=\"legacy\"]")).toBeVisible();
   });
@@ -156,27 +163,71 @@ test.describe("mobile drawer", () => {
   });
 });
 
-test.describe("scroll-spy", () => {
+test.describe("subject tabs", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("the active tab follows the reading position down and back up", async ({ page }) => {
+  test("arrow keys and Home/End move focus only, Enter selects; only the selected tab is in the tab order", async ({ page }) => {
     await openSubject(page, ID);
-    await expect(activeTab(page)).toHaveText("Theory");
-    await page.mouse.move(640, 500);
-    const seen = new Set();
-    for (let i = 0; i < 80; i++) {
-      await page.mouse.wheel(0, 600);
-      await page.waitForTimeout(40);
-      seen.add(await activeTab(page).textContent());
-      if (await page.evaluate(() => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)) break;
-    }
-    await expect.poll(() => activeTab(page).textContent()).toBe("Practise");
-    expect(seen.size, "passed through several sections").toBeGreaterThan(3);
-    for (let i = 0; i < 120; i++) {
-      await page.mouse.wheel(0, -800);
-      if ((await page.evaluate(() => window.scrollY)) === 0) break;
-    }
-    await expect.poll(() => activeTab(page).textContent()).toBe("Theory");
+    const learn = page.getByRole("tab", { name: "Learn" });
+    const understand = page.getByRole("tab", { name: "Understand" });
+    const exam = page.getByRole("tab", { name: "Exam" });
+    await learn.focus();
+
+    await page.keyboard.press("ArrowRight");
+    await expect(understand).toBeFocused();
+    await expect(activeTab(page)).toHaveText("Learn"); // focus alone does not select
+    await expect(page.locator("#theory")).toBeVisible();
+    await expect(page.locator("#check")).toHaveCount(0); // Understand is not visited yet
+    await expect(understand).toHaveAttribute("tabindex", "0");
+    await expect(learn).toHaveAttribute("tabindex", "-1");
+
+    await page.keyboard.press("End");
+    await expect(exam).toBeFocused();
+    await expect(activeTab(page)).toHaveText("Learn");
+    await page.keyboard.press("Home");
+    await expect(learn).toBeFocused();
+    await expect(learn).toHaveAttribute("tabindex", "0");
+
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    await expect(activeTab(page)).toHaveText("Understand");
+    await expect(understand).toBeFocused(); // selecting keeps focus on the tab
+    await expect(page.locator("#check")).toBeVisible();
+    await expect(page.locator("#theory")).toBeHidden();
+  });
+
+  test("section numbers follow the tab order: Learn 1-2, Understand 3-5, Exam 6-7", async ({ page }) => {
+    await openSubject(page, ID);
+    const shown = () => page.locator(".subject-panel:not([hidden]) .sec-no").allTextContents();
+    await expect.poll(shown).toEqual(["1", "2"]);
+    await selectTab(page, 1);
+    await expect.poll(shown).toEqual(["3", "4", "5"]);
+    await selectTab(page, 2);
+    await expect.poll(shown).toEqual(["6", "7"]);
+  });
+
+  test("only the selected tab's sections show; a never-visited tab is not in the page yet", async ({ page }) => {
+    await openSubject(page, ID);
+    await expect(page.locator("#theory")).toBeVisible();
+    await expect(page.locator("#check")).toHaveCount(0);
+    await expect(page.locator(".jump-bar, .jump-tab")).toHaveCount(0);
+
+    await page.getByRole("tab", { name: "Understand" }).click();
+    await expect(page.locator("#check")).toBeVisible();
+    await expect(page.locator("#theory")).toBeHidden(); // visited, so it stays in the page, hidden
+  });
+
+  test("answers given in Check survive a trip to Learn and back", async ({ page }) => {
+    await openSubject(page, ID, "check");
+    const group = page.getByRole("group", { name: "Question 1 of 5" });
+    await group.getByRole("radio").nth(1).click();
+    await group.getByRole("button", { name: "Check answer" }).click();
+    await expect(page.locator(".check-verdict").first()).toBeVisible();
+
+    await page.getByRole("tab", { name: "Learn" }).click();
+    await page.getByRole("tab", { name: "Understand" }).click();
+    await expect(page.locator(".check-verdict").first()).toBeVisible();
+    await expect(page.getByRole("group", { name: "Question 1 of 5" }).getByRole("radio").nth(1)).toBeChecked();
   });
 });
 

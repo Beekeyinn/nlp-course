@@ -1,0 +1,7 @@
+/* 7.1.2 See-it. Tokens only. */
+.u712-see { display: grid; gap: var(--sp-4); min-width: 0; }
+
+/* Every step's data strip shares one cell, so only the current one is seen or read. */
+.u712-data { display: grid; min-width: 0; }
+.u712-data-step { grid-area: 1 / 1; display: grid; gap: var(--sp-3); align-content: start; min-width: 0; }
+.u712-data-step:not([data-on]) { visibility: hidden; }

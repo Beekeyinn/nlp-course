@@ -2,6 +2,7 @@
 import { fmt } from "../ui/format.js";
 import { costFacts, costFigure } from "../units/u9/figures/safety.js";
 import { examFrom, mountSubject, theoryPart } from "../units/u9/kit.js";
+import { oldTheory } from "../units/u9/parts.js";
 import { subject } from "../units/u9/text/u9-2-2.js";
 
 export const css = true;
@@ -61,5 +62,5 @@ export function mount(root, ctx) {
       }),
     },
   };
-  mountSubject(root, ctx, subject, "Training costs energy first and carbon second. Multiply GPUs, power, hours and PUE for kWh, then the grid's grams per kWh for kilograms of CO₂.", [theoryPart(subject, costFigure, { points }), examFrom(subject, live)]);
+  mountSubject(root, ctx, subject, "Training costs energy first and carbon second. Multiply GPUs, power, hours and PUE for kWh, then the grid's grams per kWh for kilograms of CO₂.", [theoryPart(oldTheory(subject), costFigure, { points }), examFrom(subject, live)]);
 }

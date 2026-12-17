@@ -126,6 +126,7 @@ test.describe("sidebar keyboard model", () => {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#\/u4-2-4$/);
+    await expect(page.locator(".subject-page h1")).toBeFocused(); // hand-over done: no later focus steal
     const first = nav(page).getByRole("button").first(); // the page change moved focus to the h1: go back to the tree
     await first.focus();
     await page.keyboard.press("ArrowDown");
@@ -140,7 +141,7 @@ test.describe("sidebar keyboard model", () => {
 test.describe("drawer", () => {
   test.use({ viewport: { width: 375, height: 800 } });
 
-  test("Tab visits Close, the Important only switch, then the tree once; arrows work; Escape returns focus to Contents", async ({ page }) => {
+  test("Tab visits Close, the tree once, then the Important only switch; arrows work; Escape returns focus to Contents", async ({ page }) => {
     await page.goto(`/#/${ID}`);
     await expect(page.locator("main h1")).toHaveCount(1, { timeout: 30_000 });
     const opener = page.getByRole("button", { name: "Contents" });
@@ -149,18 +150,18 @@ test.describe("drawer", () => {
     const close = page.getByRole("button", { name: "Close contents" });
     const important = dialog.getByRole("button", { name: "Important only" });
     await expect(close).toBeFocused();
-    await page.keyboard.press("Tab"); // the switch: second stop
-    await expect(important).toBeFocused();
-    await page.keyboard.press("Tab"); // the tree: third and last stop
+    await page.keyboard.press("Tab"); // the tree: second stop (DOM order: Close, tree, switch)
     await expect(dialog.getByRole("link", { name: /Multi-head attention/ })).toBeFocused();
     await page.keyboard.press("ArrowUp");
     expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
-    await page.keyboard.press("Tab"); // three stops: wraps to Close
-    await expect(close).toBeFocused();
-    await page.keyboard.press("Shift+Tab"); // wraps back to the tree
-    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
-    await page.keyboard.press("Shift+Tab"); // and to the switch
+    await page.keyboard.press("Tab"); // the switch: third and last stop
     await expect(important).toBeFocused();
+    await page.keyboard.press("Tab"); // last stop: wraps to Close
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Shift+Tab"); // wraps back to the last stop: the switch
+    await expect(important).toBeFocused();
+    await page.keyboard.press("Shift+Tab"); // back to the tree
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();
   });
@@ -224,7 +225,7 @@ for (const v of VARIANTS) {
         await expect(page.locator("html")).toHaveAttribute("data-theme", v.theme);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator(".home-card")).toHaveCount(9);
-        await expect(page.getByText("Not built yet").first()).toBeVisible();
+        await expect(page.getByText("Built", { exact: true })).toHaveCount(9); // every unit is migrated
         if (extra["nlp.progress"]) {
           await expect(page.locator("main").getByText("3 of 94 subjects studied")).toBeVisible();
           await expect(page.getByRole("link", { name: /Continue where you left off: 4\.2\.4/ })).toBeVisible();

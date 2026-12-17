@@ -1,7 +1,9 @@
 // 7.1.2 Question answering: extractive spans, exact match and token F1, answering from retrieved context.
 import { fmt } from "../ui/format.js";
 import { qaFacts, qaFigure } from "../units/u7/figures/apps.js";
-import { int, mountSubject, plain, theoryPart } from "../units/u1/kit.js";
+import { int, mountSubject, plain } from "../units/u1/kit.js";
+import { legacyTheory } from "../units/u6/kit.js";
+import { oldTheory } from "../units/u7/parts.js";
 import { subject } from "../units/u7/text/u7-1-2.js";
 
 export const css = true;
@@ -15,6 +17,6 @@ export function mount(root, ctx) {
   };
   const pitfalls = { 2: { 0: () => `${f.pred} and ${f.gold} are both right in practice but EM scores the first ${int(m.em)}. Report token F1 as well.` } };
   mountSubject(root, ctx, subject, "A question answering system finds or writes an answer. An extractive reader scores spans of a passage; exact match is strict and token F1 gives partial credit; answers must be checked against their source.", [
-    theoryPart(subject, qaFigure, { points, pitfalls }),
+    legacyTheory(oldTheory(subject), qaFigure, { points, pitfalls }),
   ]);
 }

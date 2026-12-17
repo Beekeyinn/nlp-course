@@ -3,6 +3,7 @@ import { rate } from "../units/u9/compute.js";
 import { fmt } from "../ui/format.js";
 import { asstFacts, asstFigure } from "../units/u9/figures/future.js";
 import { mountSubject, theoryPart } from "../units/u9/kit.js";
+import { oldTheory } from "../units/u9/parts.js";
 import { subject } from "../units/u9/text/u9-3-3.js";
 
 export const css = true;
@@ -18,5 +19,5 @@ export function mount(root, ctx) {
     ],
   };
   const pitfalls = { 4: { 0: () => `${fmt(f.rate, 2)} helpful overall may hide ${fmt(low, 2)} on one sensitive task type. Report by task type.` } };
-  mountSubject(root, ctx, subject, "An assistant is a language model wrapped in instructions, tools and memory to help one person. Keep confidential data out of public tools and judge it by outcomes, split by task type.", [theoryPart(subject, asstFigure, { points, pitfalls })]);
+  mountSubject(root, ctx, subject, "An assistant is a language model wrapped in instructions, tools and memory to help one person. Keep confidential data out of public tools and judge it by outcomes, split by task type.", [theoryPart(oldTheory(subject), asstFigure, { points, pitfalls })]);
 }

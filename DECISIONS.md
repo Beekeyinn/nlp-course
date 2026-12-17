@@ -147,9 +147,350 @@ These entries record the choices made while migrating Unit 5 (Foundation Models 
 - **Why:** The switch first sat in the top bar. The sticky top bar then measured 169px tall at a 320px viewport, which took too much of a small screen, so the switch moved into the sidebar. Filtering the tree is the quickest way to reach the exam-priority topics. The concept map and the subject pages stay whole, because a map with dropped nodes would misstate which subject feeds which. Home already has its own important strip, so it needs no filter. Keeping the current page's ancestors means a student is never left in a tree that does not hold the page they are reading.
 - **Alternatives considered:** Keep the switch in the top bar (rejected: the 320px measurement). Filter every surface, including the map and the subject pages (rejected for the reason above). A separate page for important topics (rejected: a second way to navigate the same curriculum). Sync the choice across tabs (not built: it has no `storage` listener, which the studied marks have. Logged as open in DESIGN.md 11.1).
 - **Cost if wrong:** A student may expect the concept map to shrink as well; the note on the map says it shows every subject. The drawer's `aside` takes `role="dialog"` when modal, which is a minor `aria-allowed-role` risk, also logged as open in DESIGN.md 11.1.
+- **Later change:** the switch moved from the top of the sidebar to a Settings footer at the end of it, and the tree is now the only scroll region. See D24.
 
 ## D22. Collapsed unit rail on wide screens (2026-12-16)
 - **What:** On screens above 768px the Contents button toggles between the full sidebar and a 3.5rem rail of the nine unit numbers. The rail is a `nav` named "Units", or "Units, important only" when the Important only switch is on. In that mode a 44px "Show all" button (gold dot, named "Show all units, turn off Important only") shows under Expand contents; it turns the mode off through the announcing setter and moves focus to Expand contents first. Each unit is a link named "Unit N, Title" at 44px, in plain tab order after an Expand contents button. Exam focus is not in the rail. `nlp.rail` keeps its key and changes meaning on purpose: `rail` now shows the rail (it meant hidden before), `open` still shows the full sidebar, and stored values from before keep working. Expand moves focus to the Contents button before the rail unmounts. Only Expand is sticky; Show all scrolls away on a short screen, and Expand is the always-reachable way back. The rail refits through a `ResizeObserver` on the nav, not a window resize listener, so a top bar height change (such as the Reduce motion note wrapping) refits it too.
 - **Why:** The sidebar is 17rem wide, and hiding it entirely left no unit list on screen. A 3.5rem rail keeps the nine unit links visible for a small width cost, and Expand returns to the full tree in one press. Reusing the existing key avoids a second stored choice for the same layout decision, and old values still load without a migration. The "Key" label was replaced because "Key" already means the attention K matrix, and the rail had no way back to all units; the Show all button gives that way back.
 - **Alternatives considered:** Keep `rail` as "hidden" and add a new key for the rail (rejected: two keys for one layout choice, and a second stored value to explain). Flyout menus opened from each unit number (rejected: a flyout needs its own focus, Escape and touch handling, and it hides the list it is meant to show). Roving focus across the rail, as the sidebar tree uses (not built: nine links fit plain tab order, and a roving model would need its own arrow-key tests; logged as open in DESIGN.md 11.1). `useLayoutEffect` for the refit (rejected: layout effects run before the top bar height is published, so the first fit would measure a stale top; the refit uses `useEffect` and accepts a one-frame flash, logged in DESIGN.md 11.1).
 - **Cost if wrong:** A student who wanted no side column at all on wide screens now gets the 3.5rem rail, and the toggle no longer hides everything there. A student who stored `rail` before this change now sees the rail. On classic Windows scrollbars (up to about 17px, not measured; the rail requests `scrollbar-width: thin`) the rail's content box narrows, which is logged as open in DESIGN.md 11.1. Forced-colours styling is not browser-checked yet, also logged there.
+
+## D23. Previous and Next navigation (2026-12-16)
+- **What:** Every page ends with a Previous and Next nav (`app/src/shell/PageNav.jsx`), in one flat reading order of 169 entries built in `app/src/shell/pageNav.js` from the curriculum walk: Home, then each unit overview, its topics' subjects and Check pages, then the Exam focus pages, the sample papers and their three papers, then the mock exam. Home has a Next link only, and the mock exam has a Previous link only. Home and the Exam focus pages are in the order, so Home links to Unit 1 and Practice paper 3, the last entry before the mock exam, links to the mock exam. Under Important only, the links skip the pages the sidebar hides: a subject that is not on the priority list, a Check page whose topic is not important, and a unit overview whose unit has no important topic (units 5 and 7 today). Home, the Exam focus pages and the mock exam are never skipped. When the current page is itself hidden, the neighbours are the raw ones, so the student is not stranded. Links are plain router links, and focus follows the existing page-change rule in `Layout`.
+- **Why:** The student reads the site in curriculum order, so a Previous and Next pair that follows that order lets them move through a unit without going back to the sidebar. One flat list has one place to maintain, and it reuses the curriculum walk and the priority list, so a new page joins the order without a second edit. Home and the focus pages are kept under Important only because they are not curriculum pages that the switch hides, and the mock exam is the end of the exam path. Skipping on the sidebar's own rule means a link never leads to a page the switch has hidden.
+- **Alternatives considered:** Leave Home and the Exam focus pages out of the order, so the nav covers only the nine units (rejected: the Exam focus pages are part of the study path and a student reaching the end of Unit 9 should be able to go on to them). Filter the order with the sidebar's own `importantTree` instead of a per-entry flag (rejected: the tree is built for rendering and its groups are nested, so a flat filter would need a second walk of the same rules; a flag on each entry keeps one list and one rule). Use `neighbours()` from `js/curriculum.js` (rejected: it walks the page list only, so it has no unit overviews, no mock exam, and no aliases; the legacy site is its only caller).
+- **Cost if wrong:** A student who expects Next to take them to the very next line of the sidebar will see a jump when the Important only switch is on, over the pages it hides; they can turn the switch off, and the sidebar still shows everything. If the Exam focus pages are not wanted in the order, the nav gets longer than the study path and the sample papers sit inside it; removing them is one line in `pageNav.js`. If a future page is added outside the curriculum walk, it gets no links until it is added to the walk.
+
+**Superseded (2026-12-16).** The exception in the What above, under which a hidden current page got the raw neighbours, is removed. With Important only on, Previous and Next always skip the pages the sidebar hides, even when the current page is hidden. From `u4-4-check` Next is now Unit 6, not Unit 5, and from 1.1.1 the neighbours are Unit 1 and 1.2.1. The exception broke the mode for about half the pages and contradicted this entry's own reason: the student must never be led to a page the switch hides. Every hidden page lies between Home and the always-visible Exam focus pages, so a walk that skips hidden pages in either direction always finds a visible neighbour. A student who wants to read on in sequence turns Important only off. The sidebar and `pageNav` now share one predicate, `isInImportantView(pageId)` in `js/importance.js`.
+
+## D24. Important only switch in a Settings footer; fixed-height sidebar (2026-12-16)
+- **What:** The "Important only" switch moved from the top of the sidebar and the drawer to a Settings footer at the end of the sidebar. The footer is a `div` with `role="group"`, named by a visible "Settings" paragraph, and it holds the switch. While the mode is on, it also shows "Showing important topics only.". The sidebar is a fixed-height column, `calc(100dvh - var(--topbar-h))` with a `100vh` fallback. The unit tree (`nav` named "Contents") is the only scroll region. Its `min-height` is two rows, and `.sidebar` keeps `overflow-y: auto` only as a safety net. The drawer's Tab order is now Close contents, the tree (one stop), then the switch. The switch's name, `aria-pressed` and announcements are unchanged. The theme and motion toggles stay in the top bar. The request's word "flags" was read as the Important only switch.
+- **Why:** The switch is a setting, so it sits with the other settings at the foot of the column. The unit tree then gets the column's full height, which matters on a short drawer. A group, not a `section` or a heading, avoids an extra landmark and a heading before the page `h1`.
+- **Alternatives considered:** Keep the switch at the top of the sidebar (rejected: it takes a row from the tree on short screens). A `section` or an `h2` "Settings" (rejected: an extra landmark or a heading before the page `h1`). Moving the theme and motion toggles into the footer as well (not done: they stay in the top bar, where they were).
+- **Cost if wrong:** Small. The switch is one component, `ImportantToggle`, rendered in one place in `Sidebar.jsx`, so it moves back by changing that place and removing the footer CSS (`.nav-settings`). The docs in `DESIGN.md` 4.1 and 7.2 and `docs/features/shell-and-navigation.md` change with it. The drawer height at 320 by 256 is still unmeasured after the move, and it is logged as pending in DESIGN.md 11.1.
+
+## D25. Previous and Next stay under the Loading fallback and on RouteError (2026-12-16)
+- **What:** `PageNav` keeps rendering under a lazy page's "Loading…" fallback and on the `RouteError` page. It sits inside `main` after the `Outlet` and is mounted once by `Layout` (`app/src/shell/PageNav.jsx`), so it shows on every route that has a neighbour. This closes the open 11.1 item "Previous and Next under the Loading fallback and on RouteError", which is removed from the table.
+- **Why:** On `RouteError` the shell stays up, and the nav is then the easiest way on from a broken page. Under the Loading fallback both neighbours are valid, so the nav does no harm there, and hiding it would take away a way out of a slow page. One rule for both states is simpler than two.
+- **Alternatives considered:** Hide the nav in both states (rejected: it removes the way out of a broken page). Hide it only on RouteError (rejected: it adds a second rule for a case that already works).
+- **Cost if wrong:** Small. The nav is one component, so hiding it in one state takes one condition in `PageNav.jsx`, and a student who sees the nav under a slow page can follow a link.
+
+## D26. Compact design pass: one rhythm scale, capped main, one card style (2026-12-16)
+- **What:** The spacing and layout values are set as one compact scale (R96, DESIGN.md 2.4, 2.5 and 4.1). New tokens in `tokens.css`: `--w-content` (88rem), `--gap-x` (`--sp-3`, `--sp-5` from 48rem, `--sp-6` from 64rem), `--gap-block` (`--sp-4`), `--gap-section` (`--sp-5`), `--pad-card` (`--sp-3 --sp-4`), `--pad-fig` (`--sp-3`) and `--z-pop` (15). `--fs-xl` is 1.625rem and `--lh-body` is 1.5. `--w-page` has no rule left. `main` is centred and capped at `--w-content`, sections are separated by `--gap-section`, and Intuition, Work it out, See it, Home and the unit cards share one card style. Theory stays flat. Prose text children are capped at `--w-prose`. The heading letter-spacing is removed, and `html` reserves the scrollbar gutter.
+- **Why:** The pages were wide and loose at laptop sizes, and each page used its own numbers. One scale of aliases of the existing spacing tokens means no new raw value is added, and a later change happens in one place.
+- **Alternatives considered:** Keep `--w-page` and the `--sp-6` section gap (rejected: the page stayed loose). A card on Theory items (rejected: cards inside cards, DESIGN.md 9). Per-page values (rejected: they drift).
+- **Cost if wrong:** Small. The values are in `tokens.css` and the CSS files that use them, so one token change reverts a value. The contrast tests are unaffected, because no colour changed.
+
+## D27. Settings card in the collapsed rail, and its Tab order (2026-12-16)
+- **What:** On a wide screen with the collapsed rail, a gear button at the bottom of the rail opens a card with three icon-only tools: Reduce motion, the theme (the target glyph) and Important only. The card is `role="group"` named "Settings" (`app/src/shell/RailSettings.jsx`). A click, Enter or Space opens and pins it. Hover opens it after 120 ms and it closes 250 ms after leave unless pinned or focus is inside. Focus alone never opens it. Escape closes it and returns focus to the gear. The Settings button is last in the DOM and also at the visual bottom, so Tab order is Expand contents, Show all (while on), the unit links, Settings, then the tools while the card is open. The request's words "important notes" were read as the Important only switch, as D24 read "flags".
+- **Why:** In rail mode the sidebar is hidden, so its Important only switch is not on screen, and the card is the rail's own way to turn the mode on. The top bar keeps theme and motion too. Putting the gear last in the DOM keeps Tab order equal to the visual order, which WCAG 2.4.3 asks for.
+- **Alternatives considered:** The order first asked for, Expand, Show all, Settings, then the units (not used: the gear would sit at the top of the rail, away from the footer it belongs to, and an open card would cover the unit list). Reordering with CSS only, so the DOM order differs from the visual order (rejected: Tab would follow the DOM, not the screen). Hover-only opening (rejected: 9).
+- **Cost if wrong:** Small. The card is one component in `UnitRail.jsx`, so moving the gear above the units is one change in that file and in the footer CSS (`shell.css`, `.rail-settings`). The DESIGN.md 4.1 and 11 rows and `docs/features/shell-and-navigation.md` change with it.
+
+## D28. Several lines per formula, and the formula line limits (2026-12-16)
+- **What:** A formula may run to several lines, one equation or step per line. `stackFormula` in `js/shared/mathtext-core.js` turns top-level newlines into rows of one `aligned` environment, aligns a leading `=`, `\approx`, `\to` or `\Rightarrow` under the first relation of line 1, and turns top-level `\qquad` pieces into left-aligned rows. A source that already has `\\`, `&`, `aligned`, `array` or `cases` is left unchanged. `Formula.jsx` uses it for every formula, Theory and Practise answers alike. The authoring goal is 60 TeX characters a line, and the checked limit is 100 (`LINE_MAX` in `tests/content/validate.js`). A fraction too long for one line is a headline equation plus one line per named quantity. `KNOWN_LONG` holds only five Unit 6 ids now, which another session owns.
+- **Why:** The user asked for several lines per formula instead of one long equation, so chains such as the attention steps read top to bottom.
+- **Alternatives considered:** Hand-aligned `aligned` TeX in every source (rejected: the sources become hard to read, and a hand-split pass is what the function replaces). Scrolling a long line (kept only as a fallback: a formula wider than its panel still scrolls inside a named region, DESIGN.md 6.3).
+- **Cost if wrong:** Small. The rules are one function and one validator constant, so a change is local. The `KNOWN_LONG` ids come back when a split is undone.
+
+## D29. Subject page tabs: Learn, Understand, Exam (2026-12-16)
+- **What:** The subject page splits its sections into three tabs. Learn holds Theory and Work it out. Understand holds Intuition, See it and Check. Exam holds Exam and Practise. A visited tab stays mounted, so Check and Exam state survive a tab switch. Arrow keys move between tabs and focus follows, but a tab activates only on Enter, Space or click (manual activation). Section numbers follow the tab order. Every subject opens on Learn. This overrides DESIGN 1.4 #4 for the sections (DESIGN R97 and R101).
+- **Why:** The user asked to separate Intuition, See it and Check from the rest, and Exam and Practise from the rest. Three tabs is the smallest split that does this and keeps Theory next to its worked example, so a student reads the rule and its hand calculation together.
+- **Alternatives considered:** Two tabs, with Theory and Work it out left above the tabs (rejected: it splits the page in a way the request did not ask for). Keep one scroll with no tabs (rejected: it is the layout the user asked to change).
+- **Cost if wrong:** A student who wants Theory on the same tab as Intuition needs one click more. The tab list is one component, so the grouping changes in one place.
+
+## D30. Slide images pilot in Intuition (2026-12-16)
+- **What:** A pilot adds real slide diagrams to the Intuition section. Seven images go on six subjects: u2-4-1, u2-4-2 (two images), u2-5-2, u3-3-2, u3-3-3 and u4-4-1. Rules: conceptual diagrams only, with no worked numbers baked into the image; no clash with the fixed concept colours (Q blue, K orange, V green, attention purple, gates red-to-green); captions never mention slides; the source is kept in a non-rendered field; the images are committed under `app/src/assets/slides`, because `class_materials/` is gitignored; sizes are recorded in `sizes.json` so the layout reserves space. Units 1 and 5 have no image, because no slide there was a usable diagram. Three candidates were dropped: u3-2-1 (its counts start from 0, which contradicts the text), u3-4-2 (Q, K and V-like colours), and u4-4-2 (dark artwork, text too small to read, and a duplicate of a live figure).
+- **Why:** Real slide diagrams help a student who reads the lecture material, but a baked-in number or a colour that means something else would break the site's rules (every number comes from `js/core`, and concept colours are fixed). The pilot tests the rules on a small set before the rest of the site is touched.
+- **Alternatives considered:** All 61 subjects at once (rejected: too many images to review for the rules at once). Allow images with numbers in them (rejected: the numbers would not come from `js/core` and could disagree with the page). DESIGN R98 records the rules.
+- **Cost if wrong:** The images add repository weight and need a licence check before wider use. Each image is a separate file, so one can be removed without touching the rest.
+
+## D31. Open questions defaulted to the plan's recommendation (2026-12-16)
+- **What:** Four questions the user did not answer in the canvas were settled with the plan's recommendation: three tabs (see D29); a pilot of about ten images, which shipped seven (see D30), because three candidates failed the rules; skip numbered or Q/K/V-coloured images; and always open a subject on Learn.
+- **Why:** The plan says the session proceeds on the default when no answer arrives, so work was not blocked on a reply.
+- **Alternatives considered:** Hold the work until the user answers each question (rejected: it would stop a pilot the plan already scoped). The user can change any default later.
+- **Cost if wrong:** Each default is small and reversible: the tab grouping, the image list and the opening tab are each one place in the code.
+
+## Unit 7 decisions (React app, 2026-12-16)
+
+These entries record the choices made while migrating Unit 7 (NLP Applications and Multilingual NLP). The plan's defaults are in `docs/superpowers/plans/2026-12-16-unit7-migration.md`. The rulings and the task ledger are in `.superpowers/sdd/2026-12-16-unit7-migration/progress.md`.
+
+## D32. 7.1.2 formulas rewritten in place (2026-12-16)
+- **What:** Two formulas in 7.1.2 are rewritten where they stand, not added as new items. The span formula is now `\text{span}=\arg\max_{i\le j}\,(s_i+e_j)`, a shorter plain TeX form. The F1 formula drops `\cap` for a shared-word count `c`. The old site renders the same text, so both sites show the rewritten formulas.
+- **Why:** The shorter forms fit the formula line limit (R100) and read more easily on one line. A second copy of each formula would drift from the first.
+- **Alternatives considered:** Keep the longer original TeX, which still renders. Split it over several lines, which R100 allows, at the cost of more lines for one formula.
+- **Cost if wrong:** One text edit per formula. Each symbols list still matches its formula.
+
+## D33. 7.1.3 See-it keeps two examples, labelled "a separate English pair" (2026-12-16)
+- **What:** The 7.1.3 See-it figure shows two examples. The second is labelled "a separate English pair", so a student does not take it for the pair the Check uses.
+- **Why:** The plan asks for both examples. The label keeps the second pair from being read as the scored pair.
+- **Alternatives considered:** Rebuild the attention example on the scored pair, so that one example remains (not done: the plan asks for both).
+- **Cost if wrong:** The attention example is rebuilt on the scored pair. That is one figure change.
+
+## D34. "(release notes)" removed from 7.2.1 (2026-12-16)
+- **What:** The words "(release notes)" are removed from the 7.2.1 text. The phrase reads as a source line.
+- **Why:** No visible text may refer to a source (`CLAUDE.md`, DECISIONS D12). The phrase named a source document, so it breaks that rule.
+- **Alternatives considered:** Keep the phrase as a note on where the model facts come from (rejected: it is a source reference).
+- **Cost if wrong:** None. This is a text change only.
+
+## D35. `reactOnly` flag replaces label matching for React-only Theory items (2026-12-16)
+- **What:** Theory items that were never on the old pages carry `reactOnly: true`. These are the table items, the "Remember" recap and the late additions. `oldTheory` in `js/units/u7/parts.js` drops every such item for the old site. `tests/content/u7-old-theory.test.js` pins the old item count for each subject, and it checks that no `reactOnly` item or table survives the filter.
+- **Why:** The flag is explicit in the content, so the old pages keep their fixed item counts without matching items by label. A label edit can no longer change what the old pages show.
+- **Alternatives considered:** Match items by label on the old pages. That works until a heading is reworded, and then the old pages change without any test failing.
+- **Cost if wrong:** The old pages show more or fewer items than intended until cutover. Each change is one flag on one item.
+
+## D36. Plain and show helpers left duplicated (2026-12-16)
+- **What:** The `plain` and `show` number helpers are defined inside each Unit 7 binding and figure file. They are not moved to one shared module.
+- **Why:** Moving them touches all eight subjects again. That costs more than the duplication does.
+- **Alternatives considered:** Move both helpers into a shared module now. Not done in this pass, because it would need a second review of eight files.
+- **Cost if wrong:** A small cleanup later.
+
+## D37. Answer-position runs left (2026-12-16)
+- **What:** In the Check sets, the correct answer for Q1 and Q5 is never option A or D. The run of positions was left as written.
+- **Why:** Positions already vary from subject to subject, so no single pattern runs through the unit. Moving answers would also shift every index in the "why" lists.
+- **Alternatives considered:** Reshuffle the answers for Q1 and Q5. Not done: it needs new "why" indexes and new pins.
+- **Cost if wrong:** A careful student may notice a minor position cue.
+
+## D38. Out-of-range distractors kept as forgot-a-step traps (2026-12-16)
+- **What:** Two distractors lie outside the valid range on purpose. In 1.1 one option gives a "probability" of 1.1. In 1.5 one option gives 2.75. Both stay.
+- **Why:** Each is a trap for a student who skips a step, such as normalising, and lands on an impossible value.
+- **Alternatives considered:** Replace them with in-range wrong answers. Not done: each new wrong answer needs its own "why" text, and the forgotten-step trap is lost.
+- **Cost if wrong:** Two distractors and their "why" text change.
+
+## D39. Axe target-size after a Check lock judged a transient scroll overlap (2026-12-16)
+- **What:** After a Check answer locks, axe reports `target-size` (WCAG 2.5.8) on the 7.1.3 Check at 1280 px and on the 7.1.5 and 7.2.1 Checks at 375 px. The cause is the sticky subject tabs, which cover a control while the page scrolls. The overlap is gone once the control is in view. The browser test scrolls the control into view before axe runs. This is not treated as a defect.
+- **Why:** `scroll-padding-top` keeps a focused control clear of the pinned bars. The overlap happens only mid-scroll, and the sticky bar is shared with the other units.
+- **Alternatives considered:** Treat it as a defect and change the sticky bar or the Check layout now. Not done: the bar is shared across units, so the change would reach beyond Unit 7.
+- **Cost if wrong:** A real overlap on tall, wrapped diagrams could go unseen, because the test checks only after the control is in view.
+
+## D40. App Playwright sweep runs with four workers; a single-worker rerun is the tiebreak (2026-12-16)
+- **What:** `playwright.app.config.js` runs the app sweep with 4 workers (`APP_PW_WORKERS`, default 4). Under that load, axe sometimes samples a colour while a transition is still running, so a contrast check can fail on a page that passes alone. When a contrast item fails in the sweep, rerun it with one worker (`--workers=1` or `APP_PW_WORKERS=1`). The single-worker result decides.
+- **Why:** The app sweep flagged two dark-theme contrast items, on u1-2-1 and u2-2-1 (Unit 1 and Unit 2 pages, not Unit 7). A dark-theme, 375 px sweep then passed 78 of 78 twice with `--workers=1`, so both items were judged flaky under load.
+- **Alternatives considered:** Force `--workers=1` on every run. Not chosen: every run would be slower, and the flake is rare.
+- **Cost if wrong:** A real contrast failure could be hidden if the single-worker rerun passes by chance. Repeat the single-worker run before closing an item.
+
+## D41. Wide diagrams scale no lower than FIT_MIN 0.85 (2026-12-17)
+- **What:** A Flow or Network wider than its column is scaled down only to `FIT_MIN` (0.85, `app/src/figures/flowGeometry.js`). A scale below that is refused, and the next step applies: the diagram is cut into bands, or it scrolls. A diagram that already fits at a scale of 1 or more is drawn at 1.
+- **Why:** At 0.85, 14px text prints at 11.9px and 12px figure text at 10.2px. A smaller scale would take 12px figure text under 10px, which is too small to read comfortably on a laptop or phone.
+- **Alternatives considered:** Scale to whatever fits the column. Not chosen: the figure text would fall under 10px on wide diagrams. A lower floor such as 0.75 was not chosen for the same reason.
+- **Cost if wrong:** Some wide diagrams wrap or scroll where a smaller scale would have kept them on one screen. This is an accepted trade-off.
+
+## D42. LSTM, GRU and u7-1-5 stay sideways-scroll regions at laptop width (2026-12-17)
+- **What:** u3-3-2 (LSTM), u3-3-3 (GRU) and u7-1-5 are not cut into bands at laptop width. They keep their natural size and scroll sideways inside their named region, with the cue text "The diagram scrolls sideways."
+- **Why:** Each figure's single canonical shape is the lesson. A band cut would show a different picture of the same cell, so the figure stays whole and the student scrolls it.
+- **Alternatives considered:** Wrap them like other diagrams. Not chosen: a cut changes the shape the lesson depends on.
+- **Cost if wrong:** At a narrow width the student must scroll to see the whole cell, and the cue text is the only prompt. The cue has not been checked in a browser (DESIGN 11.1).
+
+## D43. Height budget for wrapped diagrams with three or more parallel channels (2026-12-17)
+- **What:** A cut is used only when it stays within `WRAP_H_MIN` (1500px, about two laptop screens) or 1.5 times the height of its tallest band, whichever is larger. The limit applies only when the cut has `WRAP_LANES` (3) or more parallel channels. A chain with fewer channels wraps at any height.
+- **Why:** A tangled cell diagram wrapped very tall reads worse than the same diagram scrolled. A chain reads like text however tall it is, so a height limit would only refuse it for no reason.
+- **Alternatives considered:** One fixed height limit for every cut. Not chosen: it would refuse tall chains. No limit at all. Not chosen: it would wrap tangled diagrams into very tall stacks.
+- **Cost if wrong:** Some tangled diagrams scroll instead of wrapping at their natural height.
+
+## D44. No coloured side stripe on figure cards (2026-12-17)
+- **What:** A wrapped figure, its scroll cue and its lit edges add no coloured side stripe to the figure card. The card keeps its full 1px border (`.seeit` in `app/src/figures/figures.css`). The lit state is shown by the accent border of the active box and the accent stroke of the active edge, both thicker, and never by a side stripe.
+- **Why:** DESIGN 9 rejects coloured side stripes on callouts and cards. A lit state must also not rest on colour alone (DESIGN 7.3).
+- **Alternatives considered:** A left accent bar to mark a wrapped figure. Not chosen: it is the pattern DESIGN 9 rejects.
+- **Cost if wrong:** A wrapped figure is marked only by its shape and its cue text, which is enough for the design but gives no colour signal.
+
+## D45. useWidth keeps the last non-zero width (2026-12-17)
+- **What:** `useWidth` (`app/src/figures/useFit.js`) keeps the last non-zero width when an element reads zero, as a hidden tab panel does, and takes the next non-zero reading.
+- **Why:** Without this, a figure in a hidden tab measured zero when its tab was shown again, so it re-wrapped or re-scaled. That re-wrap moved the page, and it was the cause of the scroll jump on Back. The navigation spec (`tests/app-e2e/navigation.spec.js`, "deep links and history") covers Back and forward.
+- **Alternatives considered:** Re-measure on every render, or reset to null on a zero read. Not chosen: the figure would then flash at natural size on every tab change.
+- **Cost if wrong:** A figure whose column really shrinks to zero keeps its last width until it is next visible. A hidden figure is not drawn, so the stale width is never seen.
+
+## Unit 8 and 9 decisions (React app, 2026-12-17)
+
+These entries record the choices made while migrating Units 8 (Evaluation, Explainability, and Responsible AI) and 9 (Ethics, Safety, and Emerging Trends). The plans are `docs/superpowers/plans/2026-12-16-unit8-migration.md` and `docs/superpowers/plans/2026-12-16-unit9-migration.md`. The rulings (R-U8-1 to R-U8-11 and R-U9-1 to R-U9-13) and the task ledger are in `.superpowers/sdd/2026-12-16-unit8-migration/progress.md` and `.superpowers/sdd/2026-12-16-unit9-migration/progress.md`. The "Cost if wrong" line of each ruling is copied into the entries below.
+
+## D46. Unit 8 and 9 maths in new core files; the old modules become barrels (2026-12-17)
+- **What:** Unit 8 maths moved to `js/core/interpretability.js` and Unit 9 maths to `js/core/safety.js`. `js/units/u8/calc.js` and `js/units/u9/compute.js` now re-export the same names with the same signatures, so the old pages keep their imports. `calc.js` keeps `pct`. `safety.js` also adds `groupSizes`, `pooledRate` and `successCurve`. Some `interpretability.js` helpers are exported only for tests, because the old site shares that core file.
+- **Why:** This follows the Unit 7 pattern (`js/core/applications.js`, see `docs/PROJECT_FLOW.md`). Bind modules import from core, never from a barrel.
+- **Alternatives considered:** Keep the maths in the unit folders. Not chosen: the React app and the old site would then hold two copies.
+- **Cost if wrong:** One extra core file per unit (R-U8-1, R-U9-1).
+
+## D47. Units 8 and 9 reuse the `reactOnly` flag and the old-page filters (2026-12-17)
+- **What:** New Theory items, the table items and the "Remember" recaps carry `reactOnly: true`. `oldTheory` in `js/units/u8/parts.js` drops them for the old site. Unit 9 re-exports `oldTheory` from `js/units/u7/parts.js`. `oldExam` in `js/units/u9/parts.js` and `kit.js` `examFrom` drop the new exam problems. A `reactOnly` item may use placeholders (`{{key}}`), because the old site never shows it. Only strings that the old pages override or filter need checking for raw braces.
+- **Why:** The same flag and filters as Unit 7 (D35). The old pages keep their fixed item counts: Unit 8 theory 6, 8, 7, 8, 8, 8, 6, 8 and Unit 9 theory 5, 8, 5, 8, 4, 5, 7, 5; the exam problem counts also hold.
+- **Alternatives considered:** Match items by label, as D35 rejected.
+- **Cost if wrong:** Raw braces or extra items on the old site until cutover (R-U8-5, R-U9-6). `tests/content/u8-old-theory.test.js` and `tests/content/u9-old-theory.test.js` pin the counts.
+
+## D48. Two new exam problems on each Important subject (2026-12-17)
+- **What:** The Important subjects get two new exam problems each, marked `reactOnly` and worth 10 marks: 8.1.2, 8.1.3, 8.2.1 and 8.3.2 in Unit 8, and 9.1.2 in Unit 9. The other subjects get none. `js/curriculum.js` is not edited.
+- **Why:** The rule from Unit 6. The two problems are an explain-and-compute and a theory essay.
+- **Alternatives considered:** Add problems to all sixteen subjects, or to none. Not chosen: the plan's rule applies to the Important subjects only.
+- **Cost if wrong:** Eight problems to drop or add in Unit 8, and two in Unit 9 (R-U8-2, R-U9-7).
+
+## D49. Multi-line formulas put `\qquad` between lines (2026-12-17)
+- **What:** A formula that runs to several lines puts `\qquad` at the end of each line except the last. The new `stackFormula` path (R100) then stacks it. The old site's `stackQquad` in `js/shared/mathtext-core.js` does the same on the old pages. A run-together line with no `\qquad` fails the review.
+- **Why:** The old site joins split lines with no break, so a line with no `\qquad` ran together there. The fault was found in review of 8.1.2, 8.1.3, 8.2.3 and 9.1.2.
+- **Alternatives considered:** Split every formula into one entry per line. Not chosen: the Theory item would then have more labels than the old page had items.
+- **Cost if wrong:** A formula reads as one line on the old site, and the review must catch it again.
+
+## D50. Illustrative inputs are labelled, and 8.2.1 uses a review probability of 0.92 (2026-12-17)
+- **What:** Authored inputs (the BLEU and heat sets, the explain set, the scored and per-word data for the figures) live in each text's `data`, labelled illustrative. Every output is computed by `bind` from `js/core`. The review probability in 8.2.1 is 0.92 in the data and in the text, so the two agree.
+- **Why:** A figure or calculation can then be checked against its own inputs. The value was unified during the 8.2.1 review.
+- **Alternatives considered:** Keep the inputs in the figure files. Not chosen: the text and the figure could drift apart.
+- **Cost if wrong:** One number, or a relabelled input (R-U8-3, R-U8-4, R-U9-3).
+
+## D51. Published facts outside the class material are pinned; other claims are hedged or computed (2026-12-17)
+- **What:** Named studies and published figures that are not in the class material stay as stated facts. Each is pinned by a guard test. Any other claim is hedged or replaced with a value computed from `js/core`. For Unit 8, the class material covers BLEU, retrieval metrics and a bias note only (R-U8-10).
+- **Why:** A pinned fact can be found and changed in one place, and a guard shows when it changes.
+- **Alternatives considered:** Drop every published fact. Not chosen: the Unit 8 and 9 teaching depends on some of them.
+- **Cost if wrong:** One reworded sentence per claim (R-U8-10, R-U9-9).
+
+## D52. The 9.2.2 Check compute input changed; key 30.7125 (2026-12-17)
+- **What:** The compute question in 9.2.2 now uses 3 GPUs, 300 W, 50 hours, a PUE of 1.5 and 455 g CO2 per kWh. The key is 30.7125 (it was 40.5 in the plan). The four options print at four decimal places, so they share one format. The key is computed by `js/core`.
+- **Why:** The old input gave a key that did not share the four-decimal format of the other options. The new input is exam-sized.
+- **Alternatives considered:** Keep the plan's input and its key of 40.5. Not chosen: the four options then do not share one format.
+- **Cost if wrong:** The plan's key value is out of date. This entry is the record of the change.
+
+## D53. The 8.1.2 BLEU formula line is 65 characters (2026-12-17)
+- **What:** One formula line in 8.1.2 (the BLEU line) is 65 characters long. It is kept as one line.
+- **Why:** The line cannot be split without losing the meaning. It is under the 100-character limit of R100 (`LINE_MAX`).
+- **Alternatives considered:** Split the line. Not chosen: the ledger records it as unsplittable without changing the formula.
+- **Cost if wrong:** A later check on a 60-character goal would flag this line. That goal is not enforced by a test.
+
+## D54. Symbol overloads kept, and each subject defines its own symbols (2026-12-17)
+- **What:** Some symbols mean different things in different subjects: `r` in 8.1.2, 8.2.1 and 8.3.1, and `x_i`, `g`, `n` and `N` across 8.1.x. Each subject defines its own symbols where they appear, in its `symbols` lists and its formulas.
+- **Why:** Standard notation differs by source, and the subjects are taught separately.
+- **Alternatives considered:** Rename the overloaded symbols. Not done: the ledger accepted the overloads as a mild ambiguity.
+- **Cost if wrong:** A mild ambiguity for a student who moves between subjects (R-U8 ledger, T8 and T11b rulings).
+
+## D55. No exam and no Practise for 9.3.x (2026-12-17)
+- **What:** Subjects 9.3.1, 9.3.2 and 9.3.3 have no exam problems and no Practise trainer. The other Unit 9 subjects keep their exam problems as planned.
+- **Why:** This is the plan's default for Unit 9, and it matches Unit 7. The curriculum is not edited.
+- **Alternatives considered:** Write three exam problems for 9.3.x. Not chosen: the plan does not ask for them.
+- **Cost if wrong:** Thinner exam preparation for topic 9.3.
+
+## D56. Superscript helper duplicated after a denied shared edit (2026-12-17)
+- **What:** The `SUP` superscript helper is defined in `app/src/subjects/u9-2-2.js` and again in `app/src/subjects/u9-3-2.js`. The move into `u9-shared.js` was refused by the permission check. The agent did not work around the refusal.
+- **Why:** The helper is small, and both files are in Unit 9 only.
+- **Alternatives considered:** Move the helper into `u9-shared.js` by another route. Not done: that would get around a refused edit.
+- **Cost if wrong:** The duplicate can drift. It has a latent gap: a negative exponent prints no sign. No Unit 8 or 9 exponent is negative, so no page shows it today. Surfaced to the user.
+
+## D57. CurvePlot: pure label layout and a fixed SVG font (2026-12-17)
+- **What:** `CurvePlot` (`app/src/figures/u9/curve-plot.jsx`) computes its label positions in `labelLayout`, a pure exported function. Its text is 12 user units, set by the component's own `--cplot-fs` property (a component property in `curve-plot.css`, not a design token). The font no longer scales with `rem`.
+- **Why:** A pure layout can be tested over every case in 9.1.3 and 9.3.2 without a browser. A fixed SVG font keeps the labels the same size inside the viewBox, so the name does not overprint the axis tick.
+- **Alternatives considered:** Position labels inside the component and test them only in the browser. Not chosen: a pure function is easier to test over every case.
+- **Cost if wrong:** A label can overlap a tick at a narrow width. Tested by geometry, not in every browser.
+
+## D58. One live region per control, and an opt-in `every` option for the pointer suite (2026-12-17)
+- **What:** A figure with several controls gives each control its own live region. The shared helper `pointerAnnounceSuite` in `app/src/test/pointerAnnounce.js` takes an option `{ every: true }`. With it, the suite reads and watches every region, not only the first. The Unit 8 figure tests for 8.2.2 and 8.3.2 use it. The default is unchanged.
+- **Why:** Each slider needs its own live region, so the suite must watch all of them. The option is opt-in, so no other figure changes.
+- **Alternatives considered:** One shared region per figure. Not chosen: the two controls then speak over each other.
+- **Cost if wrong:** One change to a shared test helper outside the brief. The full vitest run must stay green (ledger, T10 r1 ruling).
+
+## D59. The shell test is left to the shell session (2026-12-17)
+- **What:** `app/src/shell/shell.test.jsx` lines 106, 114 and 144 still use a not-yet-migrated unit as their example. They now fail, because every unit is migrated. The file is not edited. The lines were reported to the user and to the session that owns the shell.
+- **Why:** The shell is owned by another session (R-U9-8). Editing it here would overlap that session's work.
+- **Alternatives considered:** Rewrite the three tests here. Not done: the file belongs to the shell session.
+- **Cost if wrong:** Three failing shell tests until that session updates them. The gate run on 2026-12-17 shows the same three.
+
+## D60. Stub tests moved to migrated ids (2026-12-17)
+- **What:** Tests that used Unit 9 or Unit 8 as the unmigrated example were rewritten to need no unmigrated subject. Unit 9 first switched its own tests from `u9` to `u8` ids, and Unit 8 then rewrote them again. Registry delete and restore, a `unitMaps` delete and a stub `freshApp` now stand in for the unmigrated case.
+- **Why:** The suite stays green between the two integrations, and no test depends on a unit that no longer lacks a page.
+- **Alternatives considered:** Keep one unit unmigrated for the tests. Not chosen: the site has no unmigrated unit now.
+- **Cost if wrong:** A second edit pass for each test. The assertions are kept.
+
+## D61. Colour: attention keeps Q, K, V and weight hues; other heat is greyscale (2026-12-17)
+- **What:** The concept colours `--c-q`, `--c-k`, `--c-v` and `--c-w` appear only on attention (8.2.2 and the 8.2.1 demo). Other heat maps, such as the OutcomeTable fill, use a greyscale `ink` mix with a printed count. Unit 9 uses no Q, K, V or weight hue, and no red-to-green gate scale.
+- **Why:** Concept colours have one meaning site-wide (CLAUDE.md). A hue on a non-attention map would reuse that meaning.
+- **Alternatives considered:** A diverging hue scale for the confusion matrix. Not chosen: it would add a colour meaning the site does not have.
+- **Cost if wrong:** A colour defect that a reviewer would reject (R-U8-6, R-U9-12).
+
+## D62. Numbering covers Units 1 to 4 and 6 to 9 (2026-12-17)
+- **What:** The numbering gate in `app/src/subject/numbering.js` matches `^u([1-46-9])-(\d+)-(\d+)$`. Unit 5 is still unnumbered. Tests N3c (Unit 9 numbered) and N3d (Unit 8 numbered) sit beside N3b (Unit 7 numbered).
+- **Why:** Every unit except Unit 5 now has sub-topic numbers. Unit 5 needs its text to have `symbols` fields first.
+- **Alternatives considered:** Number Unit 5 now. Not done: its text has no `symbols` fields yet.
+- **Cost if wrong:** Unit 5 pages keep their current look until its session widens the gate.
+
+## D63. The See it control bar is sticky only on tall viewports (2026-12-17)
+- **What:** The Back, Next, Play, Speed, counter and caption bar (`.seeit-bar`) sticks to the bottom of the viewport inside its card when the viewport is at least 40rem tall (`app/src/figures/figures.css`). Below that height it scrolls with the page. It sits above the figure and below the tabs and the top bar. `SeeIt.jsx` publishes its height as `--seeit-bar-h`, and a scoped `scroll-margin-bottom` on the focusable elements inside the figure uses it, so a focused control and a lit-box reveal are not hidden behind the bar. The page has no global `scroll-padding-bottom`.
+- **Why:** With the controls below a tall figure, they sat 900 to 1700px below it, so a student stepping through a diagram had to scroll for every Next. Sticky keeps them in reach. The 40rem floor stops a short screen from losing most of its height to the bar.
+- **Alternatives considered:** Controls above the figure. Not chosen: the student would scroll back to the top to step, away from the lit boxes. A global `scroll-padding-bottom` on the page. Not chosen: it would also offset every anchor and focus on the page, not only the figure.
+- **Cost if wrong:** The bar covers about 113px of the viewport (137px with a long caption, about 193px at 375 by 667). A figure's lower part is hidden behind it while it is pinned. This is an accepted trade-off.
+
+## D64. The scroll cue sits above the diagram, and the edge fade is drawn outside the scroller (2026-12-17)
+- **What:** The "The diagram scrolls sideways." cue (a Network says "The map scrolls sideways.") sits above the canvas at the top right, in `--fs-s` muted ink with an arrow. The right-edge fade is a pseudo-element of the wrapper, in the row beside the scroller, not inside it. It shows while `data-more` is set by `useScrollEnd.js`, and it is hidden at the right end and under forced colours.
+- **Why:** A cue above the canvas is seen before the scrollbar is, and a cue below a tall diagram can sit off screen. Overlay scrollbars (0px in headless Chromium) give no signal of their own. A fade drawn inside the scroller would clip the region's focus ring, because the scroller clips its content.
+- **Alternatives considered:** A cue below the diagram, as DESIGN 6.6 had it before this pass. Not chosen: on a tall figure it sits below the fold. A fade as a background gradient on the scroller. Not chosen: it is clipped with the focus ring, and it cannot follow the scroll position.
+- **Cost if wrong:** Each wide diagram gains one line above it. The fade must match the surface under it (`--fade-bg`: the surface in a Flow, the page background in a Network). Its colour on the light theme and on the unit map is not yet checked in a browser (DESIGN 11.1).
+
+## D65. Arrowheads on one side of one box are 16px apart (2026-12-17)
+- **What:** `LAND_STEP` in `app/src/figures/flowGeometry.js` is 16. Arrowheads that land on one side of one box are spread at least 16px apart, in lane order.
+- **Why:** At 12px two arrowheads on one side read as one doubled arrow. The spacing has to be wide enough for each arrow to read as its own edge.
+- **Alternatives considered:** Keep 12px. Not chosen: it is the doubled-arrow case that the constant's comment records.
+- **Cost if wrong:** A crowded side uses more of its length, so its arrowheads reach further along the box. Some test titles still say 12 px (DESIGN 11.1).
+
+## D66. equalLanes levels only boxes within 24px of the tallest (2026-12-17)
+- **What:** `EQUAL_SLACK` in `app/src/figures/flowGeometry.js` is 24. Auto-height boxes on one centre line take the height of the tallest box in their cluster when they differ from it by 24px or less. A box more than 24px shorter than the tallest keeps its own height. A box far taller, one that holds a grid, stretches nobody.
+- **Why:** Boxes of one row differ by a line or two of text, and they should read as one row. A box that holds a grid is much taller, and levelling its neighbours to it would bloat the whole lane.
+- **Alternatives considered:** Level every box in a lane. Not chosen: a grid box would stretch its neighbours. No levelling. Not chosen: boxes of one row would look uneven.
+- **Cost if wrong:** A lane can still show two heights when its boxes differ by more than 24px. This is intended.
+
+## D67. Motion allowed again, through LazyMotion in lazy figure chunks (reverses R35) (2026-12-17)
+- **What:** `motion` ^15.0.3 is a dependency again. Only `app/src/figures/motion.js` imports it: `LazyMotion` with `domAnimation`, `m` elements, `still` and the `Motion` wrapper. Used so far by the u4-2-5 weight bars and the u4-2-1 Blend strip. It animates `transform` and `opacity` only, for one step (`--dur-step`, `--ease-out`). Reduced motion sets duration 0 through `MotionConfig`.
+- **Why:** The R35 dev-console warning did not reproduce on motion 15 with React 19.3 (per the foundation session: the dev server logs a reduced-motion notice, production is silent). A bar growing to its weight is a single concept change, which DESIGN 5 allows. The owner approved it in `.claude/plans/subject-visualisation-stack.plan.md` (decision 2).
+- **Alternatives considered:** Keep CSS only (R35). Not chosen: the owner approved motion for these strips. Import motion into the entry chunk. Not chosen: every page would pay for it; the bundle guard keeps it out.
+- **Cost if wrong:** One more dependency in the figure chunks that use it. If the dev notice blocks work, drop the package and move the two strips back to CSS (R110).
+
+## D68. 3D rejected for the u4-2-1 Blend step (2026-12-17)
+- **What:** The u4-2-1 See it Blend step stays a 2D strip (`app/src/figures/u4/u4-2-1-mix.jsx`). The Q, K and V vectors of the worked example are not drawn in 3D.
+- **Why:** With d_k = 2 each vector has two numbers. A 3D view would need a third axis the example does not have, so it would show a space the calculation never uses. The Blend step is a sum of weighted rows, which a table and a strip show exactly.
+- **Alternatives considered:** `Rotate3D` over the Q, K and V vectors (plan candidate `u4-2-1`). Not chosen: no third dimension to turn into.
+- **Cost if wrong:** A larger d_k later could justify a 3D view; it would be a new figure, reviewed on its own.
+
+## D69. The Blend strip uses hand-rounded weights (2026-12-17)
+- **What:** `app/src/subjects/u4-2-1.js` rounds each weight to 4 dp (`roundTo`) before it multiplies the value rows. Each product and the row sums are rounded to 4 dp. The strip and the printed table show these numbers.
+- **Why:** The exam hand calculation rounds the weights first. The printed numbers are the ones a student writes (CLAUDE.md, Q1 caveat: hand-rounded 2.3396 against exact 2.3395).
+- **Alternatives considered:** Exact weights. Not chosen: the strip would print 2.3395 where the exam scheme gives 2.3396.
+- **Cost if wrong:** The printed Blend row can differ from the exact attention output in the last digit. The caveat in CLAUDE.md applies.
+
+## D70. Canvas and 3D figures load only near the view (2026-12-17)
+- **What:** `useNear` (`app/src/figures/canvas/useNear.js`) keeps `KonvaStage` and `SceneCanvas` out until the figure is within 200px of the viewport (an IntersectionObserver `rootMargin`). Focus inside opens it at once. With no IntersectionObserver it opens at once. With `navigator.connection.saveData` it never opens, and the plain twin stays. Until then the plain twin fills the same box, so nothing shifts.
+- **Why:** three is about 170 kB gzip (plan, risks), and a subject page can hold a figure far below the fold. saveData is the reader's request to load less.
+- **Alternatives considered:** Load on route. Not chosen: a figure far below the fold would still download its chunk on arrival.
+- **Cost if wrong:** A figure that scrolls in shows its plain twin until the chunk loads. Tests: `app/src/figures/gate.test.jsx`, `tests/app-e2e/viz-foundation.spec.js` (near gate, saveData).
+
+## D71. One boundary per add-on figure; data errors are never swapped (2026-12-17)
+- **What:** Each canvas or 3D figure sits in its own `FigureBoundary`: the u2-5-1 Intuition in the Intuition section, the u3-1-2 loss plot (`where="above"`), and the u4-2-1 and u4-2-5 bar strips. `SwapBoundary` (`app/src/figures/canvas/Swap.jsx`) swaps to the plain twin only on a rendering failure. It rethrows a chunk-load failure and a `FigureDataError` (`app/src/figures/canvas/tokens.js`) to the figure boundary. Props are validated in the parent (`validate()` in `Konva2D.jsx` and `Rotate3D.jsx`), outside every boundary.
+- **Why:** A bad number or a missing colour token must show as an authoring error. If it became the plain picture, it would look like a missing WebGL. One failing add-on must not blank its subject page.
+- **Alternatives considered:** One boundary per subject. Not chosen: one bad add-on hides the figures beside it.
+- **Cost if wrong:** An authoring error shows the figure's error box, not the plain picture. Tests: `app/src/figures/canvas/swap.test.jsx`, `app/src/figures/three/scene.test.jsx`.
+
+## D72. three stays on ^0.182 (2026-12-17)
+- **What:** `three` is `^0.182.0` in `package.json`. `@react-three/fiber` 9.8.2 calls `new THREE.Clock()` (its dist build). three 0.183 and later log a Clock deprecation warning with it (`THIRD-PARTY-LICENSES.md`).
+- **Why:** The warning would appear in the console of every 3D figure. The pin avoids it until fiber moves to `THREE.Timer`.
+- **Alternatives considered:** Accept 0.183 and the warning. Not chosen: a console warning in every 3D view. Use three without fiber. Not chosen: fiber carries the React renderer in use.
+- **Cost if wrong:** three misses later fixes until the pin moves. Revert condition: fiber moves to `Timer`, then move to `^0.187` (DESIGN 11.1).
+
+## D73. Konva is imported tree-shaken (2026-12-17)
+- **What:** `app/src/figures/canvas/KonvaStage.jsx` is the only importer of konva. It imports `konva/lib/Core.js`, four shapes (Circle, Line, Rect, Text) and `react-konva/lib/ReactKonvaCore`, and nothing else. `tests/scripts/bundle.test.js` fails on any other konva shape, on `filters`, on the full index in dist, and on a drawn tag whose shape is not imported.
+- **Why:** The full konva package bundles every shape and filter. The owner added Konva for the live loss plot (plan, decision 6), so the import list is the one place the size is decided.
+- **Alternatives considered:** The full package. Not chosen: size. SVG with `d3-shape` only. Not chosen by the owner's decision 6.
+- **Cost if wrong:** A figure that needs another shape adds it to `KONVA_SHAPES` in the bundle test and to the import list in one change.
+
+## D74. Every motion element starts still (2026-12-17)
+- **What:** Each `m.*` element takes `{...still}` (`initial: false`) from `app/src/figures/motion.js`. The first paint is the end state, and nothing animates on arrival.
+- **Why:** DESIGN 5 forbids motion on arrival. motion animates from `initial` on mount unless it is set, and the wrapper cannot default it.
+- **Alternatives considered:** Rely on `MotionConfig`. Not chosen: it does not set `initial`.
+- **Cost if wrong:** A new `m.*` element without `still` animates on mount. The strip tests check the end state.
+
+## D75. Forced colours and no WebGL show the table; a lost context stays plain (2026-12-17)
+- **What:** Under forced colours (`useForcedColors`), a canvas or 3D figure shows its plain twin and a note, and draws nothing. With no WebGL2 (`webglOk`), a 3D figure shows its table. A WebGL context lost later swaps to the table for good: there is no restore path and no `preventDefault`. Focus moves to the note if it was inside the figure (`useNoteFocus`). Otherwise the note is spoken.
+- **Why:** Forced colours ignore canvas paint, so a drawing would be unreadable. The table already carries every value.
+- **Alternatives considered:** Restore the context after loss. Not chosen: no restore path is built or tested.
+- **Cost if wrong:** A reader whose GPU context is lost must reload the page to see the drawing again.
+
+## D76. u3-1-2 See it runs 13 steps; the network follows the train arrays (2026-12-17)
+- **What:** `seeIt.steps` in `js/units/u3/text/u3-1-2.js` has 13 captions. Steps 1 to 9 are as before. Four repeat steps follow: code steps 9 to 12 (0-based), shown as "Step 10 of 13" to "Step 13 of 13". `data.train.steps` is 4. `bind` gives `train.losses` 0.8571, 0.1567, 0.1130, 0.0924, 0.0793, 0.0700. The loss plot shows at code steps 9 to 12, and the network prints the state after each update from the train arrays.
+- **Why:** The student sees the same update repeat and the loss fall by smaller steps, which is the point of caption 13. The old See it stopped after one update.
+- **Alternatives considered:** Keep 9 steps. Not chosen: the plot then shows one update.
+- **Cost if wrong:** If `data.train.steps` changes, the caption count must change with it. The text file's comment says so, and a test checks the match.
+
+## D77. The loss plot uses a linear axis and prints the value over the big dot (2026-12-17)
+- **What:** `app/src/figures/u3/u3-1-2-loss.jsx` plots loss against the update number on a linear y axis from 0 to the largest loss. The large dot is the update just taken, and its 4-dp loss is printed above it. The legend gives the same value. The plot is a `Konva2D` with a plain table as its fallback.
+- **Why:** A linear axis shows each drop at its true size, which is what caption 13 says. The printed value is the exact number the student writes.
+- **Alternatives considered:** A log axis. Not chosen: it changes how the shrinking drops look, and the caption is about their size.
+- **Cost if wrong:** The late, small drops are hard to see on a linear axis. The printed values carry them.

@@ -1,0 +1,6 @@
+/* Shared id + words rows for the Unit 9 See-it panels. Tokens only. */
+.u9r-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-1); width: 100%; }
+.u9r-row { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-m); }
+.u9r-row[data-wait] { visibility: hidden; }
+.u9r-id { min-width: 7rem; font-weight: var(--fw-strong); }
+.u9r-words { min-width: 0; flex: 1 1 12rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

@@ -3,6 +3,7 @@ import { norm } from "../core/ethics.js";
 import { fmt } from "../ui/format.js";
 import { biasFacts, biasFigure, biasFlowPart } from "../units/u9/figures/bias.js";
 import { examFrom, mountSubject, theoryPart, trainerFrom, vec } from "../units/u9/kit.js";
+import { oldTheory } from "../units/u9/parts.js";
 import { subject } from "../units/u9/text/u9-1-2.js";
 
 export const css = true;
@@ -67,7 +68,7 @@ export function mount(root, ctx) {
   const worked = () =>
     `|w| = ${f4(norm(f.w))}. ${cosText(f.A, f.cosA)}; mean to A = ${f4(f.meanA)}. ${cosText(f.B, f.cosB)}; mean to B = ${f4(f.meanB)}. s = ${f4(f.meanA)} - ${f4(f.meanB)} = ${f4(f.s)}: w is strongly associated with A.`;
   mountSubject(root, ctx, subject, "A model learns unfair patterns from its data. Measure them with cosines and an effect size, reduce them, then measure again by group.", [
-    theoryPart(subject, biasFigure, { points }),
+    theoryPart(oldTheory(subject), biasFigure, { points }),
     biasFlowPart(),
     examFrom(subject, live),
     trainerFrom(subject, { 3: worked }),

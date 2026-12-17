@@ -9,7 +9,7 @@ An offline study website for Kathmandu University AIAC 536 Natural Language Proc
 ## Current state
 
 - The site is a React 19 + Vite app in `app/`, built to `dist/`. Node and yarn only.
-- Units 1 to 5 are migrated: 61 subjects with a registry entry (`app/src/subjects/registry.js`). Units 6 to 9 (33 subjects) are not migrated; their pages link to the old site.
+- Units 1 to 9 are migrated: 94 subjects with a registry entry (`app/src/subjects/registry.js`), the same 94 ids as `js/units/migrated.js`.
 - The app has the subject page (Theory, Intuition, Work it out or Walk through, See it, Check, Exam, Practise), topic Check pages, unit pages with a concept map, and the shell.
 - Built since: the Exam focus pages, the mock exam (`#/focus-mock`, R88) and the Home overview. `DESIGN.md` 11.1 lists what is still open.
 - After a context reset, re-read this file and `docs/PROJECT_FLOW.md`, then check `DESIGN.md` 11.1 for open items.
@@ -37,12 +37,12 @@ For a single test file, use the runner directly, for example `yarn vitest run ap
 
 ## Architecture
 
-- `app/`: the React app. `app/src/routes.jsx` (hash router), `shell/` (top bar, sidebar, theme and motion), `pages/` (Home, SubjectRoute, SubjectView, TopicQuiz, UnitOverview, errors), `subject/` (the subject page, jump tabs, scroll-spy), `sections/` (Theory, Intuition, Work it out, See it, Check, Exam, Practise, Callout), `figures/` (Flow, StageFlow, MathPanel, Matrix, Network, Timeline, NumberSlider and the unit figures), `math/` (KaTeX), `subjects/` (the registry and one binding module per subject), `styles/` (tokens), `test/` (shared contract suites).
+- `app/`: the React app. `app/src/routes.jsx` (hash router), `shell/` (top bar, sidebar, theme and motion), `pages/` (Home, SubjectRoute, SubjectView, TopicQuiz, UnitOverview, errors), `subject/` (the subject page and its tabs), `sections/` (Theory, Intuition, Work it out, See it, Check, Exam, Practise, Callout), `figures/` (Flow, StageFlow, MathPanel, Matrix, Network, Timeline, NumberSlider and the unit figures), `math/` (KaTeX), `subjects/` (the registry and one binding module per subject), `styles/` (tokens), `test/` (shared contract suites).
 - `js/core/`: pure maths with no DOM. It is the only source of displayed numbers: every value on a page is computed live from `bind` and `js/core`, and nothing is typed in.
 - `js/units/<unit>/text/<id>.js`: one text module per subject, exporting `subject`. `js/units/focus/` holds the focus topic and paper text (not yet rendered).
 - `js/curriculum.js`: the one manifest of units, topics, subjects and page ids. Ids are positional: `u4-2-2` is unit 4, topic 2, subject 2; a topic Check page is `u1-2-check`.
 - `js/shared/`: `fill.js` (placeholders; throws on a missing value), `compute-labels.js`, `katex-config.js`, `mathtext-core.js`, `answer.js`.
-- `js/modules/`, `js/pages/`, `js/ui/`, `index.html`, `css/`: the old site, kept for the subjects not yet migrated. See "Pending cutover".
+- `js/modules/`, `js/pages/`, `js/ui/`, `index.html`, `css/`: the old site, kept until cutover. See "Pending cutover".
 - `tests/`: `core/`, `content/` (schema and text rules), `design/` (contrast), `scripts/` (bundle, imports, server and plugin guards), `app-e2e/` (real-browser checks of the app), `e2e/` (legacy site), `fixtures/` and `cases/` (shared numbers).
 - `vendor/`: KaTeX copied from `node_modules` at install time. The site never loads assets from a CDN.
 - Every page supports light and dark themes, is responsive, keyboard accessible, and honours reduced motion. Motion is only used to show a concept's change, and playback never starts by itself.
@@ -77,9 +77,8 @@ The exam is 50 marks in 90 minutes: attempt any 5 of 6 questions, about 10 marks
 
 ## Pending cutover
 
-The old site still serves the subjects that are not migrated, and it is copied into `dist/legacy` on build. It can be removed when every subject, focus page and the mock exam has moved:
+The old site is still copied into `dist/legacy` on build, and it still holds the old pages of the migrated subjects. It can be removed when every subject, focus page and the mock exam has moved:
 
-- Migrate units 6 to 9 (33 subjects) and their registry entries.
 - Build the studied marks (`DESIGN.md` 11.1).
 - Remove `index.html`, `css/`, `js/modules/`, `js/pages/`, `js/ui/`, `js/app.js`, `vite-legacy-plugin.js`, `scripts/serve-static.mjs` and `tests/e2e/`, and the legacy commands, once nothing depends on them.
 - `DECISIONS.md` and `PROGRESS.md` describe the old site and are history; append to them, do not rewrite them.

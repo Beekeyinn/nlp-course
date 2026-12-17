@@ -1,0 +1,25 @@
+/* 7.1.5 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No colour for right or wrong: printed words and row edges carry it. */
+.u715 { display: grid; gap: var(--sp-3); min-width: 0; justify-items: start; }
+.u715 > * { max-width: 100%; }
+.u715 > .vbars { width: 100%; }
+
+.u715-scroll { overflow-x: auto; min-width: 0; width: 100%; }
+.u715-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--surface); }
+.u715-table caption { padding: var(--sp-2) var(--sp-3); text-align: left; font-size: var(--fs-s); color: var(--ink-muted); }
+.u715-table th, .u715-table td { padding: var(--sp-2) var(--sp-3); text-align: left; border-bottom: 1px solid var(--line); }
+.u715-table thead th { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.u715-table tbody th { font-weight: var(--fw-body); white-space: nowrap; }
+.u715-table td { font-family: var(--font-mono); white-space: nowrap; }
+/* Full turn = solid row edge and the word yes; not full = dashed edge and the word no. Never hue alone. */
+.u715-yes th { border-left: calc(var(--ring-w) * 2) solid var(--ink); }
+.u715-no th { border-left: calc(var(--ring-w) * 2) dashed var(--ink-muted); }
+.u715-no td:last-child { font-weight: var(--fw-strong); }
+
+.u715-cell { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; }
+.u715-cell input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; accent-color: var(--ink); }
+.u715-cell:focus-within { outline: var(--ring-w) solid var(--focus); outline-offset: var(--ring-w); }
+
+.u715-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+.u715-reset { min-height: var(--tap); }
+.u715-name { font-family: var(--font-sans); font-size: var(--fs-s); }
+.u715-state { font-weight: var(--fw-strong); }

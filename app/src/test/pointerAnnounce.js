@@ -1,11 +1,14 @@
 import { act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 // Browser order, press on B while A has focus: pointerdown B, A blur, B focus, THEN B value change, pointerup. user.pointer fires it; fireEvent.change = thumb move.
 
 const live = () => document.querySelector('[aria-live="polite"]');
-const text = () => live().textContent;
+const regions = () => [...document.querySelectorAll('[aria-live="polite"]')];
+// every = true: the figure has one live region per control, so watch them all (opt-in; default is the first region).
+let every = false;
+const text = () => (every ? regions().map((r) => r.textContent).join(" | ") : live().textContent);
 
 // Control A (keyboard focus) and control B (pressed): two ranges, else the number box and the range.
 function controls() {
@@ -43,7 +46,7 @@ function watch() {
   const seen = new MutationObserver((records) => {
     n += records.length;
   });
-  seen.observe(live(), { childList: true, characterData: true, subtree: true });
+  for (const el of every ? regions() : [live()]) seen.observe(el, { childList: true, characterData: true, subtree: true });
   const count = () => {
     n += seen.takeRecords().length;
     const out = n;
@@ -56,9 +59,16 @@ function watch() {
 /**
  * Shared live-region contract of a figure with range controls.
  * renderFigure(): renders the figure (called once per test).
+ * options.every: one live region per control; all of them are read and watched.
  */
-export function pointerAnnounceSuite(renderFigure) {
+export function pointerAnnounceSuite(renderFigure, { every: all = false } = {}) {
   describe("live region around a pointer press", () => {
+    beforeEach(() => {
+      every = all;
+    });
+    afterAll(() => {
+      every = false;
+    });
     const press = (user, target) => user.pointer({ keys: "[MouseLeft>]", target });
     const release = (user) => user.pointer({ keys: "[/MouseLeft]" });
     // The press on B, with B's first value change before or after the focus moves from A (Chrome moves the thumb first).

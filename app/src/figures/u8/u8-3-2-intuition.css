@@ -1,0 +1,20 @@
+/* 8.3.2 figures (Intuition and See it). Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No concept colour: printed words, bars and borders carry meaning. */
+.u832 { display: grid; gap: var(--sp-4); min-width: 0; }
+.u832-part { display: grid; gap: var(--sp-3); min-width: 0; padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-m); }
+.u832-note { margin: 0; }
+.u832-line { margin: 0; overflow-wrap: anywhere; }
+
+/* Two tables side by side from 36rem; stacked below, so neither forces sideways scroll at 320px. */
+.u832-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
+.u832-bars { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
+@media (min-width: 36rem) {
+  .u832-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .u832-bars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* See-it: every panel shares one grid cell, so the cell is as tall as the tallest and the step controls never move. */
+.u832-see { display: grid; gap: var(--sp-4); min-width: 0; }
+.u832-panels { display: grid; min-width: 0; }
+.u832-panel { grid-area: 1 / 1; min-width: 0; }
+.u832-panel:not([data-on]) { visibility: hidden; }
+.u832-word { font-weight: var(--fw-strong); }

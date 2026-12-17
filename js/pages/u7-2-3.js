@@ -2,8 +2,9 @@
 import { codePoints, graphemeFallback } from "../core/preprocessing.js";
 import { fmt } from "../ui/format.js";
 import { devaFacts, devaFigure, devaStepFigure, devaSteps } from "../units/u7/figures/deva.js";
-import { examItem } from "../units/u7/parts.js";
-import { examPart, int, mountSubject, stepPart, theoryPart } from "../units/u1/kit.js";
+import { examItem, oldTheory } from "../units/u7/parts.js";
+import { examPart, int, mountSubject, stepPart } from "../units/u1/kit.js";
+import { legacyTheory } from "../units/u6/kit.js";
 import { subject } from "../units/u7/text/u7-2-3.js";
 
 export const css = true;
@@ -50,7 +51,7 @@ export function mount(root, ctx) {
     });
   };
   mountSubject(root, ctx, subject, "A Nepali word is several code points but one letter to a reader, and three bytes per code point to a computer. A tokenizer that never saw Devanagari falls back to bytes and pays for it in tokens.", [
-    theoryPart(subject, devaFigure, { points, pitfalls }),
+    legacyTheory(oldTheory(subject), devaFigure, { points, pitfalls }),
     stepPart("step", devaStepFigure, devaSteps()),
     examPart(exam),
   ]);

@@ -1,0 +1,28 @@
+/* CurvePlot: one SVG plot. Tokens only (DESIGN 2.2, 4.3, 7.3). Static, no motion.
+   Concept colours unused. Series = printed name + solid or dashed stroke + circle or square, never hue alone. */
+.cplot { margin: 0; min-width: 0; max-width: 100%; }
+/* Scales with the card: 320px of drawing at 320px, capped so text stays near its token size. */
+/* Text is 12 user units, not rem: labelLayout boxes assume it, so a bigger root font cannot make labels collide. */
+.cplot-svg { --cplot-fs: 12px; display: block; width: 100%; max-width: 20rem; height: auto; font-size: var(--cplot-fs); overflow: visible; }
+
+.cplot-axis { stroke: var(--ink-muted); stroke-width: 1; }
+.cplot-tick, .cplot-axname { fill: var(--ink-muted); font-size: var(--cplot-fs); }
+/* Halo in the card colour keeps text readable where it crosses a line. */
+.cplot-name, .cplot-mark text { fill: var(--ink); font-size: var(--cplot-fs); font-weight: var(--fw-strong); paint-order: stroke; stroke: var(--surface); stroke-width: calc(var(--ring-w) * 2); stroke-linejoin: round; }
+
+.cplot-line { fill: none; stroke: var(--ink); stroke-width: calc(var(--ring-w) * 1.5); stroke-linejoin: round; stroke-linecap: round; }
+/* Butt caps: round caps would close the gaps. */
+[data-dash] > .cplot-line { stroke: var(--ink-muted); stroke-linecap: butt; stroke-dasharray: calc(var(--ring-w) * 4) calc(var(--ring-w) * 3); }
+
+.cplot-mark circle { fill: var(--ink); }
+.cplot-mark rect { fill: var(--surface); stroke: var(--ink-muted); stroke-width: calc(var(--ring-w) * 1.5); }
+
+/* Forced colours: system colours keep the lines and axes. */
+@media (forced-colors: active) {
+  .cplot-axis { stroke: GrayText; }
+  .cplot-tick, .cplot-axname { fill: CanvasText; }
+  .cplot-name, .cplot-mark text { fill: CanvasText; stroke: Canvas; }
+  .cplot-line, [data-dash] > .cplot-line { stroke: CanvasText; }
+  .cplot-mark circle { fill: CanvasText; }
+  .cplot-mark rect { fill: Canvas; stroke: CanvasText; }
+}

@@ -1,6 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pageById, subjectsOf, topics, units } from "../../../js/curriculum.js";
 import { importantSubjects, isImportantSubject, isImportantTopic } from "../../../js/importance.js";
 import { unitFamily } from "../styles/families.js";
@@ -65,12 +65,11 @@ describe("honest build state", () => {
       else if (built === subjects.length) expect(text.getByText("Built")).toBeInTheDocument();
       else expect(text.getByText(`${built} of ${subjects.length} subjects built`)).toBeInTheDocument();
     }
-    // The build is not all-or-nothing today: both kinds of card exist.
-    expect(main().getAllByText("Built").length).toBeGreaterThan(0);
-    expect(main().getAllByText("Not built yet").length).toBeGreaterThan(0);
+    // Every unit is migrated, so every card says Built.
+    expect(main().getAllByText("Built")).toHaveLength(units.length);
   });
 
-  it("an unbuilt unit still links to its unit page", async () => {
+  it("a unit card links to its unit page", async () => {
     renderHome();
     await screen.findByRole("main");
     const u9 = units.find((u) => u.id === "u9");
@@ -227,6 +226,26 @@ describe("unit family marker", () => {
       const marker = card.querySelector(".fam-dot");
       expect(marker).toHaveAttribute("aria-hidden", "true");
       expect(within(card).getByRole("link")).toHaveAccessibleName(`Unit ${u.no}: ${u.title}`);
+    }
+  });
+});
+
+// Last in the file: it resets the module graph, which the lazy routes of earlier tests would pick up.
+describe("build state with no migrated subject in a unit", () => {
+  it("says Not built yet for a unit with no migrated subject", async () => {
+    // No real unit is unbuilt now: load the app against a migrated list without unit 8.
+    vi.resetModules();
+    const real = await vi.importActual("../../../js/units/migrated.js");
+    vi.doMock("../../../js/units/migrated.js", () => ({ MIGRATED_SUBJECTS: real.MIGRATED_SUBJECTS.filter((id) => !id.startsWith("u8-")) }));
+    try {
+      const { routes: fresh } = await import("../routes.jsx");
+      render(<RouterProvider router={createMemoryRouter(fresh, { initialEntries: ["/"] })} />);
+      await screen.findByRole("main");
+      expect(within(cardOf(units.find((u) => u.id === "u8"))).getByText("Not built yet")).toBeInTheDocument();
+      expect(main().getAllByText("Built")).toHaveLength(units.length - 1);
+    } finally {
+      vi.doUnmock("../../../js/units/migrated.js");
+      vi.resetModules();
     }
   });
 });

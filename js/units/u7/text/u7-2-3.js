@@ -15,6 +15,14 @@ export const subject = {
       ],
       formula: T`\text{fertility}=\dfrac{\#\text{tokens}}{\#\text{words}},\qquad \text{bytes}=3\times\#\text{Devanagari code points}`,
       inWords: "the average number of tokens per word; a language costs more when its text has a higher fertility.",
+      symbols: [
+        { sym: "$\\text{fertility}$", means: "the average number of tokens the tokenizer spends on one word" },
+        { sym: "$\\#\\text{tokens}$", means: "how many tokens the tokenizer produces for the whole text" },
+        { sym: "$\\#\\text{words}$", means: "how many words the same text has, counted by splitting on spaces" },
+        { sym: "$\\text{bytes}$", means: "the UTF-8 size of the Devanagari letters and signs only; spaces are extra, one byte each" },
+        { sym: "$3$", means: "the bytes UTF-8 spends on one Devanagari code point" },
+        { sym: "$\\#\\text{Devanagari code points}$", means: "how many Devanagari letters and signs the text holds, spaces not counted" },
+      ],
       figure: "Nepali word नेपाल split into code-point cards grouped by grapheme cluster, each card showing its UTF-8 bytes.",
     },
     {
@@ -59,7 +67,7 @@ export const subject = {
     {
       label: "Why byte-level tokenisers cost more",
       points: [
-        "The sentence नेपाल सुन्दर देश हो has 4 words and 16 Devanagari code points, so 48 bytes.",
+        "The sentence नेपाल सुन्दर देश हो has {{sent.words}} words and {{devCodePoints}} Devanagari code points, so {{devBytes}} bytes, spaces extra.",
         "A byte-level BPE trained on English alone has no Devanagari merges, so it returns 48 tokens: fertility 12 per word.",
         "A 5-word English sentence has fertility 1 per word.",
         "Trained on both languages (60 merges) the Nepali sentence needs 4 tokens.",
@@ -79,21 +87,220 @@ export const subject = {
       ],
       figure: "A tree from the stem नेपाल to its suffixed forms नेपालको and नेपालमा; a vocabulary counter shows one entry per form for word-level and one stem plus suffixes for subword.",
     },
+    {
+      label: "Remember",
+      reactOnly: true,
+      points: [
+        "A Devanagari letter is often several code points; a reader sees one cluster.",
+        "Always say whether you count code points, clusters or bytes.",
+        "UTF-8 spends several bytes on each Devanagari code point and one on a space.",
+        "Normalise to NFC first, then split.",
+        "A byte-level tokenizer that never saw the script falls back to bytes, so fertility climbs.",
+      ],
+      figure: "Five short lines, no drawing.",
+    },
+  ],
+  // New site fields (the old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u7-2-3.js.
+  intuition: {
+    text: "A Devanagari word is counted three ways. {{w.0.text}} has {{w.0.codePoints}} code points, {{w.0.clusters}} clusters and {{w.0.bytes}} UTF-8 bytes. A byte-level tokenizer trained on English alone merges no Devanagari bytes, so a sentence of {{sent.words}} words costs {{tok.neEn}} tokens, fertility {{n.fert.neEn}}. Trained on both languages it needs {{tok.neBoth}} tokens, while the English sentence stays at {{tok.enEn}}.",
+    figure: "Two controls. Five radio buttons for the word picker: the word as code-point cards grouped by grapheme cluster, each card with its code point, bytes and kind printed, and the three counts. A slider and number box for the merges from 0 to 60: two groups of bars, a tokenizer trained on English only and one trained on both languages, each with the Nepali and the English sentence, the token count and fertility printed.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Split the sentence into words",
+        calc: T`sentence: {{s.sentence}}
+words: {{s.words}} = {{sent.words}} words`,
+        why: "A word is a run of letters between spaces, so the spaces do not add words.",
+      },
+      {
+        label: "Count the code points",
+        calc: T`{{sw.0.text}} = {{sw.0.codePoints}}, {{sw.1.text}} = {{sw.1.codePoints}}, {{sw.2.text}} = {{sw.2.codePoints}}, {{sw.3.text}} = {{sw.3.codePoints}}
+letters and signs: {{sw.0.codePoints}} + {{sw.1.codePoints}} + {{sw.2.codePoints}} + {{sw.3.codePoints}} = {{devCodePoints}}
+plus {{spaces}} spaces = {{sent.codePoints}}`,
+        why: "Every code point counts: consonants, vowel signs, the virama and the spaces.",
+      },
+      {
+        label: "Count the grapheme clusters",
+        calc: T`{{sw.0.clusters}} + {{sw.1.clusters}} + {{sw.2.clusters}} + {{sw.3.clusters}} = {{devClusters}}
+plus {{spaces}} spaces = {{sent.clusters}}`,
+        why: "A vowel sign stays with its consonant and the virama joins two consonants, so a cluster is a letter as a reader sees it.",
+      },
+      {
+        label: "Count the UTF-8 bytes",
+        calc: T`Devanagari: {{devCodePoints}} × {{bytesPer}} = {{devBytes}}
+bytes = {{devBytes}} + {{spaces}} = {{sent.bytes}}`,
+        why: "Each Devanagari code point takes {{bytesPer}} bytes in UTF-8, while a space is ASCII and takes one.",
+      },
+      {
+        label: "Tokenize with a tokenizer trained on English only",
+        calc: T`no learned merge joins Devanagari bytes
+tokens = {{sent.bytes}} − {{spaces}} spaces = {{tok.neEn}}
+English sentence: {{tok.enEn}} tokens`,
+        why: "Spaces cut the text into words and are not tokens, so every byte of every Nepali word stays its own token.",
+      },
+      {
+        label: "Compute the fertility",
+        calc: T`Nepali: {{tok.neEn}} / {{sent.words}} = {{n.fert.neEn}}
+English: {{tok.enEn}} / {{enWords}} = {{n.fert.enEn}}`,
+        why: "Fertility is tokens per word, so the same meaning costs a different number of tokens in each language.",
+      },
+      {
+        label: "Train on both languages and count again",
+        calc: T`{{merges.bothMerges}} merges: tokens = {{tok.neBoth}}
+Nepali: {{tok.neBoth}} / {{sent.words}} = {{n.fert.neBoth}}`,
+        why: "With Devanagari merges learned, whole words become single tokens, so the cost falls.",
+      },
+      {
+        label: "Count the vocabulary with suffixes",
+        calc: T`word-level: {{vocab.stems}} stems, each bare or with one of {{vocab.suffixes}} suffixes = {{vocab.word}}
+subword: {{vocab.stems}} stems + {{vocab.suffixes}} suffixes = {{vocab.subword}}`,
+        why: "A word-level vocabulary needs an entry for every form; a subword one shares the stems and the suffixes.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "Split {{s.sentence}} on spaces: {{sent.words}} words." },
+      { caption: "Count every code point: {{devCodePoints}} letters and signs plus {{spaces}} spaces is {{sent.codePoints}}." },
+      { caption: "Group the code points into clusters: {{devClusters}} plus {{spaces}} spaces is {{sent.clusters}}." },
+      { caption: "Each Devanagari code point takes {{bytesPer}} bytes and a space takes one: {{devBytes}} plus {{spaces}} is {{sent.bytes}} bytes." },
+      { caption: "A tokenizer trained on English alone has no Devanagari merges: {{tok.neEn}} tokens, fertility {{n.fert.neEn}}." },
+      { caption: "Trained on both languages, {{merges.bothMerges}} merges give {{tok.neBoth}} tokens, fertility {{n.fert.neBoth}}." },
+    ],
+  },
+  check: [
+    {
+      q: "How is the word {{w.0.text}} counted, in code points, grapheme clusters and UTF-8 bytes?",
+      options: [
+        "{{w.0.clusters}} code points, {{w.0.codePoints}} clusters, {{w.0.bytes}} bytes",
+        "{{w.0.codePoints}} code points, {{w.0.clusters}} clusters, {{w.0.bytes}} bytes",
+        "{{w.0.codePoints}} code points, {{w.0.clusters}} clusters, {{w.0.codePoints}} bytes",
+        "{{w.0.bytes}} code points, {{w.0.codePoints}} clusters, {{w.0.bytes}} bytes",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: this swaps code points and clusters. There are more code points than clusters, because a vowel sign is its own code point but sits with its consonant.",
+        "Correct: {{w.0.text}} is {{w.0.codePoints}} code points, but a reader sees {{w.0.clusters}} letters, and each code point takes {{bytesPer}} bytes in UTF-8, so {{w.0.bytes}} bytes.",
+        "Not correct: this counts one byte per code point. A Devanagari code point takes {{bytesPer}} bytes, so the byte count is larger than the code-point count.",
+        "Not correct: this reads the byte count as the number of code points. A code point is one character of the text; bytes are how UTF-8 stores it.",
+      ],
+    },
+    {
+      q: "Why should text be normalised to NFC before it is counted or a tokenizer is trained?",
+      options: [
+        "It maps the Devanagari digits to ASCII digits, so every number reads the same way.",
+        "It deletes the danda, so that a sentence end cannot split a token in the middle.",
+        "It reduces every word to its stem, so that a smaller vocabulary is enough.",
+        "One letter can be stored in two ways, and the two spellings are different strings.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: NFC does not touch digits. Mapping Devanagari digits to ASCII is a separate step.",
+        "Not correct: NFC leaves the danda alone. The danda ends a sentence and the splitter deals with it.",
+        "Not correct: NFC changes how a letter is encoded and never removes endings. Stemming is another step.",
+        "Correct: the precomposed letter {{s.nfc.pre}} ({{s.nfc.preHex}}) becomes {{s.nfc.hex.0}} then {{s.nfc.hex.1}} under NFC, so both spellings turn into one sequence before they are counted.",
+      ],
+    },
+    {
+      q: "The sentence {{input.text}} has {{alt.words}} words, with one space between neighbours. How many UTF-8 bytes does it take?",
+      compute: true,
+      options: [
+        "Count every code point, spaces included, as one byte",
+        "Give each Devanagari code point {{bytesPer}} bytes and leave out the spaces",
+        "Give each Devanagari code point {{bytesPer}} bytes and each space one byte",
+        "Give every code point {{bytesPer}} bytes, spaces included",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: this counts code points, {{alt.codePoints}} with the {{alt.spaces}} spaces, not bytes. Each Devanagari code point takes {{bytesPer}} bytes.",
+        "Not correct: {{alt.devCodePoints}} × {{bytesPer}} = {{alt.devBytes}} leaves out the {{alt.spaces}} spaces. A space is one byte and still counts.",
+        "Correct: {{alt.devCodePoints}} Devanagari code points × {{bytesPer}} = {{alt.devBytes}}, plus {{alt.spaces}} spaces at one byte each = {{alt.bytes}}.",
+        "Not correct: {{alt.codePoints}} × {{bytesPer}} = {{alt.allThree}} gives each space {{bytesPer}} bytes. A space is ASCII and takes one byte.",
+      ],
+    },
+    {
+      q: "A byte-level tokenizer trained on English alone splits the Nepali sentence into {{tok.neEn}} tokens, fertility {{n.fert.neEn}}. Why so many?",
+      options: [
+        "No merge it learned joins Devanagari bytes, so every byte stays its own token.",
+        "Nepali has more words than the English sentence, so the token count follows the word count.",
+        "It discards the vowel signs and then splits what is left into single letters.",
+        "It cuts each space into several tokens, and a Nepali sentence has many spaces.",
+      ],
+      answer: 0,
+      why: [
+        "Correct: the merges came from English, so {{sent.bytes}} bytes less {{spaces}} spaces stay as {{tok.neEn}} single-byte tokens, {{n.fert.neEn}} per word.",
+        "Not correct: the Nepali sentence has {{sent.words}} words and the English one {{enWords}}, so the word count does not explain it.",
+        "Not correct: nothing is discarded. A vowel sign is a code point of {{bytesPer}} bytes and is kept.",
+        "Not correct: a space is one byte and the text is cut into words at the spaces, so a space is not a token.",
+      ],
+    },
+    {
+      q: "A word-level vocabulary holds {{vocab.word}} forms of {{vocab.stems}} stems and {{vocab.suffixes}} suffixes. Why can a subword vocabulary of {{vocab.subword}} entries cover them?",
+      options: [
+        "It drops the suffixes, so that a stem stands for every form in the text.",
+        "It stores each stem and each suffix once, and joins them to build every form.",
+        "It keeps only the commonest forms and turns the rest into one unknown token.",
+        "It cuts every word into single letters, so the entries are the letters of the script.",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: dropping the suffixes loses the case marker, so {{s.forms.1}} would read as {{s.forms.0}}. Subwords keep the suffix as a piece.",
+        "Correct: {{vocab.stems}} stems and {{vocab.suffixes}} suffixes are {{vocab.subword}} entries, while the whole forms are {{vocab.word}}. The pieces are shared across forms.",
+        "Not correct: that keeps a short list but loses every rare form to an unknown token.",
+        "Not correct: single letters would cut words into code points, which subword vocabularies usually try to avoid.",
+      ],
+    },
   ],
   exam: [
     {
       prompt: "Why does a Nepali sentence need more tokens than the same English sentence in a byte-level tokenizer? Count for नेपाल सुन्दर देश हो. (10 marks)",
       parts: [
-        { ask: "Give the number of words, code points (spaces included), grapheme clusters (spaces included) and UTF-8 bytes.", marks: 4, answer: "Words 4. Code points: नेपाल 5 + सुन्दर 6 + देश 3 + हो 2 = 16, plus 3 spaces = 19. Clusters: 3 + 3 + 2 + 1 = 9, plus 3 spaces = 12. Bytes: 16 × 3 + 3 = 51." },
-        { ask: "Explain why a byte-level tokenizer trained on English needs many more tokens.", marks: 3, answer: "Each Devanagari code point is 3 bytes, and the merges learned from English never combine those bytes, so the sentence stays at 48 bytes, about 12 tokens per word, while an English word is often 1 token. The vocabulary was trained on a different script." },
-        { ask: "How can the cost be reduced?", marks: 3, answer: "Train the tokenizer on Nepali as well (in the toy, 60 merges on English and Nepali give 4 tokens for the sentence), use a script-aware vocabulary, normalise to NFC, and split on grapheme clusters or subwords, not bytes." },
+        {
+          ask: "Give the number of words, code points (spaces included), grapheme clusters (spaces included) and UTF-8 bytes.",
+          marks: 4,
+          answer: "1 mark: splitting on spaces gives {{sent.words}} words. 1 mark: code points: {{sw.0.text}} {{sw.0.codePoints}} + {{sw.1.text}} {{sw.1.codePoints}} + {{sw.2.text}} {{sw.2.codePoints}} + {{sw.3.text}} {{sw.3.codePoints}} = {{devCodePoints}}, plus {{spaces}} spaces = {{sent.codePoints}}. 1 mark: clusters: {{sw.0.clusters}} + {{sw.1.clusters}} + {{sw.2.clusters}} + {{sw.3.clusters}} = {{devClusters}}, plus {{spaces}} spaces = {{sent.clusters}}. 1 mark: bytes: {{devCodePoints}} × {{bytesPer}} + {{spaces}} = {{sent.bytes}}.",
+          check: {
+            label: "Words, code points, clusters, UTF-8 bytes (4 numbers)",
+            expectedKey: "exCount",
+            steps: [
+              "Split on spaces to count the words.",
+              "Count the code points of each word, then add the {{spaces}} spaces. Count the clusters the same way.",
+              "Each Devanagari code point is {{bytesPer}} bytes and each space is one byte.",
+            ],
+          },
+        },
+        {
+          ask: "Explain why a byte-level tokenizer trained on English needs many more tokens.",
+          marks: 3,
+          answer: "1 mark: each Devanagari code point is {{bytesPer}} bytes, so the sentence is {{sent.bytes}} bytes. 1 mark: the merges learned from English never combine those bytes, so every byte stays a token: {{sent.bytes}} − {{spaces}} spaces = {{tok.neEn}} tokens, fertility {{n.fert.neEn}}. 1 mark: an English word is often one token (in the toy, fertility {{n.fert.enEn}}), because that vocabulary was trained on its own script.",
+        },
+        {
+          ask: "How can the cost be reduced?",
+          marks: 3,
+          answer: "1 mark: train the tokenizer on Nepali as well; in the toy, {{merges.bothMerges}} merges on English and Nepali give {{tok.neBoth}} tokens for the sentence, fertility {{n.fert.neBoth}}. 1 mark: normalise to NFC first, so one letter has one spelling. 1 mark: use a script-aware vocabulary and split on grapheme clusters or subwords, not bytes.",
+        },
       ],
     },
     {
       prompt: "Count the units of सुन्दर and नेपालको. (5 marks)",
       parts: [
-        { ask: "Give the code points, grapheme clusters and UTF-8 bytes for each word.", marks: 3, answer: "सुन्दर: 6 code points (स, ु, न, ्, द, र), 3 clusters (सु, न्द, र), 18 bytes. नेपालको: 7 code points, 4 clusters (ने, पा, ल, को), 21 bytes." },
-        { ask: "Why is न्द counted as one cluster?", marks: 2, answer: "The virama joins न and द into a conjunct, a single visual unit, so a splitter must keep न, ्, द together." },
+        {
+          ask: "Give the code points, grapheme clusters and UTF-8 bytes for each word.",
+          marks: 3,
+          answer: "1 mark: code points: {{w.1.text}} {{w.1.codePoints}} ({{s.sundarPoints}}) and {{w.2.text}} {{w.2.codePoints}}. 1 mark: clusters: {{w.1.text}} {{w.1.clusters}} ({{s.sundarClusters}}) and {{w.2.text}} {{w.2.clusters}} ({{s.nepalkoClusters}}). 1 mark: bytes, {{bytesPer}} per code point: {{w.1.text}} {{w.1.bytes}} and {{w.2.text}} {{w.2.bytes}}.",
+          check: {
+            label: "{{w.1.text}}: code points, clusters, bytes; then {{w.2.text}}: code points, clusters, bytes (6 numbers)",
+            expectedKey: "exWords",
+            steps: ["Count the code points, then group them into clusters, then multiply the code points by the bytes per code point."],
+          },
+        },
+        {
+          ask: "Why is न्द counted as one cluster?",
+          marks: 2,
+          answer: "1 mark: the virama joins न and द into a conjunct, a single visual unit. 1 mark: so a splitter must keep न, ्, द together and cut सुन्दर into सु, न्द and र, not at the virama.",
+        },
       ],
     },
   ],
@@ -102,6 +309,11 @@ export const subject = {
     sentence: "नेपाल सुन्दर देश हो",
     bytesPerCodePoint: 3,
     toyBpe: { englishOnlyMerges: 30, bothMerges: 60 },
+    // Illustrative inputs (chosen by the author, not measured). Every count and token number is computed from them.
+    picker: ["नेपाल", "सुन्दर", "नेपालको", "देश", "हो"],
+    stems: ["नेपाल", "देश", "घर"],
+    suffixes: ["को", "मा"],
+    nfc: { precomposed: "\u0958" },
     computed: {
       "word.नेपाल": "textUnits('नेपाल') = { codePoints: 5, graphemes: 3, bytes: 15 }",
       "word.सुन्दर": "textUnits('सुन्दर') = { codePoints: 6, graphemes: 3, bytes: 18 }",

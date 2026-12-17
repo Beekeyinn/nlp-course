@@ -1,4 +1,4 @@
-// UnitOverviewStub (no map): filter, count line, empty state.
+// Unit page topic list: filter, count line, empty state. Every unit has a map now, so the map-less stub is covered in unitoverview.test.jsx.
 // Counts come from js/importance.js and js/curriculum.js, never typed in.
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -53,7 +53,8 @@ const EMPTY_TEXT = /Important only is on, and this unit has no important topics\
 const ALL_TEXT = "Contents and unit pages now show all topics";
 const liveText = () => screen.getAllByRole("status").find((el) => !el.closest("main")).textContent;
 
-// Stub units: no map, so UnitOverview renders the stub. u9 keeps one of its three topics.
+// Units under test. Every unit has a concept map (unitMaps.js) now; the topic list and important filter behave the same on each.
+// u9 keeps one of its three topics.
 const STUB_UNITS = ["u6", "u7", "u8", "u9"];
 
 describe("unit stub: unit with important topics (u6)", () => {
@@ -138,7 +139,9 @@ describe("unit stub: unit with no important topic (u7)", () => {
     expect(main.getByRole("button", { name: "Show all topics" })).toBeInTheDocument();
     expect(main.queryByText(/important only\)/)).toBeNull();
     expect(topicHeads()).toHaveLength(0);
-    expect(main.queryAllByRole("link", { name: /./ })).toHaveLength(0);
+    // Page nav (Previous/Next) and the concept map (always shows every subject) are the only links allowed in main; the empty state has no topic or subject links.
+    const allowed = (el) => el.closest("nav[aria-label=\"Previous and next page\"]") || el.closest("[aria-label=\"Concept map of unit 7\"]");
+    expect(main.queryAllByRole("link", { name: /./ }).filter((el) => !allowed(el))).toHaveLength(0);
   });
 
   it("Show all topics turns the mode off, lists the topics, and focuses #unit-topics", async () => {

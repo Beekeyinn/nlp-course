@@ -200,5 +200,77 @@ const u6 = {
   ],
 };
 
+const u7 = {
+  // Array order = Tab order: column by column (x), top to bottom (y).
+  nodes: [
+    node("u7-1-1", 0, 0),
+    node("u7-1-2", 0, 1),
+    node("u7-1-3", 0, 2.5),
+    node("u7-1-5", 1, 1),
+    node("u7-1-4", 1, 3),
+    node("u7-2-3", 2, 2),
+    node("u7-2-1", 3, 2),
+    node("u7-2-2", 4, 0),
+  ],
+  edges: [
+    edge("u7-1-1", "u7-1-5"), // intent detection is text classification
+    edge("u7-1-2", "u7-1-5"), // assistants answer questions from retrieved facts
+    edge("u7-1-3", "u7-1-4"), // abstractive summaries are generated like translations
+    edge("u7-1-1", "u7-2-2"), // the transferred model is a sentiment classifier
+    edge("u7-1-3", "u7-2-2"), // translate-train and translate-test use translation
+    edge("u7-2-3", "u7-2-1"), // script coverage sets fertility in a shared vocabulary
+    edge("u7-2-1", "u7-2-2"), // a shared space makes zero-shot transfer possible
+  ],
+};
+
+const u8 = {
+  // Array order = Tab order: column by column (x), top to bottom (y). No arrow runs upward.
+  nodes: [
+    node("u8-2-1", 0, 0),
+    node("u8-1-1", 0, 1.5),
+    node("u8-2-2", 1, 0),
+    node("u8-2-3", 1, 1),
+    node("u8-1-2", 1, 3),
+    node("u8-1-3", 1, 4),
+    node("u8-3-1", 2, 1.5),
+    node("u8-3-2", 3, 2.5),
+  ],
+  edges: [
+    edge("u8-1-1", "u8-1-2"), // BLEU is a clipped n-gram precision
+    edge("u8-1-1", "u8-1-3"), // ROUGE reports recall, precision and F1 over n-grams
+    edge("u8-1-2", "u8-1-3"), // the same clipping, divided by the reference instead
+    edge("u8-1-1", "u8-3-1"), // slices report the same metrics per group
+    edge("u8-3-1", "u8-3-2"), // a slice by group becomes a fairness comparison
+    edge("u8-2-1", "u8-2-2"), // an attention map is one family of explanation
+    edge("u8-2-1", "u8-2-3"), // attribution is another, checked by the deletion test
+    edge("u8-2-3", "u8-3-1"), // attribution names the words a model leans on; 8.3.1 tests them by perturbing inputs and slicing errors
+    edge("u8-1-1", "u8-3-2"), // fairness metrics are built on TPR, FPR and PPV
+  ],
+};
+
+const u9 = {
+  // Array order = Tab order: column by column (x), top to bottom (y).
+  nodes: [
+    node("u9-1-1", 0, 1),
+    node("u9-1-2", 1, 0),
+    node("u9-1-3", 1, 1),
+    node("u9-2-1", 1, 2),
+    node("u9-2-2", 1, 3),
+    node("u9-3-2", 2, 2),
+    node("u9-3-1", 2, 3),
+    node("u9-3-3", 3, 1),
+  ],
+  edges: [
+    edge("u9-1-1", "u9-1-2"), // bias is one of the four risks
+    edge("u9-1-1", "u9-1-3"), // data leakage is one of the four risks
+    edge("u9-1-1", "u9-2-1"), // hallucination is one of the four risks
+    edge("u9-1-3", "u9-3-3"), // assistants must keep confidential data out of public tools
+    edge("u9-2-1", "u9-3-2"), // an agent acts on generated text, so an unsupported claim becomes an action
+    edge("u9-3-2", "u9-3-3"), // agents are the stronger case of assistants
+    edge("u9-2-1", "u9-3-1"), // describing objects that are not in an image is the same failure
+    edge("u9-2-2", "u9-3-1"), // mixture of experts runs a fraction of the parameters per token
+  ],
+};
+
 /** Units that have a concept map; others keep the plain topic list. */
-export const unitMaps = { u1, u2, u3, u4, u5, u6 };
+export const unitMaps = { u1, u2, u3, u4, u5, u6, u7, u8, u9 };

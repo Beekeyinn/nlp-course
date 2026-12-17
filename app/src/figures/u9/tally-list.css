@@ -1,0 +1,34 @@
+/* TallyList: items with a verdict word. Tokens only (DESIGN 2.2, 4.3, 7.3). Static, no motion.
+   Concept colours unused. State = border style + printed word, never hue alone. */
+.tally { display: grid; gap: var(--sp-3); min-width: 0; max-width: 100%; font-size: var(--fs-s); }
+.tally-list { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
+
+/* Same border width in both states so a verdict never shifts layout. Word wraps under the text at 320px. */
+.tally-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  color: var(--ink);
+  border: calc(var(--ring-w) * 1.5) dashed var(--ink-muted);
+  border-radius: var(--r-s);
+}
+.tally-item[data-style="solid"] { background: var(--surface-2); border-style: solid; border-color: var(--accent); }
+.tally-text { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+.tally-word { font-size: var(--fs-xs); font-weight: var(--fw-strong); color: var(--ink-muted); }
+.tally-item[data-style="solid"] .tally-word { color: var(--ink); }
+.tally-note { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-xs); color: var(--ink-muted); }
+
+.tally-counts { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); min-width: 0; }
+.tally-counts > div { display: flex; align-items: baseline; gap: var(--sp-2); min-width: 0; }
+.tally-counts dt { color: var(--ink-muted); overflow-wrap: anywhere; }
+.tally-counts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); color: var(--ink); }
+
+/* Forced colours drop fills: keep solid versus dashed with system colours; the word still carries the verdict. */
+@media (forced-colors: active) {
+  .tally-item { border-color: GrayText; }
+  .tally-item[data-style="solid"] { border-color: Highlight; }
+}

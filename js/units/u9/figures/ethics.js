@@ -41,7 +41,7 @@ export const riskFigure = rowsFigure(() => riskStates());
 const REC = (id, age, post) => [id, age, post];
 // Six records: ages banded, postcodes cut; widening merges the last one into the middle group.
 const BEFORE = [REC("R1", "30-39", "44600"), REC("R2", "30-39", "44600"), REC("R3", "30-39", "44600"), REC("R4", "40-49", "44600"), REC("R5", "40-49", "44600"), REC("R6", "50-59", "44700")];
-const AFTER = BEFORE.map(([id, a, p]) => (id === "R6" || a === "40-49" ? [id, "40-59", "446xx"] : [id, a, p]));
+const AFTER = BEFORE.map(([id, a, p]) => (id === "R6" || a === "40-49" ? [id, "40-59", "44xxx"] : [id, a, p]));
 
 const groupSizes = (recs) => [...recs.reduce((m, [, a, p]) => m.set(`${a}|${p}`, (m.get(`${a}|${p}`) ?? 0) + 1), new Map()).values()];
 

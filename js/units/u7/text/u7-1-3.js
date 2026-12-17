@@ -44,14 +44,43 @@ export const subject = {
       label: "Scoring a translation",
       points: [
         "BLEU compares the candidate with human reference translations using clipped n-gram precision and a brevity penalty (Unit 8).",
-        "For candidate I love Nepal a lot against reference I love Nepal very much: P1 = 3/5 = 0.6 and P2 = 2/4 = 0.5.",
+        "For candidate I love Nepal a lot against reference I love Nepal very much: $p_1$ = 3/5 = 0.6 and $p_2$ = 2/4 = 0.5.",
         "With c = r = 5, BLEU-2 = $\\sqrt{0.6 \\times 0.5}$ = 0.5477.",
       ],
       formula: T`\text{BLEU-2}=\text{BP}\cdot\sqrt{p_1\,p_2}`,
       inWords: "take the geometric mean of the unigram and bigram precisions, then penalise a candidate that is too short.",
+      symbols: [
+        { sym: "$\\text{BLEU-2}$", means: "the score of the candidate, from 0 to 1" },
+        { sym: "$\\text{BP}$", means: "the brevity penalty: 1 for a long enough candidate, less when it is shorter than the reference" },
+        { sym: "$p_1$", means: "clipped precision of single words" },
+        { sym: "$p_2$", means: "clipped precision of word pairs" },
+      ],
       figure: "The candidate and reference aligned word by word with matches highlighted, and the two precisions feeding a geometric mean.",
       pitfalls: [
         { lead: "BLEU is not meaning.", text: "A correct paraphrase that shares few words with the reference scores low. Use several references and human checks." },
+      ],
+    },
+    {
+      label: "Penalising a short candidate",
+      reactOnly: true,
+      points: [
+        "Precision alone rewards a very short candidate: one correct word is perfect precision.",
+        "The brevity penalty compares the candidate length c with the reference length r.",
+        "A zero precision at any order makes the geometric mean, and so BLEU, zero.",
+        "Add-one smoothing adds one to the match and total counts of orders above one.",
+      ],
+      formula: T`\text{BP}=\min(1,\ \exp(1-\tfrac{r}{c}))`,
+      inWords: "keep full credit when the candidate is at least as long as the reference, and scale it down when it is shorter.",
+      symbols: [
+        { sym: "$\\text{BP}$", means: "the brevity penalty, a factor up to 1 that multiplies the score" },
+        { sym: "$c$", means: "length of the candidate in words" },
+        { sym: "$r$", means: "length of the reference in words, or the closest reference length when there are several" },
+        { sym: "$\\min$", means: "the smaller of the two values inside" },
+        { sym: "$\\exp$", means: "the exponential function: e raised to the power of what is inside" },
+      ],
+      figure: "A short candidate with perfect precision beside a bar for its penalty factor, and the product shown as the final score.",
+      pitfalls: [
+        { lead: "Zero is not always a bad translation.", text: "On one short sentence BLEU-4 can be zero because no four-word run matched, even for a fair candidate. Smooth the precisions or score a whole test set." },
       ],
     },
     {
@@ -68,9 +97,29 @@ export const subject = {
         { lead: "Low-resource pairs are weak.", text: "A system trained on little parallel data produces fluent but unfaithful output. Check content, not only fluency." },
       ],
     },
+    {
+      label: "Remember",
+      reactOnly: true,
+      points: [
+        "Translation reads a source and writes a target one word at a time.",
+        "Cross-attention takes queries from the decoder and keys and values from the encoder.",
+        "BLEU is a geometric mean of clipped precisions times a brevity penalty.",
+        "A zero precision makes BLEU zero; a short candidate is scaled down.",
+        "BLEU counts shared words, not meaning.",
+      ],
+      figure: "Five short lines, no drawing.",
+    },
   ],
   data: {
     bleu: { candidate: "I love Nepal a lot", reference: "I love Nepal very much", maxN: 2 },
+    // Illustrative, not learned: made-up alignment scores. One row per target word, softmaxed per row.
+    attention: {
+      source: ["I", "love", "machine", "learning"],
+      target: ["J'aime", "l'apprentissage", "automatique"],
+      logits: [[2.5, 2.5, 0, 0], [0, 0, 0.5, 3], [0, 0, 3, 0.5]],
+    },
+    // Compute-question input: not the worked pair, so the answer cannot be recalled.
+    alt: { candidate: "the cat sat on mat", reference: "the cat sat on the mat" },
     computed: {
       "bleu.precisions": "bleu(candidate, [reference], { maxN: 4 }).orders p = [0.6, 0.5, 0.3333, 0]",
       "bleu.bleu2": "bleu(candidate, [reference], { maxN: 2 }).bleu = 0.5477",
@@ -78,4 +127,143 @@ export const subject = {
       "bleu.add1Bleu4": "bleu(candidate, [reference], { maxN: 4, smooth: 'add1' }).bleu = 0.4949",
     },
   },
+  // New site fields (old site ignores them). Numbers are {{placeholders}} filled from app/src/subjects/u7-1-3.js.
+  intuition: {
+    text: "A translation is scored by the words it shares with a reference. Each candidate word counts at most as often as the reference holds it. For {{m.candidate}} against {{m.reference}}, {{bleu.o1.clipped}} of {{bleu.o1.total}} words and {{bleu.o2.clipped}} of {{bleu.o2.total}} word pairs match, so BLEU-2 is {{f.bleu.bleu2}}. Remove candidate words and watch the matches, the brevity penalty and the score move together.",
+    figure: "One control: a checkbox per candidate word, all on at the start. Two token rows (candidate over reference) for single words, then the same for word pairs, each token marked match or no match with the clipped counts and P1 or P2 printed. Below: candidate and reference lengths, the brevity penalty and BLEU-2.",
+  },
+  workItOut: {
+    kind: "calc",
+    steps: [
+      {
+        label: "Lowercase and split both sentences",
+        calc: T`candidate: {{m.candidate}} ({{bleu.c}} words)
+reference: {{m.reference}} ({{bleu.r}} words)`,
+        why: "BLEU compares lowercase words, so case and punctuation do not matter.",
+      },
+      {
+        label: "Count the clipped single-word matches",
+        calc: T`matching words: {{m.match1}}
+$p_1$ = {{bleu.o1.clipped}} / {{bleu.o1.total}} = {{n.bleu.o1.p}}`,
+        why: "A candidate word counts at most as often as the reference holds it. That cap is the clipping.",
+      },
+      {
+        label: "Count the clipped word-pair matches",
+        calc: T`matching pairs: {{m.match2}}
+$p_2$ = {{bleu.o2.clipped}} / {{bleu.o2.total}} = {{n.bleu.o2.p}}`,
+        why: "Pairs reward correct word order, which single words cannot.",
+      },
+      {
+        label: "Check the length with the brevity penalty",
+        calc: T`c = {{bleu.c}}, r = {{bleu.r}}
+BP = {{n.bleu.bp}} because c is not less than r`,
+        why: "A candidate at least as long as the reference keeps full credit.",
+      },
+      {
+        label: "Combine into BLEU-2",
+        calc: T`BLEU-2 = {{n.bleu.bp}} × √({{n.bleu.o1.p}} × {{n.bleu.o2.p}}) = {{f.bleu.bleu2}}`,
+        why: "The geometric mean of the two precisions, scaled by the brevity penalty.",
+      },
+      {
+        label: "Add two more orders",
+        calc: T`$p_1$, $p_2$, $p_3$, $p_4$ = {{n.bleu.p.0}}, {{n.bleu.p.1}}, {{n.bleu.p.2}}, {{n.bleu.p.3}}
+BLEU-4 = {{n.bleu.bleu4}} because $p_4$ = {{n.bleu.p.3}}
+with add-one smoothing: {{f.bleu.add1}}`,
+        why: "No four-word run matches, and a zero in the product makes the whole score zero. Smoothing keeps it above zero.",
+      },
+    ],
+  },
+  seeIt: {
+    steps: [
+      { caption: "The encoder reads the source words {{m.source}} and keeps one vector for each." },
+      { caption: "The decoder writes {{m.target.0}}; its illustrative attention weights over the source words are {{m.weights.0}}." },
+      { caption: "It loops back with {{m.target.0}} written and writes {{m.target.1}}, with weights {{m.weights.1}}." },
+      { caption: "It loops again and writes {{m.target.2}}, with weights {{m.weights.2}}." },
+      { caption: "A separate English pair, {{m.candidate}} against {{m.reference}}, is scored by clipping: {{bleu.o1.clipped}} of {{bleu.o1.total}} words and {{bleu.o2.clipped}} of {{bleu.o2.total}} word pairs match." },
+      { caption: "The brevity penalty is {{n.bleu.bp}}, so BLEU-2 = {{f.bleu.bleu2}}." },
+    ],
+  },
+  check: [
+    {
+      q: "A friend says translation is just swapping each source word for its dictionary word, in the same order. Why does that fail?",
+      options: [
+        "Dictionaries hold too few words, so a larger dictionary would fix the whole problem.",
+        "Word order, agreement and idioms differ, so a model must reorder, not only substitute.",
+        "The target language always has more words than the source, so the lengths never match.",
+        "Substitution works, but it is slower than writing the target out one word at a time.",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: a bigger dictionary adds words but not the reordering, agreement and idiom handling that the target needs.",
+        "Correct: the French example writes {{m.target.1}} (learning) before {{m.target.2}} (machine), the reverse of the source order, so the model must reorder and not only substitute.",
+        "Not correct: target length varies. It can be shorter or longer, which is why BLEU has a brevity penalty.",
+        "Not correct: substitution does not give a correct translation, so speed is not the issue.",
+      ],
+    },
+    {
+      q: "In the decoder's cross-attention, where do the queries, keys and values come from?",
+      options: [
+        "All three come from the decoder words written so far, as in self-attention.",
+        "Queries come from the encoder; keys and values come from the decoder.",
+        "All three come from the encoder output, so the decoder is not involved.",
+        "Queries come from the decoder; keys and values come from the encoder output.",
+      ],
+      answer: 3,
+      why: [
+        "Not correct: that is causal self-attention over the target words. Cross-attention takes its keys and values from the other sequence.",
+        "Not correct: the roles are reversed. The decoder asks the question and the encoder holds the answers.",
+        "Not correct: with all three from the encoder this would be self-attention on the source, and the decoder would never look at it.",
+        "Correct: the decoder's query asks which source words matter. For {{m.target.0}} the illustrative weights over {{m.source}} are {{m.weights.0}}.",
+      ],
+    },
+    {
+      q: "A system outputs {{input.candidate}} for the reference {{input.reference}}. What is its BLEU-2, with clipped precisions, the brevity penalty and no smoothing?",
+      compute: true,
+      options: [
+        "Geometric mean of $p_1$ and $p_2$, times the brevity penalty",
+        "Geometric mean of $p_1$ and $p_2$, with no brevity penalty",
+        "Arithmetic mean of $p_1$ and $p_2$, times the brevity penalty",
+        "Arithmetic mean of $p_1$ and $p_2$, with no brevity penalty",
+      ],
+      answer: 0,
+      why: [
+        "Correct: $p_1$ = {{alt.o1.clipped}}/{{alt.o1.total}} = {{n.alt.o1.p}} and $p_2$ = {{alt.o2.clipped}}/{{alt.o2.total}} = {{n.alt.o2.p}}. With c = {{alt.c}} and r = {{alt.r}}, BP = {{f.alt.bp}}, so BLEU-2 = {{f.alt.bp}} × √({{n.alt.o1.p}} × {{n.alt.o2.p}}) = {{f.alt.bleu}}.",
+        "Not correct: this is {{f.alt.noBp}}, the geometric mean with the brevity penalty left out. The candidate is shorter than the reference, so BP = {{f.alt.bp}} must multiply it.",
+        "Not correct: this is {{f.alt.amBp}}, which averages $p_1$ and $p_2$ with an arithmetic mean. BLEU uses the geometric mean.",
+        "Not correct: this is {{f.alt.am}}, the arithmetic mean with no brevity penalty, so it makes both mistakes.",
+      ],
+    },
+    {
+      q: "For the worked pair, BLEU-2 is {{f.bleu.bleu2}} yet BLEU-4 is {{n.bleu.bleu4}}. Why?",
+      options: [
+        "The brevity penalty drops to zero at four orders, because the candidate is too short.",
+        "Clipping removes every match once longer word runs are counted, whatever the sentence.",
+        "No four-word run of the candidate is in the reference, so $p_4$ is zero and the product is zero.",
+        "BLEU-4 needs at least two reference sentences, and this pair has only one reference.",
+      ],
+      answer: 2,
+      why: [
+        "Not correct: the brevity penalty is {{n.bleu.bp}} here, because the candidate and the reference both have {{bleu.c}} words.",
+        "Not correct: clipping only caps repeated words. The pair still has {{bleu.o1.clipped}} word matches and {{bleu.o2.clipped}} pair matches.",
+        "Correct: $p_4$ = {{n.bleu.p.3}}, and a geometric mean with a zero in it is zero. Add-one smoothing would give {{f.bleu.add1}}.",
+        "Not correct: BLEU works with one reference, as here. Extra references raise the clipping caps and can change r.",
+      ],
+    },
+    {
+      q: "A fluent paraphrase of the reference shares few of its words. What does BLEU do with it?",
+      options: [
+        "It scores it high, since BLEU compares the meaning of the two sentences.",
+        "It scores it low, since BLEU counts shared word runs and not shared meaning.",
+        "It rejects it outright, since BLEU accepts only wording identical to the reference.",
+        "It scores it high, since different wording earns a bonus from the brevity penalty.",
+      ],
+      answer: 1,
+      why: [
+        "Not correct: BLEU never looks at meaning. It only counts matching words and word runs.",
+        "Correct: a paraphrase can mean the same and still match few words, so its BLEU is low, even exactly zero if an order has no match. That is why several references and human checks are used.",
+        "Not correct: BLEU never rejects a candidate. It counts matches, so a paraphrase scores low, and exactly zero only when some order has no match.",
+        "Not correct: the brevity penalty looks only at length. It gives no credit for different wording.",
+      ],
+    },
+  ],
 };

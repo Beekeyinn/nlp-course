@@ -8,11 +8,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { pageById, unitById } from "../../../js/curriculum.js";
 
 const U4_TITLE = `Unit 4: ${unitById.u4.title}`;
-const STUB_TITLE = `Unit 9: ${unitById.u9.title}`; // a unit without a concept map yet
+const STUB_TITLE = `Unit 8: ${unitById.u8.title}`; // shown as the stub once freshApp({ stub: true }) drops its map
 const SUBJECT_H1 = pageById["u4-2-3"].title;
 
 // Fresh app modules from one graph. release() lets the held UnitOverview chunk resolve.
-async function freshApp() {
+// stub: true drops unit 8's concept map from this graph, so /u8 renders the map-less stub (every real unit has a map now).
+async function freshApp({ stub = false } = {}) {
   vi.resetModules();
   let release = () => {};
   const gate = new Promise((resolve) => {
@@ -23,6 +24,7 @@ async function freshApp() {
     return vi.importActual("./UnitOverview.jsx");
   });
   const { routes } = await import("../routes.jsx");
+  if (stub) delete (await import("./unitMaps.js")).unitMaps.u8;
   const { carry } = await import("./unitFocus.js");
   return { routes, carry, release };
 }
@@ -53,9 +55,9 @@ describe("direct first load (nothing focused)", () => {
     expect(carry.v).toBe(false);
   });
 
-  it("#/u9 (stub) ends with focus on body too", async () => {
-    const { routes, carry, release } = await freshApp();
-    mount(routes, "/u9");
+  it("#/u8 (stub) ends with focus on body too", async () => {
+    const { routes, carry, release } = await freshApp({ stub: true });
+    mount(routes, "/u8");
     expect(loadingStatus()).not.toBeNull();
     release();
     await waitFor(() => expect(loadingStatus()).toBeNull());
@@ -86,13 +88,13 @@ describe("cold navigation", () => {
     expect(carry.v).toBe(false);
   });
 
-  it("to /u9 (stub) ends with the stub h1 focused", async () => {
-    const { routes, carry, release } = await freshApp();
+  it("to /u8 (stub) ends with the stub h1 focused", async () => {
+    const { routes, carry, release } = await freshApp({ stub: true });
     const router = mount(routes, "/u4-2-3");
     await screen.findByRole("heading", { level: 1, name: SUBJECT_H1 });
 
     await act(async () => {
-      await router.navigate("/u9");
+      await router.navigate("/u8");
     });
     expect(loadingStatus()).not.toBeNull();
     release();

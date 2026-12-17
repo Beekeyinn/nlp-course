@@ -495,4 +495,172 @@ export const registry = {
       see: lazy(() => import("../figures/u6/u6-3-2-see.jsx")),
     },
   },
+  "u7-1-1": {
+    load: () => Promise.all([import("../../../js/units/u7/text/u7-1-1.js"), import("./u7-1-1.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u7/u7-1-1-intuition.jsx")),
+      see: lazy(() => import("../figures/u7/u7-1-1-see.jsx")),
+    },
+  },
+  "u7-1-2": {
+    load: () => Promise.all([import("../../../js/units/u7/text/u7-1-2.js"), import("./u7-1-2.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u7/u7-1-2-intuition.jsx")),
+      see: lazy(() => import("../figures/u7/u7-1-2-see.jsx")),
+    },
+  },
+  "u7-1-3": {
+    load: () => Promise.all([import("../../../js/units/u7/text/u7-1-3.js"), import("./u7-1-3.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u7/u7-1-3-intuition.jsx")),
+      see: lazy(() => import("../figures/u7/u7-1-3-see.jsx")),
+    },
+  },
+  "u7-1-4": {
+    load: () => Promise.all([import("../../../js/units/u7/text/u7-1-4.js"), import("./u7-1-4.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u7/u7-1-4-intuition.jsx")),
+      see: lazy(() => import("../figures/u7/u7-1-4-see.jsx")),
+    },
+  },
+  "u7-1-5": {
+    load: () => Promise.all([import("../../../js/units/u7/text/u7-1-5.js"), import("./u7-1-5.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u7/u7-1-5-intuition.jsx")),
+      see: lazy(() => import("../figures/u7/u7-1-5-see.jsx")),
+    },
+  },
+  "u7-2-1": {
+    load: () => Promise.all([import("../../../js/units/u7/text/u7-2-1.js"), import("./u7-2-1.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u7/u7-2-1-intuition.jsx")),
+      see: lazy(() => import("../figures/u7/u7-2-1-see.jsx")),
+    },
+  },
+  "u7-2-2": {
+    load: () => Promise.all([import("../../../js/units/u7/text/u7-2-2.js"), import("./u7-2-2.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u7/u7-2-2-intuition.jsx")),
+      see: lazy(() => import("../figures/u7/u7-2-2-see.jsx")),
+    },
+  },
+  "u7-2-3": {
+    load: () => Promise.all([import("../../../js/units/u7/text/u7-2-3.js"), import("./u7-2-3.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u7/u7-2-3-intuition.jsx")),
+      see: lazy(() => import("../figures/u7/u7-2-3-see.jsx")),
+    },
+  },
+  "u8-1-1": {
+    load: () => Promise.all([import("../../../js/units/u8/text/u8-1-1.js"), import("./u8-1-1.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u8/u8-1-1-intuition.jsx")),
+      see: lazy(() => import("../figures/u8/u8-1-1-see.jsx")),
+    },
+  },
+  "u8-1-2": {
+    load: () => Promise.all([import("../../../js/units/u8/text/u8-1-2.js"), import("./u8-1-2.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u8/u8-1-2-intuition.jsx")),
+      see: lazy(() => import("../figures/u8/u8-1-2-see.jsx")),
+    },
+  },
+  "u8-1-3": {
+    load: () => Promise.all([import("../../../js/units/u8/text/u8-1-3.js"), import("./u8-1-3.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u8/u8-1-3-intuition.jsx")),
+      see: lazy(() => import("../figures/u8/u8-1-3-see.jsx")),
+    },
+  },
+  "u8-2-1": {
+    load: () => Promise.all([import("../../../js/units/u8/text/u8-2-1.js"), import("./u8-2-1.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u8/u8-2-1-intuition.jsx")),
+      see: lazy(() => import("../figures/u8/u8-2-1-see.jsx")),
+    },
+  },
+  "u8-2-2": {
+    load: () => Promise.all([import("../../../js/units/u8/text/u8-2-2.js"), import("./u8-2-2.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u8/u8-2-2-intuition.jsx")),
+      see: lazy(() => import("../figures/u8/u8-2-2-see.jsx")),
+    },
+  },
+  "u8-2-3": {
+    load: () => Promise.all([import("../../../js/units/u8/text/u8-2-3.js"), import("./u8-2-3.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u8/u8-2-3-intuition.jsx")),
+      see: lazy(() => import("../figures/u8/u8-2-3-see.jsx")),
+    },
+  },
+  "u8-3-1": {
+    load: () => Promise.all([import("../../../js/units/u8/text/u8-3-1.js"), import("./u8-3-1.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u8/u8-3-1-intuition.jsx")),
+      see: lazy(() => import("../figures/u8/u8-3-1-see.jsx")),
+    },
+  },
+  "u8-3-2": {
+    load: () => Promise.all([import("../../../js/units/u8/text/u8-3-2.js"), import("./u8-3-2.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u8/u8-3-2-intuition.jsx")),
+      see: lazy(() => import("../figures/u8/u8-3-2-see.jsx")),
+    },
+  },
+  "u9-1-1": {
+    load: () => Promise.all([import("../../../js/units/u9/text/u9-1-1.js"), import("./u9-1-1.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u9/u9-1-1-intuition.jsx")),
+      see: lazy(() => import("../figures/u9/u9-1-1-see.jsx")),
+    },
+  },
+  "u9-1-2": {
+    load: () => Promise.all([import("../../../js/units/u9/text/u9-1-2.js"), import("./u9-1-2.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u9/u9-1-2-intuition.jsx")),
+      see: lazy(() => import("../figures/u9/u9-1-2-see.jsx")),
+    },
+  },
+  "u9-1-3": {
+    load: () => Promise.all([import("../../../js/units/u9/text/u9-1-3.js"), import("./u9-1-3.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u9/u9-1-3-intuition.jsx")),
+      see: lazy(() => import("../figures/u9/u9-1-3-see.jsx")),
+    },
+  },
+  "u9-2-1": {
+    load: () => Promise.all([import("../../../js/units/u9/text/u9-2-1.js"), import("./u9-2-1.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u9/u9-2-1-intuition.jsx")),
+      see: lazy(() => import("../figures/u9/u9-2-1-see.jsx")),
+    },
+  },
+  "u9-2-2": {
+    load: () => Promise.all([import("../../../js/units/u9/text/u9-2-2.js"), import("./u9-2-2.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u9/u9-2-2-intuition.jsx")),
+      see: lazy(() => import("../figures/u9/u9-2-2-see.jsx")),
+    },
+  },
+  "u9-3-1": {
+    load: () => Promise.all([import("../../../js/units/u9/text/u9-3-1.js"), import("./u9-3-1.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u9/u9-3-1-intuition.jsx")),
+      see: lazy(() => import("../figures/u9/u9-3-1-see.jsx")),
+    },
+  },
+  "u9-3-2": {
+    load: () => Promise.all([import("../../../js/units/u9/text/u9-3-2.js"), import("./u9-3-2.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u9/u9-3-2-intuition.jsx")),
+      see: lazy(() => import("../figures/u9/u9-3-2-see.jsx")),
+    },
+  },
+  "u9-3-3": {
+    load: () => Promise.all([import("../../../js/units/u9/text/u9-3-3.js"), import("./u9-3-3.js")]).then(pair),
+    figures: {
+      intuition: lazy(() => import("../figures/u9/u9-3-3-intuition.jsx")),
+      see: lazy(() => import("../figures/u9/u9-3-3-see.jsx")),
+    },
+  },
 };

@@ -1,0 +1,49 @@
+/* 7.2.2 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No colour for languages or sides: shape, fill, line style and printed words carry meaning (R-U7-6). */
+.u722-stack { display: grid; gap: var(--sp-4); min-width: 0; }
+.u722 { display: grid; gap: var(--sp-3); min-width: 0; justify-items: start; }
+.u722 > * { max-width: 100%; }
+.u722 > .vbars { width: 100%; }
+
+.u722-pick { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u722-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u722-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u722-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u722-opt input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+/* Shown = inset ring AND the ticked box, so it never rests on colour alone. */
+.u722-opt:has(input:checked) { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--accent); }
+.u722-opt:focus-within { outline: var(--ring-w) solid var(--focus); outline-offset: var(--ring-w); }
+.u722-shape { color: var(--ink-muted); font-size: var(--fs-s); }
+
+.u722-line { margin: 0; }
+.u722-line code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Scatter: shape = language, fill = positive, cross = wrong side, solid line = classifier. Not hue. */
+.u722-svg { display: block; width: 100%; max-width: 20rem; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s); }
+.u722-axis { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u722-split { stroke: var(--accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.u722-side { fill: var(--ink); font-size: 18px; font-weight: var(--fw-strong); }
+.u722-mk { fill: var(--surface); stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.u722-mk.is-fill { fill: var(--ink); }
+.u722-wrong line { stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+
+.u722-out { margin: 0; font-weight: var(--fw-strong); }
+.u722-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }
+.u722-hint code { font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+@media (forced-colors: active) {
+  .u722-split { stroke: Highlight; }
+  .u722-mk, .u722-wrong line { stroke: CanvasText; }
+  .u722-mk { fill: Canvas; }
+  .u722-mk.is-fill { fill: CanvasText; }
+  .u722-side { fill: CanvasText; }
+}

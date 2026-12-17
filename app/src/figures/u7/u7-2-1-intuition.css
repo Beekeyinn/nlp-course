@@ -1,0 +1,4 @@
+/* 7.2.1 Intuition figure. Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). Bars carry printed values; the smallest language is marked by a word. */
+.u721 { display: grid; gap: var(--sp-3); min-width: 0; }
+.u721-out { margin: 0; font-weight: var(--fw-strong); overflow-wrap: anywhere; }
+.u721-hint { margin: 0; color: var(--ink-muted); font-size: var(--fs-s); }

@@ -17,6 +17,14 @@ This file lists every guard that protects the site, what each one catches, and w
 
 A failing guard should be fixed before the next module, not worked around.
 
+Audit spec. A file named `tests/app-e2e/_<name>.spec.js` (the leading underscore) is ignored by the default app config, because `playwright.app.config.js` sets `testIgnore: "**/_*.spec.js"`. `playwright.audit.config.js` extends that config and clears `testIgnore`, so only the audit config runs them. The one kept audit tool is `tests/app-e2e/_figure-audit.spec.js`, which measures every figure root at three laptop widths:
+
+```bash
+yarn playwright test --config playwright.audit.config.js tests/app-e2e/_figure-audit.spec.js
+```
+
+It is not a guard: it is not part of `yarn test:app-e2e`, and a result that must stay true needs a real spec under a name without the underscore.
+
 ## Guards for the content
 
 - `tests/content/validate.js` defines the schema: `validateSubject`, `validateCompute`, `validateLegacy` and `strayNumbers`.
@@ -26,9 +34,15 @@ A failing guard should be fixed before the next module, not worked around.
 - `tests/content/unitMaterials.test.js`: every unit file exists in `class_materials/`, every unit is a key, and the unit 4, 5, 7 and 9 rulings hold.
 - `tests/content/topicMaterials.test.js`: every curriculum topic is a key, every file exists, locators use the fixed formats, at most four entries per topic, no duplicates, and PDF page numbers stay within the page count (needs `pdfinfo`; skipped without it).
 - `app/src/pages/topicref.test.jsx`: the topic reference line, its place under each topic heading on the unit overview and the topic Check page, and its absence from subject pages. Class-material file names appear only on unit and topic pages.
-- `tests/content/mathtext-core.test.js`: the maths renderer and the core helpers.
+- `tests/content/mathtext-core.test.js`: the maths renderer and the core helpers, including `stackFormula` (R100: newline rows, `\qquad` pieces, the leading-sign alignment and the unchanged sources). `tests/ui/stackqquad.test.js` covers the `\qquad` stacking on its own.
+- `tests/content/validate.js`, `validateLegacy`: every formula line is at most `LINE_MAX` (100) TeX characters after the top-level split (R100). `KNOWN_LONG` exempts five Unit 6 subject ids until another session splits them. The goal of 60 characters is not enforced by a test.
 - `app/src/subjects/compute-options.test.js`: the compute options are correct once and distinct at four decimal places (the shared contract).
-- `app/src/subjects/compute-labels.test.js`: the labels, and that a bad label throws at render.
+- `app/src/subjects/compute-labels.test.js`: the labels, and that a bad label throws at render. It also asserts 94 migrated subjects (Units 1 to 9); `option-length.test.js` asserts the same count.
+- `tests/core/applications.test.js` and `tests/core/u7-golden.test.js`: the Unit 7 maths in `js/core/applications.js` and its golden values.
+- `tests/content/u7-old-theory.test.js`: for each Unit 7 subject, `oldTheory` keeps the fixed old item count, and no `reactOnly` item or table survives the filter (R104).
+- `tests/core/interpretability.test.js`, `tests/core/u8-golden.test.js`, `tests/core/safety.test.js` and `tests/core/u9-golden.test.js`: the Unit 8 and Unit 9 maths in `js/core` and their golden values. The `calc.js` and `compute.js` barrels are identity-checked.
+- `tests/content/u8-old-theory.test.js` and `tests/content/u9-old-theory.test.js`: for each subject, `oldTheory` (and `oldExam` for Unit 9) keeps the fixed old item count, and no `reactOnly` item or table survives the filter (R107, R108).
+- `app/src/subject/subject.test.jsx`, numbering tests N3a (Unit 6 numbered), N3 (Unit 5 not numbered), N3b (Unit 7 numbered), N3c (Unit 9 numbered) and N3d (Unit 8 numbered): the gate in `numbering.js` (R102, R107, R108).
 - `app/src/subjects/option-length.test.js`: option lengths are close, so the correct option is not the longest.
 - `app/src/subjects/math-render.test.jsx`: every `$...$` and formula goes through `renderTex`, and none of them yields a missing or error result. (The old error class `.katex-error` is never emitted, because `MathText` renders invalid TeX into a `code` element. The guard checks the result, not the class.)
 - `app/src/subjects/u1-1-1.test.js` and the other subject test files: the subject's own numbers.
@@ -40,6 +54,12 @@ A failing guard should be fixed before the next module, not worked around.
 - `app/src/test/pointerAnnounce.js`: the shared drag suite every slider figure runs.
 - `app/src/subject/subject.test.jsx`, `app/src/sections/*.test.jsx`, `app/src/pages/*.test.jsx`, `app/src/shell/*.test.jsx`: the components.
 - `app/src/figures/*.test.jsx`: the figures and their helpers.
+- `app/src/figures/flowWrap.test.js`, `flowWrap.property.test.js`, `useFit.test.js`: the fit of a wide diagram (scale floor, band cut, height budget, sticky width). The routing rules and the test list are in `figures-and-flow.md`.
+- `app/src/figures/flowGeometry.test.js`: the R109 geometry of label gaps (`widenGaps`), lane heights (`equalLanes`), arrowhead spacing (`spreadArrivals`, `spreadLandings`) and the label slot.
+- `app/src/figures/flowWrapOption.test.jsx`: `wrap={false}` on a Flow, and the lane badge corner.
+- `app/src/figures/useScrollEnd.test.js`: the nine cases of `useScrollEnd.js` (the right-end test with 1px of rounding, the scroll and resize updates, re-reading on `dep`, cleanup, and no element). `flow.test.jsx` ("Flow viewport wrapper") and `viz.test.jsx` ("Network scrolling state") check that `data-more` is set while more lies right and removed at the end.
+- `app/src/sections/seeit.test.jsx`: the See it stepper, Play and the arrow keys. The "See it bar" block checks that `.seeit-bar` holds the controls, the caption and the progress, that `--seeit-bar-h` is published and republished on resize, and the CSS rules: sticky at `min-height: 40rem`, an opaque surface, and `isolation` on the stage. The sticky position is still checked only in a browser (`DESIGN.md` 11.1).
+- `app/src/figures/u5/mask-grid.test.jsx`, "row header alignment": the row headers are vertically centred on their row.
 - `app/src/pages/focus/*.test.*`: the Exam focus pages (data, pages, routes, dialog); see `exam-focus.md`.
 - `tests/design/contrast.test.js`: the contrast and colour-distance floors from `DESIGN.md` Appendix A.
 - `tests/scripts/bundle.test.js`: the entry ceilings (700,000 bytes raw, 215,000 gzipped), the lazy-boundary checks (R89: no KaTeX, registry, sections or focus data in the entry) and the chunk checks. The Flow check (`sourceUsesFlow`) follows `./` sibling imports up to two hops, so a single-consumer wrapper such as `lora-flow` or `rlhf-flow`, which Rollup inlines into a See-it chunk, still counts as using Flow. When the only path to Flow runs through a sibling, either chunk result passes (`DECISIONS.md` D18).
@@ -48,7 +68,7 @@ A failing guard should be fixed before the next module, not worked around.
 ## Real-browser guards
 
 - `tests/app-e2e/sweep.spec.js`: opens every registry subject and checks that there is one `h1`, that the theme attribute is set, that no `role="alert"` is empty, that no `.math-error` is rendered, that no text shows `NaN`, `undefined` or `[object`, that the page does not scroll sideways, and that axe finds no violations.
-- `tests/app-e2e/navigation.spec.js`: deep links and their section, back and forward, section jumps kept on reload, the not-found page, an unknown section falling back to the top, the skip link, and the mobile drawer (trap, background hidden, Escape returns focus).
+- `tests/app-e2e/navigation.spec.js`: deep links and their section, back and forward, tab and section routes kept on reload, the not-found page, an unknown section falling back to the top, the skip link, and the mobile drawer (trap, background hidden, Escape returns focus).
 - `tests/app-e2e/play.spec.js`: Play, Pause, Speed and reduced motion in See it.
 - `tests/app-e2e/drag-announce.spec.js`: a real drag speaks once, on release.
 - `tests/app-e2e/focus.spec.js`: every Exam focus page at four viewports with axe, overflow and leak checks, and the paper flow.
@@ -58,6 +78,7 @@ A failing guard should be fixed before the next module, not worked around.
 
 - `yarn test` does not run `test:bundle`, so the size ceilings run only when `yarn test:bundle` is run.
 - The sweep's axe and overflow checks run at the widths that `sweep.spec.js` uses. Check that file before claiming a width is covered; the design asks for 320, 375 and 1280 px (`DESIGN.md` 4.2 and 4.3).
+- The wrapped-diagram layout has no browser check yet at device pixel ratios 1 and 2, at 200% zoom, under forced colours, or for the scroll cue on the LSTM, GRU and u7-1-5 figures. The See it control bar (sticky on tall viewports) and its focus ring, and the scroll fade's colour and look, have no browser check either. The fade's logic (`data-more`) is unit-tested (see the guards for the app). See `DESIGN.md` 11.1 and `figures-and-flow.md`.
 - Many guards pin the implementation (source text, CSS patterns). When a string changes, its test changes in the same commit.
 
 ## Rules to keep

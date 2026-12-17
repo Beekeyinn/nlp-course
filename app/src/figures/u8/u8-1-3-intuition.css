@@ -1,0 +1,48 @@
+/* 8.1.3 figures (Intuition and See it). Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). State is a printed word, a border or a tick, never hue. */
+.u813 { display: grid; gap: var(--sp-3); min-width: 0; }
+.u813-note { margin: 0; }
+
+.u813-pick { margin: 0; padding: 0; border: 0; min-width: 0; }
+.u813-legend { padding: 0; margin-bottom: var(--sp-2); font-weight: var(--fw-strong); }
+.u813-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.u813-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.u813-opt input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+/* On = inset ring AND the ticked box, so it never rests on colour alone. */
+.u813-opt:has(input:checked) { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--accent); }
+.u813-opt:focus-within { outline: var(--ring-w) solid var(--focus); outline-offset: var(--ring-w); }
+
+/* See-it. The table keeps one box size at every step; the values strip reserves its room before it is shown. */
+.u813s { display: grid; gap: var(--sp-3); min-width: 0; }
+.u813s-grid .matrix th,
+.u813s-grid .matrix td { padding: var(--sp-1); text-align: center; border-width: var(--ring-w); }
+.u813s-grid .matrix tbody th { text-align: left; }
+.u813s-cell { display: block; min-width: 1.5ch; padding: var(--sp-1); font-variant-numeric: tabular-nums; }
+/* New cell = a thick box around the number, plus the legend line below. */
+.u813s-cell[data-new] { box-shadow: inset 0 0 0 calc(var(--ring-w) * 1.5) var(--ink); font-weight: var(--fw-strong); }
+.u813s-cell[data-path] { font-weight: var(--fw-strong); text-decoration: underline; text-underline-offset: 0.2em; }
+.u813s-legend { margin: 0; font-size: var(--fs-s); }
+.u813s-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--sp-2); margin: 0; }
+.u813s-stat { display: grid; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-m); }
+.u813s-stat dt { font-size: var(--fs-xs); font-weight: var(--fw-strong); }
+.u813s-stat dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.u813s-stat:not([data-on]) { visibility: hidden; }
+
+/* Forced colours drop box-shadow: outlines keep the checked option and the boxed cell visible. */
+@media (forced-colors: active) {
+  .u813-opt:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  /* Focus ring wins while focused; the ticked box still shows the state. */
+  .u813-opt:has(input:checked):focus-within { outline: var(--ring-w) solid Highlight; outline-offset: var(--ring-w); }
+  .u813s-cell[data-new] { outline: 2px solid CanvasText; outline-offset: -2px; }
+}

@@ -10,8 +10,8 @@ import { registry } from "./registry.js";
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 describe("compute.labels on every migrated subject", () => {
-  it("covers all 70 migrated subjects", () => {
-    expect(MIGRATED_SUBJECTS).toHaveLength(70);
+  it("covers all 94 migrated subjects", () => {
+    expect(MIGRATED_SUBJECTS).toHaveLength(94);
   });
 
   it.each(MIGRATED_SUBJECTS)("%s: labels required, keys match input, strip reads well", async (id) => {

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pageById, subjectsOf, topicById, unitById } from "../../../js/curriculum.js";
 import { routes } from "../routes.jsx";
 import { UnitOverview } from "./UnitOverview.jsx";
@@ -173,18 +173,27 @@ describe("unit 4 map order (the nodes array is the tab order)", () => {
   });
 });
 
-describe("unmapped units keep the stub", () => {
-  it("unit 9 shows one h1, its topics and subjects as links, and no map", async () => {
-    renderAt("/u9");
+describe("a unit with no map keeps the stub", () => {
+  // Every real unit has a map now, so unit 8's entry is dropped for these tests and put back after.
+  const saved = unitMaps.u8;
+  beforeEach(() => {
+    delete unitMaps.u8;
+  });
+  afterEach(() => {
+    unitMaps.u8 = saved;
+  });
+
+  it("shows one h1, its topics and subjects as links, and no map", async () => {
+    renderAt("/u8");
     const main = within(screen.getByRole("main"));
     // The whole unit page is lazy: wait for the first topic link, which only the loaded page has.
-    await main.findByRole("link", { name: topicById["u9-1"].title });
+    await main.findByRole("link", { name: topicById["u8-1"].title });
     expect(main.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(main.getByRole("heading", { level: 1, name: `Unit 9: ${unitById.u9.title}` })).toBeInTheDocument();
-    for (const tid of unitById.u9.topicIds) {
+    expect(main.getByRole("heading", { level: 1, name: `Unit 8: ${unitById.u8.title}` })).toBeInTheDocument();
+    for (const tid of unitById.u8.topicIds) {
       expect(main.getByRole("link", { name: topicById[tid].title })).toHaveAttribute("href", `/${tid}`);
     }
-    const first = subjectsOf("u9")[0];
+    const first = subjectsOf("u8")[0];
     expect(main.getByRole("link", { name: first.title })).toHaveAttribute("href", `/${first.id}`);
     expect(main.queryByRole("heading", { level: 2, name: "Concept map" })).toBeNull();
     expect(document.querySelector(".network")).toBeNull();

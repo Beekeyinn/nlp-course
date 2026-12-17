@@ -2,6 +2,7 @@
 import { fmt } from "../ui/format.js";
 import { multiFacts, multiFigure } from "../units/u9/figures/future.js";
 import { mountSubject, theoryPart } from "../units/u9/kit.js";
+import { oldTheory } from "../units/u9/parts.js";
 import { subject } from "../units/u9/text/u9-3-1.js";
 
 export const css = true;
@@ -22,5 +23,5 @@ export function mount(root, ctx) {
     ],
   };
   const pitfalls = { 1: { 0: () => `One image is often hundreds of tokens, as ${fmt(f.per, 0)} patches show. Count them against the context limit.` } };
-  mountSubject(root, ctx, subject, "A multimodal model turns every input kind into tokens and runs them through one Transformer. Images cost many tokens; mixture of experts is a separate idea.", [theoryPart(subject, multiFigure, { points, pitfalls })]);
+  mountSubject(root, ctx, subject, "A multimodal model turns every input kind into tokens and runs them through one Transformer. Images cost many tokens; mixture of experts is a separate idea.", [theoryPart(oldTheory(subject), multiFigure, { points, pitfalls })]);
 }

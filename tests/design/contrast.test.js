@@ -38,7 +38,7 @@ test("deltaE2000 known answers", () => {
   assert.ok(deltaE2000("#000000", "#ffffff") > 90);
 });
 
-const CORE = ["c-q", "c-k", "c-v", "c-w"];
+const CORE = ["c-q", "c-k", "c-v", "c-w", "ink"];
 const SURFACES = ["bg", "surface", "surface-2"];
 // R90 palette. Fixed = every colour a new hue must stay apart from. Gate ends and --accent included.
 const FIXED = ["c-q", "c-k", "c-v", "c-w", "c-gate-lo", "c-gate-hi", "c-pitfall", "c-ok", "c-bad", "accent"];

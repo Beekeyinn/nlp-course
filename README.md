@@ -22,7 +22,7 @@ The site uses one fixed colour for each concept across all pages. Q is blue, K i
 
 ## Status
 
-- Units 1 to 5 are on the new site: 61 subjects. The other 33 subjects (units 6 to 9) open on the old static site, which is still in the repository until the cutover is done.
+- Units 1 to 9 are on the new site: 94 subjects. The old static site is still in the repository until the cutover is done.
 - Built: the subject page and its sections, topic Check pages, unit pages with a concept map, the theme and reduced-motion switches, and the sidebar.
 - Built since: the Exam focus pages, the mock exam (`#/focus-mock`) and the Home overview. `DESIGN.md` section 11.1 lists what is still open.
 
@@ -48,7 +48,7 @@ yarn build      # production build into dist/
 yarn preview    # serve the production build
 ```
 
-The production build also contains the old site under `dist/legacy/`, which the app links to for subjects not yet migrated.
+The production build also contains the old site under `dist/legacy/`. Every subject is on the React app now, so the old site is kept only until the cutover is done.
 
 Open the site through HTTP, not by double-clicking `index.html`. The app uses ES modules, and browsers block those from `file://`.
 

@@ -1,0 +1,16 @@
+/* 8.1.2 figures (Intuition and See it). Tokens only (DESIGN 2.2, 4.3, 6.4, 7.3). No concept colour: bars and printed words carry meaning. */
+.u812 { display: grid; gap: var(--sp-4); min-width: 0; }
+.u812-part { display: grid; gap: var(--sp-3); min-width: 0; padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-m); }
+.u812-line { margin: 0; overflow-wrap: anywhere; }
+.u812-line code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* See-it: every panel shares one grid cell, so the cell is as tall as the tallest and the step controls never move. */
+.u812-see { display: grid; gap: var(--sp-4); min-width: 0; }
+.u812-panels { display: grid; min-width: 0; }
+.u812-panel { grid-area: 1 / 1; min-width: 0; }
+.u812-panel:not([data-on]) { visibility: hidden; }
+.u812-pair { display: grid; gap: var(--sp-3); min-width: 0; }
+.u812-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-1); }
+.u812-item { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-m); }
+.u812-id { min-width: 7rem; font-weight: var(--fw-strong); }
+.u812-words { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

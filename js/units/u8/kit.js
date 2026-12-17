@@ -1,7 +1,7 @@
 // Unit 8 page helpers: exam and trainer parts built from the text file with live overrides. Rest comes from the Unit 1 kit.
 import { esc, h } from "../../ui/dom.js";
 import { examItem } from "../u1/parts.js";
-export { examPart, int, join, mountSubject, plain, stepPart, theoryPart } from "../u1/kit.js";
+export { examPart, mountSubject, stepPart, theoryPart } from "../u1/kit.js";
 
 const pick = (v, fallback) => (typeof v === "function" ? v() : (v ?? fallback));
 
@@ -10,7 +10,7 @@ const pick = (v, fallback) => (typeof v === "function" ? v() : (v ?? fallback));
  * The shared examItem numbers the problems, prints marks once and closes problems 2+.
  */
 export const examFrom = (subject, over = []) => (el, ctx) =>
-  subject.exam.forEach((it, i) => examItem(ctx, el, { prompt: it.prompt, parts: it.parts.map((p, j) => ({ ...p, ...over[i]?.[j] })) }));
+  subject.exam.filter((it) => !it.reactOnly).forEach((it, i) => examItem(ctx, el, { prompt: it.prompt, parts: it.parts.map((p, j) => ({ ...p, ...over[i]?.[j] })) }));
 
 /** Trainer part from a text-file trainer { question, parts: [{ name, marks, answer, earn, formula?, inWords? }], mistakes }. live[j] = string | () => string replaces part j's answer. All text is escaped: the trainer draws it as HTML. */
 export const trainerFrom = (trainer, live = {}) => ({

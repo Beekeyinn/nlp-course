@@ -33,8 +33,8 @@ describe("visibleLength helper", () => {
 });
 
 describe("Check option lengths, every migrated subject", () => {
-  it("covers all 70 subjects", () => {
-    expect(MIGRATED_SUBJECTS).toHaveLength(70);
+  it("covers all 94 subjects", () => {
+    expect(MIGRATED_SUBJECTS).toHaveLength(94);
   });
 
   it.each(MIGRATED_SUBJECTS)("%s: no correct option is guessable by length (non-compute questions)", async (id) => {

@@ -1,7 +1,9 @@
 // 7.2.2 Cross-lingual transfer: fine-tune on one language, test on another; gap and retention; ways to close the gap.
 import { fmt } from "../ui/format.js";
 import { transferFacts, transferFigure } from "../units/u7/figures/multi.js";
-import { mountSubject, plain, theoryPart } from "../units/u1/kit.js";
+import { mountSubject, plain } from "../units/u1/kit.js";
+import { legacyTheory } from "../units/u6/kit.js";
+import { oldTheory } from "../units/u7/parts.js";
 import { subject } from "../units/u7/text/u7-2-2.js";
 
 export const css = true;
@@ -14,6 +16,6 @@ export function mount(root, ctx) {
   };
   const pitfalls = { 2: { 0: () => `A retention of ${plain(f.keep[b], 2)} is poor if English is 0.99. Quote the source score beside it.` } };
   mountSubject(root, ctx, subject, "Cross-lingual transfer fine-tunes a multilingual model on one language and applies it to another with no labels. The accuracy gap and the retention measure how well the transfer works.", [
-    theoryPart(subject, transferFigure, { points, pitfalls }),
+    legacyTheory(oldTheory(subject), transferFigure, { points, pitfalls }),
   ]);
 }

@@ -84,3 +84,47 @@ Open items, also listed in `DESIGN.md` 11.1:
 - Some concepts repeat across Check sets, and the Chinchilla ratio and power law are covered by one question only. Swapping questions would need full re-pins and re-reviews, so this stays.
 
 Exam additions were deferred (D20). Outside Unit 5, two unit tests (`u1-4-2-figures` entity count, `subjectview` softmax) failed only under load and passed alone. They were not changed.
+
+## Unit 7 migration (2026-12-16)
+
+Unit 7, NLP Applications and Multilingual NLP, is on the React app. It has eight subjects (7.1.1 to 7.1.5 and 7.2.1 to 7.2.3), each with its text, bind module, intuition figure, See-it figure, Check, and tests. Topic 7.1 has a Check page with 25 questions, and topic 7.2 has one with 15. The registry holds 78 subjects, all in units 1 to 7. Units 8 and 9 (16 subjects) still open on the old site. The concept map at `#/u7` has eight nodes and seven edges. The maths moved to `js/core/applications.js`, and `js/units/u7/compute.js` is now a re-export barrel for the old site.
+
+The work followed `docs/superpowers/plans/2026-12-16-unit7-migration.md`. The ledger of dispatches, reviews and rulings is `.superpowers/sdd/2026-12-16-unit7-migration/progress.md`. Two shared figure components were built first in `app/src/figures/u7/`: `TokenMatch` and `ValueBars`. The research pass recomputed every compute key and distractor with node, and checked every Unit 7 locator against `class_materials/`. Every displayed number comes from `js/core` through `bind`.
+
+Final gates:
+- Build: ok.
+- `test:bundle`: 12 passed.
+- Node (`node --test "tests/**/*.test.js"`): 2396 passed.
+- Vitest: 9278 passed.
+- `test:e2e`: passed on rerun. The first run had 12 failures caused by a dropped server. The rerun passed 348 of 348.
+- `test:app-e2e`: 582 passed. Two contrast items under 4-worker load did not reproduce on a single-worker rerun (78/78 twice), judged flaky (DECISIONS D40).
+
+Decisions and rulings are in `DECISIONS.md` D32 to D40. The design changes are in `DESIGN.md`: R102 (the numbering gate now covers units 1 to 4, 6 and 7), R103 (the Theory `table` field), R104 (the `reactOnly` flag), R105 (the TokenMatch and ValueBars components), the two 7.3 rows, and the open items in 11.1.
+
+Open items, also listed in `DESIGN.md` 11.1:
+- Unit 5 pages still show no sub-topic numbers and no "Where:" lists, because the gate excludes Unit 5.
+- `PageNav.jsx` fails axe `label-content-name-mismatch`. The shell session owns that file, so it is not changed here.
+- Units 8 and 9 (16 subjects) are not migrated. The old site still serves them until cutover.
+
+## Units 8 and 9 (2026-12-17)
+
+Unit 8 (Evaluation, Explainability, and Responsible AI) and Unit 9 (Ethics, Safety, and Emerging Trends) are on the React app. Each has eight subjects: 8.1.1 to 8.3.2 and 9.1.1 to 9.3.3. The registry holds 94 subjects, all in units 1 to 9, and `js/units/migrated.js` lists the same 94 ids. The concept maps at `#/u8` (8 nodes, 9 edges) and `#/u9` (8 nodes, 8 edges) are built. The maths moved to `js/core/interpretability.js` and `js/core/safety.js`. `js/units/u8/calc.js` and `js/units/u9/compute.js` are now barrels for the old site.
+
+The work followed `docs/superpowers/plans/2026-12-16-unit8-migration.md` and `docs/superpowers/plans/2026-12-16-unit9-migration.md`. The ledgers are `.superpowers/sdd/2026-12-16-unit8-migration/progress.md` and `.superpowers/sdd/2026-12-16-unit9-migration/progress.md`. Decisions are D46 to D62 in `DECISIONS.md`. The design rows are R107 (Unit 8) and R108 (Unit 9) in `DESIGN.md`. Four Important subjects in Unit 8 and one in Unit 9 gained two `reactOnly` exam problems each.
+
+Gate, from the read-only run recorded in `.superpowers/sdd/2026-12-16-unit9-migration/reports/gate.md`:
+- Build: ok. Rolldown warned about a `use no memo` directive in `react-compiler-runtime`. The warning is harmless.
+- `yarn test:bundle`: 18 pass, 0 fail, 2 skipped.
+- Node (`node --test "tests/**/*.test.js"`): 2539 tests, 2535 pass, 0 fail, 2 skipped, 2 todo.
+- Vitest: 11102 pass, 3 fail, 2 expected fail. The 3 failures are in `app/src/shell/shell.test.jsx` (lines 106, 114 and 144), which the shell session owns (D59).
+- Legacy e2e (`PW_PORT=8777 yarn test:e2e`): 481 pass, 0 fail.
+- App e2e (`APP_PW_PORT=5203 yarn test:app-e2e`): 646 pass, 16 fail. Fourteen `viz-foundation` items failed because their spec changed during the run, so a rerun of that file is needed. Two sweep items (`u8-2-1` and `u8-2-2`, `#theory-h` not found) are open and need a single-worker rerun (D40).
+- Focused See-it check on `#/u9-3-2` and `#/u9-2-2`: Next worked from step 1 to the last step, with no hook error.
+
+Per-task counts in the ledgers (the last recorded for each unit): Unit 8 at its T11b review had 1142 vitest tests and 381 node tests. Unit 9 at its T11b review had 970 vitest tests and 362 node tests. Unit 9's golden pins (T3) are 14 tests in `tests/core/u9-golden.test.js`. The Unit 8 shared pieces (task T5, including OutcomeTable) passed 48 of 48 tests.
+
+Open items, also listed in `DESIGN.md` 11.1:
+- The two `u8` sweep items and the `viz-foundation` rerun above.
+- The three failing `shell.test.jsx` tests, for the shell session.
+- The superscript helper, duplicated in `u9-2-2.js` and `u9-3-2.js` after a denied shared edit (D56).
+- The `use no memo` build warning.

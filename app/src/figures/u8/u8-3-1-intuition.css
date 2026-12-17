@@ -1,0 +1,12 @@
+/* 8.3.1 figures. Tokens only. No concept colour: bars, words, borders. */
+.u831 { display: grid; gap: var(--sp-3); min-width: 0; }
+.u831-note { margin: 0; }
+.u831-line { margin: 0; overflow-wrap: anywhere; }
+.u831-bars { display: grid; gap: var(--sp-3); min-width: 0; }
+
+/* See-it: panels share one cell, tallest wins. */
+.u831-see { display: grid; gap: var(--sp-4); min-width: 0; }
+.u831-panels { display: grid; min-width: 0; }
+.u831-panel { grid-area: 1 / 1; display: grid; align-content: start; gap: var(--sp-3); min-width: 0; }
+.u831-panel:not([data-on]) { visibility: hidden; }
+.u831-panel p { margin: 0; overflow-wrap: anywhere; }

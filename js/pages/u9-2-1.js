@@ -3,6 +3,7 @@ import { fmt } from "../ui/format.js";
 import { steppedFigure } from "../units/u1/figures/rows.js";
 import { hallFacts, hallFigure, hallFlowPart, hallSteps } from "../units/u9/figures/safety.js";
 import { examFrom, mountSubject, stepPart, theoryPart, trainerFrom } from "../units/u9/kit.js";
+import { oldTheory } from "../units/u9/parts.js";
 import { subject } from "../units/u9/text/u9-2-1.js";
 
 export const css = true;
@@ -51,7 +52,7 @@ export function mount(root, ctx) {
   const worked = () =>
     `Faithfulness = ${fmt(f.supported, 0)}/${fmt(f.total, 0)} = ${f1(f.faith)}; hallucination rate = ${f1(f.rateH)}. If retrieval is right ${fmt(f.retrieval, 2)} of the time and generation faithful ${fmt(f.gen, 2)} of the time, the chain is faithful ${fmt(f.retrieval, 2)} × ${fmt(f.gen, 2)} = ${fmt(f.chain, 3)} of the time.`;
   mountSubject(root, ctx, subject, "A model predicts plausible text, not truth. Check an answer claim by claim, ground it in retrieved passages, and remember that every stage can still fail.", [
-    theoryPart(subject, hallFigure, { points }),
+    theoryPart(oldTheory(subject), hallFigure, { points }),
     hallFlowPart(),
     stepPart("step", steppedFigure(hallSteps), hallSteps()),
     examFrom(subject, live),
