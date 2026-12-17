@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as core from "../../js/core/applications.js";
 import { evalTokens, clipTable } from "../../js/core/evaluation.js";
-import * as barrel from "../../js/units/u7/compute.js";
 
 const near = (a, b, tol = 5e-5, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ""} ${a} vs ${b}`);
 const nearAll = (a, b, tol = 5e-5) => {
@@ -265,12 +264,8 @@ test("sideCounts: no points gives zero totals", () => assert.deepEqual(core.side
 // --- vocabulary ---
 test("vocabSizes: 3 stems, 2 suffixes gives word 3 * 3 = 9, subword 3 + 2 = 5", () => assert.deepEqual(core.vocabSizes(3, 2), { word: 9, subword: 5 }));
 
-// --- barrel identity ---
+// --- export surface ---
 const NAMES = ["sum", "sigmoid", "linearScore", "majorityBaseline", "bestSpan", "answerTokens", "tokenF1", "bleuOf", "rougeOf", "frequencyScores", "slotAccuracy", "jointGoalAccuracy", "languageShares", "transferGap", "retention", "vocabSizes"];
-test("compute.js re-exports the same function objects as js/core/applications.js", () => {
-  for (const n of NAMES) {
-    assert.equal(typeof core[n], "function", n);
-    assert.equal(barrel[n], core[n], n);
-  }
+test("js/core/applications.js exports the 16 Unit 7 maths functions", () => {
+  for (const n of NAMES) assert.equal(typeof core[n], "function", n);
 });
-test("compute.js exports only the 16 old names", () => assert.deepEqual(Object.keys(barrel).sort(), [...NAMES].sort()));

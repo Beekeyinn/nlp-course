@@ -45,7 +45,7 @@ test("association of w = [2, 1] with A {[1,0],[1,1]} and B {[0,1],[-1,1]}: s = 0
   close(association([2, 1], A, B), (2 / Math.sqrt(5) + 3 / (Math.sqrt(5) * Math.sqrt(2))) / 2 - (1 / Math.sqrt(5) - 1 / (Math.sqrt(5) * Math.sqrt(2))) / 2, EXACT, "s exact");
 });
 
-// ---- 4-D toy (old weatModel data, copied here so the test does not read js/modules/ethics) ----
+// ---- 4-D toy (weatModel data, inlined in the test) ----
 const ATTR_A = [
   [1.0, -0.4, 0.0, 0.0], // he
   [0.9, 0.0, 0.0, 0.0], // man

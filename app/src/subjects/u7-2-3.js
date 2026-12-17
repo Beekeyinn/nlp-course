@@ -1,7 +1,7 @@
 // 7.2.3 bind. Raw numbers top level; strings in s; f (4 dp) and n (trimmed) mirror the raw tree. Numbers from js/core.
 import { codePoints, fertility, graphemeFallback, textUnits, utf8Bytes } from "../../../js/core/preprocessing.js";
 import { sum, vocabSizes } from "../../../js/core/applications.js";
-import { DEFAULT_EN } from "../../../js/modules/preprocessing/data.js";
+import { DEFAULT_EN } from "../../../js/shared/preprocessing-data.js";
 import { fmtTree } from "./fmt-tree.js";
 import { toyBpe, units } from "./u7-shared.js";
 

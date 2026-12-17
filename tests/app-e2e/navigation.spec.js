@@ -86,15 +86,16 @@ test.describe("deep links and history", () => {
     await expect(activeTab(page)).toHaveText("Learn");
   });
 
-  test("a valid page not yet on the new site shows a fallback with a way onward", async ({ page }) => {
-    // Every subject is migrated now: serve the migrated list without u8-1-1 so the fallback path runs.
+  test("a subject missing from the migrated list shows the not-found page with a way onward", async ({ page }) => {
+    // Every subject is migrated: serve the migrated list without u8-1-1 so the fallback path runs.
     await page.route("**/js/units/migrated.js*", async (route) => {
       const res = await route.fetch();
       await route.fulfill({ response: res, body: (await res.text()).replace(/"u8-1-1",\s*/, "") });
     });
     await page.goto("/#/u8-1-1");
-    await expect(page.locator("main h1")).toHaveCount(1);
-    await expect(page.locator("main a[href*=\"legacy\"]")).toBeVisible();
+    await expect(page.locator("main h1")).toHaveText("Page not found");
+    await expect(page.locator("main a[href=\"#/\"]")).toBeVisible();
+    await expect(page.locator("main a[href*=\"legacy\"]")).toHaveCount(0);
   });
 });
 

@@ -7,7 +7,6 @@ import { mapLegacySection } from "../shell/legacy.js";
 import { TitleRow } from "../shell/ImportantTag.jsx";
 import { familyStyle } from "../styles/families.js";
 import { NotFound } from "./NotFound.jsx";
-import { NotMigrated } from "./NotMigrated.jsx";
 import { PageLoading } from "./PageLoading.jsx";
 import { carry } from "./unitFocus.js";
 import { FocusLoading } from "./focus/FocusLoading.jsx";
@@ -72,7 +71,7 @@ const QuizLoading = ({ topicId }) => (
   />
 );
 
-// Resolve /:pageId[/:section]. Order matters: unit, topic/check, migrated subject, old-site subject, 404.
+// Resolve /:pageId[/:section]. Order matters: unit, topic/check, migrated subject, 404.
 export function SubjectRoute() {
   const { pageId: id, section } = useParams();
 
@@ -120,8 +119,7 @@ export function SubjectRoute() {
     );
   }
 
-  if (!page) return <NotFound />;
-  if (!MIGRATED.has(id)) return <NotMigrated id={id} />;
+  if (!page || !MIGRATED.has(id)) return <NotFound />;
   // The chunk's own page keys itself by id, so a new subject never inherits the previous one's load state.
   return (
     <Suspense fallback={<SubjectLoading id={id} />}>

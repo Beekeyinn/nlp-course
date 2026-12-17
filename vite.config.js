@@ -3,7 +3,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import legacyPlugin from "./vite-legacy-plugin.js";
 
 // react-router's exports map lists only dist/development. Its dist/production differs by ENABLE_DEV_WARNINGS = false.
 // Build only: dev server and vitest keep the development build for its warnings.
@@ -45,7 +44,7 @@ function bundleModulesReport() {
 export default defineConfig(({ command }) => ({
   root: "app",
   base: "./",
-  plugins: [react(), legacyPlugin(), bundleModulesReport()],
+  plugins: [react(), bundleModulesReport()],
   resolve: { alias: routerProduction(command) },
   build: {
     outDir: "../dist",

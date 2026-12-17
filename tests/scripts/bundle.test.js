@@ -272,7 +272,7 @@ test("report chunk sizes (bytes)", { skip: SKIP }, (t) => {
 });
 
 // dist/ must not be older than the sources it was built from, or these assertions describe a previous build.
-// Only what the app imports counts: edits to the old site (js/modules, js/pages, js/ui besides the two shared files) do not make dist/ stale.
+// Only what the app imports counts: edits outside these paths do not make dist/ stale.
 function newestMtime(entries) {
   let newest = 0;
   const walk = (p) => {

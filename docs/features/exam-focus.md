@@ -18,7 +18,7 @@ The Exam focus pages tell the student which topics the exam is most likely to as
 
 ## Files
 
-- `js/focus/index.js`: pure re-exports of the topics, questions and papers (`js/units/focus/text`) and of the live-value code (`js/units/focus/compute.js`). The old site keeps reading the originals.
+- `js/focus/index.js`: pure re-exports of the topics, questions and papers (`js/units/focus/text`) and of the live-value code (`js/units/focus/compute.js`). The originals stay in `js/units/focus`, which the cutover kept.
 - `js/focus/mock.js`: the mock exam. `drawMock(seed)` draws six question ids with the old core's `buildPaper` (one pool per focus topic, three explain-and-compute then three theory, topic weights 2 for Important topics and 1 otherwise); `parseSeed`, `randomSeed`, `mockPaper` (a paper object like a practice paper plus `seed`) and `restoreMock` (the saved paper, or null).
 - `js/focus/format.js`: labels, plurals, live-value names and number formatting. `js/focus/score.js`: the marks of a question, the score of a paper and `lostTopics` (the old core's `scorePaper` and `weakTopics` over a paper). `js/focus/storage.js`: skill ticks, written drafts and paper attempts under the same keys and shapes as the old site (`nlp.focus.skills`, `nlp.focus.drafts`, `nlp.focus.paper.<id>`).
 - `app/src/pages/focus/FocusRoute.jsx`: picks the view from the id (`ids.js`), carries focus from the Loading heading, and scrolls to a section id. `FocusLoading.jsx` is the Loading state.

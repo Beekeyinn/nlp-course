@@ -1,7 +1,7 @@
 // 1.1.2 bind: raw ints top level, numbers from core. No decimals, so no values.f.
 // Strings = display text (values.s.*, compute.input.sentence); tests skip them.
 import { isWord, lemmatize, pipelineRun, ruleTokenize } from "../../../js/core/preprocessing.js";
-import { DEFAULT_SENTENCE } from "../../../js/modules/preprocessing/data.js";
+import { DEFAULT_SENTENCE } from "../../../js/shared/preprocessing-data.js";
 
 // List copied from the old pipeline figure (DOM-tied file, cannot be imported).
 export const STOP_WORDS = ["a", "an", "and", "are", "be", "in", "is", "of", "on", "other", "than", "the", "to", "was", "were"];

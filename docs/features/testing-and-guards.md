@@ -8,12 +8,11 @@ This file lists every guard that protects the site, what each one catches, and w
 
 | Command | Runs |
 |---|---|
-| `yarn test:unit` | `node --test "tests/**/*.test.js"`: core maths against the NumPy reference fixtures, the golden tests, the legacy and content tests. |
+| `yarn test:unit` | `node --test "tests/**/*.test.js"`: core maths against the NumPy reference fixtures, the golden tests, and the content and script tests. |
 | `yarn test:vitest` | `vitest run` (jsdom, `app/src/**/*.test.{js,jsx}`, setup in `app/src/test/setup.js`). |
-| `yarn test:e2e` | Playwright against the legacy site (`tests/e2e`, `scripts/serve-static.mjs`). |
 | `yarn test:app-e2e` | Playwright against the Vite dev server (`tests/app-e2e`, `playwright.app.config.js`, port 5188). |
 | `yarn test:bundle` | Builds, then `tests/scripts/bundle.test.js`. |
-| `yarn test` | `yarn build`, then unit, vitest, e2e and app-e2e. It does not run `test:bundle`. |
+| `yarn test` | `yarn build`, then unit, vitest and app-e2e. It does not run `test:bundle`. The legacy e2e command was removed at the cutover (2026-12-17). |
 
 A failing guard should be fixed before the next module, not worked around.
 
@@ -28,20 +27,20 @@ It is not a guard: it is not part of `yarn test:app-e2e`, and a result that must
 ## Guards for the content
 
 - `tests/content/validate.js` defines the schema: `validateSubject`, `validateCompute`, `validateLegacy` and `strayNumbers`.
-- `tests/content/schema.test.js` applies it to every subject. It checks the Check question count (exactly five, exactly one compute question), the four options and four "why" entries, the digit rule in calc lines (no number longer than one character outside a placeholder), and the placeholders.
+- `tests/content/schema.test.js` applies it to every subject. It checks the Check question count (exactly five, exactly one compute question), the four options and four "why" entries, the digit rule in calc lines (no number longer than one character outside a placeholder), and the placeholders. Also checks the optional Work it out `question` (non-empty, at most 70 words excluding inline maths, digit rule), each step's `formula` and `inWords` (paired, `inWords` at most 25 words), each step's optional `ask` (non-empty string, at most 25 words excluding inline maths, digit rule; `stepAskErrors`), and the `REQUIRE_QUESTION` flag (`validate.js`, off until all 94 subjects have a question). `app/src/subject/subject.test.jsx` covers the render: WQ1 to WQ7 (question block, no question, walk subject, formula order, no formula, CSS tokens, borderless formula) and WQA1 to WQA3 (step ask present and absent, filled, order ask-label-formula-calc-why, one calc per step, CSS tokens) and W5 relaxed to allow a `.formula-block` only inside a step that authored one.
 - `tests/content/curriculum-parts.test.js` checks each subject's text file against the parts the curriculum lists for it (one test per subject, named "curriculum parts vs text file").
 - `tests/content/fill.test.js`: `fill` throws on missing, null, non-finite and non-scalar values.
 - `tests/content/unitMaterials.test.js`: every unit file exists in `class_materials/`, every unit is a key, and the unit 4, 5, 7 and 9 rulings hold.
 - `tests/content/topicMaterials.test.js`: every curriculum topic is a key, every file exists, locators use the fixed formats, at most four entries per topic, no duplicates, and PDF page numbers stay within the page count (needs `pdfinfo`; skipped without it).
+- `tests/content/wording.test.js`: walks every subject and Check text of units 1 to 9 and fails on slide, lecture, class-material or sample-paper wording (`refHits` in `tests/lib/patterns.js`). It replaces the rendered-text wording check that the legacy Playwright spec held. The source-wording rules in `validate.js` and the per-subject `SLIDE_REF` and `EXAM_REF` checks in the app tests still apply.
 - `app/src/pages/topicref.test.jsx`: the topic reference line, its place under each topic heading on the unit overview and the topic Check page, and its absence from subject pages. Class-material file names appear only on unit and topic pages.
-- `tests/content/mathtext-core.test.js`: the maths renderer and the core helpers, including `stackFormula` (R100: newline rows, `\qquad` pieces, the leading-sign alignment and the unchanged sources). `tests/ui/stackqquad.test.js` covers the `\qquad` stacking on its own.
+- `tests/content/mathtext-core.test.js`: the maths renderer and the core helpers, including `stackFormula` (R100: newline rows, `\qquad` pieces, the leading-sign alignment and the unchanged sources). `tests/content/stackqquad.test.js` covers the `\qquad` stacking on its own.
 - `tests/content/validate.js`, `validateLegacy`: every formula line is at most `LINE_MAX` (100) TeX characters after the top-level split (R100). `KNOWN_LONG` exempts five Unit 6 subject ids until another session splits them. The goal of 60 characters is not enforced by a test.
 - `app/src/subjects/compute-options.test.js`: the compute options are correct once and distinct at four decimal places (the shared contract).
 - `app/src/subjects/compute-labels.test.js`: the labels, and that a bad label throws at render. It also asserts 94 migrated subjects (Units 1 to 9); `option-length.test.js` asserts the same count.
 - `tests/core/applications.test.js` and `tests/core/u7-golden.test.js`: the Unit 7 maths in `js/core/applications.js` and its golden values.
-- `tests/content/u7-old-theory.test.js`: for each Unit 7 subject, `oldTheory` keeps the fixed old item count, and no `reactOnly` item or table survives the filter (R104).
-- `tests/core/interpretability.test.js`, `tests/core/u8-golden.test.js`, `tests/core/safety.test.js` and `tests/core/u9-golden.test.js`: the Unit 8 and Unit 9 maths in `js/core` and their golden values. The `calc.js` and `compute.js` barrels are identity-checked.
-- `tests/content/u8-old-theory.test.js` and `tests/content/u9-old-theory.test.js`: for each subject, `oldTheory` (and `oldExam` for Unit 9) keeps the fixed old item count, and no `reactOnly` item or table survives the filter (R107, R108).
+- `tests/core/interpretability.test.js`, `tests/core/u8-golden.test.js`, `tests/core/safety.test.js` and `tests/core/u9-golden.test.js`: the Unit 8 and Unit 9 maths in `js/core` and their golden values. The old re-export barrels and their identity checks were removed at the cutover; the bind modules import `js/core` directly.
+- The `oldTheory` and `oldExam` filters, and their `u7`, `u8` and `u9` old-theory tests, were removed at the cutover (`DESIGN.md` R104, R107, R108). `reactOnly` items stay in the text, and the old item-count checks no longer exist.
 - `app/src/subject/subject.test.jsx`, numbering tests N3a (Unit 6 numbered), N3 (Unit 5 not numbered), N3b (Unit 7 numbered), N3c (Unit 9 numbered) and N3d (Unit 8 numbered): the gate in `numbering.js` (R102, R107, R108).
 - `app/src/subjects/option-length.test.js`: option lengths are close, so the correct option is not the longest.
 - `app/src/subjects/math-render.test.jsx`: every `$...$` and formula goes through `renderTex`, and none of them yields a missing or error result. (The old error class `.katex-error` is never emitted, because `MathText` renders invalid TeX into a `code` element. The guard checks the result, not the class.)
@@ -52,7 +51,7 @@ It is not a guard: it is not part of `yarn test:app-e2e`, and a result that must
 - `app/src/test/wiring.js` (`expectRegistryWired`) and `app/src/test/subjectContract.js`: every registry entry resolves, binds and renders its figures.
 - `app/src/test/figure-numbers.js` and its test: the shared number format.
 - `app/src/test/pointerAnnounce.js`: the shared drag suite every slider figure runs.
-- `app/src/subject/subject.test.jsx`, `app/src/sections/*.test.jsx`, `app/src/pages/*.test.jsx`, `app/src/shell/*.test.jsx`: the components. `shell.test.jsx` has three unmigrated-fallback tests (around lines 106 to 145). They delete `registry["u9-1-1"]` and `unitMaps.u9` in `beforeEach` and restore them in `afterEach`, because every unit is migrated. Keep that pair if a unit is ever moved back to the legacy fallback.
+- `app/src/subject/subject.test.jsx`, `app/src/sections/*.test.jsx`, `app/src/pages/*.test.jsx`, `app/src/shell/*.test.jsx`: the components. `shell.test.jsx` has three not-found tests (around lines 121 to 165). They delete `registry["u9-1-1"]` and `unitMaps.u9` in `beforeEach` and restore them in `afterEach`, so the subject is absent from the registry and the page shows NotFound ("Page not found").
 - `app/src/figures/*.test.jsx`: the figures and their helpers.
 - `app/src/figures/flowWrap.test.js`, `flowWrap.property.test.js`, `useFit.test.js`: the fit of a wide diagram (scale floor, band cut, height budget, sticky width). The routing rules and the test list are in `figures-and-flow.md`.
 - `app/src/figures/flowGeometry.test.js`: the R109 geometry of label gaps (`widenGaps`), lane heights (`equalLanes`), arrowhead spacing (`spreadArrivals`, `spreadLandings`) and the label slot.
@@ -67,7 +66,7 @@ It is not a guard: it is not part of `yarn test:app-e2e`, and a result that must
 - `app/src/pages/focus/*.test.*`: the Exam focus pages (data, pages, routes, dialog); see `exam-focus.md`.
 - `tests/design/contrast.test.js`: the contrast and colour-distance floors from `DESIGN.md` Appendix A.
 - `tests/scripts/bundle.test.js`: the entry ceilings (700,000 bytes raw, 215,000 gzipped), the lazy-boundary checks (R89: no KaTeX, registry, sections or focus data in the entry) and the chunk checks. The Flow check (`sourceUsesFlow`) follows `./` sibling imports up to two hops, so a single-consumer wrapper such as `lora-flow` or `rlhf-flow`, which Rollup inlines into a See-it chunk, still counts as using Flow. When the only path to Flow runs through a sibling, either chunk result passes (`DECISIONS.md` D18). The figure libraries have their own guards (R112, R113): `three`, `@react-three/fiber`, `konva`, `react-konva` and `motion` must not be in the entry chunk, and must be in some dynamic chunk when the app reaches them (the reach check walks the app's own imports from `app/src/main.jsx`, so it cannot pass on nothing). `KonvaStage.jsx` may import only `konva/lib/Core.js`, `react-konva/lib/ReactKonvaCore` and the four tree-shaken shapes, and every drawn Konva tag needs its shape imported.
-- `tests/scripts/imports.test.js`, `serve-static.test.js`, `legacy-plugin.test.js`: the import rules, the static server (it listens on `127.0.0.1` and refuses paths outside the repo), and the legacy plugin's path guard.
+- `tests/scripts/imports.test.js`: the import rules, and that `js/ui` holds only `format.js` and `progress.js`. The static-server and legacy-plugin guards went with the old site at the cutover.
 
 ## Real-browser guards
 
@@ -77,7 +76,6 @@ It is not a guard: it is not part of `yarn test:app-e2e`, and a result that must
 - `tests/app-e2e/viz-foundation.spec.js` (runs in `yarn test:app-e2e`): the 3D view on u2-5-1 (the canvas exists, arrow keys turn it and say so once, a drag is silent until release, a lost context swaps to the table, no idle animation frames, the chunk waits for the gate, saved data keeps it off, a blocked chunk shows the boundary message, forced colours show the table), the loss plot on u3-1-2 (steps 9 to 12, no console error, forced colours), and the bar strips on u4-2-5, u4-2-1 and u4-2-2 (grow with motion, jump under reduced motion). Pixel checks read the canvases: the 3D view has ink in dark and light and its colours change after a theme flip, and the loss-plot accent dot is drawn at Step 10 and moves at Step 11. Chromium uses SwiftShader WebGL flags from `playwright.app.config.js`.
 - `tests/app-e2e/drag-announce.spec.js`: a real drag speaks once, on release.
 - `tests/app-e2e/focus.spec.js`: every Exam focus page at four viewports with axe, overflow and leak checks, and the paper flow.
-- `tests/e2e/*.spec.js` (legacy): the old site's focus, navigation, pedagogy, subject and smoke checks.
 
 ## Gaps to know about
 

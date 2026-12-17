@@ -1,8 +1,7 @@
-// node:test for js/core/interpretability.js (Unit 8 maths moved from js/units/u8/calc.js). Every expected value is worked by hand in the test.
+// node:test for js/core/interpretability.js (Unit 8 maths). Every expected value is worked by hand in the test.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as core from "../../js/core/interpretability.js";
-import * as calc from "../../js/units/u8/calc.js";
 
 const near = (actual, expected, tol = 1e-12) => assert.ok(Math.abs(actual - expected) <= tol, `${actual} is not ${expected} (tol ${tol})`);
 const DP4 = 5e-5;
@@ -128,14 +127,4 @@ test("shares: [1, 3] -> [0.25, 0.75]; sums to 1", () => {
 
 test("shares: an all-zero list is [0, 0] and not NaN", () => {
   assert.deepEqual(core.shares([0, 0]), [0, 0]);
-});
-
-test("calc.js re-exports the same function objects as core", () => {
-  for (const name of MATHS) assert.equal(calc[name], core[name], name);
-});
-
-test("calc.js keeps its own pct formatter", () => {
-  assert.equal(calc.pct(0.5), "50%");
-  assert.equal(calc.pct(0.1234, 1), "12.3%");
-  assert.equal(core.pct, undefined);
 });

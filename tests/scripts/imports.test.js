@@ -1,4 +1,4 @@
-// Source lint for the React app: no app file imports the old site's DOM modules (js/ui/) or the vendored KaTeX copy (vendor/).
+// Source lint for the React app: js/ui/ holds only format.js and progress.js, and nothing imports the vendored KaTeX copy (vendor/).
 // Every js/ import from app/src must match an allowed path below. Test files and app/src/test/ fixtures are not checked.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -9,7 +9,7 @@ import { ROOT } from "../lib/modules.js";
 const APP_SRC = path.join(ROOT, "app", "src");
 
 // Allowed targets, relative to the repo root. Anything else under js/ or vendor/ fails.
-//  js/shared/ and js/core/: pure modules shared with the old site (no DOM).
+//  js/shared/ and js/core/: pure modules (no DOM).
 //  js/units/<unit>/calc.js and js/units/<unit>/text/: the subject numbers and words.
 //  js/focus/: the Exam focus pages' pure data, scoring, storage and formatting.
 //  js/units/migrated.js: the list of migrated subject ids (a few hundred bytes; keeps the registry out of the entry chunk).
@@ -28,8 +28,6 @@ const ALLOWED = [
   /^js\/units\/migrated\.js$/, // migrated subject ids: the router and Home decide "built" without importing the registry (R89)
   /^js\/ui\/format\.js$/,
   /^js\/ui\/progress\.js$/,
-  // Pure (core-only imports) but old-site paths: move into js/core or js/units/u1 before the old site is removed at cutover.
-  /^js\/modules\/preprocessing\/(data|calc)\.js$/,
 ];
 
 function sourceFiles(dir) {
@@ -59,7 +57,7 @@ test("app/src (non-test) has source files to check", () => {
   assert.ok(files.length > 20, `only ${files.length} files found under app/src`);
 });
 
-test("no app file imports the old site's js/ui DOM modules (except format.js and progress.js)", () => {
+test("no app file imports a js/ui module except format.js and progress.js", () => {
   const bad = [];
   for (const file of files) {
     for (const spec of importsOf(file)) {
@@ -68,7 +66,11 @@ test("no app file imports the old site's js/ui DOM modules (except format.js and
       if (rel.startsWith("js/ui/") && !ALLOWED.some((re) => re.test(rel))) bad.push(`${path.relative(ROOT, file)} -> ${rel}`);
     }
   }
-  assert.deepEqual(bad, [], `old-site js/ui imports:\n${bad.join("\n")}`);
+  assert.deepEqual(bad, [], `disallowed js/ui imports:\n${bad.join("\n")}`);
+});
+
+test("js/ui holds only format.js and progress.js", () => {
+  assert.deepEqual(readdirSync(path.join(ROOT, "js/ui")).sort(), ["format.js", "progress.js"]);
 });
 
 test("no app file imports vendor/ (the vendored KaTeX copy; the npm katex is used)", () => {

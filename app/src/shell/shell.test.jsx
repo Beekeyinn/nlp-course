@@ -118,12 +118,13 @@ describe("routes", () => {
     unitMaps.u9 = savedMap;
   });
 
-  it("shows the not-migrated link for a subject the registry does not hold", async () => {
+  it("shows the not-found page for a subject the registry does not hold", async () => {
     renderAt("/u9-1-1");
     const main = within(await screen.findByRole("main"));
-    // The subject entry is lazy: wait for the link only the loaded fallback has.
-    const link = await main.findByRole("link", { name: "Open this subject in the current site" });
-    expect(link).toHaveAttribute("href", "legacy/index.html#/u9-1-1");
+    // The subject entry is lazy: wait for the heading only the loaded fallback has.
+    expect(await main.findByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
+    expect(main.getByRole("link", { name: "Go to the overview" })).toHaveAttribute("href", "/");
+    expect(main.queryByRole("link", { name: /current site/i })).toBeNull();
   });
 
   // Stub = unit page with no concept map (UnitOverview fallback); u9 has none here.
@@ -157,11 +158,11 @@ describe("routes", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/u4-2-3/practise"));
   });
 
-  it("leaves an unknown section in place and renders the not-migrated view (no crash)", async () => {
+  it("leaves an unknown section in place and renders the not-found page (no crash)", async () => {
     const router = renderAt("/u9-1-1/bogus");
     const main = within(await screen.findByRole("main"));
     expect(router.state.location.pathname).toBe("/u9-1-1/bogus");
-    expect(await main.findByRole("link", { name: "Open this subject in the current site" })).toBeInTheDocument();
+    expect(await main.findByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
   });
 });
 

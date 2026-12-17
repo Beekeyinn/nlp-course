@@ -1,16 +1,10 @@
-// node:test for js/shared/answer.js (checkAnswer, moved from js/ui/sections.js) and its re-export there.
-// Golden values are the old site's behaviour: the React Checker and the old checker both call this one function.
+// node:test for js/shared/answer.js (checkAnswer). The React Checker calls this one function.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { ROOT } from "../lib/modules.js";
 import { checkAnswer } from "../../js/shared/answer.js";
-import * as sections from "../../js/ui/sections.js";
-
-test("js/ui/sections.js re-exports the same checkAnswer function reference", () => {
-  assert.equal(sections.checkAnswer, checkAnswer);
-});
 
 test("answer.js imports only the core number parser and no DOM globals", () => {
   const src = readFileSync(path.join(ROOT, "js/shared/answer.js"), "utf8");

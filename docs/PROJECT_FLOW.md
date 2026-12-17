@@ -4,19 +4,21 @@ This file explains how the study site works from start to finish: the curriculum
 
 ## 1. What the project is
 
-A static study site for AIAC 536 Natural Language Processing. It is one React 19 app in `app/`, built by Vite into `dist/`. It works offline: KaTeX is copied into `vendor/katex` at install time, and no CDN is used. The old plain-JavaScript site still lives in `index.html`, `css/`, `js/modules/`, `js/pages/` and `js/ui/`. The React app serves it under `/legacy/` in a build (see section 8) until every subject is migrated (`CLAUDE.md`, "Pending cutover").
+A static study site for AIAC 536 Natural Language Processing. It is one React 19 app in `app/`, built by Vite into `dist/`. It works offline: KaTeX is copied into `vendor/katex` at install time, and no CDN is used. The old plain-JavaScript site was removed at the legacy cutover (2026-12-17); its paths are listed in `docs/superpowers/plans/cutover-report.md`. Only `js/ui/format.js` and `js/ui/progress.js` remain of its `js/ui/` folder.
 
 ## 2. Shared code
 
 | Path | What it holds | Used by |
 |---|---|---|
-| `js/core/*.js` | Pure maths: attention, embeddings, n-grams, the LSTM, evaluation and so on. No DOM. | `bind` modules, tests, the old site |
+| `js/core/*.js` | Pure maths: attention, embeddings, n-grams, the LSTM, evaluation and so on. No DOM. | `bind` modules and tests |
 | `js/units/<unit>/text/<id>.js` | One file per subject: the text, the Work it out steps, the See-it captions, the Check questions, the Exam problems and the Practise trainer. Exports `subject`. | The registry (`load()`) |
 | `js/units/focus/text/` | Focus topic groups (`topics.js`) and papers (`papers.js`). The focus pages are not built yet, so the app does not render them. | The curriculum (focus page ids) |
 | `js/curriculum.js` | The single manifest of units, topics, subjects and pages, with ids and titles. No DOM. | Sidebar, routes, unit pages, topic quizzes |
 | `js/importance.js` | The exam-priority list: the important subject ids, and the topic ids that hold one, derived from the curriculum. Data and two checks, no DOM. | Sidebar, unit overviews, Home, the Important pills |
 | `js/shared/fill.js` | Placeholder filler: `{{key}}` and `{{a.b.0}}` read the subject's values. It throws on a missing or non-finite value. | Every section that shows text |
 | `js/shared/compute-labels.js` | The plain-words labels for compute inputs, and the validator for them. | The Check section, the content tests |
+| `js/shared/preprocessing-data.js`, `js/shared/preprocessing-calc.js` | The preprocessing maths and data for Unit 1 and 7 subjects, moved from the old `js/modules/preprocessing/` at the cutover. `preprocessing-calc.js` imports `js/core/preprocessing.js`. | The Unit 1 and 7 bind modules and their tests |
+| `js/ui/format.js` | Number formatting (`fmt`, `fmtAny`). Its own bundle group (`vite.config.js`). | About 170 app imports |
 | `js/ui/progress.js` | Local progress: Topic quiz results (`nlp.checks`) and studied marks (`nlp.progress`). | `TopicQuiz.jsx` (writes `nlp.checks`) |
 
 Subject ids are positional and have no slashes: `u4-2-2` is unit 4, topic 2, subject 2. A topic quiz id is `<unit>-<topic>-check`, for example `u1-2-check`.
@@ -25,7 +27,7 @@ Subject ids are positional and have no slashes: `u4-2-2` is unit 4, topic 2, sub
 
 `js/curriculum.js` is the one source of order. It holds 9 units, 32 topics and 94 subjects. Each subject has a page, and each topic has a Check page. The page table (`pageById`) also holds the focus pages: 1 overview, 20 focus topics and 3 focus papers. The sidebar, the breadcrumb, the unit pages, the topic quizzes and the page titles all read from it. The title of a page comes from here, so the page `<h1>` matches the sidebar.
 
-The Previous and Next links at the foot of each page use a second, flat order, built in `app/src/shell/pageNav.js` from the same curriculum walk. It holds 169 entries: Home, then each unit overview, its topics' subjects and Check pages, then the Exam focus pages and the mock exam last. It reads the priority list in `js/importance.js` too, through `isInImportantView(pageId)`, the one predicate the sidebar also reads, so the Important only switch skips the same pages in both places. The `neighbours()` helper in `js/curriculum.js` is not used by the React app. It walks the page list without the unit overviews or the mock exam, and the legacy site's `js/app.js` is its only caller.
+The Previous and Next links at the foot of each page use a second, flat order, built in `app/src/shell/pageNav.js` from the same curriculum walk. It holds 169 entries: Home, then each unit overview, its topics' subjects and Check pages, then the Exam focus pages and the mock exam last. It reads the priority list in `js/importance.js` too, through `isInImportantView(pageId)`, the one predicate the sidebar also reads, so the Important only switch skips the same pages in both places. The `neighbours()` helper in `js/curriculum.js` has no caller now. It walks the page list without the unit overviews or the mock exam, and its only caller, the old site's `js/app.js`, was removed at the cutover.
 
 ## 4. Routes
 
@@ -35,7 +37,7 @@ The app uses a hash router (`createHashRouter` in `app/src/routes.jsx`). Every U
 - `#/` is `Home`, the overview (unit cards, progress, Continue link, Exam focus entry).
 - `#/<unit>` is `UnitOverview`, loaded lazily (it pulls in `@xyflow/react`). Its concept map reads the nodes and edges of each unit from `app/src/pages/unitMaps.js` (units 1 to 9; `unitmaps.test.jsx` checks the map). Unit 5's map at `#/u5` has ten nodes and eleven edges. Unit 7's map at `#/u7` has eight nodes and seven edges. Unit 8's map at `#/u8` has eight nodes and nine edges, and Unit 9's at `#/u9` has eight nodes and eight edges. When Important only is on (section 8), the topic and subject lists on the unit overview show only the important ones, for units 1 to 9. The concept map does not change; it carries a note.
 - `#/<topic>` or `#/<unit>-<topic>-check` is `TopicQuiz`. A topic without a Check page shows its plain title.
-- `#/<subject>` is `SubjectRoute`, which picks the view in this order: a registered subject goes to `SubjectView`; a known page with no registry entry (a subject not yet migrated, or a focus page) goes to `NotMigrated`; anything else goes to `NotFound`.
+- `#/<subject>` is `SubjectRoute`, which picks the view in this order: a focus id goes to the focus pages; a unit id goes to `UnitOverview`; a topic or Check page goes to `TopicQuiz`; a page that is a registered subject (in `MIGRATED_SUBJECTS`) goes to `SubjectEntry`, which renders `SubjectView` only when the registry holds the id; anything else, including an id with no registry entry, goes to `NotFound` ("Page not found", with a link home). There is no separate not-migrated view.
 - `#/<subject>/<section>` is the same route with a section. A legacy section name (for example `dataflow`, `step` or `trainer`) is replaced with its new name (`see`, `practise`). An unknown section keeps the page at the top.
 - Every page has a Previous and Next nav at the foot of `main`, rendered by `PageNav` inside `Layout` after the route's outlet. It links to the neighbours in one flat order (section 3). Home has a Next link to Unit 1 and no Previous link. The mock exam (`#/focus-mock`) has a Previous link and no Next link. The old ids `#/mock-exam` and `#/focus-start` resolve to the same neighbours as their new pages. A route with no neighbour (the 404 route, or an unknown id) shows no nav at all. With Important only on, the links skip every page the sidebar hides, including when the current page is hidden (DECISIONS.md D23). The nav also renders under the "Loading…" fallback and on the `RouteError` page (DECISIONS.md D25).
 
@@ -102,7 +104,9 @@ The app keeps state in `localStorage`. Every read and write is wrapped, and a bl
 | `nlp.checks` | `progress.setCheck` from `TopicQuiz` | Topic quiz results, shape `{ [topicId]: { right, total } }`. |
 | `nlp.progress` (+ `nlp.progress.v`, `nlp.last`) | `app/src/state/progress.js` (`StudiedMark`, `SubjectPage`) | Studied marks `{ subjectId: true }` and the last opened subject, in the old site's keys and shape so marks carry over (`DESIGN.md` R81). |
 
-Other `nlp.*` keys in `js/` belong to the old site. The React app's first-paint script in `app/index.html` sets `data-theme` and `data-motion` before the app loads, so there is no flash of the wrong theme.
+| `nlp.focus.skills`, `nlp.focus.drafts`, `nlp.focus.paper.<id>` | `js/focus/storage.js` (Exam focus pages and the mock exam) | Skill ticks, written drafts and paper attempts, in the old site's keys so saved work carries over. |
+
+The React app's first-paint script in `app/index.html` sets `data-theme` and `data-motion` before the app loads, so there is no flash of the wrong theme.
 
 Subject answers (the Check selections, the Exam checker inputs and the Practise text) live in component state and are not saved.
 
@@ -113,12 +117,11 @@ Package manager: yarn. Scripts in `package.json`:
 | Script | What it does |
 |---|---|
 | `yarn dev` | Vite dev server for `app/` (root `app`). |
-| `yarn build` | `vite build` into `dist/`. The build aliases `react-router` to its production build. The legacy plugin copies `index.html`, `css`, `js` and `vendor` into `dist/legacy`. A report of which module is in which chunk is written to `test-results/bundle-modules.json`. The `codeSplitting` groups in `vite.config.js` give `js/ui/format.js`, `flowGeometry.js` and `useWidth.js` their own chunks, so canvas and 3D figures do not load xyflow. |
+| `yarn build` | `vite build` into `dist/`, which holds `assets/` and `index.html` only. The build aliases `react-router` to its production build. A report of which module is in which chunk is written to `test-results/bundle-modules.json`. The `codeSplitting` groups in `vite.config.js` give `js/ui/format.js`, `flowGeometry.js` and `useWidth.js` their own chunks, so canvas and 3D figures do not load xyflow. |
 | `yarn preview` | Serves `dist/`. |
-| `yarn test` | `yarn build`, then `test:unit`, `test:vitest`, `test:e2e` and `test:app-e2e`. |
-| `yarn test:unit` | `node --test "tests/**/*.test.js"`: the core maths, the golden tests and the legacy checks. |
+| `yarn test` | `yarn build`, then `test:unit`, `test:vitest` and `test:app-e2e`. |
+| `yarn test:unit` | `node --test "tests/**/*.test.js"`: the core maths, the golden tests and the content and script checks. |
 | `yarn test:vitest` | `vitest run` (jsdom) for `app/src/**/*.test.{js,jsx}`. |
-| `yarn test:e2e` | Playwright against the legacy site, served by `scripts/serve-static.mjs` on `127.0.0.1` (port 8765 by default). |
 | `yarn test:app-e2e` | Playwright against the Vite dev server on port 5188 (`playwright.app.config.js`, `tests/app-e2e`). Files named `_*.spec.js` are ignored here. |
 | `yarn playwright test --config playwright.audit.config.js tests/app-e2e/_<name>.spec.js` | Runs the kept audit spec `tests/app-e2e/_figure-audit.spec.js`, which the default config ignores. Not a guard; see `docs/features/testing-and-guards.md`. |
 | `yarn test:bundle` | `yarn build`, then `tests/scripts/bundle.test.js`. |

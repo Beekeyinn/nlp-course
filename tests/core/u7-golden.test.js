@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { bleu, evalTokens, rougeN } from "../../js/core/evaluation.js";
 import { softmax } from "../../js/core/attention.js";
 import { bpeTrain, initWords, parseCorpus, textUnits, tokenCount, whitespaceTokenize } from "../../js/core/preprocessing.js";
-import { DEFAULT_EN, DEFAULT_NE, TRAIN_TEXT } from "../../js/modules/preprocessing/data.js";
+import { DEFAULT_EN, DEFAULT_NE, TRAIN_TEXT } from "../../js/shared/preprocessing-data.js";
 
 const close = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 const DP4 = 5e-5; // half a unit in the 4th decimal place

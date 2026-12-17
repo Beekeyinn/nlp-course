@@ -1,6 +1,6 @@
 // u7-shared: toyBpe counts on the research inputs and its guards, units() shape and counts.
 import { describe, expect, it } from "vitest";
-import { DEFAULT_EN, DEFAULT_NE, TRAIN_TEXT } from "../../../js/modules/preprocessing/data.js";
+import { DEFAULT_EN, DEFAULT_NE, TRAIN_TEXT } from "../../../js/shared/preprocessing-data.js";
 import { toyBpe, units } from "./u7-shared.js";
 
 describe("toyBpe: research inputs", () => {

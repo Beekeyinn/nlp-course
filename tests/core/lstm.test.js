@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import * as core from "../../js/core/lstm.js";
-import { EXAM_P, GRU_P, RNN_P, SEQ_IN, SLIDE27, SLIDE27_STATED_F } from "../../js/modules/lstm/params.js";
 import { ROOT } from "../lib/modules.js";
 import { assertClose, runReference } from "../lib/reference.js";
 
@@ -108,8 +107,20 @@ test("seeded functions are deterministic: two calls match, and seeds differ", ()
   assert.deepEqual(Array.from({ length: 8 }, () => a.gauss()), Array.from({ length: 8 }, () => b.gauss()));
 });
 
-// ---- inputs shared with the module match the reference cases ----
-test("module exam inputs equal the reference case inputs", async () => {
+// ---- fixture inputs match the reference cases ----
+const EXAM_P = { fh: 0.5, fx: 1, fb: 0, ih: 1, ix: 0.5, ib: 0, Ch: 1, Cx: 1, Cb: 0, oh: 0.5, ox: 0.5, ob: 0 };
+const SEQ_IN = { xs: [1, -1, 0.5, 1], h0: 0, c0: 0 };
+const RNN_P = { whh: 0.5, wxh: 1, b: 0 };
+const GRU_P = { zh: 0.5, zx: 1, rh: 1, rx: 0.5, ch: 1, cx: 1 };
+// Slide 27 as printed: h has 2 entries, c has 3, stated f differs from W_f and b_f.
+const SLIDE27 = {
+  x: [1.0, 0.5],
+  h: [0.3, 0.7],
+  Wf: [[0.2, -0.3, 0.4, 0.1], [-0.5, 0.6, -0.2, 0.8], [0.1, -0.4, 0.3, -0.6]],
+  bf: [0.0, 0.5, -0.3],
+};
+const SLIDE27_STATED_F = [0.1, 0.8, 0.0];
+test("fixture exam inputs equal the reference case inputs", async () => {
   const byId = (fn, id) => cases[fn].find((c) => c.id === id);
   assert.deepEqual(EXAM_P, byId("lstmScalarRun", "exam-seq-zero-init").p);
   assert.deepEqual(SEQ_IN.xs, byId("lstmScalarRun", "exam-seq-zero-init").xs);

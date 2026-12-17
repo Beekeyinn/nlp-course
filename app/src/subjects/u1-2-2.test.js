@@ -5,7 +5,7 @@ import { checkAnswer } from "../../../js/shared/answer.js";
 import { fill } from "../../../js/shared/fill.js";
 import { katexOptions } from "../../../js/shared/katex-config.js";
 import { splitMath } from "../../../js/shared/mathtext-core.js";
-import { DEFAULT_EN, DEFAULT_NE, EN_TRAIN, NE_TRAIN } from "../../../js/modules/preprocessing/data.js";
+import { DEFAULT_EN, DEFAULT_NE, EN_TRAIN, NE_TRAIN } from "../../../js/shared/preprocessing-data.js";
 import { subject } from "../../../js/units/u1/text/u1-2-2.js";
 import { EXAM_REF, RAW_TEX, SLIDE_REF } from "../../../tests/lib/patterns.js";
 import { validateLegacy, validateSubject } from "../../../tests/content/validate.js";

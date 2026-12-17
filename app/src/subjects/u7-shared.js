@@ -1,6 +1,6 @@
 // Shared bind helpers for Unit 7 subjects. Pure; imports only js/core and the allowed toy corpus data.
 import { bpeTrain, initWords, parseCorpus, textUnits, tokenCount, whitespaceTokenize } from "../../../js/core/preprocessing.js";
-import { TRAIN_TEXT } from "../../../js/modules/preprocessing/data.js";
+import { TRAIN_TEXT } from "../../../js/shared/preprocessing-data.js";
 
 const BYTE = { unit: "byte", endMarker: false }; // bytes as base symbols, no end marker
 const MAX_MERGES = 200; // same ceiling as the old toy tokenizer

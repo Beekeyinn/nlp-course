@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as safety from "../../js/core/safety.js";
-import * as barrel from "../../js/units/u9/compute.js";
 import { co2Kg, mean, sampleStd, trainingEnergyKwh } from "../../js/core/ethics.js";
 
 const { activeFraction, chain, deadline, effectSize, faithfulness, groupSizes, hallucinationRate, kAnonymity, laplaceDensity, laplaceScale, patchCount, pooledRate, rate, stepSuccess, successCurve } = safety;
@@ -174,10 +173,4 @@ test("9.1.1 and 9.1.3 and 9.2.2 compute keys", () => {
 test("9.3.3 compute: 45/50 and 3/10 overall helpful rate", () => {
   close(pooledRate([{ k: 45, n: 50 }, { k: 3, n: 10 }]).overall, 0.8); // 48/60
   close(rate(48, 60), 0.8);
-});
-
-test("js/units/u9/compute.js re-exports the same function objects", () => {
-  const names = ["activeFraction", "chain", "deadline", "effectSize", "faithfulness", "hallucinationRate", "kAnonymity", "laplaceDensity", "laplaceScale", "patchCount", "rate", "stepSuccess"];
-  assert.deepEqual(Object.keys(barrel).sort(), [...names].sort());
-  for (const name of names) assert.equal(barrel[name], safety[name], name);
 });

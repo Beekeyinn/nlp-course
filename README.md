@@ -22,7 +22,7 @@ The site uses one fixed colour for each concept across all pages. Q is blue, K i
 
 ## Status
 
-- Units 1 to 9 are on the new site: 94 subjects. The old static site is still in the repository until the cutover is done.
+- Units 1 to 9 are on the React app: 94 subjects. The old static site was removed at the legacy cutover (2026-12-17).
 - Built: the subject page and its sections, topic Check pages, unit pages with a concept map, the theme and reduced-motion switches, and the sidebar.
 - Built since: the Exam focus pages, the mock exam (`#/focus-mock`) and the Home overview. Four pilot figures use the visualisation stack: a 3D view in unit 2.5.1, a canvas loss plot and a longer See it in unit 3.1.2, and two bar strips with motion (4.2.5 and 4.2.1); see `docs/features/three-figures.md`. `DESIGN.md` section 11.1 lists what is still open.
 
@@ -48,7 +48,7 @@ yarn build      # production build into dist/
 yarn preview    # serve the production build
 ```
 
-The production build also contains the old site under `dist/legacy/`. Every subject is on the React app now, so the old site is kept only until the cutover is done.
+The production build writes only `dist/` (its assets and `index.html`). The old site is no longer built.
 
 Open the site through HTTP, not by double-clicking `index.html`. The app uses ES modules, and browsers block those from `file://`.
 
@@ -56,11 +56,10 @@ Open the site through HTTP, not by double-clicking `index.html`. The app uses ES
 
 | Command | What it runs |
 |---|---|
-| `yarn test` | Builds, then the unit, Vitest, legacy end-to-end and app end-to-end tests. Run this before you commit. |
+| `yarn test` | Builds, then the unit, Vitest and app end-to-end tests. Run this before you commit. |
 | `yarn test:unit` | `node --test "tests/**/*.test.js"`: core maths against reference values, golden values and content rules. |
 | `yarn test:vitest` | Component and hook tests in `app/src` (jsdom). |
 | `yarn test:app-e2e` | Real-browser checks of the app in Chromium: every subject, navigation, Play, and drag announcements. |
-| `yarn test:e2e` | Real-browser checks of the old site, in `tests/e2e/`. |
 | `yarn test:bundle` | Builds, then checks the entry-chunk size ceilings and the chunk layout. It is not part of `yarn test`. |
 | `yarn vitest run app/src/sections/check.test.jsx` | One component test file. |
 | `node --test --test-name-pattern="Q1" tests/golden.test.js` | Only the golden tests whose names match `Q1`. |
@@ -75,11 +74,12 @@ app/src/subjects/     the registry (one entry per migrated subject) and one bind
 js/core/              pure maths, no DOM; the only source of displayed numbers
 js/units/<unit>/text/ one text module per subject
 js/curriculum.js      the manifest of units, topics, subjects and pages
-js/shared/            placeholder filling and shared helpers
-tests/                core, content, design, scripts, app-e2e and legacy e2e tests
+js/shared/            placeholder filling, shared helpers, and the preprocessing maths (preprocessing-*.js)
+js/ui/                format.js (number formatting) and progress.js (local progress); the only files left from the old site
+tests/                core, content, design, scripts and app-e2e tests
 docs/                 PROJECT_FLOW.md and one file per feature in docs/features/
 vendor/katex/         the local KaTeX copy, made by the postinstall step
-scripts/              vendor.mjs, the static server for the legacy tests, and the course-material extraction scripts
+scripts/              vendor.mjs and the course-material extraction scripts
 class_materials/      course inputs (syllabus, sample exam, slides); author reference only (unit and topic pages show file names, with page numbers on topics)
 ```
 
@@ -110,5 +110,5 @@ The exam is 50 marks in 90 minutes. You attempt any five of six questions, so ea
 - **Math does not render.** Run `yarn install` again. The vendor step stops with "node_modules/katex/dist missing" when the dependencies were never installed.
 - **The page is blank or a module fails to load.** The site was opened from `file://`. Run `yarn dev` or `yarn preview` and open the address it prints.
 - **Playwright reports a missing browser.** Run `yarn playwright install chromium` once.
-- **A port is in use.** Pass another port to Vite, for example `yarn dev --port 5180`. For the legacy tests, set `PW_PORT`, for example `PW_PORT=9000 yarn test:e2e`.
+- **A port is in use.** Pass another port to Vite, for example `yarn dev --port 5180`.
 - **The bundle test says `dist/` is missing.** Run `yarn test:bundle`, which builds first.

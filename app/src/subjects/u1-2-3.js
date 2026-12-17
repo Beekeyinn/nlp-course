@@ -1,7 +1,7 @@
 // 1.2.3 bind: raw finite numbers, values.f 4-dp strings, values.s display strings (tests skip s).
 // No text data: toy inputs live here.
 import { LEMMAS, lemmatize, measure, porterStem } from "../../../js/core/preprocessing.js";
-import { parsePairs, stemLemma, stemLemmaCounts } from "../../../js/modules/preprocessing/calc.js";
+import { parsePairs, stemLemma, stemLemmaCounts } from "../../../js/shared/preprocessing-calc.js";
 import { fmtTree } from "./fmt-tree.js";
 
 // Numbers -> fixed-decimal strings, same shape. fill() prints numbers raw, so display needs this.

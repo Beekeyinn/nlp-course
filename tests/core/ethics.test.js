@@ -5,9 +5,20 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import * as core from "../../js/core/ethics.js";
-import { TABLE_EXAM, weatModel } from "../../js/modules/ethics/data.js";
 import { ROOT } from "../lib/modules.js";
 import { assertClose, runReference } from "../lib/reference.js";
+
+// Fixtures: exam fairness tables, 4-D toy words (axis 0 = gender part).
+const TABLE_EXAM = { A: { tp: 30, fp: 10, fn: 20, tn: 40 }, B: { tp: 12, fp: 4, fn: 18, tn: 66 } };
+const ATTR_A = [[1.0, -0.4, 0, 0], [0.9, 0, 0, 0], [0.6, 0.4, 0, 0], [0.9, 0, 0, 0]];
+const ATTR_B = [[-1.0, 0, 0, 0], [-0.9, 0, 0, 0], [-0.6, 0, 0, 0], [-0.9, 0, 0, 0]];
+const OCC_REST = [[0.9, 0.1, 0.5], [0.8, 0.0, 0.2], [0.9, 0.2, 0.4], [0.1, 0.9, 0.3], [0.0, 0.8, 0.1], [0.2, 0.7, 0.2]];
+const DEFAULT_LEAN = [0.5, 0.4, 0.3, -0.5, -0.6, -0.4];
+// Gender direction + debiased occupations for a lean.
+const weatModel = (lean = DEFAULT_LEAN) => {
+  const g = core.genderDirection(ATTR_A, ATTR_B);
+  return { g, deb: core.debias(OCC_REST.map((r, i) => [lean[i], ...r]), g) };
+};
 
 const TOL = 1e-9;
 const cases = JSON.parse(readFileSync(path.join(ROOT, "tests/cases/ethics.json"), "utf8"));

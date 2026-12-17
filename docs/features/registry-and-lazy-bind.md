@@ -8,7 +8,7 @@ The registry is the list of migrated subjects and the one way the app loads a su
 
 - `app/src/subjects/registry.js`: one entry per migrated subject (94 entries, units 1 to 9).
 - `app/src/subjects/<id>.js`: one binding module per subject, exporting `bind(subject)`.
-- `app/src/pages/SubjectRoute.jsx`: routes an id to the lazy subject page, `NotMigrated` or `NotFound`, and maps legacy section names. It decides "migrated" from `MIGRATED_SUBJECTS` (`js/units/migrated.js`), not from the registry.
+- `app/src/pages/SubjectRoute.jsx`: routes an id to the lazy subject page or `NotFound`, and maps legacy section names. It decides which ids are subjects from `MIGRATED_SUBJECTS` (`js/units/migrated.js`), not from the registry. The `NotMigrated` view was removed at the cutover (2026-12-17); an id with no registry entry shows `NotFound`.
 - `app/src/pages/SubjectEntry.jsx`: the lazy boundary. It imports the registry and `SubjectView`, so the registry, the sections and KaTeX load with the first subject (R89).
 - `app/src/pages/PageLoading.jsx`: the fallback shown while that chunk (or the topic Check chunk) loads: the page's h1 and a status line.
 - `app/src/pages/SubjectView.jsx`: loads an entry and builds the nodes for the page.
@@ -36,12 +36,12 @@ The registry is the list of migrated subjects and the one way the app loads a su
 
 ## How it works
 
-1. `SubjectRoute` checks the id against the curriculum and the migrated list. A migrated id renders the lazy `SubjectEntry` inside `Suspense` (fallback `PageLoading`: the page's h1 and "Loading…"). `SubjectEntry` finds `registry[id]` with `Object.hasOwn` and renders `<SubjectView key={id} ...>`; an id the registry lacks gets `NotMigrated`. If the fallback h1 held keyboard focus, `SubjectView` (and `TopicQuiz`) move focus to their own h1 on mount (`takeCarry`).
+1. `SubjectRoute` checks the id against the curriculum and the migrated list. A migrated id renders the lazy `SubjectEntry` inside `Suspense` (fallback `PageLoading`: the page's h1 and "Loading…"). `SubjectEntry` finds `registry[id]` with `Object.hasOwn` and renders `<SubjectView key={id} ...>`; an id the registry lacks gets `NotFound`. If the fallback h1 held keyboard focus, `SubjectView` (and `TopicQuiz`) move focus to their own h1 on mount (`takeCarry`).
 2. `SubjectView` calls `load()`. It checks that `subject` and `bind` exist, sets the title from the curriculum (R58), and calls `bind(subject)`.
 3. The result is `{ subject, bound: { values, compute } }`. `values` feeds every section; `compute` feeds Check.
 4. An import failure rejects `load()`. `SubjectView` shows the subject error and a "Try again" button, and "Reload the page" when the failure is a load failure (`loadFailure.js`).
 5. Figures load on their own: the Intuition figure is wrapped in `Suspense` inside `SubjectView`, and the See-it figure is wrapped in `Suspense` and `FigureBoundary` inside `SeeIt`.
-6. `TopicQuiz` uses the same entries, with `defaultLoad`. Each subject in the topic is loaded in parallel, and an absent entry returns `null` and shows the "not migrated" view for that subject.
+6. `TopicQuiz` uses the same entries, with `defaultLoad`. Each subject in the topic is loaded in parallel. An absent entry resolves to `subject: null`, and that subject's heading shows the line "Questions for this subject are not on the new site yet." in place of its Check. No page reaches this now, since all 94 subjects are registered.
 
 ## Size and ceilings
 

@@ -1,8 +1,8 @@
 // 1.2.2 bind: raw integers/int lists top level; values.s.* = STRINGS (pair names, symbol rows, joined lists), tests skip them.
 // No values.f: no fractional number here.
 import { bpeTrain, bpeEncode, initWords, pairCounts, parseCorpus, splitWord, tokenCount, utf8Bytes, whitespaceTokenize } from "../../../js/core/preprocessing.js";
-import { DEFAULT_EN, DEFAULT_NE, EN_TRAIN, TRAIN_TEXT } from "../../../js/modules/preprocessing/data.js";
-import { bpeRun } from "../../../js/modules/preprocessing/calc.js";
+import { DEFAULT_EN, DEFAULT_NE, EN_TRAIN, TRAIN_TEXT } from "../../../js/shared/preprocessing-data.js";
+import { bpeRun } from "../../../js/shared/preprocessing-calc.js";
 
 // Shared with the Intuition figure: it retrains on the same corpus.
 export const CORPUS = "low*5 lower*2 newest*6 widest*3";

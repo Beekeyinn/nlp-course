@@ -37,7 +37,7 @@ These three sections test recall. Check gives five multiple-choice questions per
 - Success reads "Correct: within ±0.001." Failure says which numbers are off without giving their values ("Not yet: #2 is off by more than 0.001.").
 - "Reveal next step" shows one working step at a time; "Reveal answer" shows the answer. The button says "All steps shown" at the end.
 - A subject with no problems says "This subject has no exam problems yet."
-- Units 8 and 9: 8.1.2, 8.1.3, 8.2.1, 8.3.2 and 9.1.2 each have two `reactOnly` problems, worth 10 marks, which the old site does not show (`DESIGN.md` R107, R108). 8.3.1 and 9.3.1 to 9.3.3 have no exam problems (`DECISIONS.md` D55).
+- Units 8 and 9: 8.1.2, 8.1.3, 8.2.1, 8.3.2 and 9.1.2 each have two `reactOnly` problems, worth 10 marks. The old site that filtered them out was removed at the cutover, so the flag now filters nothing (`DESIGN.md` R107, R108). 8.3.1 and 9.3.1 to 9.3.3 have no exam problems (`DECISIONS.md` D55).
 
 ## How Practise works
 

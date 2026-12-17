@@ -24,10 +24,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "yarn build && yarn test:unit && yarn test:vitest && yarn test:e2e && yarn test:app-e2e",
+    "test": "yarn build && yarn test:unit && yarn test:vitest && yarn test:app-e2e",
     "test:unit": "node --test \"tests/**/*.test.js\"",
     "test:vitest": "vitest run",
-    "test:e2e": "playwright test",
     "test:app-e2e": "playwright test -c playwright.app.config.js",
     "test:bundle": "yarn build && node --test tests/scripts/bundle.test.js"
   },

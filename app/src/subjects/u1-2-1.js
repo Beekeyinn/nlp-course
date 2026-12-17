@@ -1,7 +1,7 @@
 // 1.2.1 bind(subject) -> values: raw numbers, f 4-dp strings, s display strings, list word arrays; plus compute data.
 // Strings sit outside f on purpose (f = all 4-dp). No text import; counts from core + preprocessing calc.
 import { bpeTokens, bpeTrain, initWords, isWord, parseCorpus, ruleTokenize, tokenStats, whitespaceTokenize } from "../../../js/core/preprocessing.js";
-import { textStats } from "../../../js/modules/preprocessing/calc.js";
+import { textStats } from "../../../js/shared/preprocessing-calc.js";
 import { fmtTree } from "./fmt-tree.js";
 
 // Fixed givens: figures, worked example, exam asks read these.
