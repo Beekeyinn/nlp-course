@@ -7,7 +7,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { FigureBoundary } from "./FigureBoundary.jsx";
 import { Matrix } from "./Matrix.jsx";
 import { Network } from "./Network.jsx";
+import { MAP_PITCH, wrapBands } from "./flowGeometry.js";
 import { unitMaps } from "../pages/unitMaps.js";
+
+// Pass-through spy: Network must hand wrapBands the map lane pitch.
+vi.mock("./flowGeometry.js", async (importOriginal) => {
+  const real = await importOriginal();
+  return { ...real, wrapBands: vi.fn(real.wrapBands) };
+});
 
 // Vitest does not process CSS imports: inject the real figures.css so getComputedStyle reads shipped rules.
 const CSS = readFileSync(join(__dirname, "figures.css"), "utf8");
@@ -296,6 +303,27 @@ describe("Network drawing layer", () => {
     for (const line of lines) expect(line.getAttribute("marker-end")).toBe(`url(#${marker.id})`);
   });
 
+  it("an in-band horizontal edge crossed by another edge is a path with a hop; an uncrossed edge stays a line", () => {
+    // a to c runs level at y 246 (canvas px); b to d drops through it at x 400.
+    const cross = [
+      { id: "a", label: "A", href: "#/a", position: { x: 0, y: 200 } },
+      { id: "c", label: "C", href: "#/c", position: { x: 600, y: 200 } },
+      { id: "b", label: "B", href: "#/b", position: { x: 300, y: 0 } },
+      { id: "d", label: "D", href: "#/d", position: { x: 300, y: 400 } },
+    ];
+    const links = [
+      { id: "ac", source: "a", target: "c" },
+      { id: "bd", source: "b", target: "d" },
+    ];
+    const { container } = render(<Network nodes={cross} edges={links} label="Cross map" />);
+    const overlay = container.querySelector(".flow-overlay");
+    const paths = overlay.querySelectorAll("path.flow-edge");
+    expect(paths).toHaveLength(1);
+    expect(paths[0].getAttribute("d")).toContain("Q400 238");
+    expect(paths[0].getAttribute("marker-end")).toBe(`url(#${container.querySelector("marker").id})`);
+    expect(overlay.querySelectorAll("line.flow-edge")).toHaveLength(1);
+  });
+
   it("xyflow edges are never drawn (no react-flow__edge elements)", () => {
     const { container } = renderNet();
     expect(container.querySelectorAll(".react-flow__edge")).toHaveLength(0);
@@ -461,5 +489,47 @@ describe("Network fit at a column width", () => {
     expect(container.querySelector(".react-flow")).not.toBeNull();
     expect(container.querySelector("details.net-list")).not.toHaveAttribute("open");
     expect(hrefs(container)).toEqual(nodes.map((n) => n.href));
+  });
+});
+
+describe("Network wrapped map: lane pitch", () => {
+  const atColumn = (px) =>
+    stubProp("clientWidth", function clientWidth() {
+      return this.classList?.contains("flow-scroll") ? px : 0;
+    });
+  it("calls wrapBands with MAP_PITCH (16), so a map's wrap lanes are 16 px apart", () => {
+    atColumn(928);
+    const { nodes, edges } = unitMaps.u6;
+    render(<Network nodes={nodes} edges={edges} label="Unit 6 map" />);
+    expect(MAP_PITCH).toBe(16);
+    expect(wrapBands).toHaveBeenCalledWith(expect.any(Array), expect.any(Array), [], expect.any(Number), MAP_PITCH);
+  });
+
+  it("a wrapped map draws its wrap edges as paths, not lines", () => {
+    atColumn(928);
+    const { nodes, edges } = unitMaps.u6;
+    const { container } = render(<Network nodes={nodes} edges={edges} label="Unit 6 map" />);
+    const paths = [...container.querySelectorAll("path.flow-edge")];
+    expect(paths.length).toBeGreaterThan(0);
+    for (const p of paths) expect(p.getAttribute("d")).toMatch(/^M[\d.]+ [\d.]+/);
+  });
+});
+
+describe("figures.css concept map list summary", () => {
+  const summary = /\.net-list\s*>\s*summary\s*\{([^}]*)\}/.exec(CSS)[1];
+  const chevron = /\.net-list\s*>\s*summary::before\s*\{([^}]*)\}/.exec(CSS)[1];
+
+  it("the summary is small, muted and uses the tap-size height", () => {
+    expect(summary).toMatch(/font-size:\s*var\(--fs-s\)/);
+    expect(summary).toMatch(/color:\s*var\(--ink-muted\)/);
+    expect(summary).toMatch(/min-height:\s*var\(--tap\)/);
+  });
+
+  it("the disclosure marker is a drawn chevron, not a text glyph", () => {
+    expect(chevron).toMatch(/border-right:/);
+    expect(chevron).toMatch(/border-bottom:/);
+    expect(chevron).toMatch(/transform:\s*rotate\(/);
+    expect(chevron).toMatch(/content:\s*""/);
+    expect(CSS).not.toMatch(/\.net-list\s*>\s*summary::before\s*\{[^}]*content:\s*"[^"]/);
   });
 });

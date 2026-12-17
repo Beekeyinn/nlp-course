@@ -6,11 +6,31 @@ import { SeeIt } from "../../sections/SeeIt.jsx";
 import { bind } from "../../subjects/u3-2-2.js";
 import { subject } from "../../../../js/units/u3/text/u3-2-2.js";
 import Intuition322 from "./u3-2-2-intuition.jsx";
-import See322 from "./u3-2-2-see.jsx";
+import See322, { EDGES, GAP, STAGES, weight } from "./u3-2-2-see.jsx";
+import { livePackets } from "./unrolled.jsx";
+import { stageFlowProps } from "../StageFlow.jsx";
+import { boxSize, crossesGap, labelGap, labelText, labelWidth } from "../flowGeometry.js";
 import { BLANK_TEXT, notReal } from "../../test/figure-numbers.js";
+
+// Prop capture (as u3-1-2): a pass-through Flow that records what See hands it.
+const flowProps = vi.hoisted(() => []);
+vi.mock("../Flow.jsx", async (importOriginal) => {
+  const { createElement } = await import("react");
+  const real = await importOriginal();
+  return {
+    ...real,
+    Flow: function FlowSpy(props) {
+      flowProps.push(props);
+      return createElement(real.Flow, props);
+    },
+  };
+});
 
 const { values } = bind(subject);
 const SEE_LABEL = "Backpropagation through time: step by step";
+// Edges as Unrolled hands them to StageFlow: idle and live text both reserve the label slot.
+const edgesAt = (step) => livePackets(EDGES, step).map((e, i) => ({ ...e, slot: [EDGES[i].idle, EDGES[i].live] }));
+const layoutAt = (step, edges = edgesAt(step)) => stageFlowProps({ stages: [...STAGES, weight(step)], edges, step, values, gap: GAP });
 
 const radio = (name) => screen.getByRole("radio", { name });
 const liveText = () => document.querySelector('.u322 [aria-live="polite"][aria-atomic="true"]').textContent;
@@ -236,7 +256,7 @@ describe("See figure: unrolled forward sweep, backward sweep and the shared weig
   const f4 = (x) => x.toFixed(4);
 
   const NAME = "Backpropagation through time: forward sweep, loss, backward sweep and the shared weight";
-  const ORDER = ["Forward t = 1", "Forward t = 2", "Forward t = 3", "Loss", "Backward t = 1", "Backward t = 2", "Backward t = 3", "Shared weight wₕₕ"];
+  const ORDER = ["Forward t = 1", "Forward t = 2", "Forward t = 3", "Loss", "Backward t = 3", "Backward t = 2", "Backward t = 1", "Shared weight wₕₕ"];
   const labels = () => [...document.querySelectorAll(".flow-label")].map((el) => el.textContent);
   const current = () => [...document.querySelectorAll('.flow-box[aria-current="step"] .flow-label')].map((el) => el.textContent);
   const lines = (id) => [...document.querySelectorAll(`[data-node="${id}"] .flow-line`)].map((el) => el.textContent);
@@ -274,7 +294,7 @@ describe("See figure: unrolled forward sweep, backward sweep and the shared weig
     expect(list).toContain("Backward t = 2 to Backward t = 1: wₕₕ·δ₂");
     for (const n of [1, 2, 3]) expect(list).toContain(`Backward t = ${n} to Shared weight wₕₕ: term`);
     expect(list).toContain("Forward, left to right: Forward t = 1, Forward t = 2, Forward t = 3");
-    expect(list).toContain("Backward, right to left: Backward t = 1, Backward t = 2, Backward t = 3");
+    expect(list).toContain("Backward, right to left: Backward t = 3, Backward t = 2, Backward t = 1");
   });
 
   it("the current box follows eight steps: three forward, the loss, three backward, then the weight update", () => {
@@ -418,17 +438,94 @@ describe("See figure: unrolled forward sweep, backward sweep and the shared weig
     }
   });
 
-  it("at 902 px the figure does not scroll sideways: the scroller has no data-over and no cue", () => {
-    const restore = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");
-    Object.defineProperty(Element.prototype, "clientWidth", { configurable: true, get() { return this.classList?.contains("flow-scroll") ? 902 : 0; } });
+});
+
+// Width fit: jsdom has no layout, so the scroller's clientWidth (the column the Flow measures) is stubbed.
+describe("See figure: width fit at the scroller's width (scale, never a sideways scroll)", () => {
+  const withView = (px, fn) => {
+    const orig = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");
+    Object.defineProperty(Element.prototype, "clientWidth", { configurable: true, get() { return this.classList?.contains("flow-scroll") ? px : 0; } });
     try {
-      const { container } = render(<See322 step={0} values={values} animate={false} />);
-      const scroller = container.querySelector(".flow-scroll");
-      expect(scroller).not.toBeNull();
-      expect(scroller).not.toHaveAttribute("data-over");
-      expect(container.querySelector(".flow-cue")).toBeNull();
+      return fn();
     } finally {
-      Object.defineProperty(Element.prototype, "clientWidth", restore);
+      if (orig) Object.defineProperty(Element.prototype, "clientWidth", orig);
+      else delete Element.prototype.clientWidth;
+    }
+  };
+  const fit = (px) =>
+    withView(px, () => {
+      const { container, unmount } = render(<See322 step={0} values={values} animate={false} />);
+      const canvas = container.querySelector(".flow-canvas");
+      const out = { width: canvas.style.width, height: canvas.style.height, transform: canvas.style.transform, wrapEdges: container.querySelectorAll('.flow-edge[data-route="wrap"]').length };
+      unmount();
+      return out;
+    });
+
+  it.each([
+    [902, "scale(0.854)"],
+    [988, "scale(0.935)"],
+  ])("at %d px the row is scaled to %s, natural 1056 by 488 underneath", (px, transform) => {
+    expect(fit(px)).toMatchObject({ transform, width: "1056px", height: "488px", wrapEdges: 0 });
+  });
+
+  it.each([1062, 1118, 1204, 1278])("at %d px the row fits at natural size: no transform, 1056 by 488", (px) => {
+    expect(fit(px)).toMatchObject({ transform: "", width: "1056px", height: "488px", wrapEdges: 0 });
+  });
+
+  it("wrap={false} reaches Flow: every Flow See draws gets wrap false, and at 700 px nothing is cut into bands", () => {
+    flowProps.length = 0;
+    expect(fit(700)).toMatchObject({ wrapEdges: 0, transform: "" });
+    expect(flowProps.length).toBeGreaterThan(0);
+    for (const p of flowProps) expect(p.wrap).toBe(false);
+  });
+});
+
+// Stability: the gap holds its chips, so the shared weight stays centred under b2 at every step.
+describe("See figure: chips fit the gaps, boxes fit their height", () => {
+  const W = STAGES[0].width; // box width
+  const WW = weight(0).width; // weight box width
+  const H_MAX = 108; // all boxes: H in the source
+  const G = 140; // backward gap (u3-2-2-see.jsx G, not exported)
+  const at = (nodes, id) => nodes.find((n) => n.id === id);
+
+  it("every forward chip that crosses a gap fits it: labelGap(text) <= GAP at all 8 steps", () => {
+    for (let s = 0; s < 8; s += 1) {
+      const crossing = layoutAt(s).edges.filter((e) => crossesGap(e) && labelText(e));
+      expect(crossing.map((e) => e.id), `step ${s}`).toEqual(["ff1", "ff2"]);
+      for (const e of crossing) expect(labelGap(labelText(e)), `${e.id} step ${s}`).toBeLessThanOrEqual(GAP);
+    }
+  });
+
+  it("the shared weight stays centred under b2 with a 13-character forward chip; 14 characters drifts it off", () => {
+    const chip = (n) => "a".repeat(n);
+    const withChip = (n) => edgesAt(0).map((e) => (e.id === "ff1" || e.id === "ff2" ? { ...e, slot: [chip(n)] } : e));
+    const widest = layoutAt(0, withChip(13)).nodes;
+    expect(labelGap(chip(13))).toBeLessThanOrEqual(GAP);
+    const w = at(widest, "w");
+    const b2 = at(widest, "b2");
+    expect(w.position.x).toBe(b2.position.x + (W - WW) / 2);
+    expect(w.position.x + WW / 2).toBe(b2.position.x + W / 2);
+    // Limit: one more character widens the gap past GAP, so b2 moves and the weight no longer sits under it.
+    expect(labelGap(chip(14))).toBeGreaterThan(GAP);
+    const drift = at(layoutAt(0, withChip(14)).nodes, "b2");
+    expect(drift.position.x).not.toBe(b2.position.x);
+  });
+
+  it("each backward chip text fits the backward gap: labelWidth(text) <= G (140) at all 8 steps", () => {
+    for (let s = 0; s < 8; s += 1) {
+      const back = layoutAt(s).edges.filter((e) => /^(bl|bb|tw)/.test(e.id));
+      expect(back.map((e) => e.id), `step ${s}`).toEqual(["bl3", "bb2", "bb1", "tw3", "tw2", "tw1"]);
+      for (const e of back) for (const text of e.slot) expect(labelWidth(text), `${e.id} "${text}" step ${s}`).toBeLessThanOrEqual(G);
+    }
+  });
+
+  it("every box, its height left to size, is at most 108 tall and no wider than its box, at all 8 steps", () => {
+    for (let s = 0; s < 8; s += 1) {
+      for (const n of layoutAt(s).nodes) {
+        const size = boxSize({ ...n, height: undefined });
+        expect(size.h, `${n.id} step ${s}`).toBeLessThanOrEqual(H_MAX);
+        expect(size.w, `${n.id} step ${s}`).toBeLessThanOrEqual(n.width);
+      }
     }
   });
 });

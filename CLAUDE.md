@@ -21,12 +21,11 @@ Package manager: **yarn** (not npm). Only the class-material scripts in `scripts
 ```bash
 yarn install                 # installs dependencies, then copies KaTeX to vendor/katex (postinstall)
 yarn dev                     # Vite dev server for app/
-yarn build                   # production build to dist/ (also builds the legacy site into dist/legacy)
+yarn build                   # production build to dist/ (assets and index.html only)
 yarn preview                 # serve dist/
-yarn test                    # build, then test:unit, test:vitest, test:e2e and test:app-e2e
+yarn test                    # build, then test:unit, test:vitest and test:app-e2e
 yarn test:unit               # node --test "tests/**/*.test.js": core maths, golden values, content
 yarn test:vitest             # vitest run for app/src (jsdom)
-yarn test:e2e                # Playwright against the legacy site (port 8765)
 yarn test:app-e2e            # Playwright against the Vite dev server (port 5188), including tests/app-e2e/viz-foundation.spec.js (3D and canvas pilots)
 yarn test:bundle             # build, then the bundle-size and chunk guard
 ```
@@ -41,9 +40,9 @@ For a single test file, use the runner directly, for example `yarn vitest run ap
 - `js/core/`: pure maths with no DOM. It is the only source of displayed numbers: every value on a page is computed live from `bind` and `js/core`, and nothing is typed in.
 - `js/units/<unit>/text/<id>.js`: one text module per subject, exporting `subject`. `js/units/focus/` holds the focus topic and paper text (not yet rendered).
 - `js/curriculum.js`: the one manifest of units, topics, subjects and page ids. Ids are positional: `u4-2-2` is unit 4, topic 2, subject 2; a topic Check page is `u1-2-check`.
-- `js/shared/`: `fill.js` (placeholders; throws on a missing value), `compute-labels.js`, `katex-config.js`, `mathtext-core.js`, `answer.js`.
-- `js/modules/`, `js/pages/`, `js/ui/`, `index.html`, `css/`: the old site, kept until cutover. See "Pending cutover".
-- `tests/`: `core/`, `content/` (schema and text rules), `design/` (contrast), `scripts/` (bundle, imports, server and plugin guards), `app-e2e/` (real-browser checks of the app), `e2e/` (legacy site), `fixtures/` and `cases/` (shared numbers).
+- `js/shared/`: `fill.js` (placeholders; throws on a missing value), `compute-labels.js`, `katex-config.js`, `mathtext-core.js`, `answer.js`, and `preprocessing-data.js` and `preprocessing-calc.js` (the preprocessing maths, moved from the old `js/modules/`).
+- `js/ui/format.js` and `js/ui/progress.js` are the only files left in `js/ui/` (number formatting and the local progress store). The rest of the old site was removed at the cutover; see "Cutover".
+- `tests/`: `core/`, `content/` (schema and text rules), `design/` (contrast), `scripts/` (bundle and import guards), `app-e2e/` (real-browser checks of the app), `fixtures/` and `cases/` (shared numbers).
 - `vendor/`: KaTeX copied from `node_modules` at install time. The site never loads assets from a CDN.
 - Every page supports light and dark themes, is responsive, keyboard accessible, and honours reduced motion. Motion is only used to show a concept's change, and playback never starts by itself.
 
@@ -60,12 +59,12 @@ The exam is 50 marks in 90 minutes: attempt any 5 of 6 questions, about 10 marks
 ## Content and pedagogy rules (enforced by tests)
 
 - Each subject has Theory as bullet lists (`points`, at most 60 words per item). A formula has its "In words:" line directly beneath it. Pitfalls attach to the item they clarify; there is no closing Pitfalls section.
-- Intuition text is at most 80 words, excluding inline maths. Work it out has every step visible, with no buttons. See it steps have a one-sentence caption each.
+- Intuition text is at most 80 words, excluding inline maths. Work it out has every step visible, no buttons; it may open with a `question` block (<=70 words, complete: givens, what is asked, format) a step may carry a `formula` with its "In words:" line (<=25 words), and a step of a several-part Work it out may carry an `ask` (the part prompt, <=25 words excluding inline maths); the question stays optional until every subject has one (REQUIRE_QUESTION in tests/content/validate.js). See it steps have a one-sentence caption each.
 - Check has exactly five questions, each with four options and four "why" entries; exactly one is the compute question. Options are never shuffled.
-- The digit rule: a `calc` string may not contain a number longer than one character unless it comes from a placeholder. Numbers come from `bind`, never from the page text.
+- The digit rule: a `calc` string, a Work it out `question`, a step `ask` and a step `formula` may not contain a number longer than one character unless it comes from a placeholder. Numbers come from `bind`, never from the page text.
 - Every displayed number is computed from `js/core`. A figure shows how a process runs with live values and never states a rule or a definition; those belong in the text sections.
 - Concept colours are fixed site-wide: Q blue, K orange, V green, attention weights purple, gates on a red-to-green scale. Never reuse one for another meaning.
-- Class materials (`class_materials/`) are author reference only. No visible text in the app refers to slides, lectures, class materials, the sample paper, "Exam Qn" labels or a source line. The one exception is the reference lines on unit and topic pages: the unit overview names the mapped class-material files (`js/unitMaterials.js`), and each topic heading (unit overview topic list, topic Check page) carries "Reference: <file>, <locator>; ..." with page or slide numbers (`js/topicMaterials.js`). Tests forbid the wording elsewhere (`tests/content/unitMaterials.test.js`, `tests/content/topicMaterials.test.js`, `tests/e2e/pedagogy.spec.js`). Non-rendered `source:` fields stay as author metadata.
+- Class materials (`class_materials/`) are author reference only. No visible text in the app refers to slides, lectures, class materials, the sample paper, "Exam Qn" labels or a source line. The one exception is the reference lines on unit and topic pages: the unit overview names the mapped class-material files (`js/unitMaterials.js`), and each topic heading (unit overview topic list, topic Check page) carries "Reference: <file>, <locator>; ..." with page or slide numbers (`js/topicMaterials.js`). Tests forbid the wording elsewhere (`tests/content/unitMaterials.test.js`, `tests/content/topicMaterials.test.js`, `tests/content/wording.test.js`). Non-rendered `source:` fields stay as author metadata.
 - Inline maths is `$...$`; a literal dollar sign is `\$` (DECISIONS.md D13).
 - No gamification: no streaks, badges, scores for progress or praise. Progress is the student's own studied mark and a plain count, once it is built (`DESIGN.md` 11.1).
 
@@ -75,10 +74,6 @@ The exam is 50 marks in 90 minutes: attempt any 5 of 6 questions, about 10 marks
 - A UI change follows `DESIGN.md`: read the design rules for the surface, build with the existing tokens and components, and record any new token or decision in `DESIGN.md` Section 11.
 - Done means the relevant tests pass (`yarn test`, and `yarn test:bundle` after changes to the entry chunk), the docs in `docs/` match the code, and the open items in `DESIGN.md` 11.1 are updated.
 
-## Pending cutover
+## Cutover
 
-The old site is still copied into `dist/legacy` on build, and it still holds the old pages of the migrated subjects. It can be removed when every subject, focus page and the mock exam has moved:
-
-- Build the studied marks (`DESIGN.md` 11.1).
-- Remove `index.html`, `css/`, `js/modules/`, `js/pages/`, `js/ui/`, `js/app.js`, `vite-legacy-plugin.js`, `scripts/serve-static.mjs` and `tests/e2e/`, and the legacy commands, once nothing depends on them.
-- `DECISIONS.md` and `PROGRESS.md` describe the old site and are history; append to them, do not rewrite them.
+The legacy cutover is done (2026-12-17): the old site and its tests are removed, and `docs/superpowers/plans/cutover-report.md` lists every path. `DECISIONS.md` and `PROGRESS.md` describe the old site and are history; append to them, do not rewrite them.

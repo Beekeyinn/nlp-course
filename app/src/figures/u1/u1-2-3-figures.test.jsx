@@ -261,10 +261,10 @@ describe("See figure: one box per Porter rule, and the lookup lane", () => {
     expect(document.querySelectorAll(".flow-box .flow-line")).toHaveLength(0);
     rerender(<See123 step={1} values={values} animate={false} />);
     expect(sub("Step 2")).toBe("-ization → -ize");
-    expect(lines("Step 2")).toEqual(["generalization → generalize", "kept stem has m = 3", "needs m above 0"]);
+    expect(lines("Step 2")).toEqual(["generalization → generalize", "m = 3 (needs > 0)"]);
     rerender(<See123 step={3} values={values} animate={false} />);
-    expect(lines("Step 3")).toEqual(["generalize → general", "kept stem has m = 2", "needs m above 0"]);
-    expect(lines("Step 4")).toEqual(["general → gener", "kept stem has m = 2", "needs m above 1"]);
+    expect(lines("Step 3")).toEqual(["generalize → general", "m = 2 (needs > 0)"]);
+    expect(lines("Step 4")).toEqual(["general → gener", "m = 2 (needs > 1)"]);
     expect(sub("Stem")).toBe("gener");
     expect(lines("Stem")).toEqual(["not in the word list"]);
   });
@@ -394,10 +394,10 @@ describe("printed numbers are real numbers", () => {
     for (let s = 0; s <= n + 1; s += 1) {
       const { container, unmount } = render(<See123 step={s} values={values} animate={false} />);
       expect(numberProblems(container), `step ${s}`).toEqual([]);
-      const conds = [...container.querySelectorAll(".flow-line")].map((el) => el.textContent).filter((t) => t.startsWith("kept stem"));
+      const texts = [...container.querySelectorAll(".flow-line")].map((el) => el.textContent);
+      const conds = texts.filter((t) => /^m = \d+ \(needs > \d+\)$/.test(t));
       expect(conds, `step ${s}`).toHaveLength(Math.min(s, n));
-      for (const c of conds) expect(c, `step ${s}`).toMatch(/^kept stem has m = \d+$/);
-      for (const c of [...container.querySelectorAll(".flow-line")].map((el) => el.textContent).filter((t) => t.startsWith("needs"))) expect(c).toMatch(/^needs m above \d+$/);
+      expect(texts.filter((t) => t.startsWith("needs") || t.startsWith("kept stem")), `step ${s}`).toEqual([]);
       unmount();
     }
   });

@@ -129,6 +129,37 @@ describe.each(UNITS)("map data of %s", (uid) => {
   });
 });
 
+// Grid of unitMaps.js: column = x / COL, row = y / ROW (not exported there, so repeated here).
+const COL = 256;
+const ROW = 108;
+
+describe.each(UNITS)("map grid of %s", (uid) => {
+  const { nodes } = unitMaps[uid];
+
+  it("keeps every node id: a subject id of this unit, in the form uN-N-N", () => {
+    for (const n of nodes) {
+      expect(n.id, n.id).toMatch(new RegExp(`^${uid}-\\d+-\\d+$`));
+      expect(pageById[n.id], n.id).toBeDefined();
+    }
+  });
+
+  it("gives every node a numeric, non-negative column and row", () => {
+    for (const n of nodes) {
+      const col = n.position.x / COL;
+      const row = n.position.y / ROW;
+      expect(Number.isFinite(col), `${n.id} col`).toBe(true);
+      expect(Number.isFinite(row), `${n.id} row`).toBe(true);
+      expect(col, `${n.id} col`).toBeGreaterThanOrEqual(0);
+      expect(row, `${n.id} row`).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("no two nodes share a column and row", () => {
+    const cells = nodes.map((n) => `${n.position.x / COL},${n.position.y / ROW}`);
+    expect(new Set(cells).size).toBe(cells.length);
+  });
+});
+
 describe.each(["u1", "u2", "u3", "u5", "u6", "u7", "u8", "u9"])("unit page of %s", (uid) => {
   const unit = unitById[uid];
   const { nodes, edges } = unitMaps[uid];

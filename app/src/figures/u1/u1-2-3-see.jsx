@@ -19,8 +19,11 @@ export default function See123({ step = 0, values, animate = true }) {
   const stages = useMemo(() => {
     const rules = t.rule.map((rule, i) => {
       const [num, body] = split(rule);
-      const lines = [`${t.from[i]} → ${t.to[i]}`, `kept stem has m = ${trace.m[i]}`, `needs m above ${trace.need[i]}`];
-      return { id: `r${i}`, label: `Step ${num}`, sub: body, col: i + 1, row: 0, at: i + 1, title: `Step ${num}: ${body}`, lines, body: { lines } };
+      const change = `${t.from[i]} → ${t.to[i]}`;
+      // Box: two lines (m beside its threshold on one). Dialog: the same facts in words.
+      const lines = [change, `kept stem has m = ${trace.m[i]}`, `needs m above ${trace.need[i]}`];
+      const short = [change, `m = ${trace.m[i]} (needs > ${trace.need[i]})`];
+      return { id: `r${i}`, label: `Step ${num}`, sub: body, col: i + 1, row: 0, at: i + 1, title: `Step ${num}: ${body}`, lines, body: { lines: short } };
     });
     return [
       { id: "word", label: "Word", sub: t.word, col: 0, row: 0, at: 0, title: "The word", lines: [t.word] },

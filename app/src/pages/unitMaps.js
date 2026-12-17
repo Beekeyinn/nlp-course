@@ -123,15 +123,15 @@ const u2 = {
 
 const u3 = {
   nodes: [
-    node("u3-1-1", 0, 1),
-    node("u3-1-2", 1, 1),
-    node("u3-2-1", 2, 1),
+    node("u3-1-1", 0, 0.5),
+    node("u3-1-2", 1, 0.5),
+    node("u3-2-1", 2, 0.5),
     node("u3-2-2", 3, 0),
-    node("u3-4-1", 3, 2),
+    node("u3-4-1", 3, 1),
     node("u3-3-1", 4, 0),
     node("u3-3-2", 5, 0),
     node("u3-3-3", 6, 0),
-    node("u3-4-2", 6, 2),
+    node("u3-4-2", 6, 1),
   ],
   edges: [
     edge("u3-1-1", "u3-1-2"), // the overview leads to the basic network
@@ -178,15 +178,15 @@ const u5 = {
 const u6 = {
   // Array order = Tab order: column by column (x), top to bottom (y).
   nodes: [
-    node("u6-1-1", 0, 1),
-    node("u6-1-2", 1, 1),
-    node("u6-1-4", 1, 2),
+    node("u6-1-1", 0, 0.5),
+    node("u6-1-2", 1, 0.5),
+    node("u6-1-4", 1, 1.5),
     node("u6-1-3", 2, 0),
-    node("u6-2-1", 2, 2),
-    node("u6-2-2", 3, 1.5),
+    node("u6-2-1", 2, 1),
+    node("u6-2-2", 3, 0.5),
     node("u6-3-1", 4, 0),
-    node("u6-2-3", 4, 2),
-    node("u6-3-2", 5, 1),
+    node("u6-2-3", 4, 1),
+    node("u6-3-2", 5, 0),
   ],
   edges: [
     edge("u6-1-1", "u6-1-2"), // prompting conditions generation

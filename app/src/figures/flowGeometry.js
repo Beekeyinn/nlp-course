@@ -11,31 +11,33 @@ const RADIUS = 10; // rounded corner of a routed edge
 const LABEL_SLACK = 12; // real chip runs wider than CH x chars (fallback glyphs: subscripts): canvas extent only
 const LABEL_ROOM = 30; // packet label height plus its gap, kept clear beside an arc
 const ARROW = 10; // arrowhead length (Flow marker)
-const GAP_AIR = 2 * ARROW + 4; // chip clears both arrowheads of a gap edge
-const EDGE_AIR = 8; // routed lines keep this much past PAD from the canvas side: 16px in all
-const BADGE_CH = 7; // lane badge: sans xs semibold char width
+const BUMP = 4; // hop height
+const HOP = 3; // hop half-width; must fit between lanes MAP_PITCH apart (16 - corner radius 10 = 6)
+const GAP_AIR = 2 * ARROW + 4; // chip clears both arrowheads of gap edge
+const EDGE_AIR = 8; // routed line keeps this past PAD from canvas side: 16 total
+const BADGE_CH = 7; // lane badge char width (sans xs semibold)
 const BADGE_PAD = 10; // badge padding + border
-const BADGE_H = 24; // badge strip under the frame top
+const BADGE_H = 24; // badge strip under frame top
 const CH = 7.3; // mono xs char width
 const LABEL_CH = 8; // sans s semibold char width
-const LABEL_LH = 19; // label and sub stack as two flex items, label first
+const LABEL_LH = 19; // label line height (label, sub = two flex items)
 const SUB_LH = 16;
 const LINE_H = 16;
 const ROW_H = 18;
 const GRID_GAP = 2;
-const BODY_GAP = 4; // between body items, and above the body
+const BODY_GAP = 4; // between body items and above body
 const CELL_PAD = 10;
 const INNER_X = 22; // box side padding + border + slack
 const CHROME_Y = 12; // box top/bottom padding + border + slack
 const GROUP_PAD = 12;
-const GROUP_TOP = 28; // head room for the repeat badge
-// Band wrap (wrapBands): diagram wider than its column is cut between columns into bands stacked top to bottom.
-const PITCH = 12; // one lane pitch (16 pushed u6-2-2 to scroll at 902): right gutter, channels, corridors, left lanes
+const GROUP_TOP = 28; // head room for repeat badge
+// Band wrap (wrapBands): too-wide diagram cut between columns into bands, stacked.
+const PITCH = 12; // lane pitch (gutters, channels, corridors); Flow default
+export const MAP_PITCH = 16; // maps: 12 reads as one doubled line. Flow stays 12: 16 scrolls u6-2-2 at 902
 const LANE_START = 12; // first lane sits this far off a column or band edge: room for the 10px arrowhead
 const LEFT_LANES = 3; // lanes in the left gutter
 const RIGHT_LANES = 4; // lanes in the right gutter
-const WRAP_LEFT = EDGE_AIR + LANE_START + PITCH * (LEFT_LANES - 1); // left gutter: return edge climbs here, then turns right into its target
-const WRAP_RIGHT = EDGE_AIR + LANE_START + PITCH * (RIGHT_LANES - 1); // right gutter: return edges leaving the last column
+const gutterW = (pitch, lanes) => EDGE_AIR + LANE_START + pitch * (lanes - 1); // gutter width for n lanes. left: return edge climbs, turns into target. right: return edges leave last column
 const WRAP_CH0 = 36; // first channel under a band that carries packet labels: label sits above it
 const WRAP_TAIL = 20; // clear air between the last channel and the next band
 const WRAP_BARE = 24; // gap between two bands with no return edge
@@ -127,21 +129,48 @@ const land = (B, side, off) => (off ? (VERTICAL[side] ? { x: B.x + off, y: B.y }
 
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 
-/** Polyline -> SVG path with rounded corners, plus the same curve flattened (for length and dot rest point). */
-function rounded(points) {
+/**
+ * Straight stretch from -> to as SVG, with a hop (bump up, 2 x HOP wide) at each x in xs.
+ * Horizontal stretches only. A crossing too near either end (corner curve, arrowhead if `tip`) or a neighbour hop stays a plain crossing.
+ * ponytail: tip needs HOP + ARROW - 1: lane LANE_START (12) off a box leaves just that; hop end touches arrow base by 1px, arrow fill hides it.
+ */
+function stretch(from, to, xs, tip) {
+  const dir = Math.sign(to.x - from.x);
+  let out = "";
+  let at = from.x; // x the line has reached
+  for (const x of [...(xs ?? [])].sort((a, b) => dir * (a - b))) {
+    if (dir * (x - at) < HOP + 1 || dir * (to.x - x) < HOP + (tip ? ARROW - 1 : 1)) continue;
+    out += ` L${num(x - dir * HOP)} ${num(to.y)} Q${num(x)} ${num(to.y - 2 * BUMP)} ${num(x + dir * HOP)} ${num(to.y)}`;
+    at = x + dir * HOP;
+  }
+  return `${out} L${num(to.x)} ${num(to.y)}`;
+}
+
+/** Polyline -> SVG path with rounded corners, plus the same curve flattened (for length and dot rest point). hops[i] = crossing xs on segment i. */
+function rounded(points0, hops0) {
+  // Duplicate point = zero-length segment: drop it, re-key hops to the segment kept (else its corner and hops are lost).
+  const points = [];
+  const hops = new Map();
+  points0.forEach((p, i) => {
+    const kept = points[points.length - 1];
+    if (kept && dist(kept, p) === 0) return;
+    if (kept && hops0?.has(i - 1)) hops.set(points.length - 1, hops0.get(i - 1));
+    points.push(p);
+  });
   const flat = [points[0]];
   let d = `M${num(points[0].x)} ${num(points[0].y)}`;
+  let cursor = points[0]; // where the current straight stretch starts
   for (let i = 1; i < points.length - 1; i += 1) {
     const prev = points[i - 1];
     const cur = points[i];
     const next = points[i + 1];
     const a = dist(prev, cur);
     const b = dist(cur, next);
-    if (a === 0 || b === 0) continue;
     const k = Math.min(RADIUS, a / 2, b / 2);
     const p1 = { x: cur.x + ((prev.x - cur.x) / a) * k, y: cur.y + ((prev.y - cur.y) / a) * k };
     const p2 = { x: cur.x + ((next.x - cur.x) / b) * k, y: cur.y + ((next.y - cur.y) / b) * k };
-    d += ` L${num(p1.x)} ${num(p1.y)} Q${num(cur.x)} ${num(cur.y)} ${num(p2.x)} ${num(p2.y)}`;
+    d += `${stretch(cursor, p1, hops.get(i - 1))} Q${num(cur.x)} ${num(cur.y)} ${num(p2.x)} ${num(p2.y)}`;
+    cursor = p2;
     flat.push(p1);
     for (let s = 1; s <= 6; s += 1) {
       const t = s / 6;
@@ -150,7 +179,7 @@ function rounded(points) {
     }
   }
   const last = points[points.length - 1];
-  d += ` L${num(last.x)} ${num(last.y)}`;
+  d += stretch(cursor, last, hops.get(points.length - 2), true);
   flat.push(last);
   let len = 0;
   const cum = [0];
@@ -347,6 +376,37 @@ export function edgeShape(e, byId) {
     bbox: { minX: minX - EDGE_AIR, minY, maxX: maxX + EDGE_AIR, maxY }, // a routed line keeps clear of the canvas side
   };
 }
+
+/**
+ * Where each edge's horizontal runs pass over another edge's line (a proper crossing, not a touch).
+ * polys[i] = corner points of edge i (a straight edge: its two ends). Result[i] = Map(segment index -> crossing xs).
+ * The horizontal run hops, the other line stays straight; a diagonal counts as the other line.
+ */
+export function hopsOf(polys) {
+  return polys.map((pts, i) => {
+    const out = new Map();
+    pts.slice(1).forEach((b, k) => {
+      const a = pts[k];
+      if (Math.abs(a.y - b.y) > 0.5) return;
+      const [lo, hi] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+      const xs = [];
+      polys.forEach((q, j) => {
+        if (j === i) return;
+        q.slice(1).forEach((d, m) => {
+          const c = q[m];
+          if (Math.abs(c.y - d.y) <= 0.5 || (a.y - c.y) * (a.y - d.y) >= 0) return; // not strictly across this run
+          const x = c.x + ((a.y - c.y) / (d.y - c.y)) * (d.x - c.x);
+          if (x > lo && x < hi) xs.push(x);
+        });
+      });
+      if (xs.length) out.set(k, xs);
+    });
+    return out;
+  });
+}
+
+/** SVG path of corner points, rounded, with hops (hopsOf) cut into its horizontal runs. */
+export const hopPath = (pts, hops) => rounded(pts, hops).d;
 
 /** True when a straight edge runs right-to-left across a column gap: its packet label sits in that gap. Vertical drops do not. */
 export const crossesGap = (e) => (e.route ?? "straight") === "straight" && (e.fromSide ?? "right") === "right" && (e.toSide ?? "left") === "left";
@@ -579,10 +639,10 @@ const FIRST = "first"; // key of left gutter lanes: every band's first column sh
  *          | b target bottom (backward, lowest).
  *   forward channel: under source band (b, c) or just above target band (r, t: gutter slot past all bands if it skips one).
  *   backward: leave t, r or c (c: one band up), up right gutter, channel under target band, land t, l or b. c + t: null (corridor climbs through target band).
- * Lanes: first LANE_START off the edge they run beside, then PITCH apart. Group cut by band edge: one frame per band (layout).
+ * Lanes: first LANE_START off the edge they run beside, then pitch apart (PITCH; maps pass MAP_PITCH). Group cut by band edge: one frame per band (layout).
  * ponytail: every cut enumerated, fine to ~20 columns (registry max far below).
  */
-export function wrapBands(nodes0, edges, groups, avail) {
+export function wrapBands(nodes0, edges, groups, avail, pitch = PITCH) {
   if (!(avail > 0) || nodes0.length < 2) return null;
   groups ??= [];
   const nodes = widenGaps(nodes0, edges); // chips first: the cut works on the spaced figure
@@ -610,7 +670,7 @@ export function wrapBands(nodes0, edges, groups, avail) {
   }
   if (cols[cols.length - 1].r - cols[0].l <= avail - 2 * PAD) return null;
   // Room per band: worst-case gutters first; else no gutter reserve (a band keeps only the lanes it uses; accept checks the true width).
-  const rooms = [avail - 2 * PAD - WRAP_LEFT - WRAP_RIGHT, avail - 2 * PAD];
+  const rooms = [avail - 2 * PAD - gutterW(pitch, LEFT_LANES) - gutterW(pitch, RIGHT_LANES), avail - 2 * PAD];
   // Every cut into the fewest bands, or one more: each band fits room. The most even ones are routed (PARTS of them).
   const bandOfRun = (i, j) => ({ cols: cols.slice(i, j + 1), l: cols[i].l, r: cols[j].r });
   const partsAt = (room) => {
@@ -699,7 +759,7 @@ export function wrapBands(nodes0, edges, groups, avail) {
       let prev = -Infinity;
       l.sort((a, b) => mid(b.s) - mid(a.s)).forEach((c) => {
         const beside = colOf[c.s].ids.filter((j) => j === c.s || (c.back ? box[j].y < box[c.s].y : box[j].y > box[c.s].y));
-        prev = Math.max(Math.max(...beside.map((j) => box[j].r)) + LANE_START, prev + PITCH);
+        prev = Math.max(Math.max(...beside.map((j) => box[j].r)) + LANE_START, prev + pitch);
         corrX.set(c, prev);
       });
     }
@@ -725,10 +785,10 @@ export function wrapBands(nodes0, edges, groups, avail) {
     for (const b of bands) {
       for (let i = 1; i < b.cols.length; i += 1) {
         const n = (corr.get(b.cols[i - 1])?.length ?? 0) + leftLanes(b.cols[i]);
-        if (n && PITCH * n + 2 * LANE_START - PITCH > b.cols[i].l - b.cols[i - 1].r) return null;
+        if (n && pitch * n + 2 * LANE_START - pitch > b.cols[i].l - b.cols[i - 1].r) return null;
       }
     }
-    const gutterL = leftLanes(FIRST) ? EDGE_AIR + LANE_START + PITCH * (leftLanes(FIRST) - 1) : 0; // left gutter this figure needs
+    const gutterL = leftLanes(FIRST) ? gutterW(pitch, leftLanes(FIRST)) : 0; // left gutter this figure needs
 
     // Channels under band k, inner (upper) first. b and c leavers by drop x, then right-gutter edges by lowest source,
     // then top-lane edges by rightmost source (leftmost = outermost, highest), then backward edges that land from below.
@@ -752,7 +812,7 @@ export function wrapBands(nodes0, edges, groups, avail) {
     [...lanes.flat(), ...back.filter((c) => c.land === "t")].filter((c) => farUse(c) && gutterUse(c)).forEach((c, g) => slotOf.set(c, g));
     if (leavers + slotOf.size > RIGHT_LANES) return null;
     // A packet label sits 30px above its channel (or above an apex line): space by it, else by the pitch.
-    const step = lanes.map((l) => (l.some((c) => labelText(c.e)) ? LABEL_ROOM : PITCH));
+    const step = lanes.map((l) => (l.some((c) => labelText(c.e)) ? LABEL_ROOM : pitch));
     const ch0 = lanes.map((_, k) => (step[k] === LABEL_ROOM ? WRAP_CH0 : LANE_START)); // first channel under band k
     // Apex lines above band k: top-lane leavers, backward edges over their source band, backward edges that land on a top.
     const apex = bands.map(() => ({ n: 0, lift: 0 }));
@@ -765,7 +825,7 @@ export function wrapBands(nodes0, edges, groups, avail) {
       if (c.back && c.land === "t") useApex(bandOf[c.t], c.e);
     }
     const labelBand = (c) => (c.lead === "t" ? bandOf[c.s] : c.land === "t" ? bandOf[c.t] : -1); // band whose apex carries a backward label
-    const zStep = bands.map((_, k) => (back.some((c) => labelText(c.e) && labelBand(c) === k) ? LABEL_ROOM : PITCH));
+    const zStep = bands.map((_, k) => (back.some((c) => labelText(c.e) && labelBand(c) === k) ? LABEL_ROOM : pitch));
     const clears = members.map((m) => (m.some((i) => framed.has(i)) ? GROUP_TOP + 8 : 0)); // top lane clears the repeat badge
     const inset = members.map((m) => Math.min(...m.map((i) => box[i].y)) - Math.min(...m.map((i) => box[i].t)));
     // Arcs inside a band (loop or skip, same side both ends) need room above or below it, by their own lift.
@@ -783,7 +843,7 @@ export function wrapBands(nodes0, edges, groups, avail) {
     // Apex lines sit above every in-band top arc and its label: never on its path.
     const topNeed = bands.map((_, k) => {
       const a = apex[k];
-      const need = a.n ? Math.max(topArc[k], a.lift, clears[k]) + (topArc[k] ? PITCH : 0) + zStep[k] * (a.n - 1) + (zStep[k] === LABEL_ROOM ? LABEL_ROOM : 0) : topArc[k];
+      const need = a.n ? Math.max(topArc[k], a.lift, clears[k]) + (topArc[k] ? pitch : 0) + zStep[k] * (a.n - 1) + (zStep[k] === LABEL_ROOM ? LABEL_ROOM : 0) : topArc[k];
       return Math.max(0, need - inset[k]);
     });
 
@@ -863,13 +923,13 @@ export function wrapBands(nodes0, edges, groups, avail) {
     const bandTops = members.map((m) => Math.min(...m.map((i) => pos[i].y)));
     const apexUsed = bands.map(() => 0);
     // Y of the next free apex line above band k: over its boxes, its in-band top arcs and their labels.
-    const apexY = (k, lift) => bandTops[k] - Math.max(topArc[k], lift, clears[k]) - (topArc[k] ? PITCH : 0) - zStep[k] * apexUsed[k]++; // PITCH: clear of an arc line at the same height
+    const apexY = (k, lift) => bandTops[k] - Math.max(topArc[k], lift, clears[k]) - (topArc[k] ? pitch : 0) - zStep[k] * apexUsed[k]++; // pitch: clear of an arc line at the same height
     const edgeX = Math.max(...reaches);
     // Distance from the source anchor to the vertical it leaves by: a corridor lane, or a right gutter slot.
     const outOf = (c, slot) => {
       if (c.lead === "c") return corrX.get(c) - box[c.s].x - box[c.s].w;
       const anchor = pos[c.s].x + (c.lead === "t" ? box[c.s].w / 2 : box[c.s].w) + (oxOf.get(c) ?? 0);
-      return (farUse(c) ? edgeX + LANE_START + PITCH * (leavers + slotOf.get(c)) : reaches[bandOf[c.s]] + LANE_START + PITCH * slot) - anchor;
+      return (farUse(c) ? edgeX + LANE_START + pitch * (leavers + slotOf.get(c)) : reaches[bandOf[c.s]] + LANE_START + pitch * slot) - anchor;
     };
     const finish = (c, up, out, rise) => {
       patched.set(c.e, {
@@ -882,7 +942,7 @@ export function wrapBands(nodes0, edges, groups, avail) {
         up,
         out,
         rise,
-        inn: c.land === "l" ? box[c.t].x - colOf[c.t].l + LANE_START + PITCH * leftRank.get(c) : undefined,
+        inn: c.land === "l" ? box[c.t].x - colOf[c.t].l + LANE_START + pitch * leftRank.get(c) : undefined,
         dx: dxOf.get(c),
         dy: dyOf.get(c),
         ox: oxOf.get(c),

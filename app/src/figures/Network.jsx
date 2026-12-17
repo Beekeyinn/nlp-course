@@ -4,7 +4,7 @@ import "@xyflow/react/dist/style.css";
 import { useOverflow } from "./useOverflow.js";
 import { useScrollEnd } from "./useScrollEnd.js";
 import { fits, fitScale, useWidth } from "./useFit.js";
-import { edgeShape, spreadArrivals, wrapBands } from "./flowGeometry.js";
+import { edgeShape, hopPath, hopsOf, MAP_PITCH, spreadArrivals, wrapBands } from "./flowGeometry.js";
 import { fixRole, interaction } from "./Flow.jsx";
 import "./figures.css";
 
@@ -44,6 +44,8 @@ function geometry(e, byId, off = 0) {
   return { x1: s.x + s.w, y1: s.y + s.h / 2, x2: t.x, y2: t.y + t.h / 2 + off };
 }
 
+const straightPts = (g) => [{ x: g.x1, y: g.y1 }, { x: g.x2, y: g.y2 }];
+
 // Arrowheads that share one side of one box are spread (wrap edges hold their own spot): one offset per edge.
 function landOffsets(edges, byId) {
   return spreadArrivals(
@@ -74,7 +76,7 @@ export function Network({ nodes = NO_NODES, edges = NO_EDGES, currentId, label }
   // Wider than the column and no scale of FIT_MIN fits: cut between columns into bands (same rule as Flow); else the list below.
   const fit = useMemo(() => {
     const sized = nodes.map((n) => ({ ...n, width: n.width ?? BOX_W, height: n.height ?? BOX_H }));
-    return wrapBands(sized, edges, [], avail) ?? { nodes: sized, edges };
+    return wrapBands(sized, edges, [], avail, MAP_PITCH) ?? { nodes: sized, edges };
   }, [nodes, edges, avail]);
 
   const box = useMemo(() => {
@@ -142,6 +144,8 @@ export function Network({ nodes = NO_NODES, edges = NO_EDGES, currentId, label }
   const labelOf = (id) => nodes.find((n) => n.id === id).label;
   const off = landOffsets(fit.edges, box.byId);
   const shapes = fit.edges.map((e, i) => ({ e, g: e.route === "wrap" ? box.paths.get(e.id) : geometry(e, box.byId, off[i]) }));
+  // A horizontal run hops over the line it crosses, so a crossing never reads as a junction.
+  const hops = hopsOf(shapes.map(({ e, g }) => (e.route === "wrap" ? g.pts : straightPts(g))));
 
   return (
     <div className="flow network" role="group" aria-label={label}>
@@ -188,13 +192,15 @@ export function Network({ nodes = NO_NODES, edges = NO_EDGES, currentId, label }
                         <path d="M0 0L10 5L0 10z" className="flow-arrow" />
                       </marker>
                     </defs>
-                    {shapes.map(({ e, g }) =>
-                      e.route === "wrap" ? (
-                        <path key={e.id} className="flow-edge" d={g.d} markerEnd={`url(#${uid}-a)`} />
+                    {shapes.map(({ e, g }, i) => {
+                      if (e.route === "wrap") return <path key={e.id} className="flow-edge" d={hopPath(g.pts, hops[i])} markerEnd={`url(#${uid}-a)`} />;
+                      // Straight edge hops too: a path only when it crosses something, else the plain line.
+                      return hops[i].size > 0 ? (
+                        <path key={e.id} className="flow-edge" d={hopPath(straightPts(g), hops[i])} markerEnd={`url(#${uid}-a)`} />
                       ) : (
                         <line key={e.id} className="flow-edge" x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} markerEnd={`url(#${uid}-a)`} />
-                      ),
-                    )}
+                      );
+                    })}
                   </svg>
                 </div>
               </div>

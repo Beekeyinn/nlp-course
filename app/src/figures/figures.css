@@ -249,11 +249,12 @@ button.flow-box:hover { background: var(--surface); }
 .net-stages { display: grid; gap: var(--sp-3); margin: 0; padding: var(--sp-1); list-style: none; }
 .net-stage { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .net-stage > .flow-box { flex: 1 1 11rem; width: auto; height: auto; max-width: min(16rem, 100%); min-height: var(--tap); padding-block: var(--sp-2); }
-/* Flex summary loses the native marker, so it draws its own (as .disc in exam.css). */
-.net-list > summary { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; list-style: none; font-weight: var(--fw-strong); }
+/* Secondary control: caption size, muted ink. Chevron drawn with borders (14px box, turned; no glyph), so both labels never shift it. Left edge = node edge (PAD 8 = --sp-2). Focus ring: global. */
+.net-list > summary { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: var(--sp-2); border-radius: var(--r-s); cursor: pointer; list-style: none; font-size: var(--fs-s); font-weight: var(--fw-body); color: var(--ink-muted); }
+.net-list > summary:hover { color: var(--ink); }
 .net-list > summary::-webkit-details-marker { display: none; }
-.net-list > summary::before { content: "▸"; content: "▸" / ""; flex: none; color: var(--ink-muted); }
-.net-list[open] > summary::before { content: "▾"; content: "▾" / ""; }
+.net-list > summary::before { content: ""; flex: none; box-sizing: content-box; width: var(--sp-3); height: var(--sp-3); margin-inline-end: var(--sp-1); border-right: var(--ring-w) solid currentColor; border-bottom: var(--ring-w) solid currentColor; transform: rotate(-45deg) translate(-2px, -2px); }
+.net-list[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
 .net-list > ul { margin: 0; padding-left: var(--sp-5); max-width: var(--w-prose); }
 .net-list > ul > li { padding-block: var(--sp-1); }
 

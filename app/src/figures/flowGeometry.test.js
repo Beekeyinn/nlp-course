@@ -1,6 +1,6 @@
 // Geometry: gap widening, lane heights, arrowhead spread, and the label slot (layout step-stable).
 import { describe, expect, it } from "vitest";
-import { BOX_H, BOX_W, boxSize, equalLanes, labelGap, labelText, labelWidth, layout, spreadArrivals, spreadLandings, widenGaps } from "./flowGeometry.js";
+import { BOX_H, BOX_W, boxSize, equalLanes, hopPath, hopsOf, labelGap, labelText, labelWidth, layout, MAP_PITCH, spreadArrivals, spreadLandings, widenGaps, wrapBands } from "./flowGeometry.js";
 
 const LONG = "[0.1234, 0.5678, 0.9012]"; // 24 chars
 const box = (id, x, y = 0, extra = {}) => ({ id, label: id, position: { x, y }, ...extra });
@@ -220,5 +220,114 @@ describe("label slot: layout is the same at every step", () => {
 describe("boxSize, the lane's centre line", () => {
   it("a plain box is BOX_W by BOX_H", () => {
     expect(boxSize({ id: "x" })).toEqual({ w: BOX_W, h: BOX_H });
+  });
+});
+
+describe("wrapBands lane pitch", () => {
+  // Five stages in a row, 220 apart, avail 700: one wrap cut. back, x and e2 each leave the bottom channel on their own lane.
+  const stage = (id, x) => ({ id, label: id, position: { x, y: 0 } });
+  const nodes = [0, 1, 2, 3, 4].map((i) => stage(`n${i}`, i * 220));
+  const edges = [
+    ...[0, 1, 2, 3].map((i) => ({ id: `e${i}`, source: `n${i}`, target: `n${i + 1}` })),
+    { id: "back", source: "n0", target: "n4" },
+    { id: "x", source: "n1", target: "n3" },
+  ];
+  // Lane y of the three wrap edges, read from their corner points.
+  const lanes = (pitch) => {
+    const fit = wrapBands(nodes, edges, [], 700, pitch);
+    const lay = layout(fit.nodes, fit.edges, []);
+    const y = {};
+    lay.shapes.forEach((g, i) => {
+      if (fit.edges[i].route === "wrap") y[fit.edges[i].id] = g.pts[2].y; // corner 2: the horizontal run in the channel below the band
+    });
+    return y;
+  };
+
+  it("the default pitch spaces the wrap lanes 12 px apart (PITCH)", () => {
+    const y = lanes(undefined);
+    expect(y.x - y.back).toBe(12);
+    expect(y.e2 - y.x).toBe(12);
+  });
+
+  it("MAP_PITCH (16) spaces the same lanes 16 px apart", () => {
+    const y = lanes(MAP_PITCH);
+    expect(y.x - y.back).toBe(16);
+    expect(y.e2 - y.x).toBe(16);
+  });
+});
+
+describe("hopsOf", () => {
+  const h = (x1, x2, y) => [
+    { x: x1, y },
+    { x: x2, y },
+  ];
+  const v = (x, y1, y2) => [
+    { x, y: y1 },
+    { x, y: y2 },
+  ];
+
+  it("finds a crossing of a horizontal run with another line, at the x where they cross", () => {
+    const out = hopsOf([h(0, 100, 50), v(50, 0, 100)]);
+    expect([...out[0].entries()]).toEqual([[0, [50]]]);
+    expect(out[1].size).toBe(0);
+  });
+
+  it("finds none at corners: a line that only ends on the run, or starts at its end, is a junction, not a crossing", () => {
+    const run = [
+      { x: 0, y: 50 },
+      { x: 100, y: 50 },
+    ];
+    const meets = [
+      { x: 100, y: 0 },
+      { x: 100, y: 50 },
+    ];
+    const ends = [
+      { x: 0, y: 0 },
+      { x: 0, y: 50 },
+    ];
+    expect(hopsOf([run, meets])[0].size).toBe(0);
+    expect(hopsOf([run, ends])[0].size).toBe(0);
+  });
+});
+
+describe("hopPath", () => {
+  // A run from (0,50) to (200,50), then down to (200,150). HOP 3, BUMP 4: a hop at x=100 is L97 50 Q100 42 103 50.
+  const pts = [
+    { x: 0, y: 50 },
+    { x: 200, y: 50 },
+    { x: 200, y: 150 },
+  ];
+
+  it("cuts a bump of half-width HOP and height 2 x BUMP into the run at the crossing", () => {
+    const d = hopPath(pts, new Map([[0, [100]]]));
+    expect(d).toContain("L97 50 Q100 42 103 50");
+    expect(d.startsWith("M0 50")).toBe(true);
+  });
+
+  it("keeps a hop and the corner when a duplicate point sits ahead of the run: same path as without the duplicate", () => {
+    const dup = [
+      { x: 0, y: 0 },
+      { x: 0, y: 50 },
+      { x: 0, y: 50 },
+      { x: 200, y: 50 },
+      { x: 200, y: 150 },
+    ];
+    const clean = dup.filter((_, i) => i !== 2);
+    const d = hopPath(dup, new Map([[2, [100]]])); // segment 2 = the run after the duplicate
+    expect(d).toContain("L97 50 Q100 42 103 50");
+    expect(d).toBe(hopPath(clean, new Map([[1, [100]]])));
+  });
+
+  it("keeps a hop and the corner when the duplicate sits at the end of the run", () => {
+    const dup = [...pts.slice(0, 2), pts[1], pts[2]];
+    const d = hopPath(dup, new Map([[0, [100]]]));
+    expect(d).toContain("L97 50 Q100 42 103 50");
+    expect(d).toBe(hopPath(pts, new Map([[0, [100]]])));
+  });
+
+  it("equals the plain path when there are no hops", () => {
+    const plain = hopPath(pts, undefined);
+    expect(hopPath(pts, new Map())).toBe(plain);
+    expect(plain).not.toContain("Q100 42");
   });
 });
